@@ -3,12 +3,14 @@
 // # WordClock code for the thingiverse WordClock project: https://www.thingiverse.com/thing:4693081 - settings file:
 // #
 // # Code by https://github.com/N1cls and https://github.com/AWSW-de
+// # Fork: merge of the fork of https://github.com/jffbbb2011 (V6.2.0.8) and N1cls V6.4.1, with the French 11 x 11 and 16 x 16 plates
+// # and further improvements (1-wire temperature sensor, buzzer, light sensor ...): https://github.com/KM3L0TT/Wordclock
 // #
 // # Released under license: GNU General Public License v3.0 https://github.com/N1cls/Wordclock/blob/master/LICENSE.md
 // #
 // # Please set the default settings here only:
 // #
-// # Compatible with WordClock version: V6.4.1
+// # Compatible with WordClock version: V6.4.1.48 (merge of the fork V6.2.0.8 and N1cls V6.4.1, French 11 x 11 and 16 x 16 plates, own improvements)
 // #
 // ###########################################################################################################################################
 /*
@@ -26,11 +28,28 @@
 */
 
 
+#include <stdint.h>
+
+struct FrWord {
+  uint8_t row;
+  uint8_t c0;
+  uint8_t c1;
+};
+
+// State sent to Home Assistant via MQTT. Defined before everything else: the Arduino IDE puts the function prototypes
+// in front of the first function, and on the ESP32 that is SET_LOOP_TASK_STACK_SIZE below.
+struct mqttStateRec { int on, bri, r, g, b, lamp, cmode, nmode, nbri, dbri; };
+
 // ###########################################################################################################################################
 // # Hardware settings:
 // ###########################################################################################################################################
 #define AP_TIMEOUT 240       // Timeout in seconds for AP / WLAN config
-#define NUMPIXELS 114        // How many NeoPixels are attached to the Arduino?
+#define NUMPIXELS 256        // Maximum number of NeoPixels: 16 x 16 matrix = 256 LEDs. The real number is set at runtime: French big plate 11 x 11 = 121 + 4 minute LEDs = 125 LEDs, small plate 16 x 16 = 256 LEDs
+#define MINUTE_LED_BASE 121  // French BIG plate (11 x 11): first of the 4 minute LEDs (= LED number after the last LED of the matrix)
+#define PLATE16_X0 1         // French SMALL plate (16 x 16): the texts / emojis / games use the inner 14 x 14 LEDs, their left edge is this many LEDs from the left edge of the matrix
+#define PLATE16_Y0 2         // ... and the 11-line text window starts this many LEDs below the top edge ([V31] 2 = lines L03-L13, centred between the top and the INFO MESSAGE line L14)
+#define EMO16_X0 2          // [V20] French SMALL plate (16 x 16): the built-in emojis keep their original 11 x 10 size and are centred: first LED column of the picture (2 = 2 LEDs free on the left, 3 on the right; use 3 to shift it right)
+#define EMO16_Y0 3          // [V20] ... and first LED row of the picture (3 = 3 rows free above and below the 10 rows)
 
 // Pins: PIN = NeoPixel data, SDA_PIN / SCL_PIN = RTC DS3231 (f.e. on a ZS-042 board) connected via I2C.
 // These are the defaults. They can be changed on the configuration page (System -> Hardware) and are kept during updates.
@@ -40,31 +59,59 @@
 #define PIN 2
 #define SDA_PIN 8
 #define SCL_PIN 9
+#define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
+#define LUM_PIN_DEFAULT 1   // Light sensor (ADC1)
+#define TEMP_PIN_DEFAULT 5  // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
 #define CHIP_NAME "ESP32-C3"
 #define CHIP_FILE_ID "ESP32C3"
 #define PIN 10
 #define SDA_PIN 8
 #define SCL_PIN 9
+#define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
+#define LUM_PIN_DEFAULT 0   // Light sensor (ADC1)
+#define TEMP_PIN_DEFAULT 3  // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(CONFIG_IDF_TARGET_ESP32)
 #define CHIP_NAME "ESP32"
 #define CHIP_FILE_ID "ESP32"
 #define PIN 16
 #define SDA_PIN 21
 #define SCL_PIN 22
+#define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
+#define LUM_PIN_DEFAULT 34  // Light sensor (ADC1, input only)
+#define TEMP_PIN_DEFAULT 17 // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(ESP32)  // Other ESP32 variants: no ready-made update file in the releases
 #define CHIP_NAME CONFIG_IDF_TARGET
 #define CHIP_FILE_ID CONFIG_IDF_TARGET
 #define PIN 2
 #define SDA_PIN SDA
 #define SCL_PIN SCL
+#define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
+#define LUM_PIN_DEFAULT 1
+#define TEMP_PIN_DEFAULT 17
 #else  // ESP8266: NodeMCU or D1 mini
 #define CHIP_NAME "ESP8266"
 #define CHIP_FILE_ID "ESP8266"
 #define PIN D6               // Arduino-Pin connected to the NeoPixels
 #define SDA_PIN D2
 #define SCL_PIN D1
+#define BUTTON_PIN D5  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
+#define LUM_PIN_DEFAULT 0   // ESP8266: the light sensor is always on A0
+#define TEMP_PIN_DEFAULT D7 // AM2302 / DHT22 temperature sensor (data pin)
 #endif
+
+// [FORK] WiFi reset button (new in V6.1.0.2): connect a (SMD) push button between BUTTON_PIN and GND. No resistor is needed, the internal
+// [FORK] pull-up is used. Hold the button for BUTTON_HOLD_MS: the clock deletes the saved WiFi data and restarts, then it opens the
+// [FORK] hotspot "WordClock" so the WiFi can be configured again. While holding, the 4 corner LEDs light up one after another as a warning.
+// [V36] BUTTON_PIN is only the DEFAULT: the pin can be changed on the web page (System > Hardware, -1 = no button) and is kept during updates.
+// [FORK] BUTTON_PIN = -1 switches the button off. ESP8266: D5 (GPIO14). ESP32 / S3 / C3: GPIO 4. Avoid the boot pins (GPIO0, GPIO2, GPIO15 ...).
+#define BUTTON_HOLD_MS 5000  // [FORK] hold time in milliseconds
+
+// [V34] Optional buzzer for the alarms: + to this pin, - to GND. -1 = no buzzer (the alarm is only visual).
+// This is only the DEFAULT: the buzzer is switched on, its type (classic ACTIVE buzzer = own oscillator, or PASSIVE buzzer = melodies) and its GPIO are set on the
+// web page (Extras > Alarms / System > Hardware) and are kept during updates. A passive buzzer is driven by the tone generator of the chip (LEDC / tone()).
+// While an alarm rings, the button on BUTTON_PIN snoozes it (short press) or stops it (hold 1 s) and does NOT start the WiFi reset.
+#define BUZZER_PIN -1
 
 
 // ###########################################################################################################################################
@@ -80,7 +127,7 @@ int intensityNight = 21;  // LED intensity (0..255) in night mode - Important no
 // ###########################################################################################################################################
 // # Various default settings:
 // ###########################################################################################################################################
-int switchLangWeb = 0;    // Language default setting (0 = german, 1 = english, 2...x = for future use)
+int switchLangWeb = 3;    // Language default setting (0 = german, 1 = english, 2 = spanish, 3 = french)
 int wifireset = 0;        // WiFi Reset switch (not stored in EEPROM)
 int clockreset = 0;       // WordClock Reset switch (not stored in EEPROM)
 int useupdate = 1;        // Use the internal web update server
@@ -89,7 +136,9 @@ int usesetwlan = 1;       // Show start animation and display test at boot
 int useshowip = 1;        // Show the current ip at boot
 int switchRainBow = 0;    // Show the display in rainbow mode (default color is then ignored)
 int switchLEDOrder = 1;   // Show the minute LEDs in the 4 corners in clockwise order if set to 1
-int showDate = 0;         // Show date when minute = 30 ? - Note: Any value <> 0 shows the date when minute = 30
+int showDate = 0;          // Show date as scrolling text ? - Note: Any value <> 0 enables it
+int showDateIntervalSec = 60;  // Show date every X seconds (minimum 30)
+int useBootText = 1;      // Show the two configurable scrolling boot texts (default value - can be changed on the web page)
 int blinkTime = 0;        // Flag for blinking hour time name every hour
 int dcwFlag = 0;          // Flag for highlighting DCW every Hour
 int useresturl = 1;       // Use the REST function web server
@@ -97,6 +146,24 @@ int server1port = 55555;  // REST function web server port
 int powersupply = 0;      // Flag for the power supply note text and to raise the limit for the intensity from 128 to 255
 int useRTC = 1;           // RTC found at startup (set automatically, kept for compatibility of the settings record)
 int DEspecial1 = 0;       // DE special function only: Change between "VIERTEL VOR" = "0" and "DREIVIERTEL" = "1"
+
+// ###########################################################################################################################################
+// # GY-21 / HTU21D temperature & humidity sensor defaults:
+// # Hardware note: the HTU21D is an I2C sensor (fixed address 0x40) and shares the SAME I2C bus (SDA/SCL) already used for the DS3231 RTC.
+// # No additional pins are required - just wire it in parallel to the RTC board.
+// ###########################################################################################################################################
+int useHTU21 = 1;                 // Flag to enable/disable the HTU21D sensor (auto-detected, disabled automatically if not found)
+int showTemp = 0;                 // Show temperature as scrolling text ? - Note: Any value <> 0 enables it
+int showTempIntervalSec = 300;    // Show temperature every X seconds (minimum 30)
+int showHumidity = 0;             // Show humidity as scrolling text ? - Note: Any value <> 0 enables it
+int showHumidityIntervalSec = 300;  // Show humidity every X seconds (minimum 30)
+
+// ###########################################################################################################################################
+// # Boot texts (default values - can be changed later on the web configuration page, up to 20 characters each, letters A-Z and spaces only):
+// ###########################################################################################################################################
+#define DEFAULT_BOOTTEXT1 "COMPANY"
+#define DEFAULT_BOOTTEXT2 "NAME"
+
 
 
 // ###########################################################################################################################################
@@ -170,7 +237,10 @@ ESP8266WebServer server(80);  // Set web server port number to 80 (configuration
 // # Automatic update from GitHub releases:
 // # The clock looks up the newest release of UPDATE_REPO and installs the file UPDATE_BIN_NAME attached to it.
 // ###########################################################################################################################################
-#define UPDATE_REPO "N1cls/Wordclock"
+// [FORK] Was "N1cls/Wordclock" (the original). The clock now looks for new releases in this fork (KM3L0TT/Wordclock: merge of the fork of
+// [FORK] jffbbb2011 and N1cls V6.4.1, plus the French 11 x 11 / 16 x 16 plates and further improvements), so updates of the original no
+// [FORK] longer overwrite the changes of this fork. Releases of the fork must contain UPDATE_BIN_NAME (built by build.yml).
+#define UPDATE_REPO "KM3L0TT/Wordclock"
 #define UPDATE_BIN_NAME "WordClockWithWeb.ino." CHIP_FILE_ID ".bin"  // f.e. WordClockWithWeb.ino.ESP8266.bin
 
 
