@@ -1,4 +1,4 @@
-# WordClock
+# WordClock - FR - KM3L0TT
 
 This is the <b>WordClock</b> software to the thingiverse project: <a href="https://www.thingiverse.com/thing:4693081">Wordclock Wortuhr</a>. Also available for download on <a href="https://www.printables.com/de/model/311949-wordclock-2022">Prusa Printables</a>.
 
@@ -8,7 +8,7 @@ Feel free to add functions, ideas and everything else, which helps this project 
 <hr>
 
 
-<h3><b>Current version: V6.4.1     </b></h3>
+<h3><b>Current version: V6.4.1.18     </b></h3>
 
 
 <hr>
