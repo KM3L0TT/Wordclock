@@ -8,6 +8,7 @@
 <title>WordClock - KM3L0TT</title>
 <!--
   [V6.4.1.62] System > Hardware: the GPIO ALREADY USED by another connection (LED, SDA, SCL, DHT22, buzzer, vibrator, button and, on the ESP32, the light sensor) are GREYED OUT (disabled) in the other pin dropdowns; the pin of the dropdown itself stays selectable, "None" is never locked; updated live (refreshPinLocks()). On the ESP8266 D0 / GPIO16 is also greyed out in the BUTTON dropdown (no internal pull-up: the pin floats and the clock restarts in a WiFi-reset loop; the firmware refuses it too).
+  [V6.4.1.62] Night tab > "Dimmed": with the light sensor on, the clock now uses the MIN value of the sensor (fixed) during the night times (it used to do nothing); the hint text says so ({v} = Min). Without the sensor: the NIGHT value as before.
   [V6.4.1.62] System > Update: MORE AIR in the update area. The two links of the local update (port 2022) are now two separate clickable blocks (arrow), spaced out; the hint, the install button and the messages (weak signal, last error) are spaced 16 px. Page only for these two points; the firmware part is in the changelog of the .ino (button forbidden on GPIO16, local update page /update with more space).
   [V6.4.1.59] System > Firmware update: RESULT MESSAGE. Automatic (GitHub) update: after "Install now" the page follows the clock (progress banner), then shows OK (old -> new version, page reloaded) or NOT OK (error code / reason, same version after restart, no answer after 4 min). Local OTA / any other way: when the version reported by the clock differs from the last one seen by this browser, a banner says the update succeeded. Page only, nothing changes in the firmware (the page of the local OTA on port 2022 is served by the firmware).
   [V6.4.1.59] Alarms tab > Birthdays / special dates: the options of "Message on the day" and of "Countdown" are folded away while their switch is off. Emojis tab: interval and order folded away while the emojis are off. Texts tab > Free text: the text field now comes BEFORE the interval / speed options.
@@ -1695,6 +1696,7 @@ const T = {
     nHint0: "Die Uhr leuchtet rund um die Uhr mit der Tag-Helligkeit.",
     nHint1: "In den Nachtzeiten bleiben alle LEDs aus.",
     nHint2: "In den Nachtzeiten leuchtet die Uhr mit der Nacht-Helligkeit ({v}).",
+    nHint2L: "In den Nachtzeiten leuchtet die Uhr mit dem Min-Wert des Lichtsensors ({v}), fest.",
     gWeek: "Tagzeiten", copyMon: "Montag auf alle Tage übertragen", copied: "Zeiten von Montag übernommen",
     onFrom: "an von", until: "bis", lgOn: "Uhr leuchtet", lgOff1: "Display aus", lgOff2: "Gedimmt",
     weekHint: "In diesen Zeiten leuchtet die Uhr mit der Tag-Helligkeit, davor und danach gilt der Nachtmodus.",
@@ -2156,6 +2158,7 @@ const T = {
     nHint0: "The clock stays at day brightness around the clock.",
     nHint1: "All LEDs stay off during the night times.",
     nHint2: "During the night times the clock uses the night brightness ({v}).",
+    nHint2L: "During the night times the clock uses the MIN value of the light sensor ({v}), fixed.",
     gWeek: "Day times", copyMon: "Copy Monday to all days", copied: "Monday's times copied",
     onFrom: "on from", until: "until", lgOn: "Clock lit", lgOff1: "Display off", lgOff2: "Dimmed",
     weekHint: "During these times the clock uses the day brightness, before and after them the night mode applies.",
@@ -2582,6 +2585,7 @@ const T = {
     nHint0: "El reloj mantiene el brillo de día las 24 horas.",
     nHint1: "Todos los LEDs permanecen apagados en el horario nocturno.",
     nHint2: "En el horario nocturno el reloj usa el brillo de noche ({v}).",
+    nHint2L: "En el horario nocturno el reloj usa el valor MÍN del sensor de luz ({v}), fijo.",
     gWeek: "Horario nocturno", copyMon: "Copiar el lunes a todos los días", copied: "Horario del lunes copiado",
     offFrom: "apagar desde", until: "hasta", lgOn: "Reloj encendido", lgOff1: "Pantalla apagada", lgOff2: "Atenuado",
     days: ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],
@@ -2682,6 +2686,7 @@ const T = {
     nHint0: "L'horloge conserve la luminosité de jour en permanence.",
     nHint1: "Toutes les LED restent éteintes pendant les heures de nuit.",
     nHint2: "Pendant les heures de nuit, l'horloge utilise la luminosité de nuit ({v}).",
+    nHint2L: "Pendant les heures de nuit, l'horloge utilise la valeur MIN du capteur de lumière ({v}), fixe.",
     gWeek: "Heures de jour", copyMon: "Copier le lundi sur tous les jours", copied: "Horaires du lundi copiés",
     onFrom: "allumée de", until: "à", lgOn: "Horloge allumée", lgOff1: "Affichage éteint", lgOff2: "Luminosité réduite",
     weekHint: "Pendant ces plages horaires, l'horloge utilise la luminosité de jour ; avant et après, le mode nuit s'applique.",
@@ -4295,7 +4300,8 @@ function renderDeps() {
     dep("sunMain", !!(sx.on || sx.real)); dep("sunInt", !!sx.on); dep("sunLoc", !!(sx.on || sx.real || (cfg.sun && cfg.sun.on))); }   // the location stays visible while the night mode follows the sun (shared)
   $("#cusSpeedOut").textContent = cfg.cusSpeed + " ms";
   // Night
-  $("#nightHint").textContent = t("nHint" + cfg.night, { v: cfg.brightNight });
+  { const nl = cfg.night === 2 && cfg.lum && cfg.lum.on;   // [V6.4.1.62] light sensor on: the night brightness is the MIN value of the sensor
+    $("#nightHint").textContent = t(nl ? "nHint2L" : "nHint" + cfg.night, { v: nl ? cfg.lum.min : cfg.brightNight }); }
   $("#nightWeek").classList.toggle("off", cfg.night === 0);
   $("#sunGroup").classList.toggle("off", cfg.night === 0);
   $("#lgOff").textContent = t(cfg.night === 2 ? "lgOff2" : "lgOff1");
