@@ -10,7 +10,46 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] V6.4.1.48 (marked "[V24]" ... "[V48]"; the last number follows the internal change marker, V6.4.1.48 = [V48]; fork V6.2.0.8 + N1cls V6.4.1 merged, French 11 x 11 plate with the Space Age font, new 16 x 16 plate) - https://github.com/KM3L0TT
+// # [FORK] V6.4.1.56 (the last number follows the internal change marker, V6.4.1.56 = [V56]; before: V6.4.1.49 = [V49])
+// # [FORK] V6.4.1.62 = [V62] (the last number follows the internal change marker)
+// #   [V62] PUSH BUTTON FORBIDDEN ON D0 / GPIO16 (ESP8266). The GPIO16 has no internal pull-up (INPUT_PULLUP is ignored by the core): without an external resistor the pin floats, reads LOW at random, the "hold = WiFi reset" starts and the clock restarts in a loop (boot-reset loop). New btnPinAllowed(): the button pin is refused on GPIO16 at load (a saved GPIO16 becomes -1 = no button, so a clock already caught in the loop starts again after the update), in setupResetButton() and in the API /api/config (error 400 "pins"). ESP32: no change.
+// #   [V62] LOCAL UPDATE PAGE (web page /update, port 2022): MORE AIR. One card per upload (Firmware / FileSystem) with the title, the file chooser and the button on separate lines (full width), bigger margins, line-height 1.6, width 420 -> 520 px; the <hr> / <br> separators are gone. The result page (OK / NOT OK / waiting) has bigger boxes and spacing. The version script (@WCVER, data-ver) is unchanged.
+// # [FORK] V6.4.1.60 = [V60] (texts: "Mise à jour [vX] réussie..." / "Échec mise à jour [vX] !", scroll speed = speed of the other texts, OK/NOK alone -> text alone -> RESET alone) END OF THE UPDATE ON THE 16 x 16 PLATE (local + GitHub): 1) OK (green) / NOK (red) words, 2) scrolling result text ("Mise à jour vers vX OK ..." / "... a échoué !!!"), 3) RESET (orange) before the reboot (not after a failed local update: the clock keeps running). otaScrollEnd(), otaDrawFrame().
+// # [FORK] V6.4.1.59 (the last number follows the internal change marker, V6.4.1.59 = [V59]; before: V6.4.1.49 = [V49])
+// #   [V59] TEXTS OF THE UPDATE ON THE CLOCK (local OTA and GitHub update, scrolling text, 25 ms per column as before): while it runs "Mise à jour en cours v6.4.1.59 ..."; at the end "Mise à jour vers v6.4.1.59 OK ..." (RESET + OK + full bar stay lit on the French 16 x 16 plate) or "Mise à jour vers v6.4.1.59 a échoué !!!" (NOK). The text scrolls once at the end (about 5 s), then the clock restarts (OK) or shows the time again (local failure).
+// #         Version shown: GitHub update = tag of the release; local update = read from the uploaded file (marker "@WCVER=...;" of firmwares V6.4.1.59 and later; older files / FileSystem: no version in the text). GitHub update on the other plates (arrows) is unchanged. otaMsg(), otaDrawFrame(), otaScrollEnd(), otaScanVer().
+// #   [V59] LOCAL UPDATE (web page /update, port 2022): RESULT PAGE. After the upload the page now says clearly OK ("Update successful", then it waits for the clock and shows "the clock is back, version old -> new") or NOT OK ("Update failed" + reason + link back); texts in German / English / French (language of the clock). The old plain-text answer is gone. FIX: an upload without any file (or an unfinished one) was treated as a success and restarted the clock: now it is a failure (otaLocalDone is only set when Update.end() succeeded). The update form shows the installed version.
+// #   [V58] COUNTDOWN: the texts are now in lower case ("dans 12 jours", "demain", "in 12 days" ...). The countdown only exists for SPECIAL DATES: a birthday never gets one any more (it would give "JOYEUX ANNIV name DANS 12 JOURS"); the web page hides the option for birthdays and the firmware ignores it (JSON, saved mask, test button, timer).
+// #   [V58] SPECIAL DATES and COUNTDOWN: the text now has the colour of the clock (same display as the date text: rainbow / Christmas colour / ambient effect follow). Birthdays keep their own colours. 16 x 16: the word INFO stays lit during these texts (not for birthdays: cake emoji).
+// #   [V58] The countdown / birthday texts due at the full hour wait until the hourly blink is over (first 10 s of the hour), so the blink is not hidden.
+// #   [V58] The repeat intervals (message of the day AND countdown) are counted from the START of their time window (window 08:00 - 20:00 with 2 h: 08:00, 10:00, 12:00 ...; with 24 h the countdown shows once a day when the window opens).
+// #   [V58] REPEAT INTERVALS: message of the day every 30 min / 1 / 2 / 3 / 4 / 5 / 6 h (bdayEvery up to 24 x 15 min); countdown every 1 / 2 / 3 / 4 / 5 / 6 / 8 / 12 / 24 h.
+// #   [V58] TIME WINDOWS (web page: "Plage horaire d'affichage", one for the message of the day, one for the countdown; JSON bdayFrom / bdayTo and bdayCd.from / to): the texts only appear from hour A to hour B (0..24 = all day, A > B = over midnight). Outside, a due text waits until the window opens. In the last record cdRec (ext 0x58), old records = all day.
+// #   [V58] TEST BUTTON OF THE BIRTHDAYS: no longer saves anything; the page sends the values of the card (d, m, k, c, n) with {"what":"bday"} and the clock shows them. Test of a special date with countdown: shows ONLY the countdown text (the message of the day if the date is today); without countdown: the message of the day.
+// #   [V57] Button: holding it 1 s while an alarm / reminder rings stops it AT ONCE (before: only on the release); the button is then ignored until released (no WiFi reset countdown).
+// #   [V57] VIBRATION PER ALARM / REMINDER (vbCfg.ep[], JSON list[].vib: pattern 0..12, 13 = none; the pattern of the page is the default of new entries); record vbRec grows (VB_EXT 0x57), existing entries keep the pattern used until now.
+// #   [V57] SOS IN MORSE CODE (... --- ...): new vibration pattern 12 and new entry / buzzer sound 13. ACTIVE buzzer: on / off in Morse rhythm; PASSIVE buzzer: Morse tone (2000 Hz, volume setting applies).
+// #         Unit 90 ms (dot 1, dash 3, letter gap 3, pause 7) = one cycle of 34 units (3.06 s). The buzzer and the vibrator now each loop on their own unit and cycle length (125 ms x 16 steps, SOS 90 ms x 34). No saved setting moves.
+// #   [V56] MORE SOUNDS / VIBRATIONS + POWER: the vibrator has 12 patterns (triple pulse, continuous, long - short, fast, heartbeat, staccato, acceleration, crescendo, wave, bounce, soft pulse, double tap; 125 ms steps,
+// #         each step has its own strength), the buzzer 8 more sounds (values 5..12 of the entry sound; 4 stays "silent"), steps of 125 ms. POWER: vibrator strength 10..100 % (PWM on its pin) and, for a PASSIVE buzzer,
+// #         volume 5..100 % (the duty cycle of the tone is reduced; an ACTIVE buzzer has its own oscillator and cannot change its volume). Record vbRec grows (ext marker VB_EXT): no saved setting moves.
+// # [FORK] V6.4.1.55 (the last number follows the internal change marker, V6.4.1.55 = [V55]; before: V6.4.1.49 = [V49])
+// #   [V55] OPTIONAL VIBRATOR (vibration motor / module), INDEPENDENT of the buzzer: own switch, own pattern (3 pulses / continuous / long - short / fast) and own GPIO (web page System > Hardware "Vibrator",
+// #         default VIBRATOR_PIN of settings.h, -1 = none; applied at once, no restart). It vibrates while an alarm rings and during the pictures of a reminder, EVEN IF the buzzer is off or the sound of the entry
+// #         is "silent" (so "vibrator only" works). It never shares the GPIO with the buzzer, the button, the LED data line or the RTC. Drive a motor through a transistor / module, never straight from the GPIO.
+// #         EEPROM: new record vbRec (VB_OFFSET) behind ALL other records (after ssRec): no saved setting moves. Web: alarm.vib {on,pat,pin,ok}, pins.vib of /api/config, /api/alarm cmd "vib" = 2 s test.
+// # [FORK] V6.4.1.54 (the last number follows the internal change marker, V6.4.1.54 = [V54]; before: V6.4.1.49 = [V49])
+// #   [V54] SUNRISE / SUNSET as a MODULE OF ITS OWN (web page Texts > Sunrise / sunset, between Humidity and Free text): on / off, interval 30 s - 1 h, speed, format (long words / short words / times only)
+// #         and content (sunrise + sunset / sunrise only / sunset only), "Show now" + preview. It scrolls "Lever 07:42 - Coucher 17:05" in the language of the clock (INFO stays lit on the 16 x 16 plate).
+// #         The codes %s / %S of the date template (V53) were REMOVED (they were a workaround): use this module instead. The LOCATION (latitude / longitude) is the SAME as the one of the night mode
+// #         (record sunRec): it can be set in both places (Night mode and Texts > Sunrise / sunset, both fields follow each other, "Locate via IP" in both). The offsets and the switch
+// #         "follow sunrise / sunset" stay in the night mode only. EEPROM: new record ssRec (SS_OFFSET) behind ALL other records (after dfRec): no saved setting moves.
+// #         Web: key sunTxt {on,int,speed,fmt,what} of /api/config, test {"what":"sun"} of /api/shownow (answer 503 "sun" while no location is set).
+// # [FORK] V6.4.1.49 (marked "[V24]" ... "[V49]"; the last number follows the internal change marker, V6.4.1.49 = [V49]; fork V6.2.0.8 + N1cls V6.4.1 merged, French 11 x 11 plate with the Space Age font, new 16 x 16 plate) - https://github.com/KM3L0TT
+// #   [V53] Date format "own text" (web page Texts > Date, list "Format" > last choice): a template of up to 64 characters with date codes, f.e. "Semaine %V - %A %e %B" (codes: %A %a weekday, %d %e %E day, %B %b month, %m month number, %Y %y year, %V %v ISO week number, %j day of the year, %r days left in the year, %u weekday number, %q quarter, %H %M time, %s %S sunrise / sunset of the night mode location). Own record dfRec (DF_OFFSET, behind ALL other records: no saved setting moves), web key txt.dateTpl. The choice "day + month without year" was removed: dateFmt 4 is now the own text (an empty template shows "12 décembre" like the old format 4). Scrolling texts: up to 200 characters.
+// #   [V52] Date format (web page Texts > Date, list "Format"): numeric (as before) or text in the language of the clock: "Samedi 12 décembre 2026", "12 décembre 2026", "Sam 12 déc 2026", "12 décembre". Stored in the former reserved byte of txtRec (dateFmt), web key txt.dateFmt; old records = numeric. The text formats always scroll (the style "stops / pages" only applies to the numeric format).
+// #   [V51] Button: DOUBLE PRESS (two short presses within 450 ms) cancels the recall (snooze) of alarms / reminders and lights RAPPEL + NOK (red): works while an alarm / reminder rings (stop, no snooze) and while a snooze is waiting. A single short press now snoozes 450 ms after the release (it waits to see whether a second press follows). Buzzer: the sound of a REMINDER is no longer cut when its text scrolls (it plays until the text ends, like an alarm).
+// #   [V49] Light sensor: the curve of the auto brightness is now a setting (web key lum.curve 0..3 = exponent 1 / 1.5 / 2 / 3 applied to the position in the learned range; the square stays the default). EEPROM: stored in the former "reserved" byte of lumRec (curve1 = curve + 1, 0 = older record = square), so the record keeps its size and old settings stay valid.
 // #   [V48] Web page (web/index.html): new tab order (Alarms, Extras, Games, Emojis, Scrolling text, LED, Night mode, Display, Time, Network, System); the alarms / reminders and the birthdays / special dates have their own tab "Alarms" (before: in Extras); the tab "Play" is now called "Games". Firmware: checkClient() (used by every wait: serviceDelay / textDelay / fxWait) now also serves the update server (httpServer) and MDNS.update(), so the web page / http://WordClock<n>.local keep answering while date / temperature / humidity texts and other animations run. RAM: the text of every Serial.print / Serial.println("...") is now read from flash with F() (about 2.2 KB of RAM freed, no change of behaviour).
 // #   [V47] Pumpkin emoji (16): the yellow face (eyes, nose, mouth) is dimmer (new emoji colour 'y' = 80 / 55 / 0, see emojiColor()) so that it stands out better from the orange body; the other emojis keep the normal yellow 'Y'.
 // #   [V47] Stopwatch paused: the digits blink FAST (CHR_BLINK_MS = 250 ms on / 250 ms off, was 500 / 500); the 2nd serviceDelay of loop() now also runs at 5 ms while paused (was delayval = 250 ms: the blink beat against the refresh). The word TIME, the corner LEDs and the bar stay lit. Version raised to V6.4.1.47.
@@ -211,6 +250,16 @@ unsigned long chrIdle0 = 0; // millis() of the last use (counting, or a button o
 #ifndef BUZZER_PIN
 #define BUZZER_PIN -1
 #endif
+#if defined(ESP8266) && defined(__has_include)
+#if __has_include(<core_esp8266_waveform.h>)
+#include <core_esp8266_waveform.h>  // [V56] startWaveform() / stopWaveform(): PWM of the vibrator and volume of a passive buzzer on the ESP8266
+#define AL_HAS_WAVEFORM 1
+#endif
+#endif
+// [V55] VIBRATOR_PIN: optional vibration motor (through a transistor / driver module, active HIGH); -1 = none. Independent of the buzzer. Can be set in settings.h.
+#ifndef VIBRATOR_PIN
+#define VIBRATOR_PIN -1
+#endif
 #define AL_MAX 8                // number of alarms / reminders
 #define AL_MAGIC 0x5743414CUL   // "WCAL"
 struct alEntry {
@@ -238,6 +287,13 @@ int alLastDay = -1;               // day (month * 32 + day) of the last check
 int alLastMod = -1;               // minute of the day of the last check
 bool alBtnDown = false;           // button state while an alarm rings (short = snooze, 1 s = stop)
 unsigned long alBtnT0 = 0;
+#define AL_DBL_MS 450UL           // [V51] two short presses within this time = double press (cancels the recall of alarms / reminders)
+unsigned long alBtnPendT = 0;     // [V51] ringing: release time of a first short press that waits to see whether a second one follows (0 = none)
+bool alBtnIsSecond = false;       // [V51] the press that is held now is the second one of a double press
+bool alBtnLongDone = false;       // [V57] the 1 s hold has already stopped the alarm (it stops at 1 s, without waiting for the release)
+bool alBtnWaitRel = false;        // [V57] after that stop: the button is ignored until it is released (otherwise the WiFi reset countdown would start)
+bool alDblReq = false;            // [V51] double press while ringing: stop + cancel the recall (no snooze), then RAPPEL + NOK
+unsigned long alIdleRelT = 0;     // [V51] idle (snooze waiting): release time of the last short press (0 = none)
 #define AL2_MAGIC 0x57434132UL  // "WCA2"
 struct al2Rec {                   // [V34] buzzer + "A" indicator settings: own record behind alRec, so no saved setting moves
   uint32_t magic;
@@ -478,7 +534,10 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-const char* WORD_CLOCK_VERSION = "V6.4.1.48";  // [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
+#define WC_VERSION_STR "V6.4.1.62"
+const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
+// [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vers vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
+const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
 
 
 // ###########################################################################################################################################
@@ -680,6 +739,7 @@ String bootText2 = DEFAULT_BOOTTEXT2;        // 2nd scrolling text shown at boot
 bool triggerShowDateNow = false;             // Flag set by the "Show now" button on the web page - Date
 bool triggerShowTempNow = false;             // Flag set by the "Show now" button on the web page - Temperature
 bool triggerShowHumidityNow = false;         // Flag set by the "Show now" button on the web page - Humidity
+bool triggerShowSunNow = false;              // [V54] Flag set by the "Show now" button on the web page - Sunrise / sunset
 int rtcStarted = 0;                                                                  // Variable to control whether RTC has been initialized
 bool rtcTimeValid = false;                                                           // RTC holds a usable time (battery ok)
 enum rtcReadResults { RTC_READ_NONE, RTC_READ_OK, RTC_READ_LOSTPOWER, RTC_READ_INVALID, RTC_READ_MISSING };
@@ -698,6 +758,7 @@ String UpdatePathIP = "-";                                                      
 ESP8266HTTPUpdateServer httpUpdater;                                                 // Update server
 std::unique_ptr<ESP8266WebServer> server1;                                           // REST function web server
 WiFiManager wifiManager;                                                             // WiFi Manager (setup hotspot "WordClock")
+unsigned long wifiUpSince = 0;  // [FIX] millis() of the last WiFi connection (0 = never): after 20 s without time the clock shows HEURE + NOK
 bool portalActive = false;                                                           // WiFi Manager setup hotspot is open
 bool servicesStarted = false;                                                        // Configuration page, REST and update functions are running
 bool wasConnected = false;                                                           // WiFi state of the last loop pass
@@ -844,7 +905,8 @@ struct txtRec {
   uint8_t tempDec;    // 1 = temperature with one decimal (scroll styles)
   uint8_t dateYear;   // 1 = show the year
   uint8_t dateSep;    // [V4 CHANGE 1] date separator in the scroll style: 0 = ".", 1 = ",", 2 = "-", 3 = "/" (was a reserved byte, so old EEPROM data stays valid = 0 = ".")
-  uint8_t reserved[2];
+  uint8_t dateFmt;    // [V52] date format: 0 = numeric (DD.MM.YYYY with dateSep), 1 = weekday + day + month + year (Samedi 12 décembre 2026), 2 = day + month + year (12 décembre 2026), 3 = short weekday + day + short month + year (Sam 12 déc 2026), 4 = [V53] own text with date codes (template in dfCfg.tpl; empty = day + month name, 12 décembre). Was a reserved byte (always 0): old EEPROM data stays valid = numeric
+  uint8_t reserved1;
   uint16_t dateSpeed;  // milliseconds per column (smaller = faster)
   uint16_t tempSpeed;
   uint16_t humSpeed;
@@ -896,7 +958,7 @@ struct xtRec {
   char token[17];    // API key for MacroDroid (/api/notify, /api/timer)
   uint8_t ambMode;   // 0 = off, 1 = fire, 2 = aurora, 3 = breathing, 4 = sun (warm / dim at night), 5 = ocean, 6 = candle, 7 = rainbow wave, 8 = sparkle, 9 = sunset
   uint8_t bdayOn;
-  uint8_t bdayEvery; // repeat interval in units of 15 minutes
+  uint8_t bdayEvery; // repeat interval in units of 15 minutes ([V58] 1..24 = up to 6 h)
   uint8_t ntfOff;    // [V8] bit set = no text (name) for that notification type: 0 WhatsApp, 1 call, 2 SMS, 3 mail, 4 Telegram, 5 bell
   float lat, lon;
   bdayRec bday[16];
@@ -991,6 +1053,66 @@ struct bvRec {
 } bvCfg;
 #define BV_MAGIC 0x57434256UL  // "WCBV"
 void bvWrite();                // defined behind TD_OFFSET
+
+// [V53] Template of the date format "own text" (web page Texts > Date). Own record behind ALL other records (DF_OFFSET, after al2Rec), so no saved setting moves.
+// tpl = up to DF_TPL_CHARS characters (accented letters = 2 bytes, hence the buffer of 2 x 64 + 1), codes: see dateTplBuild().
+#define DF_TPL_CHARS 64
+struct dfRec {
+  uint32_t magic;
+  char tpl[2 * DF_TPL_CHARS + 1];
+} dfCfg;
+#define DF_MAGIC 0x57434446UL  // "WCDF"
+void dfWrite();                // defined behind DF_OFFSET
+
+// [V54] Sunrise / sunset as a scrolling text of its own (web page Texts > Sunrise / sunset). Own record behind ALL other records (SS_OFFSET, after dfRec), so no saved setting moves.
+// The LOCATION is not stored here: it is the one of the night mode (sunRec: sun.lat / sun.lon), so both places of the web page edit the same values.
+struct ssRec {
+  uint32_t magic;
+  uint8_t on;         // 1 = the text scrolls every interval seconds
+  uint8_t fmt;        // 0 = long words ("Lever du soleil 07:42 - Coucher du soleil 17:05"), 1 = short words ("Lever 07:42 - Coucher 17:05"), 2 = times only ("07:42 - 17:05")
+  uint8_t what;       // 0 = sunrise + sunset, 1 = sunrise only, 2 = sunset only
+  uint8_t real;       // bit 0 = also scroll "Le soleil se lève / se couche" at the REAL sunrise / sunset, bit 1 = sun emoji before the text (was the reserved byte: old records = 0 = off)
+  uint16_t interval;  // seconds, 30..86400
+  uint16_t speed;     // milliseconds per column, 30..600
+} ssCfg;
+#define SS_MAGIC 0x57435353UL  // "WCSS" ("WCS1" is the sunrise / sunset record of the night mode)
+void ssWrite();                // defined behind SS_OFFSET
+// [V55] Optional vibrator, independent of the buzzer. Own record behind ALL other records (VB_OFFSET, after ssRec), so no saved setting moves.
+struct vbRec {
+  uint32_t magic;
+  int16_t pin;   // GPIO of the vibrator, -1 = none (web page System > Hardware; default VIBRATOR_PIN of settings.h)
+  uint8_t on;    // 1 = vibrator switched on (web page Alarms)
+  uint8_t pat;   // pattern 0..VB_NPAT-1 (0..3 = the old rhythms: 3 pulses, continuous, long - short, fast)
+  uint8_t ext;   // [V56] VB_EXT = the fields below are valid (older records: set to the defaults at the start)
+  uint8_t pow;   // [V56] strength of the vibrator in percent (10..100)
+  uint8_t bzVol; // [V56] volume of a PASSIVE buzzer in percent (5..100)
+  uint8_t ep[AL_MAX];  // [V57] vibration of each alarm / reminder: 0..VB_NPAT-1 = pattern, VB_NPAT = no vibration (the sound of an entry is al2.mel[])
+} vbCfg;
+#define VB_MAGIC 0x57435642UL  // "WCVB"
+#define VB_EXT 0x57            // [V57] ep[] added behind bzVol (0x56 = record of V56 without ep[])
+#define VB_EXT_V56 0x56
+#define VB_NPAT 13             // [V56] number of vibration patterns ([V57] 12 = SOS in Morse code)
+#define AL_SND_MAX 13          // [V56] sounds of an entry: 0..3 (old), 4 = silent, 5..12 (new), [V57] 13 = SOS in Morse code
+inline bool alSndOk(int v) { return v >= 0 && v <= AL_SND_MAX && v != 4; }  // a real sound (not "silent")
+void vbWrite();                // defined behind VB_OFFSET
+// [FIX] COUNTDOWN of the birthdays / special dates (web page Alarms > Birthdays: "Compte à rebours"). Own record behind ALL other records (CD_OFFSET, after vbRec), so no saved setting moves.
+// The entries have no year: the countdown goes to the NEXT occurrence of the day / month (this year, or next year when the date has passed).
+struct cdRec {
+  uint32_t magic;
+  uint8_t on;       // 1 = countdown switched on
+  uint8_t pad;
+  uint16_t within;  // the countdown is shown when 1 .. within days are left (1..366)
+  uint16_t every;   // repeat interval in minutes (15..1440)
+  uint16_t mask;    // bit i = the entry xt.bday[i] has a countdown
+  // [V58] time windows (hours): the texts are only shown from dFrom (0..23) to dTo (1..24) = message of the day, cFrom / cTo = countdown. 0 .. 24 = all day. cdRec is the LAST record: growing it moves nothing.
+  uint8_t dFrom, dTo, cFrom, cTo;
+  uint8_t ext;      // [V58] 0x58 = the window fields above are valid (older records: defaults 0 .. 24)
+  uint8_t pad2[3];
+} cdCfg;
+#define CD_MAGIC 0x57434344UL  // "WCCD"
+void cdWrite();                // defined behind CD_OFFSET
+int vbPin = -1;                // pin that is prepared as vibrator output right now (-1 = none)
+bool vbTestReq = false;        // "test the vibrator" from the web page (runs in alTick(), not in the web handler)
 int xmasWordNr = 0;            // number of the word of the time that is set at the moment
 void xmWrite();                // defined behind BK_OFFSET
 bool xmasTimeOn();
@@ -1059,7 +1181,8 @@ void txtDefaults() {
   txt.tempDec = 1;
   txt.dateYear = 1;
   txt.dateSep = 0;  // [V4 CHANGE 1]
-  txt.reserved[0] = txt.reserved[1] = 0;
+  txt.dateFmt = 0;  // [V52]
+  txt.reserved1 = 0;
   txt.dateSpeed = txt.tempSpeed = txt.humSpeed = 150;
   txt.holdMs = 2000;
 }
@@ -1176,7 +1299,7 @@ struct lumRec {
   uint8_t on;       // 1 = the brightness follows the light sensor
   uint8_t invert;   // 1 = the sensor value gets lower when it gets brighter
   uint8_t learned;  // 1 = a whole day / night range was seen, the minimum gap is then smaller
-  uint8_t reserved;
+  uint8_t curve1;   // [V49] curve of the auto brightness + 1 (web key lum.curve 0..3); 0 = older record (this byte was "reserved") = square
   int16_t bMin;     // LED brightness in the dark (night)
   int16_t bMax;     // LED brightness in full daylight
   int16_t pin;      // ADC pin (ESP32 only, the ESP8266 always uses A0)
@@ -1186,6 +1309,17 @@ struct lumRec {
 } lum;
 #define LUM_MAGIC 0x57434E31UL  // "WCN1" (light sensor; "WCL1" is the layout record)
 #define LUM_OFFSET (((MQTT_OFFSET + sizeof(mqttRec) + 3) / 4) * 4)
+// [V49] Curve of the auto brightness: exponent applied to the position in the learned range (0 linear, 1 power 1.5, 2 square = old behaviour / default, 3 cubic)
+#define LUM_CURVE_DEFAULT 2
+inline int lumCurveIdx() { return (lum.curve1 >= 1 && lum.curve1 <= 4) ? (int)lum.curve1 - 1 : LUM_CURVE_DEFAULT; }
+inline float lumCurveApply(float f) {  // f = 0..1
+  switch (lumCurveIdx()) {
+    case 0: return f;
+    case 1: return f * sqrtf(f);  // f ^ 1.5
+    case 3: return f * f * f;
+    default: return f * f;
+  }
+}
 
 
 // ###########################################################################################################################################
@@ -1208,7 +1342,11 @@ struct tempRec {
 #define BV_OFFSET (((TD_OFFSET + sizeof(tdRec) + 3) / 4) * 4)  // [V33] behind the end-of-timer text record
 #define AL_OFFSET (((BV_OFFSET + sizeof(bvRec) + 3) / 4) * 4)  // [V34] behind the version-at-startup record
 #define AL2_OFFSET (((AL_OFFSET + sizeof(alRec) + 3) / 4) * 4)  // [V34] behind the alarm record
-#define EEPROM_SIZE (AL2_OFFSET + sizeof(al2Rec))
+#define DF_OFFSET (((AL2_OFFSET + sizeof(al2Rec) + 3) / 4) * 4)  // [V53] behind the buzzer / indicator record
+#define SS_OFFSET (((DF_OFFSET + sizeof(dfRec) + 3) / 4) * 4)  // [V54] behind the date template record
+#define VB_OFFSET (((SS_OFFSET + sizeof(ssRec) + 3) / 4) * 4)  // [V55] behind the sunrise / sunset record
+#define CD_OFFSET (((VB_OFFSET + sizeof(vbRec) + 3) / 4) * 4)  // [FIX] behind the vibrator record
+#define EEPROM_SIZE (CD_OFFSET + sizeof(cdRec))
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
   EEPROM.put(AL_OFFSET, alCfg);
@@ -1237,6 +1375,27 @@ void tdWrite() {
   tdCfg.magic = TD_MAGIC;
   tdCfg.txt[sizeof(tdCfg.txt) - 1] = 0;
   EEPROM.put(TD_OFFSET, tdCfg);
+  EEPROM.commit();
+}
+void dfWrite() {  // [V53]
+  dfCfg.magic = DF_MAGIC;
+  dfCfg.tpl[sizeof(dfCfg.tpl) - 1] = 0;
+  EEPROM.put(DF_OFFSET, dfCfg);
+  EEPROM.commit();
+}
+void cdWrite() {  // [FIX] countdown of the birthdays
+  cdCfg.magic = CD_MAGIC;
+  EEPROM.put(CD_OFFSET, cdCfg);
+  EEPROM.commit();
+}
+void vbWrite() {  // [V55]
+  vbCfg.magic = VB_MAGIC;
+  EEPROM.put(VB_OFFSET, vbCfg);
+  EEPROM.commit();
+}
+void ssWrite() {  // [V54]
+  ssCfg.magic = SS_MAGIC;
+  EEPROM.put(SS_OFFSET, ssCfg);
   EEPROM.commit();
 }
 void xmWrite() {
@@ -1273,6 +1432,7 @@ void bdaySetName(int i, const String& nm) {
 float lumFilt = -1;         // Smoothed sensor value (0..1023, already inverted if set)
 int lumRaw = 0;             // Last sensor value
 int autoBri = 0;            // Brightness calculated from the sensor (0 = not yet available)
+float lumPosF = 0;          // [V50] position in the range (0..1) exactly as used by the last calculation, sent to the web page
 bool lumDirty = false;      // Learned range changed and is not saved yet
 unsigned long lumLastDecay = 0;
 unsigned long lumLastSave = 0;
@@ -1289,6 +1449,16 @@ int curIntensity() {
 }
 int curIntensityNight() {
   return (lum.on && autoBri > 0) ? autoBri : intensityNight;
+}
+
+// [V62] The push button needs an internal pull-up. The ESP8266 GPIO16 (D0) has none (INPUT_PULLUP is ignored): the pin floats, reads LOW at random,
+// the "hold = WiFi reset" starts and the clock restarts in a loop. So GPIO16 is forbidden for the button on the ESP8266.
+bool btnPinAllowed(int p) {
+#if defined(ESP32)
+  return true;
+#else
+  return p != 16;
+#endif
 }
 
 bool validPin(int p) {
@@ -1343,6 +1513,7 @@ void lumReset() {
 void lumDefaults() {
   memset(&lum, 0, sizeof(lum));
   lum.magic = LUM_MAGIC;
+  lum.curve1 = LUM_CURVE_DEFAULT + 1;  // [V49]
   lum.bMin = 6;
   lum.bMax = 120;
   lum.pin = LUM_PIN_DEFAULT;
@@ -1421,12 +1592,14 @@ void lumCore(int samples, float alpha, float follow) {
   float lo, hi;
   lumRange(lo, hi);
   float f = constrain((lumFilt - lo) / (hi - lo), 0.0f, 1.0f);
+  lumPosF = f;  // [V50]
   int maxB = powersupply ? 255 : 128;
   int bMax = constrain((int)lum.bMax, 1, maxB);
   int bMin = constrain((int)lum.bMin, 1, bMax);
   // [V21] the eye sees low LED levels much brighter than a linear scale says: the curve is squared, so the dark half of the sensor range
   // stays really dim (before: linear, so a value of 5 still looked too bright in a dark room)
-  float target = bMin + (bMax - bMin) * f * f;
+  // [V49] the exponent is now a setting (lum.curve: 1 / 1.5 / 2 / 3), the default is still the square
+  float target = bMin + (bMax - bMin) * lumCurveApply(f);
   if (autoBri <= 0) { autoBriF = target; autoBri = constrain((int)(target + 0.5f), 1, 255); }
   else {
     autoBriF += (target - autoBriF) * follow;  // exponential approach, smooth and fast at the same time
@@ -1701,9 +1874,11 @@ void setup() {
   applyPlate();                     // [V18] strip length / minute LEDs of the French plate (11 x 11 or 16 x 16)
   setupResetButton();               // [FORK] WiFi reset button (pin check + pull-up)
   alBzInit();                       // [V34] optional buzzer of the alarms (active or passive, pin from the configuration page)
+  vbInit();                         // [V55] optional vibrator of the alarms (own pin, independent of the buzzer)
   pixels.setPin(hw.ledPin);         // LED pin from the configuration page
   pixels.begin();                   // Init the NeoPixel library
   dunkel();                         // Switch display black
+  lumUpdate();                      // [V61] light sensor: first reading NOW, so that autoBri is known for the whole boot (otherwise curIntensity() returned the fixed day brightness until the first loop pass)
   bootUpdateCheck();                // [V10 FIX 3] pending automatic update: install it now, while enough memory is free
   if (!useCustomMinuteOrder) setDefaultMinuteLedOrderFromSwitch();    // Set default minute corner LED order based on switchLEDOrder setting
   pixels.setBrightness(curIntensity());  // Set LED brightness
@@ -1767,7 +1942,9 @@ void drawOkNok(bool ok) {
 // [V46] withConfig (configuration saved from the web page): on the French 16 x 16 plate the word CONFIG flashes together with OK, in the colour style of the clock
 // (rainbow per word / per letter ...). The snooze confirmation (button / web page) keeps the plain OK.
 int frWordUnits(const FrWord& w, int u0);  // defined with the texts (below)
-void flashSaveOk(bool withConfig = false) {
+// [FIX] snooze confirmation (button / web page): nothing is saved, the OK is only a visual confirmation. On the French 16 x 16 plate the words say WHAT was snoozed:
+// snoozeWords = 3: ALARME + RAPPEL + OK (an alarm: it rings again, like the blinking words while it waits), 2: RAPPEL + OK (a reminder), 0: plain OK (as before).
+void flashSaveOk(bool withConfig = false, uint8_t snoozeWords = 0) {
   if (!LEDsON || !RESTmanLEDsON || playActive) return;  // LEDs switched off (ping monitor / REST) or a game is running: stay quiet
   static uint8_t backup[NUMPIXELS * 3];
   uint8_t* buf = pixels.getPixels();
@@ -1775,8 +1952,13 @@ void flashSaveOk(bool withConfig = false) {
   memcpy(backup, buf, n);
   for (int k = 0; k < 2; k++) {
     dunkel();
-    drawOkNok(true);
+    drawOkNok(snoozeWords != 4);  // [V51] snoozeWords = 4: RAPPEL + NOK (red) = recall of the alarms / reminders cancelled (double press of the button)
     if (withConfig && plate16() && switchLangWeb == 3) frWordUnits(frW(W_CONFIG), 20);  // [V46] CONFIG + OK
+    if (snoozeWords && plate16() && switchLangWeb == 3) {  // [FIX] ALARME + RAPPEL + OK (alarm) / RAPPEL + OK (reminder), in the colour style of the clock
+      int u = 20;
+      if (snoozeWords & 1) u = frWordUnits(frW(W_ALARME), u);
+      frWordUnits(frW(W_RAPPEL), u);
+    }
     showLimited();
     delay(300);
     dunkel();
@@ -1799,64 +1981,164 @@ uint32_t otaColor(int unit) {
 }
 inline int otaUnit(int base, int n) { return txtPerLetter() ? 40 + n : base; }
 
-void showOtaScroll() {
-  static unsigned long lastStep = 0;
-  static int scrollX = 15;
-  if (millis() - lastStep < 25) return;
-  lastStep = millis();
+// [V59] Texts of the update on the clock (local OTA and GitHub update), scrolling at 25 ms per column:
+//   running: "Mise à jour en cours v6.4.1.59 ..."   OK: "Mise à jour vers v6.4.1.59 OK ..."   failed: "Mise à jour vers v6.4.1.59 a échoué !!!"
+// otaVer = version being installed ("" = unknown: the text then has no version). GitHub update: tag of the release. Local update: read from the uploaded file (otaScanVer()).
+// [V60] scroll speed of the update texts = the speed of the other texts (own text speed, default 80 ms per column)
+uint16_t otaScrollMs();
+#define OTA_SCROLL_MS otaScrollMs()
+String otaVer = "";
+void otaSetVer(const String& v) {  // "V6.4.1.59" / "6.4.1.59" / "v6.4.1.59" -> "v6.4.1.59"
+  String x = v;
+  x.trim();
+  if (x.length() && (x[0] == 'V' || x[0] == 'v')) x.remove(0, 1);
+  otaVer = (x.length() > 0 && x != "-") ? (String("v") + x) : String();
+}
+uint16_t otaScrollMs() { return 75; }  // [V60] same speed as the alarm / reminder / timer texts (75 ms per column)
+String otaMsg(uint8_t kind) {  // kind: 0 = running, 1 = OK, 2 = failed
+  String m;
+  if (kind == 0) {
+    m = "Mise à jour";  // [V60] "Mise à jour vx.x.x.x en cours..."
+    if (otaVer.length()) { m += " "; m += otaVer; }
+    m += " en cours...   ";
+  } else if (kind == 1) {  // [V60] "Mise à jour vx.x.x.x réussie..."
+    m = "Mise à jour";
+    if (otaVer.length()) { m += " "; m += otaVer; }
+    m += " réussie...   ";
+  } else {  // "Échec mise à jour vx.x.x.x !"
+    m = "Échec mise à jour";
+    if (otaVer.length()) { m += " "; m += otaVer; }
+    m += " !   ";
+  }
+  return m;
+}
+String otaOwnVer() {  // version of this firmware, read from the marker (keeps the marker in the firmware file)
+  String x(WC_VER_MARK + 7);  // after "@WCVER="
+  x.remove(x.length() - 1);   // the closing ";"
+  return x;
+}
+// Looks for "@WCVER=V6.4.1.59;" in the uploaded file (it can be cut between two chunks): version of the firmware that is being installed.
+static int8_t otaScanM = 0, otaScanLen = -1;
+static char otaScanBuf[16];
+static bool otaScanFound = false;
+void otaScanReset() { otaScanM = 0; otaScanLen = -1; otaScanFound = false; otaVer = ""; }
+void otaScanVer(const uint8_t* b, size_t n) {
+  static const char key[] = "@WCVER=";
+  if (otaScanFound) return;
+  for (size_t i = 0; i < n; i++) {
+    const char c = (char)b[i];
+    if (otaScanLen >= 0) {  // capturing the version
+      if (c == ';') {
+        otaScanBuf[otaScanLen] = 0;
+        if (otaScanLen >= 5 && otaScanBuf[0] == 'V') { otaSetVer(String(otaScanBuf)); otaScanFound = true; return; }
+        otaScanLen = -1; otaScanM = 0;
+      } else if (c < 32 || c > 126 || otaScanLen >= (int8_t)sizeof(otaScanBuf) - 1) {  // not the marker (f.e. the text "@WCVER=" of this code itself)
+        otaScanLen = -1; otaScanM = 0;
+      } else otaScanBuf[otaScanLen++] = c;
+    } else if (c == key[otaScanM]) {
+      if (key[++otaScanM] == 0) { otaScanM = 0; otaScanLen = 0; }
+    } else otaScanM = (c == key[0]) ? 1 : 0;
+  }
+}
 
-  const char* msg = "Mise à jour...   ";  // [V32] was "MISE A JOUR...": small letters + accent (toCells() / cellColumns(), UTF-8)
-  uint8_t cells[32];
-  int len = toCells(msg, cells, 32);  // one cell per letter
-  int totalWidth = len * 6;
-
+// One picture of the update. kind: 0 = running (INFO MESSAGE + progress bar), 1 = OK (RESET + OK + full bar), 2 = failed + RESET (GitHub: the clock restarts),
+// 3 = failed, NOK only (local update: the clock keeps running). Returns the width of the text (6 columns per letter).
+static uint8_t otaEndPhase = 0;  // [V60] 16 x 16 end picture: RESET only after a successful update, last phase (after OK / NOK and the text)
+int otaDrawFrame(const String& msg, int scrollX, uint8_t kind) {
+  uint8_t cells[64];
+  const int len = toCells(msg.c_str(), cells, 64);  // one cell per letter
+  const int totalWidth = len * 6;
   dunkel();
-
-  const uint32_t infoColor = otaColor(21);  // [V40] colour style of the clock (was cyan)
+  const uint32_t infoColor = otaColor(21);  // colour style of the clock
   const uint32_t mesgColor = otaColor(22);
-
-  // 1. Texte defilant "MISE A JOUR EN COURS..." via la police locale 5x7
-  for (int i = 0; i < len; i++) {
+  for (int i = 0; i < len; i++) {  // scrolling text, local 5x7 font
     int charX = scrollX + i * 6;
     if (charX > 14 || charX + 4 < 1) continue;
-
     uint16_t gc[5];
     bool above;
-    cellColumns(cells[i], gc, above);  // [V32] base letter + accent
-    const uint32_t textColor = otaColor(otaUnit(20, i));  // [V40] colour style of the clock (was orange)
-
+    cellColumns(cells[i], gc, above);  // base letter + accent
+    const uint32_t textColor = otaColor(otaUnit(20, i));
     for (int cx = 0; cx < 5; cx++) {
       int px = charX + cx;
       if (px < 1 || px > 14) continue;
-      uint8_t colByte = (uint8_t)((gc[cx] >> 2) & 0x7F);  // the 7 rows of the letter (rows above / below the baseline are not used here)
+      uint8_t colByte = (uint8_t)((gc[cx] >> 2) & 0x7F);  // the 7 rows of the letter
       for (int cy = 0; cy < 7; cy++) {
         if (colByte & (1 << cy)) {
-          int led = plate16() ? p16(PLATE16_Y0 + 2 + cy, px) : ledXY(px - 1, 9 - cy);  // [V31] 16 x 16: follows the text window (PLATE16_Y0)
+          int led = plate16() ? p16(PLATE16_Y0 + 2 + cy, px) : ledXY(px - 1, 9 - cy);  // 16 x 16: follows the text window (PLATE16_Y0)
           setPx(led, textColor);
         }
       }
     }
   }
-
-  // 2. Mots fixes "INFO MESSAGE" en bleu cyan (ligne 11)
-  if (plate16() && switchLangWeb == 3) {
-    const FrWord wi = frW(W_INFO), wm = frW(W_MESSAGE);  // [V24] positions come from the word table
-    for (int c = wi.c0; c <= wi.c1; c++) setPx(p16(wi.row, c), infoColor);
-    for (int c = wm.c0; c <= wm.c1; c++) setPx(p16(wm.row, c), mesgColor);
+  const bool fr16 = plate16() && switchLangWeb == 3;
+  if (kind == 0) {
+    if (fr16) {  // words INFO MESSAGE
+      const FrWord wi = frW(W_INFO), wm = frW(W_MESSAGE);
+      for (int c = wi.c0; c <= wi.c1; c++) setPx(p16(wi.row, c), infoColor);
+      for (int c = wm.c0; c <= wm.c1; c++) setPx(p16(wm.row, c), mesgColor);
+    }
+    size_t denom = (otaTotal > 0) ? otaTotal : ESP.getSketchSize();  // progress bar (16 x 16: word W_OTABAR, 11 x 11: bottom row)
+    const int barLen = otaBarLen();
+    int cols = (denom > 0) ? (int)((otaUploaded * barLen) / denom) : 0;
+    if (cols > barLen) cols = barLen;
+    for (int i = 0; i < cols; i++) setPx(otaBarLed(i), otaColor(otaUnit(23, i)));
+  } else if (fr16) {  // end, [V60] three separate pictures: phase 0 = OK / NOK alone, 1 = the text alone, 2 = RESET alone (success only)
+    if (otaEndPhase == 0) drawOkNok(kind == 1);
+    else if (otaEndPhase == 2 && kind == 1) {
+      const FrWord wr = frW(W_RESET);
+      for (int c = wr.c0; c <= wr.c1; c++) setPx(p16(wr.row, c), pixels.Color(255, 60, 0));
+    }
   }
-
-  // 3. Barre de progression verte (16x16: mot W_OTABAR du tableau = ligne L02, 11x11: ligne du bas)
-  size_t denom = (otaTotal > 0) ? otaTotal : ESP.getSketchSize();
-  const int barLen = otaBarLen();
-  int cols = (denom > 0) ? (int)((otaUploaded * barLen) / denom) : 0;
-  if (cols > barLen) cols = barLen;
-  for (int i = 0; i < cols; i++) setPx(otaBarLed(i), otaColor(otaUnit(23, i)));  // [V40] colour style of the clock (was green)
-
   pixels.show();
-  scrollX--;
-  if (scrollX < -totalWidth) scrollX = 15;
+  return totalWidth;
 }
 
+void showOtaScroll() {  // while the update runs (called with every chunk / progress)
+  // [V60] time based: the download blocks between two calls, so the position follows the clock (25 ms per column on average, no more slow scroll)
+  static unsigned long startMs = 0, lastCall = 0;
+  const unsigned long now = millis();
+  if (startMs == 0 || now - lastCall > 3000) startMs = now;  // new update
+  if (now - lastCall < OTA_SCROLL_MS) return;
+  lastCall = now;
+  const String msg = otaMsg(0);
+  uint8_t cells[64];
+  const int tw = toCells(msg.c_str(), cells, 64) * 6;
+  const int scrollX = 15 - (int)(((now - startMs) / OTA_SCROLL_MS) % (unsigned long)(tw + 16));
+  otaDrawFrame(msg, scrollX, 0);
+}
+
+// End of the update: the result text scrolls ONCE at 25 ms per column (blocking, about 5 s), kind as otaDrawFrame(): 1 = OK, 2 / 3 = failed.
+void otaScrollEnd(uint8_t kind) {
+  const String msg = otaMsg(kind == 1 ? 1 : 2);
+  uint8_t cells[64];
+  const int totalWidth = toCells(msg.c_str(), cells, 64) * 6;
+  const bool fr16 = plate16() && switchLangWeb == 3;
+  if (fr16) {  // [V60] 1) OK (green) / NOK (red) alone, 2) the result text alone, 3) RESET alone (only after a success, before the reboot)
+    otaEndPhase = 0;
+    otaDrawFrame(msg, 100, kind);
+    for (int t = 0; t < 12; t++) { delay(100); ESP_WDT_FEED(); }
+    otaEndPhase = 1;
+  }
+  {  // [V60] same pacing as showOtaScroll(): the column follows the clock (exactly OTA_SCROLL_MS per column, the drawing time is not added)
+    const unsigned long t0 = millis();
+    int last = 1000;
+    for (;;) {
+      const int x = 15 - (int)((millis() - t0) / OTA_SCROLL_MS);
+      if (x < -totalWidth) break;
+      if (x != last) { otaDrawFrame(msg, x, kind); last = x; }
+      delay(1);
+      ESP_WDT_FEED();
+    }
+  }
+  if (fr16) {
+    if (kind == 1) {
+      otaEndPhase = 2;
+      otaDrawFrame(msg, 100, kind);
+      for (int t = 0; t < 15; t++) { delay(100); ESP_WDT_FEED(); }
+    }
+    otaEndPhase = 0;
+  } else { dunkel(); drawOkNok(kind == 1); showLimited(); delay(1500); }  // other plates: arrows + OK / NOK picture after the text
+}
 
 // [V41] End pictures of the update, shared by the LOCAL update (web page /update) and the GITHUB update (automatic update, REST /esphttpupdate, web page, Home Assistant):
 // the GitHub update shows the same picture as the local one on the 16 x 16 plate (scrolling text + INFO MESSAGE + progress bar while it downloads, then RESET + OK + full bar).
@@ -1882,6 +2164,73 @@ void otaDrawFailure() {  // RESET (orange, same as the success picture) + NOK (r
 }
 
 
+// [V59] Result page of the local update (web page /update): OK / NOT OK message in the language of the clock (0 = DE, 3 = FR, others = EN)
+enum { OTA_T_OK, OTA_T_REBOOT, OTA_T_WAIT, OTA_T_BACK, OTA_T_SAME, OTA_T_TIMEOUT, OTA_T_KO, OTA_T_KOHINT, OTA_T_REASON, OTA_T_LINK, OTA_T_NOFILE, OTA_T_COUNT };
+static const char* otaT(uint8_t k) {
+  static const char* const TXT[OTA_T_COUNT][3] = {
+    { "Update erfolgreich", "Update successful", "Mise à jour réussie" },
+    { "Die Uhr startet neu …", "The clock is restarting…", "L'horloge redémarre…" },
+    { "Warte auf die Uhr … bitte nicht vom Strom trennen.", "Waiting for the clock… please do not unplug it.", "Attente de l'horloge… ne pas la débrancher." },
+    { "Die Uhr ist wieder da. Version", "The clock is back. Version", "L'horloge est de retour. Version" },
+    { "Die Uhr ist wieder da (Version unverändert):", "The clock is back (same version):", "L'horloge est de retour (même version) :" },
+    { "Keine Antwort der Uhr nach 90 s. Stromversorgung und WLAN prüfen, dann diese Seite neu laden.", "No answer from the clock after 90 s. Check the power and the WiFi, then reload this page.", "Pas de réponse de l'horloge après 90 s. Vérifier l'alimentation et le WiFi, puis recharger cette page." },
+    { "Update fehlgeschlagen", "Update failed", "Mise à jour échouée" },
+    { "Die Uhr läuft weiter mit der alten Version.", "The clock keeps running with the old version.", "L'horloge continue avec l'ancienne version." },
+    { "Grund", "Reason", "Cause" },
+    { "Zurück", "Back", "Retour" },
+    { "keine Datei empfangen oder Übertragung unvollständig", "no file received or transfer incomplete", "aucun fichier reçu ou transfert incomplet" }
+  };
+  const uint8_t l = (switchLangWeb == 0) ? 0 : (switchLangWeb == 3) ? 2 : 1;
+  return TXT[k < OTA_T_COUNT ? k : 0][l];
+}
+static bool otaLocalDone = false;  // [V59] true only when the upload was written AND Update.end() succeeded (no file / unfinished upload = failure)
+String otaErrText() {              // reason of a failed update (the Update library keeps it)
+  const uint8_t c = Update.getError();
+#if defined(ESP32)
+  return String(Update.errorString()) + " (" + String(c) + ")";
+#else
+  return String("code ") + String(c);
+#endif
+}
+String otaResultPage(bool ok, const String& reason) {
+  String h;
+  h.reserve(2600);
+  h += F("<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark'><title>WordClock OTA</title>"
+         "<style>:root{color-scheme:dark}body{font-family:sans-serif;max-width:520px;margin:48px auto;padding:0 16px;line-height:1.6;background:#0d1014;color:#e6e9ed}h3{margin:0 0 28px;font-size:22px}p{margin:24px 0}[hidden]{display:none!important}"  // [V61] dark mode
+         ".b{padding:18px 20px;border-radius:10px;border-left:6px solid #98a1ac;margin:20px 0;font-size:16px;background:#151a20;color:#e6e9ed}"
+         ".ok{background:#12261b;border-color:#4cc47f;color:#b6ecca}.ko{background:#301a19;border-color:#f0716a;color:#f6b9b5}a{color:#f0962a}</style></head><body><h3>WordClock OTA Update</h3>");
+  if (ok) {
+    h += "<div class='b ok'><b>&#10004; "; h += otaT(OTA_T_OK); h += "</b><br>"; h += otaT(OTA_T_REBOOT); h += "</div>";
+    h += "<div class='b' id='w'>"; h += otaT(OTA_T_WAIT); h += "</div>";
+    h += "<div class='b ok' id='n' hidden>"; h += otaT(OTA_T_BACK); h += " <b id='o'>"; h += WORD_CLOCK_VERSION; h += "</b> &rarr; <b id='nv'></b></div>";
+    h += "<div class='b ok' id='s' hidden>"; h += otaT(OTA_T_SAME); h += " <b id='sv'></b></div>";
+    h += "<div class='b ko' id='t' hidden>"; h += otaT(OTA_T_TIMEOUT); h += "</div>";
+    // the page asks /update until the clock answers again (it restarted); the version is in the update form (data-ver)
+    h += R"WC(<script>
+var t0=Date.now(),down=false,old=document.getElementById('o').textContent;
+function g(i){return document.getElementById(i)}
+function poll(){
+ fetch('/update',{cache:'no-store',credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){
+  var m=x.match(/data-ver='([^']*)'/);if(!m)throw 0;var v=m[1];
+  if(v!==old){g('w').hidden=true;g('nv').textContent=v;g('n').hidden=false;return}
+  if(!down)throw 0;
+  g('w').hidden=true;g('sv').textContent=v;g('s').hidden=false;
+ }).catch(function(e){
+  if(e instanceof TypeError)down=true;
+  if(Date.now()-t0>90000){g('w').hidden=true;g('t').hidden=false}else setTimeout(poll,2000);
+ });
+}
+setTimeout(poll,3000);
+</script>)WC";
+  } else {
+    h += "<div class='b ko'><b>&#10006; "; h += otaT(OTA_T_KO); h += "</b><br>"; h += otaT(OTA_T_REASON); h += " : "; h += reason; h += "</div>";
+    h += "<div class='b'>"; h += otaT(OTA_T_KOHINT); h += "</div>";
+    h += "<p><a href='/update'>&larr; "; h += otaT(OTA_T_LINK); h += "</a></p>";
+  }
+  h += "</body></html>";
+  return h;
+}
+
 void startLocalUpdateServer() {
   static bool updaterReady = false;
   if (!xt.pass) {
@@ -1892,37 +2241,53 @@ void startLocalUpdateServer() {
     // Page HTML identique à ESP8266HTTPUpdateServer avec Firmware + FileSystem
     httpServer.on("/update", HTTP_GET, []() {
       if (!httpServer.authenticate("admin", xt.pass)) return httpServer.requestAuthentication();
-      httpServer.send(200, "text/html",
-        "<html><body style='font-family:sans-serif;max-width:420px;margin:40px auto'>"
+      httpServer.send(200, "text/html; charset=utf-8", String(
+        "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark'><title>WordClock OTA</title>"
+        // [V61] dark mode (same colours as the web page of the clock)
+        // [V62] more air: one card per upload (title, file chooser, button on its own line), bigger margins, line-height
+        "<style>:root{color-scheme:dark}body{font-family:sans-serif;max-width:520px;margin:48px auto;padding:0 16px;line-height:1.6;background:#0d1014;color:#e6e9ed}"
+        "h3{margin:0 0 28px;font-size:22px}"
+        "form{background:#151a20;border:1px solid #29313b;border-radius:12px;padding:22px 20px;margin:0 0 24px;display:flex;flex-direction:column;gap:16px}"
+        "form b{display:block;font-size:15px}"
+        "input[type=file],input[type=submit]{font:inherit;color:#e6e9ed;background:#0d1014;border:1px solid #29313b;border-radius:8px;padding:12px 14px;box-sizing:border-box;width:100%}"
+        "input[type=file]::file-selector-button{font:inherit;color:#e6e9ed;background:#1b2128;border:1px solid #29313b;border-radius:6px;padding:6px 12px;margin-right:14px;cursor:pointer}"
+        "input[type=submit]{background:#f0962a;border-color:#f0962a;color:#1b1104;font-weight:600;cursor:pointer;padding:13px 14px}</style></head>"
+        "<body>"
         "<h3>WordClock OTA Update</h3>"
         "<form method='POST' action='/update' enctype='multipart/form-data'>"
-        "<b>Firmware (.bin) :</b><br><input type='file' name='firmware'><input type='submit' value='Update Firmware'></form><br><hr><br>"
+        "<b>Firmware (.bin) :</b><input type='file' name='firmware'><input type='submit' value='Update Firmware'></form>"
         "<form method='POST' action='/update' enctype='multipart/form-data'>"
-        "<b>FileSystem (LittleFS .bin) :</b><br><input type='file' name='filesystem'><input type='submit' value='Update FileSystem'></form>"
-        "</body></html>");
+        "<b>FileSystem (LittleFS .bin) :</b><input type='file' name='filesystem'><input type='submit' value='Update FileSystem'></form>"
+        // [V60] the page reads the version in the chosen file and sends it with the upload (?ver=), so the clock shows it from the first second
+        "<script>var fi=document.querySelector('input[name=firmware]');fi.onchange=function(){var f=this.files[0],fm=this.form;fm.action='/update';if(!f)return;var r=new FileReader();r.onload=function(){var m=/@WCVER=(V[0-9.]+);/.exec(r.result);if(m)fm.action='/update?ver='+m[1];};r.readAsBinaryString(f);};</script>")
+        + "<p style='color:#98a1ac;font-size:13px;margin:8px 4px 0'>Version: <span data-ver='" + otaOwnVer() + "'>" + otaOwnVer() + "</span></p></body></html>");   // [V59] the version is read by the result page (data-ver)
     });
 
     // POST /update gérant Firmware (U_FLASH) ET FileSystem (U_FS) avec animation LED
     httpServer.on("/update", HTTP_POST, []() {
       if (!httpServer.authenticate("admin", xt.pass)) return httpServer.requestAuthentication();
-      bool ok = !Update.hasError();
-      httpServer.send(200, "text/plain", ok ? "Update Success! Rebooting..." : "Update Failed!");
+      const bool ok = otaLocalDone && !Update.hasError();   // [V59] no file / unfinished upload = failure (before: success + restart)
+      httpServer.send(200, "text/html; charset=utf-8", otaResultPage(ok, ok ? String() : (Update.hasError() ? otaErrText() : String(otaT(OTA_T_NOFILE)))));   // [V59] OK / NOT OK page
       if (ok) {
-        otaDrawSuccess();  // [V41] RESET + OK + full bar (shared with the GitHub update)
-        delay(1500);
+        otaScrollEnd(1);  // [V59] "Mise à jour vers vX OK ..." (RESET + OK + full bar), then restart
         ESP.restart();
       } else {  // [V32] update failed: NOK (red) for 3 seconds, the clock keeps running and shows the time again
         otaUploaded = 0;
-        dunkel();
-        drawOkNok(false);
-        showLimited();
-        delay(3000);
+        otaScrollEnd(3);  // [V59] "Mise à jour ... a échoué !!!" (NOK), then the clock shows the time again
       }
     }, []() {
       if (!httpServer.authenticate("admin", xt.pass)) return;
       HTTPUpload& upload = httpServer.upload();
       if (upload.status == UPLOAD_FILE_START) {
         WiFiUDP::stopAll();
+        otaLocalDone = false;   // [V59]
+        otaScanReset();         // [V59] the version of the file is read while it arrives
+        if (httpServer.hasArg("ver")) {  // [V60] version sent by the page (read in the file before the upload)
+          String v = httpServer.arg("ver");
+          bool okv = v.length() > 0 && v.length() < 24;
+          for (unsigned i = 0; okv && i < v.length(); i++) okv = (v[i] >= '0' && v[i] <= '9') || v[i] == '.' || v[i] == 'V' || v[i] == 'v';
+          if (okv) otaSetVer(v);
+        }
         otaUploaded = 0;
         otaTotal = httpServer.hasHeader("Content-Length") ? (size_t)httpServer.header("Content-Length").toInt() : 0;
         if (upload.name == "filesystem") {
@@ -1934,12 +2299,13 @@ void startLocalUpdateServer() {
           Update.begin(maxSketchSpace, U_FLASH);
         }
       } else if (upload.status == UPLOAD_FILE_WRITE) {
+        otaScanVer(upload.buf, upload.currentSize);  // [V59]
         if (Update.write(upload.buf, upload.currentSize) == upload.currentSize) {
           otaUploaded += upload.currentSize;
           showOtaScroll();
         }
       } else if (upload.status == UPLOAD_FILE_END) {
-        Update.end(true);
+        otaLocalDone = Update.end(true) && !Update.hasError();   // [V59] only a finished + checked upload counts as OK
       }
       yield();
     });
@@ -1962,6 +2328,17 @@ void startLocalUpdateServer() {
 // ###########################################################################################################################################
 // # Loop function which runs all the time after the startup was done:
 // ###########################################################################################################################################
+// [FIX] French 16 x 16 plate: CONFIG WIFI BLINKS while the setup hotspot is open and NO WiFi is saved in the memory (the clock must be configured).
+// With a saved WiFi that is only out of reach (router off) the words stay lit steadily: the clock keeps trying the saved WiFi by itself.
+bool setupBlinkPhase = false;  // toggles at every picture while blinking
+// [FIX] French 16 x 16 plate: the WiFi works but there is still no time after 20 s (no internet, no NTP, no RTC time): HEURE + NOK instead of CONFIG WIFI.
+bool noTimeWifiOk() {
+  return plate16() && WiFi.status() == WL_CONNECTED && !portalActive && !timeValid && wifiUpSince != 0 && millis() - wifiUpSince > 20000UL;
+}
+bool setupBlinkActive() {
+  return plate16() && portalActive && !timeValid && !lampMode && WiFi.SSID().length() == 0;
+}
+
 void loop() {
 
   httpServer.handleClient();
@@ -1980,7 +2357,7 @@ void loop() {
   ESP_WDT_FEED();  // Reset watchdog timer
   handleTime();    // handle NTP / RTC time
   lumLive = true;  // [V21] the buffer holds a complete picture: the auto brightness may change it live
-  serviceDelay((chrOn && (chrRun || chrAcc > 0)) ? 5 : 750);  // [V33] stopwatch counting: ~30 pictures per second instead of 1. [V46] also while paused (blinking digits, V47: faster): with 100 ms steps the on / off times were uneven
+  serviceDelay((chrOn && (chrRun || chrAcc > 0)) ? 5 : (setupBlinkActive() ? 250 : 750));  // [V33] stopwatch counting: ~30 pictures per second instead of 1. [V46] also while paused (blinking digits, V47: faster): with 100 ms steps the on / off times were uneven
   lumLive = false;
   ambReady = false;  // [V7] ShowTheTime() takes a new snapshot for the ambient modes
   fesReady = false;  // [V33]
@@ -2194,6 +2571,7 @@ void readEEPROM() {
   // Floating text settings (styles, speeds), use the defaults if none are stored yet:
   EEPROM.get(TXT_OFFSET, txt);
   if (txt.magic != TXT_MAGIC || txt.dateStyle > 2 || txt.dateSep > 3 /* [V4 CHANGE 1] */ || txt.tempStyle > 3 || txt.humStyle > 3 ||  /* [V2] 3 = compact + bar */ txt.dateSpeed < 30 || txt.dateSpeed > 600 || txt.tempSpeed < 30 || txt.tempSpeed > 600 || txt.humSpeed < 30 || txt.humSpeed > 600 || txt.holdMs < 300 || txt.holdMs > 6000) txtDefaults();
+  if (txt.dateFmt > 4) txt.dateFmt = 0;  // [V52] invalid -> numeric
 
   // [V5] Emoji / greeting settings, use the defaults if none are stored yet:
   EEPROM.get(FX_OFFSET, fx);
@@ -2201,7 +2579,7 @@ void readEEPROM() {
 
   // [V7] Extras (password, API key, birthdays, ambient mode):
   EEPROM.get(XT_OFFSET, xt);
-  if (xt.magic != XT_MAGIC || xt.ambMode > 9 || xt.bdayEvery < 1 || xt.bdayEvery > 16) {
+  if (xt.magic != XT_MAGIC || xt.ambMode > 9 || xt.bdayEvery < 1 || xt.bdayEvery > 24) {
     xtDefaults();
     writeXtConfig();
   }
@@ -2255,6 +2633,7 @@ void readEEPROM() {
       || lum.pin < 0 || lum.pin > 48 || !(lum.adcMin >= 0 && lum.adcMin <= 1023) || !(lum.adcMax >= 0 && lum.adcMax <= 1023)) {
     lumDefaults();
   }
+  if (lum.curve1 > 4) lum.curve1 = 0;  // [V49] invalid -> treated as the default (square)
   lumLastDecay = millis();
 
   // Temperature sensor, switched on (automatic detection) if none is stored yet:
@@ -2303,6 +2682,62 @@ void readEEPROM() {
   }
   bvCfg.txt[sizeof(bvCfg.txt) - 1] = 0;
 
+  // [V53] template of the date format "own text" (empty if nothing is stored yet):
+  EEPROM.get(DF_OFFSET, dfCfg);
+  if (dfCfg.magic != DF_MAGIC) {
+    memset(&dfCfg, 0, sizeof(dfCfg));
+    dfCfg.magic = DF_MAGIC;
+  }
+  dfCfg.tpl[sizeof(dfCfg.tpl) - 1] = 0;
+
+  // [V54] sunrise / sunset text (off, short words, every hour if nothing is stored yet):
+  EEPROM.get(SS_OFFSET, ssCfg);
+  if (ssCfg.magic != SS_MAGIC || ssCfg.on > 1 || ssCfg.fmt > 2 || ssCfg.what > 2 || ssCfg.interval < 30 || ssCfg.interval > 86400 || ssCfg.speed < 30 || ssCfg.speed > 600) {
+    memset(&ssCfg, 0, sizeof(ssCfg));
+    ssCfg.magic = SS_MAGIC;
+    ssCfg.fmt = 1;
+    ssCfg.interval = 3600;
+    ssCfg.speed = 150;
+  }
+  if (ssCfg.real > 3) ssCfg.real = 0;
+
+  // [V55] vibrator (off; pin = VIBRATOR_PIN of settings.h, pattern 0 if nothing is stored yet):
+  EEPROM.get(VB_OFFSET, vbCfg);
+  if (vbCfg.magic != VB_MAGIC) {
+    memset(&vbCfg, 0, sizeof(vbCfg));
+    vbCfg.magic = VB_MAGIC;
+    vbCfg.pin = VIBRATOR_PIN;
+    vbCfg.on = (VIBRATOR_PIN >= 0) ? 1 : 0;
+  }
+  if (vbCfg.pin < -1 || vbCfg.pin > 48) vbCfg.pin = -1;
+  vbCfg.on = vbCfg.on ? 1 : 0;
+  if (vbCfg.pat >= VB_NPAT) vbCfg.pat = 0;
+  if (vbCfg.ext != VB_EXT) {
+    if (vbCfg.ext != VB_EXT_V56) {  // [V56] power / volume added behind the old record: full power, full volume
+      vbCfg.pow = 100;
+      vbCfg.bzVol = 100;
+    }
+    for (int i = 0; i < AL_MAX; i++) vbCfg.ep[i] = vbCfg.pat;  // [V57] every entry keeps the pattern that was used until now
+    vbCfg.ext = VB_EXT;
+  }
+  for (int i = 0; i < AL_MAX; i++) if (vbCfg.ep[i] > VB_NPAT) vbCfg.ep[i] = vbCfg.pat;
+  vbCfg.pow = (uint8_t)constrain((int)vbCfg.pow, 10, 100);
+  vbCfg.bzVol = (uint8_t)constrain((int)vbCfg.bzVol, 5, 100);
+
+  // [FIX] countdown of the birthdays (off, 30 days before, every 2 hours if nothing is stored yet):
+  EEPROM.get(CD_OFFSET, cdCfg);
+  if (cdCfg.magic != CD_MAGIC || cdCfg.on > 1 || cdCfg.within < 1 || cdCfg.within > 366 || cdCfg.every < 15 || cdCfg.every > 1440) {
+    memset(&cdCfg, 0, sizeof(cdCfg));
+    cdCfg.magic = CD_MAGIC;
+    cdCfg.within = 30;
+    cdCfg.every = 120;
+  }
+  if (cdCfg.ext != 0x58 || cdCfg.dFrom > 23 || cdCfg.cFrom > 23 || cdCfg.dTo > 24 || cdCfg.cTo > 24) {  // [V58] older record: no window = all day
+    cdCfg.dFrom = cdCfg.cFrom = 0;
+    cdCfg.dTo = cdCfg.cTo = 24;
+    cdCfg.ext = 0x58;
+  }
+
   // [V34] alarms (none, snooze 9 minutes, ringing 60 seconds if nothing is stored yet):
   EEPROM.get(AL_OFFSET, alCfg);
   if (alCfg.magic != AL_MAGIC) {
@@ -2335,7 +2770,7 @@ void readEEPROM() {
   if (al2.bzPin < -1 || al2.bzPin > 48) al2.bzPin = -1;
   al2.bzOn = al2.bzOn ? 1 : 0;
   if (al2.bzType > 1) al2.bzType = 0;
-  if (al2.bzMel > 3) al2.bzMel = 0;
+  if (!alSndOk(al2.bzMel)) al2.bzMel = 0;  // [V56] 0..3 or 5..12
   if (al2.aMode > 1) al2.aMode = 0;
   al2.aUse = al2.aUse ? 1 : 0;
   al2.aMax = (uint8_t)constrain((int)al2.aMax, 1, 100);
@@ -2350,7 +2785,7 @@ void readEEPROM() {
     al2.ext = AL2_EXT;
   }
   for (int i = 0; i < AL_MAX; i++)
-    if (al2.mel[i] > 4) al2.mel[i] = 0;
+    if (al2.mel[i] > AL_SND_MAX) al2.mel[i] = 0;  // [V56] 4 = silent, 5..12 = new sounds
   if (al2.ext2 != AL2_EXT2) {  // [V36] separate colour for the minutes (default: grey, like the old default)
     al2.mMode = 0;
     al2.mR = 110; al2.mG = 110; al2.mB = 110;
@@ -2361,6 +2796,7 @@ void readEEPROM() {
     al2.ext3 = AL2_EXT3;
   }
   if (al2.btnPin < -1 || al2.btnPin > 48) al2.btnPin = -1;
+  if (al2.btnPin >= 0 && !btnPinAllowed(al2.btnPin)) al2.btnPin = -1;   // [V62] saved on GPIO16 (D0, no pull-up): button switched off, no more reset loop
   if (al2.ext4 != AL2_EXT4) {  // [FORK] indicator switch: older records show the A / R as before
     al2.indOff = 0;
     al2.ext4 = AL2_EXT4;
@@ -3063,8 +3499,8 @@ void txtDecorPaint() {
 // [V14 CHANGE 1] speedMs = milliseconds per column (was fixed 80); showScrollText() keeps the old behaviour
 void showScrollTextSpeed(const char* text, int speedMs) {
   const int charWidth = 6;  // 5 pixel wide letter + 1 pixel gap
-  uint8_t cells[96];  // [V30] one cell per letter (UTF-8 accented letters = 1 cell)
-  const int numChars = toCells(text, cells, 96);
+  uint8_t cells[200];  // [V30] one cell per letter (UTF-8 accented letters = 1 cell). [V53] 200 (was 96): a template of 64 characters can expand to more
+  const int numChars = toCells(text, cells, 200);
   const int totalWidth = numChars * charWidth;
   const int yBase = 2;  // [V30] baseline unchanged: the accent of a capital uses the free rows above the letter
   txtDecorN = (numChars > 0) ? (txtPerLetter() ? numChars : rbUnitOfCell(cells, numChars - 1) + 1) : 0;  // [V46] INFO / MESSAGE continue after the units of the text
@@ -3486,6 +3922,128 @@ void txtShowValue(int style, int speed, const char* numScroll, const char* numIn
 // ###########################################################################################################################################
 // # Show current date on clock:
 // ###########################################################################################################################################
+// [V52] DATE AS TEXT: names of the weekdays (0 = Sunday, like iWeekDay) and months in DE / EN / ES / FR (UTF-8, accents are drawn by toCells()).
+// Formats (txt.dateFmt): 1 = "Samedi 12 décembre 2026", 2 = "12 décembre 2026", 3 = "Sam 12 déc 2026" (3 letters), 4 = [V53] own text (template, see dateTplBuild()).
+// The option "year" (txt.dateYear) also hides the year of the formats 1..3. French: the 1st is "1er". German: "12. Dezember". Spanish: "sábado 12 de diciembre de 2026".
+static const char* const DATE_WD[4][7] = {
+  { "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" },
+  { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" },
+  { "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado" },
+  { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" }
+};
+static const char* const DATE_MO[4][12] = {
+  { "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" },
+  { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" },
+  { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" },
+  { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" }
+};
+static void dateAppendChars(char* out, size_t cap, const char* s, int maxChars) {  // appends at most maxChars UTF-8 characters of s (maxChars <= 0: all)
+  size_t n = strlen(out);
+  int chars = 0;
+  for (const uint8_t* p = (const uint8_t*)s; *p && n + 5 < cap;) {
+    if ((*p & 0xC0) != 0x80) {
+      if (maxChars > 0 && chars >= maxChars) break;
+      chars++;
+    }
+    out[n++] = (char)*p++;
+  }
+  out[n] = 0;
+}
+void dateTextBuild(char* out, size_t cap, int fmt, int year, bool withYear) {
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const int wd = constrain(iWeekDay, 0, 6), mo = constrain(iMonth - 1, 0, 11);
+  const bool shortN = (fmt == 3);
+  const int nc = shortN ? 3 : 0;
+  out[0] = 0;
+  if (fmt == 1 || fmt == 3) {
+    dateAppendChars(out, cap, DATE_WD[l][wd], nc);
+    dateAppendChars(out, cap, " ", 0);
+  }
+  char dn[8];
+  if (l == 3 && iDay == 1 && !shortN) snprintf(dn, sizeof(dn), "1er");
+  else snprintf(dn, sizeof(dn), "%d%s", iDay, (l == 0 && !shortN) ? "." : "");
+  dateAppendChars(out, cap, dn, 0);
+  dateAppendChars(out, cap, (l == 2 && !shortN) ? " de " : " ", 0);
+  dateAppendChars(out, cap, DATE_MO[l][mo], nc);
+  if (withYear) {
+    dateAppendChars(out, cap, (l == 2 && !shortN) ? " de " : " ", 0);
+    char yb[8];
+    snprintf(yb, sizeof(yb), "%04d", year % 10000);
+    dateAppendChars(out, cap, yb, 0);
+  }
+}
+
+// [V53] DATE TEMPLATE (format "own text"): the text is copied, the codes with % are replaced by the date of today (language of the clock):
+//   %A weekday (Samedi)   %a weekday, 3 letters (Sam)   %d day 01-31   %e day 1-31   %E day as in the text formats (1er / 12. / 12)
+//   %B month (décembre)   %b month, 3 letters (déc)     %m month 01-12 %Y year 2026  %y year 26
+//   %V ISO week number 01-53   %v the same without 0   %j day of the year 1-366   %r days left in the year   %u weekday number 1 (Monday) - 7 (Sunday)
+//   %q quarter 1-4   %H hour 00-23   %M minute 00-59
+//   (an unknown code is dropped; [V54] the former codes %s / %S (sunrise / sunset) are gone: sunrise / sunset is a module of its own, see showCurrentSun())
+extern int sunRiseToday;  // [V54] defined with the night mode (updateSunTimes()): local minutes after midnight, -1 = unknown, polar night 1440 / 0, polar day 0 / 1440
+extern int sunSetToday;
+void updateSunTimes();
+static bool dateLeapY(int y) {
+  return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+}
+static int dateWeeksOfYear(int y) {  // ISO 8601: 53 weeks if 1 Jan is a Thursday (or a Wednesday in a leap year), else 52
+  auto p = [](int v) { return (v + v / 4 - v / 100 + v / 400) % 7; };
+  return (p(y) == 4 || p(y - 1) == 3) ? 53 : 52;
+}
+static int dateYearDay(int y, int m, int d) {  // 1..366
+  static const int cum[12] = { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 };
+  int n = cum[constrain(m, 1, 12) - 1] + d;
+  if (m > 2 && dateLeapY(y)) n++;
+  return n;
+}
+static int dateIsoWeek(int y, int yday, int isoWd) {  // isoWd: 1 = Monday ... 7 = Sunday
+  int w = (yday - isoWd + 10) / 7;
+  if (w < 1) return dateWeeksOfYear(y - 1);
+  if (w > dateWeeksOfYear(y)) return 1;
+  return w;
+}
+void dateTplBuild(char* out, size_t cap, const char* tpl, int year) {
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const int wd = constrain(iWeekDay, 0, 6), mo = constrain(iMonth - 1, 0, 11);
+  const int isoWd = (wd == 0) ? 7 : wd;
+  const int yday = dateYearDay(year, iMonth, iDay);
+  char nb[16];
+  out[0] = 0;
+  for (const char* p = tpl; *p; p++) {
+    if (*p != '%') {
+      size_t n = strlen(out);
+      if (n + 2 < cap) { out[n] = *p; out[n + 1] = 0; }
+      continue;
+    }
+    if (!*++p) break;
+    nb[0] = 0;
+    switch (*p) {
+      case 'A': dateAppendChars(out, cap, DATE_WD[l][wd], 0); break;
+      case 'a': dateAppendChars(out, cap, DATE_WD[l][wd], 3); break;
+      case 'B': dateAppendChars(out, cap, DATE_MO[l][mo], 0); break;
+      case 'b': dateAppendChars(out, cap, DATE_MO[l][mo], 3); break;
+      case 'd': snprintf(nb, sizeof(nb), "%02d", iDay); break;
+      case 'e': snprintf(nb, sizeof(nb), "%d", iDay); break;
+      case 'E':
+        if (l == 3 && iDay == 1) snprintf(nb, sizeof(nb), "1er");
+        else snprintf(nb, sizeof(nb), "%d%s", iDay, l == 0 ? "." : "");
+        break;
+      case 'm': snprintf(nb, sizeof(nb), "%02d", iMonth); break;
+      case 'Y': snprintf(nb, sizeof(nb), "%04d", year % 10000); break;
+      case 'y': snprintf(nb, sizeof(nb), "%02d", year % 100); break;
+      case 'V': snprintf(nb, sizeof(nb), "%02d", dateIsoWeek(year, yday, isoWd)); break;
+      case 'v': snprintf(nb, sizeof(nb), "%d", dateIsoWeek(year, yday, isoWd)); break;
+      case 'j': snprintf(nb, sizeof(nb), "%d", yday); break;
+      case 'r': snprintf(nb, sizeof(nb), "%d", (dateLeapY(year) ? 366 : 365) - yday); break;
+      case 'u': snprintf(nb, sizeof(nb), "%d", isoWd); break;
+      case 'q': snprintf(nb, sizeof(nb), "%d", (iMonth - 1) / 3 + 1); break;
+      case 'H': snprintf(nb, sizeof(nb), "%02d", iHour); break;
+      case 'M': snprintf(nb, sizeof(nb), "%02d", iMinute); break;
+      default: break;
+    }
+    if (nb[0]) dateAppendChars(out, cap, nb, 0);
+  }
+}
+
 void showCurrentDate() {
   AmbTextScope ambScope;  // [V15 CHANGE 1] ambient effect on this text
   DigitsScope digitsScope;  // [V38] rainbow "per word": every digit / separator its own colour
@@ -3499,7 +4057,14 @@ void showCurrentDate() {
   snprintf(dd, sizeof(dd), "%02d", iDay % 100);
   snprintf(mm, sizeof(mm), "%02d", iMonth % 100);
   snprintf(yy, sizeof(yy), "%04d", year % 10000);
-  if (style == 0) {
+  if (txt.dateFmt >= 1 && txt.dateFmt <= 4) {  // [V52] date as text in the language of the clock (always scrolls, the "style" only applies to the numeric format)
+    char tbuf[200];
+    if (txt.dateFmt == 4) {  // [V53] own text with date codes (empty template: day + month name)
+      if (dfCfg.tpl[0]) dateTplBuild(tbuf, sizeof(tbuf), dfCfg.tpl, year);
+      else dateTextBuild(tbuf, sizeof(tbuf), 2, year, false);
+    } else dateTextBuild(tbuf, sizeof(tbuf), txt.dateFmt, year, txt.dateYear != 0);
+    showScrollTextSpeed(tbuf, speed);
+  } else if (style == 0) {
     char buf[24];
     // [V4 CHANGE 3] separator selectable (dot / comma / hyphen / slash); a trailing separator without year only for the dot ("21.10.")
     const char sepChars[4] = { '\x01', '\x02', '\x03', '\x04' };
@@ -3519,6 +4084,95 @@ void showCurrentDate() {
   txtDecor = 0;
   txtDecorN = -1;
   txtBlank();
+}
+
+// ###########################################################################################################################################
+// # [V54] SUNRISE / SUNSET as a scrolling text of its own (web page Texts > Sunrise / sunset). Same calculation and same LOCATION as the night mode
+// # (updateSunTimes(), sun.lat / sun.lon), but the REAL times: the offsets of the night mode are not added. Text in the language of the clock, f.e.
+// # "Lever 07:42 - Coucher 17:05" (ssCfg.fmt 1), "Lever du soleil 07:42 - Coucher du soleil 17:05" (0), "07:42 - 17:05" (2). "--:--" in polar day / night.
+// ###########################################################################################################################################
+static const char* const SS_RISE[4][2] = { { "Sonnenaufgang", "Aufgang" }, { "Sunrise", "Rise" }, { "Salida del sol", "Salida" }, { "Lever du soleil", "Lever" } };
+static const char* const SS_SET[4][2] = { { "Sonnenuntergang", "Untergang" }, { "Sunset", "Set" }, { "Puesta del sol", "Puesta" }, { "Coucher du soleil", "Coucher" } };
+
+void sunTextBuild(char* out, size_t cap) {
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const bool polar = (sunRiseToday == 1440 && sunSetToday == 0) || (sunRiseToday == 0 && sunSetToday == 1440);
+  char r[8], s[8];
+  if (sunRiseToday < 0 || polar) {
+    snprintf(r, sizeof(r), "--:--");
+    snprintf(s, sizeof(s), "--:--");
+  } else {
+    snprintf(r, sizeof(r), "%02d:%02d", sunRiseToday / 60, sunRiseToday % 60);
+    snprintf(s, sizeof(s), "%02d:%02d", sunSetToday / 60, sunSetToday % 60);
+  }
+  const bool words = (ssCfg.fmt <= 1);
+  const int w = (ssCfg.fmt == 0) ? 0 : 1;
+  out[0] = 0;
+  if (ssCfg.what != 2) {  // sunrise
+    if (words) {
+      dateAppendChars(out, cap, SS_RISE[l][w], 0);
+      dateAppendChars(out, cap, " ", 0);
+    }
+    dateAppendChars(out, cap, r, 0);
+  }
+  if (ssCfg.what == 0) dateAppendChars(out, cap, " - ", 0);
+  if (ssCfg.what != 1) {  // sunset
+    if (words) {
+      dateAppendChars(out, cap, SS_SET[l][w], 0);
+      dateAppendChars(out, cap, " ", 0);
+    }
+    dateAppendChars(out, cap, s, 0);
+  }
+}
+
+// Returns false when no location is set (nothing is shown).
+bool showCurrentSun() {
+  updateSunTimes();
+  if (!sunLocationSet()) return false;
+  if (ssCfg.real & 2) showEmoji(4);  // sun emoji first (id 4), then the text
+  AmbTextScope ambScope;  // the ambient effect colours this text like the other texts
+  char tbuf[96];
+  sunTextBuild(tbuf, sizeof(tbuf));
+  Serial.print(F("Showing sunrise / sunset: "));
+  Serial.println(tbuf);
+  txtDecor = 1;  // 16 x 16: INFO stays lit
+  showScrollTextSpeed(tbuf, ssCfg.speed);
+  txtDecor = 0;
+  txtDecorN = -1;
+  txtBlank();
+  return true;
+}
+
+// "The sun rises / sets" scrolled at the REAL time of the sunrise / sunset (option "real" of the module, independent of the interval text).
+// No time in the text: it is shown at that very moment. Same location and same times as the module (no night mode offsets).
+void sunRealTick() {
+  if (!(ssCfg.real & 1) || !sunLocationSet()) return;
+  updateSunTimes();
+  if (sunRiseToday < 0) return;
+  if ((sunRiseToday == 1440 && sunSetToday == 0) || (sunRiseToday == 0 && sunSetToday == 1440)) return;  // polar day / night
+  static long done[3] = { -1, -1, -1 };
+  static const char* const T[4][2] = {
+    { "Die Sonne geht auf", "Die Sonne geht unter" },
+    { "The sun is rising", "The sun is setting" },
+    { "Sale el sol", "Se pone el sol" },
+    { "Le soleil se lève", "Le soleil se couche" }
+  };
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const int now = iHour * 60 + iMinute;
+  const long day = iYear * 10000L + iMonth * 100L + iDay;
+  for (int k = 1; k <= 2; k++) {
+    const int ev = (k == 1) ? sunRiseToday : sunSetToday;
+    if (now >= ev && now <= ev + 1 && done[k] != day) {  // 2 minutes window: an animation can swallow the exact minute
+      done[k] = day;  // BEFORE the text (it blocks for several seconds)
+      if (ssCfg.real & 2) showEmoji(4);  // sun emoji first (id 4), then the text
+      AmbTextScope ambScope;
+      txtDecor = 1;  // 16 x 16: INFO stays lit
+      showScrollTextSpeed(T[l][k - 1], ssCfg.speed);
+      txtDecor = 0;
+      txtDecorN = -1;
+      txtBlank();
+    }
+  }
 }
 
 
@@ -4665,6 +5319,7 @@ bool hexToBytes(const String& s, uint8_t* out, int n) {
 unsigned long nextDateShowMillis = 0;
 unsigned long nextTempShowMillis = 0;
 unsigned long nextHumidityShowMillis = 0;
+unsigned long nextSunShowMillis = 0;  // [V54] sunrise / sunset text
 unsigned long nextEmojiShowMillis = 0;  // [V5 CHANGE 1]
 unsigned long nextCusShowMillis = 0;    // [V14 CHANGE 1] interval text
 bool triggerShowCusNow = false;         // [V14 CHANGE 1] "show now" button
@@ -4684,6 +5339,7 @@ void resetAutoShowTimers() {
   nextDateShowMillis = millis() + (unsigned long)max(showDateIntervalSec, 5) * 1000UL;
   nextTempShowMillis = millis() + (unsigned long)max(showTempIntervalSec, 5) * 1000UL;
   nextHumidityShowMillis = millis() + (unsigned long)max(showHumidityIntervalSec, 5) * 1000UL;
+  nextSunShowMillis = millis() + (unsigned long)max((int)ssCfg.interval, 5) * 1000UL;  // [V54]
   nextEmojiShowMillis = millis() + (unsigned long)max((int)fx.emojiIntSec, 30) * 1000UL;
   nextCusShowMillis = millis() + (unsigned long)max((int)xt.cusInt, 30) * 1000UL;  // [V14 CHANGE 1]
   autoShowInit = true;
@@ -5164,31 +5820,133 @@ bool chrTick() {
 }
 
 // ---- Birthdays / special dates ----
-void bdayShow(int i) {
-  if (i < 0 || i >= 16 || !xt.bday[i].used) return;
-  String n = ntfClean(bdayGetName(i), BDAY_NAME_MAX);
-  if (xt.bday[i].kind == 0) {
+// [V58] text of a special date / countdown: SAME display as the date text (colour of the clock, rainbow, Christmas colour, ambient effect). Birthdays keep their own colours.
+void bdayClockText(const char* s) {
+  AmbTextScope ambScope;
+  txtDecor = 1;  // 16 x 16: INFO stays lit (special dates / countdown only; birthdays have the cake emoji)
+  showScrollTextSpeed(s, 75);
+  txtDecor = 0;
+}
+void bdayShowTxt(int kind, const String& name) {  // [V58] shared by the saved entries and by the live test of the web page (nothing saved)
+  String n = ntfClean(name, BDAY_NAME_MAX);
+  if (kind == 0) {
     iconAnim(ICO_CAKE);
     static const char* const pre[4] = { "ALLES GUTE ", "HAPPY BIRTHDAY ", "FELIZ CUMPLE ", "JOYEUX ANNIV " };
     String s = String(pre[(switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0]) + n;
     scrollMsg(s.c_str(), true, 0, 75);
   } else {
-    scrollMsg(n.c_str(), true, 0, 75);
+    bdayClockText(n.c_str());  // [V58] colour of the clock
+  }
+}
+void bdayShow(int i) {
+  if (i < 0 || i >= 16 || !xt.bday[i].used) return;
+  bdayShowTxt(xt.bday[i].kind, bdayGetName(i));
+}
+
+// [FIX] Countdown: days from today until the next occurrence of day d / month m (0 = today, -1 = none found). Leap day: waits for the next leap year.
+static long cdDayNumber(int y, int m, int d) {  // days since 1970-01-01 (civil calendar)
+  y -= (m <= 2);
+  const long era = (y >= 0 ? y : y - 399) / 400;
+  const unsigned yoe = (unsigned)(y - era * 400);
+  const unsigned doy = (unsigned)((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1);
+  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097L + (long)doe - 719468L;
+}
+static bool cdValidDate(int y, int m, int d) {
+  static const uint8_t dm[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+  if (m < 1 || m > 12 || d < 1) return false;
+  int mx = dm[m - 1];
+  if (m == 2 && ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)) mx = 29;
+  return d <= mx;
+}
+int cdDaysUntil(int d, int m) {
+  const long today = cdDayNumber(iYear, iMonth, iDay);
+  for (int y = iYear; y <= iYear + 8; y++) {
+    if (!cdValidDate(y, m, d)) continue;
+    const long diff = cdDayNumber(y, m, d) - today;
+    if (diff >= 0) return (int)diff;
+  }
+  return -1;
+}
+
+void cdShowTxt(const String& name, int days) {  // "<name> in 12 days" / "<name> tomorrow"
+  if (days < 1) return;
+  String s = ntfClean(name, BDAY_NAME_MAX) + " ";
+  const int L = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  if (days == 1) {
+    static const char* const tom[4] = { "morgen", "tomorrow", "manana", "demain" };  // [V58] lower case
+    s += tom[L];
+  } else {
+    static const char* const inn[4] = { "in ", "in ", "en ", "dans " };
+    static const char* const dys[4] = { " tagen", " days", " dias", " jours" };
+    s += String(inn[L]) + String(days) + String(dys[L]);
+  }
+  bdayClockText(s.c_str());  // [V58] colour of the clock
+}
+void cdShow(int i, int days) {
+  if (i < 0 || i >= 16 || !xt.bday[i].used || xt.bday[i].kind != 1) return;  // [V58] special dates only
+  cdShowTxt(bdayGetName(i), days);
+}
+
+// [V58] Number of the repeat interval we are in, counted from the START HOUR of the time window (0 .. 23, 0 = midnight); the day of a window starts at that hour.
+static long winSlot(int fromHour, int everyMin) {
+  long dn = cdDayNumber(iYear, iMonth, iDay);
+  int tm = iHour * 60 + iMinute - fromHour * 60;
+  if (tm < 0) { tm += 1440; dn -= 1; }
+  return dn * 2000L + tm / max(everyMin, 1);
+}
+
+void cdTick() {  // every cdCfg.every minutes: the entries with a countdown that are 1 .. within days away
+  static long lastSlot = -1;
+  if (!cdCfg.on || !timeValid) return;
+  const long slot = winSlot(cdCfg.cFrom, cdCfg.every);  // [V58] intervals counted from the start of the time window
+  if (slot == lastSlot) return;
+  lastSlot = slot;
+  for (int i = 0; i < 16; i++) {
+    if (!xt.bday[i].used || xt.bday[i].kind != 1 || !(cdCfg.mask & (1U << i))) continue;  // [V58] special dates only
+    const int dd = cdDaysUntil(xt.bday[i].d, xt.bday[i].m);
+    if (dd >= 1 && dd <= (int)cdCfg.within) cdShow(i, dd);
   }
 }
 
 int bdayTriggerNow = -1;
+// [V58] LIVE TEST of an entry from the web page: the values on screen are sent with the test command, NOTHING is saved.
+bool bdayLiveReq = false;
+uint8_t bdayLiveD = 1, bdayLiveM = 1, bdayLiveK = 0, bdayLiveC = 0;
+String bdayLiveName;
+
+// [V58] true when the clock time is inside the window from hour f to hour t (f == t or 0 .. 24: all day; f > t: over midnight, e.g. 22 .. 6)
+static bool hourInWin(int f, int t) {
+  const int m = iHour * 60 + iMinute;
+  if (f == t) return true;
+  if (f < t) return m >= f * 60 && m < t * 60;
+  return m >= f * 60 || m < t * 60;
+}
 
 void bdayTick() {
   static long lastSlot = -1;
+  if (bdayLiveReq) {  // [V58] live test (values of the web page, not saved)
+    bdayLiveReq = false;
+    if (bdayLiveK == 1 && bdayLiveC) {
+      const int dd = cdDaysUntil(bdayLiveD, bdayLiveM);
+      if (dd >= 1) cdShowTxt(bdayLiveName, dd); else bdayShowTxt(1, bdayLiveName);
+    } else bdayShowTxt(bdayLiveK, bdayLiveName);
+  }
   if (bdayTriggerNow >= 0) {
     int i = bdayTriggerNow;
     bdayTriggerNow = -1;
-    bdayShow(i);
+    // [V58] test: a special date with a countdown shows ONLY the countdown text (if the date is today: the message of the day); everything else shows the message of the day
+    if (i >= 0 && i < 16 && xt.bday[i].used && xt.bday[i].kind == 1 && (cdCfg.mask & (1U << i))) {
+      const int dd = cdDaysUntil(xt.bday[i].d, xt.bday[i].m);
+      if (dd >= 1) cdShow(i, dd); else bdayShow(i);
+    } else bdayShow(i);
   }
+  if (blinkTime && iMinute == 0 && iSecond < 10) return;  // [V58] the hourly blink (first 10 s of the hour) is never hidden by a text: the due texts start right after it
+  if (hourInWin(cdCfg.cFrom, cdCfg.cTo)) cdTick();  // [FIX] countdown, independent of the switch of the message on the day. [V58] only inside its time window (a due text waits for the window)
   if (!xt.bdayOn) return;
+  if (!hourInWin(cdCfg.dFrom, cdCfg.dTo)) return;  // [V58] message of the day: time window
   int every = max((int)xt.bdayEvery, 1) * 15;
-  long slot = (long)(iMonth * 100 + iDay) * 1000L + (iHour * 60 + iMinute) / every;
+  long slot = winSlot(cdCfg.dFrom, every);  // [V58] counted from the start of the time window
   if (slot == lastSlot) return;
   lastSlot = slot;
   for (int i = 0; i < 16; i++)
@@ -5502,6 +6260,7 @@ void bdayToJson(JsonArray a) {
     o["d"] = xt.bday[i].d;
     o["m"] = xt.bday[i].m;
     o["k"] = xt.bday[i].kind;
+    o["c"] = (xt.bday[i].kind == 1 && (cdCfg.mask & (1U << i))) ? 1 : 0;  // [FIX] countdown of this entry ([V58] special dates only)
     o["n"] = bdayGetName(i);
   }
 }
@@ -5517,6 +6276,13 @@ void handleApiExtrasGet() {
   d["amb"] = xt.ambMode;
   d["bdayOn"] = xt.bdayOn;
   d["bdayEvery"] = xt.bdayEvery * 15;
+  d["bdayFrom"] = cdCfg.dFrom;  // [V58] time window of the message of the day
+  d["bdayTo"] = cdCfg.dTo;
+  d["bdayCd"]["on"] = cdCfg.on;  // [FIX] countdown
+  d["bdayCd"]["within"] = cdCfg.within;
+  d["bdayCd"]["every"] = cdCfg.every;
+  d["bdayCd"]["from"] = cdCfg.cFrom;  // [V58] time window of the countdown
+  d["bdayCd"]["to"] = cdCfg.cTo;
   d["ntfOff"] = (uint32_t)xt.ntfOff32;  // [V13 CHANGE 1] was xt.ntfOff (6 bits)
   d["tmr"] = tmrActive ? (int)max(0L, (long)(tmrEnd - millis()) / 1000L) : 0;
   d["pomo"]["work"] = xt.pomoWork;
@@ -5536,6 +6302,13 @@ void handleApiExtrasGet() {
   bz["mel"] = al2.bzMel;
   bz["pin"] = al2.bzPin;
   bz["ok"] = alBzPin >= 0;  // the pin is usable and prepared
+  bz["vol"] = vbCfg.bzVol;  // [V56] volume of a passive buzzer, percent
+  JsonObject vb = al["vib"].to<JsonObject>();  // [V55] vibrator, independent of the buzzer (the pin is set in System > Hardware: cfg pins.vib)
+  vb["on"] = vbCfg.on;
+  vb["pat"] = vbCfg.pat;
+  vb["pow"] = vbCfg.pow;  // [V56] strength, percent
+  vb["pin"] = vbCfg.pin;
+  vb["ok"] = vbPin >= 0;  // the pin is usable and prepared
   JsonObject ia = al["a"].to<JsonObject>();  // the A of the 16 x 16 plate
   ia["mode"] = al2.aMode;
   ia["min"] = al2.aMin;
@@ -5570,6 +6343,7 @@ void handleApiExtrasGet() {
     o["k"] = alCfg.e[i].kind;
     o["t"] = (const char*)alCfg.e[i].txt;
     o["mel"] = al2.mel[i];  // [V35] ringing sound of the entry (4 = silent)
+    o["vib"] = vbCfg.ep[i];  // [V57] vibration of the entry (VB_NPAT = none)
   }
   sendJson(200, d);
 }
@@ -5644,7 +6418,8 @@ void handleApiExtrasPost() {
         e.m = (uint8_t)m;
         e.days = (uint8_t)((int)(o["d"] | 0) & 0x7F);
         e.kind = (o["k"] | 0) ? 1 : 0;
-        al2.mel[n - 1] = (uint8_t)constrain((int)(o["mel"] | 0), 0, 4);  // [V35] ringing sound of the entry
+        al2.mel[n - 1] = (uint8_t)constrain((int)(o["mel"] | 0), 0, AL_SND_MAX);  // [V35] ringing sound of the entry
+        vbCfg.ep[n - 1] = (uint8_t)constrain((int)(o["vib"] | (int)vbCfg.pat), 0, VB_NPAT);  // [V57] vibration of the entry
         String tx = ntfClean(String((const char*)(o["t"] | "")), sizeof(e.txt) - 1);
         strlcpy(e.txt, tx.c_str(), sizeof(e.txt));
       }
@@ -5661,11 +6436,20 @@ void handleApiExtrasPost() {
       alSnoozeIdx = keep;
     }
     alWrite();
+    vbWrite();  // [V57] vibration of each entry
     JsonObject bzIn = al["buz"];  // buzzer: on / off, type, melody (the pin comes with the configuration: pins.buz)
     if (!bzIn.isNull()) {
       if (!bzIn["on"].isNull()) al2.bzOn = (bzIn["on"] | 0) ? 1 : 0;
       if (!bzIn["type"].isNull()) al2.bzType = (uint8_t)constrain((int)(bzIn["type"] | 0), 0, 1);
-      if (!bzIn["mel"].isNull()) al2.bzMel = (uint8_t)constrain((int)(bzIn["mel"] | 0), 0, 3);
+      if (!bzIn["mel"].isNull()) { int m = bzIn["mel"] | 0; if (alSndOk(m)) al2.bzMel = (uint8_t)m; }  // [V56] 0..3 or 5..12
+      if (!bzIn["vol"].isNull()) { vbCfg.bzVol = (uint8_t)constrain((int)(bzIn["vol"] | 100), 5, 100); vbWrite(); }  // [V56]
+    }
+    JsonObject vbIn = al["vib"];  // [V55] vibrator: on / off, pattern (the pin comes with the configuration: pins.vib)
+    if (!vbIn.isNull()) {
+      if (!vbIn["on"].isNull()) vbCfg.on = (vbIn["on"] | 0) ? 1 : 0;
+      if (!vbIn["pat"].isNull()) vbCfg.pat = (uint8_t)constrain((int)(vbIn["pat"] | 0), 0, VB_NPAT - 1);
+      if (!vbIn["pow"].isNull()) vbCfg.pow = (uint8_t)constrain((int)(vbIn["pow"] | 100), 10, 100);  // [V56]
+      vbWrite();
     }
     JsonObject aIn = al["a"];  // the A of the 16 x 16 plate: steady / fade, min / max intensity, colour
     if (!aIn.isNull()) {
@@ -5694,14 +6478,16 @@ void handleApiExtrasPost() {
     }
     al2Write();
     alBzInit();  // on / off, type or pin changed
+    vbInit();    // [V55] vibrator on / off changed
   }
   if (!d["bday"].isNull()) {
     JsonObject b = d["bday"];
     xt.bdayOn = (b["on"] | 0) ? 1 : 0;
     int ev = b["every"] | 30;
-    xt.bdayEvery = constrain(ev / 15, 1, 16);
+    xt.bdayEvery = constrain(ev / 15, 1, 24);  // [V58] up to 6 h (was 4 h)
     JsonArray a = b["list"];
     memset(xt.bday, 0, sizeof(xt.bday));
+    uint16_t cdMask = 0;  // [FIX] countdown: bit n = entry n
     int n = 0;
     for (JsonObject o : a) {
       if (n >= 16) break;
@@ -5714,9 +6500,21 @@ void handleApiExtrasPost() {
       xt.bday[n].m = mm;
       xt.bday[n].kind = (o["k"] | 0) ? 1 : 0;
       bdaySetName(n, nm);  // [V30] up to BDAY_NAME_MAX bytes
+      if ((o["c"] | 0) && xt.bday[n].kind == 1) cdMask |= (uint16_t)(1U << n);  // [FIX] [V58] special dates only
       n++;
     }
     bdayCount = n;
+    cdCfg.mask = cdMask;  // [FIX] countdown of the birthdays
+    cdCfg.dFrom = (uint8_t)constrain((int)(b["from"] | (int)cdCfg.dFrom), 0, 23);  // [V58] windows
+    cdCfg.dTo = (uint8_t)constrain((int)(b["to"] | (int)cdCfg.dTo), 0, 24);
+    if (!b["cd"].isNull()) {
+      cdCfg.on = (b["cd"]["on"] | 0) ? 1 : 0;
+      cdCfg.within = (uint16_t)constrain((int)(b["cd"]["within"] | 30), 1, 366);
+      cdCfg.every = (uint16_t)constrain((int)(b["cd"]["every"] | 120), 15, 1440);
+      cdCfg.cFrom = (uint8_t)constrain((int)(b["cd"]["from"] | (int)cdCfg.cFrom), 0, 23);
+      cdCfg.cTo = (uint8_t)constrain((int)(b["cd"]["to"] | (int)cdCfg.cTo), 0, 24);
+    }
+    cdWrite();
     Serial.println("Birthdays saved: " + String(n) + " of " + String(a.size()) + " received");
   }
   writeXtConfig();
@@ -5822,6 +6620,7 @@ void cancelRunningTest(bool endTimedTests = true) {  // endTimedTests = false: t
   triggerShowDateNow = false;
   triggerShowTempNow = false;
   triggerShowHumidityNow = false;
+  triggerShowSunNow = false;  // [V54]
   triggerShowCusNow = false;
   triggerEmojiNow = -1;
   triggerGreetNow = 0;
@@ -5838,7 +6637,17 @@ void handleApiTest() {
   JsonDocument d;
   if (deserializeJson(d, server.arg("plain"))) return sendError(400, "invalid JSON");
   String what = d["what"] | "";
-  if (what == "bday") { cancelRunningTest(); bdayTriggerNow = d["i"] | 0; }
+  if (what == "bday") {
+    cancelRunningTest();
+    if (!d["n"].isNull()) {  // [V58] live test: d, m, k, c, n of the card on screen (nothing is saved)
+      bdayLiveD = (uint8_t)constrain((int)(d["d"] | 1), 1, 31);
+      bdayLiveM = (uint8_t)constrain((int)(d["m"] | 1), 1, 12);
+      bdayLiveK = (d["k"] | 0) ? 1 : 0;
+      bdayLiveC = ((d["c"] | 0) && bdayLiveK == 1) ? 1 : 0;
+      bdayLiveName = String((const char*)(d["n"] | ""));
+      if (bdayLiveName.length()) bdayLiveReq = true;
+    } else bdayTriggerNow = d["i"] | 0;
+  }
   else if (what == "time") {  // [V25] {"what":"time","min":0..1439} = show this time on the clock, -1 = back to the real time
     cancelRunningTest(false);  // [V37] a running animation / text stops, the clock shows the tested time (or the real time) at once
     int mn = d["min"] | -1;
@@ -5873,6 +6682,11 @@ void ShowTheTime() {
     nextHumidityShowMillis = nextAutoShow(nextHumidityShowMillis, showHumidityIntervalSec);
     if (!showCurrentHumidity()) nextHumidityShowMillis = millis() + 10000UL;  // [V3 CHANGE 1] sensor not ready: retry in 10 s
   }
+  if (ssCfg.on && (long)(millis() - nextSunShowMillis) >= 0) {  // [V54] sunrise / sunset (nothing is shown while no location is set)
+    nextSunShowMillis = nextAutoShow(nextSunShowMillis, ssCfg.interval);
+    showCurrentSun();
+  }
+  sunRealTick();  // sunrise / sunset at the real time (option "real")
 
   // [V14 CHANGE 1] interval text:
   if (xt.cusOn && (long)(millis() - nextCusShowMillis) >= 0) {
@@ -5904,6 +6718,12 @@ void ShowTheTime() {
     triggerShowHumidityNow = false;
     showCurrentHumidity();
     nextHumidityShowMillis = millis() + (unsigned long)max(showHumidityIntervalSec, 5) * 1000UL;
+  }
+  if (triggerShowSunNow) {  // [V54]
+    animAbortReq = false;
+    triggerShowSunNow = false;
+    showCurrentSun();
+    nextSunShowMillis = millis() + (unsigned long)max((int)ssCfg.interval, 5) * 1000UL;
   }
 
   // [V5] Emojis, Christmas / New Year greetings, RTC trim:
@@ -6267,9 +7087,7 @@ void frShowSetupText() {  // "CONFIG WIFI" sur 16x16, "SETUP" sur 11x11
 
 void frShowResetText() {  // "RESET" sur 16x16 ou 11x11
   if (plate16()) {
-    FR_SET(frW(W_RESET), 1);
-    FR_SET(frW(W_CONFIG), 1);
-    FR_SET(frW(W_WIFI), 1);
+    FR_SET(frW(W_RESET), 1);  // RESET seul (CONFIG WIFI n'est affiché que pour la suppression de la config WiFi)
     return;
   }
   FR_LETTER(0, 6, 1);  // R
@@ -6318,7 +7136,10 @@ void SetWLAN() {  // Shown at startup and as long as the clock has no time (no W
         }
       case 3:
         {  // FR:
-          frShowSetupText();
+          if (noTimeWifiOk()) {  // WiFi connected, but no time: the problem is the internet, not the WiFi
+            FR_SET(frW(W_HEURE), 1);
+            drawOkNok(false);  // NOK in red
+          } else if (!setupBlinkActive() || (setupBlinkPhase = !setupBlinkPhase)) frShowSetupText();  // no WiFi saved: CONFIG WIFI blinks (off phase = dark)
           break;
         }
     }
@@ -6378,7 +7199,56 @@ void ClockRestart() {  // Called by the REST function /clockrestart and by the c
 // ###########################################################################################################################################
 // # Reset the WiFi configuration:
 // ###########################################################################################################################################
+void wifiResetPulse(bool on);  // buzzer + vibrator signal, defined behind the alarm code
 void ClockWifiReset() {  // Called by the REST function /clockwifireset and by the configuration page
+  if (plate16() && switchLangWeb == 3) {  // [FIX] French 16 x 16 plate: RESET blinks (the long press / the request is accepted), stays lit while the WiFi data is deleted, then RESET + OK, then restart
+    const FrWord wr = frW(W_RESET);
+    const FrWord wc = frW(W_CONFIG);  // RESET CONFIG WIFI: the three words are lit together
+    const FrWord ww = frW(W_WIFI);
+    const uint32_t red = pixels.Color(255, 0, 0);  // the words turn RED while the WiFi data is deleted
+    pixels.ovlClear();  // no A / R overlay on top of the words
+    for (int k = 0; k < 5; k++) {  // request accepted: 5 quick RED blinks (the warning while the button is held is ORANGE and slower)
+      dunkel();
+      for (int c = wr.c0; c <= wr.c1; c++) setPx(p16(wr.row, c), red);
+      for (int c = wc.c0; c <= wc.c1; c++) setPx(p16(wc.row, c), red);
+      for (int c = ww.c0; c <= ww.c1; c++) setPx(p16(ww.row, c), red);
+      showLimited();
+      wifiResetPulse(true);   // buzzer + vibrator with every red blink
+      delay(150);
+      ESP_WDT_FEED();
+      dunkel();
+      showLimited();
+      wifiResetPulse(false);
+      delay(100);
+      ESP_WDT_FEED();
+    }
+    dunkel();
+    for (int c = wr.c0; c <= wr.c1; c++) setPx(p16(wr.row, c), red);
+    for (int c = wc.c0; c <= wc.c1; c++) setPx(p16(wc.row, c), red);
+    for (int c = ww.c0; c <= ww.c1; c++) setPx(p16(ww.row, c), red);
+    showLimited();
+    Serial.println(F("Show RESET..."));
+    WiFi.disconnect(true);
+    delay(1500);
+    wifiManager.resetSettings();
+    delay(500);
+    drawOkNok(true);  // RESET (orange) + OK (green) on the same line
+    showLimited();
+    Serial.println(F("####################################################################################################"));
+    Serial.println(F("# WIFI SETTING WERE SET TO DEFAULT... WORDCLOCK WILL NOW RESTART... PLEASE CONFIGURE WIFI AGAIN... #"));
+    Serial.println(F("####################################################################################################"));
+    delay(3000);
+    ESP.restart();
+    return;
+  }
+  for (int k = 0; k < 5; k++) {  // [FIX] request accepted: 5 quick pulses of the buzzer / vibrator (nothing happens when both are off)
+    wifiResetPulse(true);
+    delay(150);
+    ESP_WDT_FEED();
+    wifiResetPulse(false);
+    delay(100);
+    ESP_WDT_FEED();
+  }
   dunkel();
   switch (switchLangWeb) {
     case 0:
@@ -6485,8 +7355,13 @@ void alOvlWord(const FrWord& w, float f) {  // lights a word / letter as overlay
   if (al2.aUse) {
     c = pixels.Color(al2.aR, al2.aG, al2.aB);
   } else {  // colour of the clock (also rainbow / random ...): read once per MINUTE, so it only changes when the clock mode changes the colour (not all the time)
-    static struct { int key; int mod; uint32_t c; } cc[6] = {};
-    const int key = (w.row << 8) | w.c0 | 0x10000, mod = iHour * 60 + iMinute + 1;
+    static struct { int key; uint32_t mod; uint32_t c; } cc[6] = {};
+    const int key = (w.row << 8) | w.c0 | 0x10000;
+    // [FIX] the colour is read again as soon as ANYTHING that decides it changes, not only when the minute changes: the rainbow seed (it is drawn again when a setting is saved,
+    // and at the start of a new minute AFTER a first indicator picture of that minute), the colour mode (single / rainbow per word / per letter / random) and the colour values.
+    // Before, the A / R kept the old colour until the next minute while the words of the time already had the new one.
+    uint32_t mod = (uint32_t)(iHour * 60 + iMinute + 1) ^ (rainbowSeed * 2654435761UL) ^ (((uint32_t)redVal << 16) | ((uint32_t)greenVal << 8) | (uint32_t)blueVal) ^ ((uint32_t)switchRainBow << 28) ^ ((uint32_t)xt.rbSub << 30);
+    if (!mod) mod = 1;
     int slot = -1;
     for (int i = 0; i < 6; i++)
       if (cc[i].key == key) { slot = i; break; }
@@ -6584,23 +7459,81 @@ static const uint16_t AL_RHY[4][8] = {
   { 1, 1, 1, 0, 1, 0, 0, 0 },  // 2: long - short
   { 1, 0, 1, 0, 1, 0, 1, 0 }   // 3: fast
 };
-inline uint8_t alMelOf(int idx) { return (idx >= 0 && idx < AL_MAX && al2.mel[idx] <= 4) ? al2.mel[idx] : 0; }  // sound of an entry
+// [V56] 8 more sounds (values 5..12), 16 steps of 125 ms (Hz, 0 = silence). An ACTIVE buzzer is on wherever the note is not 0.
+static const uint16_t AL_SND2[8][16] = {
+  { 2000, 0, 2000, 0, 2000, 0, 2000, 0, 0, 0, 0, 0, 0, 0, 0, 0 },                                  // 5: digital alarm
+  { 1800, 1800, 1800, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },                                      // 6: radar
+  { 523, 523, 659, 659, 784, 784, 1047, 1047, 0, 0, 0, 0, 0, 0, 0, 0 },                             // 7: marimba
+  { 1568, 0, 2093, 0, 1760, 0, 2349, 0, 1568, 0, 0, 0, 0, 0, 0, 0 },                                // 8: chimes
+  { 1000, 1000, 1500, 1500, 1000, 1000, 1500, 1500, 1000, 1000, 1500, 1500, 1000, 1000, 1500, 1500 },  // 9: emergency
+  { 392, 392, 392, 392, 523, 523, 523, 523, 659, 659, 659, 659, 0, 0, 0, 0 },                       // 10: soft wake-up
+  { 523, 587, 659, 698, 784, 880, 988, 1047, 1047, 988, 880, 784, 698, 659, 587, 523 },             // 11: scale
+  { 523, 523, 0, 523, 0, 659, 659, 784, 784, 784, 784, 0, 0, 0, 0, 0 }                              // 12: fanfare
+};
+inline uint8_t alMelOf(int idx) { return (idx >= 0 && idx < AL_MAX && al2.mel[idx] <= AL_SND_MAX) ? al2.mel[idx] : 0; }  // sound of an entry
 inline uint16_t alMelNote(int mel, int step) { return alBzToneOn ? AL_MEL[mel][step] : AL_RHY[mel][step]; }
+// [V57] SOS in Morse code (... --- ...), unit = SOS_UNIT_MS: dot 1, dash 3, gap in a letter 1, gap between letters 3, pause before the repetition 7 (= 34 units of SOS_UNIT_MS = 90 ms, 3.06 s).
+// "1" = tone / buzzer on, "0" = silence. ACTIVE buzzer: on / off. PASSIVE buzzer: tone of AL_SOS_HZ (volume setting applies).
+#define AL_SND_SOS 13
+#define AL_SOS_HZ 2000
+static const char AL_SOS[] = "1010100011101110111000101010000000";
+#define SOS_UNIT_MS 90UL  // [V57] unit of the SOS: 34 units = 3.06 s per cycle (the other sounds / patterns use steps of 125 ms)
+inline unsigned long alSndUnit(int mel) { return mel == AL_SND_SOS ? SOS_UNIT_MS : 125UL; }
+inline int alSndLen(int mel) { return mel == AL_SND_SOS ? (int)(sizeof(AL_SOS) - 1) : 16; }  // [V57] steps of 125 ms of one cycle of the sound
+inline uint16_t alSndNote(int mel, int step16) {  // [V56] note of the sound at step 0..15 (125 ms); the old sounds have 8 steps of 250 ms. [V57] SOS: step 0..33
+  if (mel == AL_SND_SOS) {
+    const int n = alSndLen(mel);
+    if (step16 < 0 || step16 >= n) step16 %= n;
+    const bool on = (AL_SOS[step16] == '1');
+    return on ? (alBzToneOn ? (uint16_t)AL_SOS_HZ : (uint16_t)1) : (uint16_t)0;
+  }
+  if (mel >= 0 && mel <= 3) return alMelNote(mel, step16 >> 1);
+  if (mel >= 5 && mel <= 12) {  // [V57] (AL_SND_MAX is now 13 = SOS, handled above)
+    uint16_t f = AL_SND2[mel - 5][step16];
+    return alBzToneOn ? f : (f ? 1 : 0);
+  }
+  return 0;
+}
 
 bool alBzPinOk(int p) {
-  return validPin(p) && p != hw.ledPin && p != hw.sdaPin && p != hw.sclPin && p != al2.btnPin;
+  return validPin(p) && p != hw.ledPin && p != hw.sdaPin && p != hw.sclPin && p != al2.btnPin && p != vbCfg.pin;  // [V55] not the pin of the vibrator either
+}
+
+bool vbPinOk(int p) {  // [V55]
+  return validPin(p) && p != hw.ledPin && p != hw.sdaPin && p != hw.sclPin && p != al2.btnPin && p != al2.bzPin;
 }
 
 void alBzNote(unsigned freq) {  // 0 = silence
   if (alBzPin < 0) return;
   if (alBzToneOn) {
+    const unsigned vol = vbCfg.bzVol;  // [V56] 5..100 %: below 100 the duty cycle of the tone is reduced (max = 50 %); the effect depends on the buzzer
 #if defined(ESP32)
+    if (vol >= 100 || freq == 0) {
 #if defined(AL_LEDC_V3)
-    ledcWriteTone(alBzPin, freq);
+      ledcWriteTone(alBzPin, freq);
 #else
-    ledcWriteTone(AL_BZ_CH, freq);
+      ledcWriteTone(AL_BZ_CH, freq);
 #endif
+    } else {
+      uint32_t duty = (512UL * vol * vol) / 10000UL;  // 10 bit resolution, 512 = 50 %
+      if (duty < 1) duty = 1;
+#if defined(AL_LEDC_V3)
+      ledcChangeFrequency(alBzPin, freq, 10);
+      ledcWrite(alBzPin, duty);
 #else
+      ledcSetup(AL_BZ_CH, freq, 10);
+      ledcWrite(AL_BZ_CH, duty);
+#endif
+    }
+#else
+#if defined(AL_HAS_WAVEFORM)
+    if (freq && vol < 100) {
+      uint32_t per = 1000000UL / freq, hi = (per * vol * vol) / 20000UL;  // high time = 50 % * (vol / 100)^2 of the period
+      if (hi < 2) hi = 2;
+      if (hi >= per) hi = per - 1;
+      startWaveform(alBzPin, hi, per - hi, 0);
+    } else
+#endif
     if (freq) tone(alBzPin, freq);
     else noTone(alBzPin);
 #endif
@@ -6653,22 +7586,148 @@ void alBeep(bool on) {  // short beeps of a reminder
   alBzNote(on ? 2400 : 0);
 }
 
-void alBzTick() {  // called from serviceDelay(): sound of the entry (rhythm / melody) while an alarm rings / a reminder shows its pictures
-  if (alBzIdx < 0 || alBzPin < 0) return;
+// [V55] Vibrator: independent of the buzzer (own pin, own switch, own pattern). [V56] strength by PWM (10..100 %), 12 patterns of 16 steps of 125 ms.
+#define AL_VB_CH 6  // ESP32 core 2.x: LEDC channel of the vibrator
+#define VB_STEP_MS 125UL
+// One character per step of 125 ms: strength 0 (off) .. 4 (full). The real strength is vbCfg.pow * level / 4.
+static const char* const VB_PAT[VB_NPAT] = {
+  "4400440044000000",  // 0: triple pulse
+  "4444444444444444",  // 1: continuous
+  "4444440044000000",  // 2: long - short
+  "4400440044004400",  // 3: fast
+  "4404400044044000",  // 4: heartbeat
+  "4000400040004000",  // 5: staccato
+  "4000004004004044",  // 6: acceleration
+  "1111222233334444",  // 7: crescendo
+  "1234432112344321",  // 8: wave
+  "4000300020010000",  // 9: bounce
+  "2222000022220000",  // 10: soft pulse
+  "4040000040400000",  // 11: double tap
+  "4040400044404440444000404040000000"  // 12: [V57] SOS in Morse code (... --- ...), 34 units of 90 ms = 3.06 s: dot 1, dash 3 (full strength)
+};
+inline int alVbPatOf(int idx) {  // [V57] vibration of an entry: pattern 0..VB_NPAT-1, VB_NPAT = none
+  if (idx < 0 || idx >= AL_MAX) return vbCfg.pat;
+  const uint8_t v = vbCfg.ep[idx];
+  return v <= VB_NPAT ? (int)v : (int)vbCfg.pat;
+}
+inline int vbPatLen(int pat) { return (int)strlen(VB_PAT[pat]); }
+inline unsigned long vbPatUnit(int pat) { return pat == 12 ? SOS_UNIT_MS : VB_STEP_MS; }  // [V57] SOS (12): same unit as the buzzer (90 ms) = 3.06 s per cycle
+
+void vbDrive(int pct) {  // 0..100 % of the full strength (PWM; ESP8266: waveform generator)
+  if (vbPin < 0) return;
+  if (pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+#if defined(ESP32)
+  const uint32_t duty = (uint32_t)pct * 255UL / 100UL;
+#if defined(AL_LEDC_V3)
+  ledcWrite(vbPin, duty);
+#else
+  ledcWrite(AL_VB_CH, duty);
+#endif
+#else
+#if defined(AL_HAS_WAVEFORM)
+  if (pct > 0 && pct < 100) {
+    startWaveform(vbPin, 5UL * pct, 500UL - 5UL * pct, 0);  // 2 kHz, high time = pct %
+    return;
+  }
+  stopWaveform(vbPin);
+  digitalWrite(vbPin, pct >= 100 ? HIGH : LOW);
+#else
+  digitalWrite(vbPin, pct >= 50 ? HIGH : LOW);  // no PWM available: on / off only
+#endif
+#endif
+}
+
+inline void vbSet(bool on) { vbDrive(on ? 100 : 0); }
+
+void vbRelease() {
+  if (vbPin < 0) return;
+  vbDrive(0);
+#if defined(ESP32)
+#if defined(AL_LEDC_V3)
+  ledcDetach(vbPin);
+#else
+  ledcDetachPin(vbPin);
+#endif
+#endif
+  pinMode(vbPin, OUTPUT);
+  digitalWrite(vbPin, LOW);
+  vbPin = -1;
+}
+
+void vbInit() {  // (re)prepares the vibrator pin after the start or a change on the web page (on / off, pin)
+  int want = (vbCfg.on && vbCfg.pin >= 0 && vbPinOk(vbCfg.pin)) ? vbCfg.pin : -1;
+  if (want == vbPin) return;
+  vbRelease();
+  if (want < 0) return;
+  vbPin = want;
+  pinMode(vbPin, OUTPUT);
+  digitalWrite(vbPin, LOW);
+#if defined(ESP32)
+#if defined(AL_LEDC_V3)
+  ledcAttach(vbPin, 2000, 8);
+#else
+  ledcSetup(AL_VB_CH, 2000, 8);
+  ledcAttachPin(vbPin, AL_VB_CH);
+#endif
+  vbDrive(0);
+#endif
+}
+
+inline int vbLevelPct(int pat, int step) {  // [V57] pattern 0..VB_NPAT-1, step 0..vbPatLen(pat)-1
+  return (int)vbCfg.pow * (VB_PAT[pat][step] - '0') / 4; }
+
+void vbTestRun() {  // web page: test of the vibrator = 2 seconds of the chosen pattern
+  vbInit();
+  if (vbPin < 0) return;
+  for (int st = 0, n = vbPatLen(vbCfg.pat); st < n; st++) {  // [V57] 16 steps (2 s); SOS: 34 steps (4.25 s)
+    vbDrive(vbLevelPct(vbCfg.pat, st));
+    if (!fxWait(vbPatUnit(vbCfg.pat))) break;
+  }
+  vbDrive(0);
+}
+
+void alSoundOff() {  // [V55] end of the sound AND of the vibration of an alarm / reminder
+  alBzNote(0);
+  vbDrive(0);
+}
+
+// [FIX] Signal when the deletion of the WiFi data is validated: buzzer beep + vibration, only if the buzzer / the vibrator is switched on and has a pin.
+void wifiResetPulse(bool on) {
+  alBzInit();  // does nothing when the pin is already prepared
+  vbInit();
+  if (alBzPin >= 0) alBzNote(on ? 2400 : 0);
+  if (vbPin >= 0) vbDrive(on ? (int)vbCfg.pow : 0);
+}
+
+uint16_t alBzLastF = 0xFFFF;  // [V56] last note that was sent to the buzzer (the same note is not sent again)
+
+void alBzTick() {  // called from serviceDelay(): sound of the entry (rhythm / melody) + vibration while an alarm rings / a reminder shows its pictures
+  if (alBzIdx < 0) return;
+  if (alBzPin < 0 && vbPin < 0) return;
+  const unsigned long el = millis() - alRingT0;  // [V57] buzzer and vibrator each have their own unit (125 ms, SOS: 90 ms) and cycle length (16 steps, SOS: 34)
   const uint8_t mel = alMelOf(alBzIdx);
-  if (mel > 3) return;  // silent
-  int step = (int)(((millis() - alRingT0) / 250UL) % 8UL);
-  if (step == alBzStep) return;
-  alBzStep = step;
-  alBzNote(alMelNote(mel, step));
+  const int sb = (int)((el / alSndUnit(mel)) % (unsigned long)alSndLen(mel));
+  const int vp = alVbPatOf(alBzIdx);  // [V57] vibration of THIS entry (VB_NPAT = none)
+  const bool vOn = (vp < VB_NPAT);
+  const int sv = vOn ? (int)((el / vbPatUnit(vp)) % (unsigned long)vbPatLen(vp)) : 0;
+  const int key = sb * 64 + sv;  // changes whenever the buzzer or the vibrator reaches a new step
+  if (key == alBzStep) return;
+  if (alBzStep == -1) alBzLastF = 0xFFFF;  // a new ring: send the first note in any case
+  alBzStep = key;
+  if (alBzPin >= 0 && mel != 4) {  // 4 = silent buzzer ...
+    const uint16_t f = alSndNote(mel, sb);
+    if (f != alBzLastF) { alBzLastF = f; alBzNote(f); }
+  }
+  if (vbPin >= 0) vbDrive(vOn ? vbLevelPct(vp, sv) : 0);  // ... the vibrator is independent and still vibrates
 }
 
 void alBzTestRun() {  // web page: test of the buzzer = 2 seconds of the chosen rhythm / melody
   alBzInit();
   if (alBzPin < 0) return;
-  for (int st = 0; st < 8; st++) {
-    alBzNote(alMelNote(al2.bzMel, st));
-    if (!fxWait(250)) break;
+  for (int st = 0, n = alSndLen(al2.bzMel); st < n; st++) {  // [V56] 16 steps of 125 ms ([V57] SOS: 34 steps)
+    alBzNote(alSndNote(al2.bzMel, st));
+    if (!fxWait(alSndUnit(al2.bzMel))) break;
   }
   alBzNote(0);
 }
@@ -6774,14 +7833,39 @@ String alMsg(int idx) {
 void alButton() {  // called from checkResetButton() while an alarm rings
   if (!buttonEnabled) return;
   bool pressed = (digitalRead(al2.btnPin) == LOW);
+  unsigned long now = millis();
   if (pressed && !alBtnDown) {
     alBtnDown = true;
-    alBtnT0 = millis();
+    alBtnT0 = now;
+    alBtnLongDone = false;
+    alBtnIsSecond = (alBtnPendT != 0 && now - alBtnPendT < AL_DBL_MS);  // [V51] second press of a double press
+  } else if (pressed && alBtnDown && !alBtnLongDone && now - alBtnT0 >= 1000UL) {  // [V57] held 1 s: stop AT ONCE, no need to release the button
+    alBtnLongDone = true;
+    alBtnWaitRel = true;
+    alStopReq = true;
+    alBtnPendT = 0;
   } else if (!pressed && alBtnDown) {
     alBtnDown = false;
-    unsigned long held = millis() - alBtnT0;
-    if (held >= 1000UL) alStopReq = true;        // held 1 s or more: stop
-    else if (held >= 30UL) alSnoozeReq = true;   // short press: snooze
+    unsigned long held = now - alBtnT0;
+    if (alBtnLongDone) {                           // [V57] the stop was already done at 1 s
+      alBtnLongDone = false;
+      alBtnPendT = 0;
+    } else if (held >= 1000UL) {                   // held 1 s or more: stop (safety net)
+      alStopReq = true;
+      alBtnPendT = 0;
+    } else if (held >= 30UL) {
+      if (alBtnIsSecond) {                         // [V51] double press: stop and cancel the recall, no snooze
+        alDblReq = true;
+        alStopReq = true;
+        alBtnPendT = 0;
+      } else {
+        alBtnPendT = now | 1;                      // [V51] first short press: the snooze waits AL_DBL_MS to see whether a second press follows
+      }
+    }
+    alBtnIsSecond = false;
+  } else if (!pressed && !alBtnDown && alBtnPendT != 0 && now - alBtnPendT >= AL_DBL_MS) {
+    alBtnPendT = 0;                                // [V51] no second press: normal short press = snooze
+    alSnoozeReq = true;
   }
 }
 
@@ -6792,6 +7876,7 @@ void alRingRun(int idx, bool once = false) {  // blocking: rings until stop / sn
   if (!alAgain) alAutoCnt = 0;  // [V36] a new alarm (not the return of a snooze): the count of automatic snoozes starts again
   alBtnDown = buttonEnabled && (digitalRead(al2.btnPin) == LOW);
   alBtnT0 = millis();
+  alBtnPendT = 0; alBtnIsSecond = false; alDblReq = false; alBtnLongDone = false;  // [V51] [V57]
   unsigned long t0 = millis(), ringMs = (unsigned long)alCfg.ring * 1000UL;
   alRingT0 = t0;
   alBzStep = -1;
@@ -6811,16 +7896,21 @@ void alRingRun(int idx, bool once = false) {  // blocking: rings until stop / sn
   // [V36] AUTOMATIC SNOOZE: if nobody stopped / snoozed the alarm and the ringing time is over, it is snoozed by itself (it used to stop by itself)
   const bool autoSnz = !once && !alStopReq && !alSnoozeReq && !playActive && (millis() - t0 >= ringMs) && alAutoCnt < AL_AUTO_MAX;  // [V36] at most AL_AUTO_MAX (3) times, then it stops by itself
   alBzIdx = -1;
-  alBzNote(0);
+  alSoundOff();  // [V55] buzzer + vibrator
   alRing = -1;
   dunkel();
   showLimited();
-  if ((alSnoozeReq || autoSnz) && !once) {  // [V36] a test is never snoozed
+  if (alDblReq) {  // [V51] double press: the recall (snooze) is cancelled, RAPPEL + NOK
+    alDblReq = false;
+    alSnoozeIdx = -1;
+    alAutoCnt = 0;
+    flashSaveOk(false, 4);
+  } else if ((alSnoozeReq || autoSnz) && !once) {  // [V36] a test is never snoozed
     alSnoozeIdx = idx;
     alSnoozeUntil = millis() + (unsigned long)alCfg.snooze * 60000UL;
     if (autoSnz) alAutoCnt++;
     else alAutoCnt = 0;  // somebody snoozed it by hand: the count starts again
-    if (alSnoozeReq) flashSaveOk();  // short confirmation (button / web page): the alarm rings again after the snooze time (the A blinks meanwhile)
+    if (alSnoozeReq) flashSaveOk(false, alCfg.e[idx].kind ? 2 : 3);  // short confirmation (button / web page), [FIX] ALARME + RAPPEL + OK: the alarm rings again after the snooze time (the A blinks meanwhile)
   } else {
     alSnoozeIdx = -1;
   }
@@ -6833,6 +7923,7 @@ void alRemind(int idx, bool once = false) {  // reminder, twice (once = test: on
   alSnoozeReq = false;
   alBtnDown = buttonEnabled && (digitalRead(al2.btnPin) == LOW);
   alBtnT0 = millis();
+  alBtnPendT = 0; alBtnIsSecond = false; alDblReq = false; alBtnLongDone = false;  // [V51] [V57]
   for (int rep = 0; rep < (once ? 1 : 2); rep++) {
     alRingT0 = millis();
     alBzStep = -1;
@@ -6842,28 +7933,35 @@ void alRemind(int idx, bool once = false) {  // reminder, twice (once = test: on
       alFrame(idx, k / 8, (k % 2) == 0, k);
       if (!fxWait(250)) { ok = false; break; }
     }
-    alBzIdx = -1;
-    alBzNote(0);
+    if (!ok) { alBzIdx = -1; alSoundOff(); }  // [V51] the sound only stops here if the reminder was interrupted; otherwise it keeps playing while the text scrolls
     dunkel();
     showLimited();
     if (!ok) break;
     alScrollWord = alCfg.e[idx].kind ? W_RAPPEL : W_ALARME;
     scrollMsg(msg.c_str(), false, alTextColor(), 75);
     alScrollWord = -1;
+    alBzIdx = -1;  // [V51] sound off after the text
+    alSoundOff();  // [V55] buzzer + vibrator
     if (alStopReq || alSnoozeReq || playActive) break;  // stopped during the text
   }
-  const bool snz = alSnoozeReq && !once;  // [V36] short press = snooze (like an alarm), hold 1 s / web page = stop
+  const bool snz = alSnoozeReq && !once && !alDblReq;  // [V36] short press = snooze (like an alarm), hold 1 s / web page = stop
+  const bool dbl = alDblReq;  // [V51] double press: cancel the recall
+  alDblReq = false;
   alBzIdx = -1;
-  alBzNote(0);
+  alSoundOff();  // [V55] buzzer + vibrator
   alRing = -1;
   alStopReq = false;
   alSnoozeReq = false;
   dunkel();
   showLimited();
-  if (snz) {
+  if (dbl) {  // [V51] RAPPEL + NOK
+    alSnoozeIdx = -1;
+    alAutoCnt = 0;
+    flashSaveOk(false, 4);
+  } else if (snz) {
     alSnoozeIdx = idx;
     alSnoozeUntil = millis() + (unsigned long)alCfg.snooze * 60000UL;
-    flashSaveOk();  // short confirmation, the reminder comes again after the snooze time (the R blinks meanwhile)
+    flashSaveOk(false, 2);  // short confirmation (RAPPEL + OK), the reminder comes again after the snooze time (the R blinks meanwhile)
   } else {
     alSnoozeIdx = -1;
   }
@@ -6880,10 +7978,34 @@ void alFire(int i, bool real) {  // real = false: test from the web page (a once
   else alRingRun(i, !real);
 }
 
+// [V57] LIVE TEST of the buzzer / vibrator: the web page sends the values on screen with the test command (nothing is saved). -1 = not sent: the saved setting is used.
+int tstBzType = -1, tstBzMel = -1, tstBzVol = -1;  // buzzer: type 0 / 1, sound, volume of a passive buzzer
+int tstVbPat = -1, tstVbPow = -1;                  // vibrator: pattern, strength
+
 void alTick() {  // called from loop()
   if (alBzTestReq) {  // [V34] test of the buzzer from the web page
     alBzTestReq = false;
+    const uint8_t oOn = al2.bzOn, oType = al2.bzType, oMel = al2.bzMel, oVol = vbCfg.bzVol;  // [V57] values on screen only for the test, then back to the saved ones
+    al2.bzOn = 1;
+    if (tstBzType == 0 || tstBzType == 1) al2.bzType = (uint8_t)tstBzType;
+    if (alSndOk(tstBzMel)) al2.bzMel = (uint8_t)tstBzMel;
+    if (tstBzVol >= 5 && tstBzVol <= 100) vbCfg.bzVol = (uint8_t)tstBzVol;
+    tstBzType = tstBzMel = tstBzVol = -1;
     alBzTestRun();
+    al2.bzOn = oOn; al2.bzType = oType; al2.bzMel = oMel; vbCfg.bzVol = oVol;
+    alBzInit();  // pin back to the saved state (type / on / off)
+    return;
+  }
+  if (vbTestReq) {  // [V55] test of the vibrator from the web page
+    vbTestReq = false;
+    const uint8_t oOn = vbCfg.on, oPat = vbCfg.pat, oPow = vbCfg.pow;  // [V57] values on screen only for the test
+    vbCfg.on = 1;
+    if (tstVbPat >= 0 && tstVbPat < VB_NPAT) vbCfg.pat = (uint8_t)tstVbPat;
+    if (tstVbPow >= 10 && tstVbPow <= 100) vbCfg.pow = (uint8_t)tstVbPow;
+    tstVbPat = tstVbPow = -1;
+    vbTestRun();
+    vbCfg.on = oOn; vbCfg.pat = oPat; vbCfg.pow = oPow;
+    vbInit();
     return;
   }
   if (!timeValid) return;
@@ -6928,6 +8050,12 @@ void handleApiAlarm() {
     if (!deserializeJson(d, server.arg("plain"))) {
       cmd = d["cmd"] | "";
       if (!d["i"].isNull()) i = d["i"] | -1;
+      // [V57] live test: values of the page (not saved)
+      tstBzType = d["type"].isNull() ? -1 : (int)(d["type"] | -1);
+      tstBzMel = d["mel"].isNull() ? -1 : (int)(d["mel"] | -1);
+      tstBzVol = d["vol"].isNull() ? -1 : (int)(d["vol"] | -1);
+      tstVbPat = d["pat"].isNull() ? -1 : (int)(d["pat"] | -1);
+      tstVbPow = d["pow"].isNull() ? -1 : (int)(d["pow"] | -1);
     }
   }
   if (cmd == "stop") {  // also cancels a waiting snooze
@@ -6941,6 +8069,10 @@ void handleApiAlarm() {
   }
   if (cmd == "buzz") {  // [V34] test of the buzzer (2 s of the chosen rhythm / melody)
     alBzTestReq = true;
+    return sendOk();
+  }
+  if (cmd == "vib") {  // [V55] test of the vibrator (2 s of the chosen pattern)
+    vbTestReq = true;
     return sendOk();
   }
   if (cmd == "test" || cmd == "on" || cmd == "off") {
@@ -6961,7 +8093,7 @@ void setupResetButton() {
   // The pin must exist and must not be one of the pins configured on the configuration page (LED strip, RTC):
   buttonDown = false;
   buttonCorners = 0;
-  buttonEnabled = (al2.btnPin >= 0) && validPin(al2.btnPin) && al2.btnPin != hw.ledPin && al2.btnPin != hw.sdaPin && al2.btnPin != hw.sclPin && al2.btnPin != al2.bzPin;  // [V36] pin from the web page (default BUTTON_PIN)
+  buttonEnabled = (al2.btnPin >= 0) && validPin(al2.btnPin) && btnPinAllowed(al2.btnPin) && al2.btnPin != hw.ledPin && al2.btnPin != hw.sdaPin && al2.btnPin != hw.sclPin && al2.btnPin != al2.bzPin && al2.btnPin != vbCfg.pin;  // [V55] not the vibrator pin either. [V36] pin from the web page (default BUTTON_PIN)
   if (buttonEnabled) {
     pinMode(al2.btnPin, INPUT_PULLUP);
     Serial.println("WiFi reset button: pin " + String(al2.btnPin) + ", hold " + String(BUTTON_HOLD_MS / 1000) + " s to reset the WiFi");
@@ -6970,13 +8102,93 @@ void setupResetButton() {
   }
 }
 
+// [FIX] French 16 x 16 plate: while the button is HELD (before the WiFi reset starts) the clock is ERASED and RESET CONFIG WIFI blinks as a warning,
+// next to the growing corner LEDs. When the button is released early, the main loop draws the clock again.
+// [FIX] 16 x 16: as soon as the first corner LED is lit, this function TAKES OVER the display until the button is released (or the reset starts):
+// nothing else (main loop, ambient effects, brightness) can repaint the clock meanwhile. The clock is erased, RESET CONFIG WIFI blinks in ORANGE.
+void wifiResetPulse(bool on);  // buzzer + vibrator, defined behind the alarm code
+static void holdWarning16() {
+  const uint32_t orange = pixels.Color(255, 60, 0);
+  const FrWord ws[3] = { frW(W_RESET), frW(W_CONFIG), frW(W_WIFI) };
+  int lastCorners = -1, lastPhase = -1;
+  // [FIX] buzzer + vibrator: every new corner LED gives that many beeps (corner 1 = 1 beep ... corner 4 = 4 beeps), then the 5 pulses of the validation.
+  // The beeps are short enough to fit in one step of BUTTON_HOLD_MS / 5 (max. 100 ms on / 100 ms off).
+  unsigned long beepUnit = (BUTTON_HOLD_MS / 5) * 9UL / 80UL;
+  if (beepUnit > 100UL) beepUnit = 100UL;
+  if (beepUnit < 25UL) beepUnit = 25UL;
+  int beepCount = 0;
+  unsigned long beepStart = 0;
+  bool beepOn = false;
+  while (digitalRead(al2.btnPin) == LOW && alRing < 0) {
+    unsigned long held = millis() - buttonDownSince;
+    if (beepCount > 0) {  // beeps of the last corner LED
+      unsigned long idx = (millis() - beepStart) / beepUnit;
+      bool want = idx < (unsigned long)(2 * beepCount) && (idx % 2UL) == 0UL;
+      if (want != beepOn) { beepOn = want; wifiResetPulse(beepOn); }
+      if (idx >= (unsigned long)(2 * beepCount)) beepCount = 0;
+    }
+    if (held >= BUTTON_HOLD_MS) {  // held long enough: reset the WiFi (does not return, the clock restarts)
+      if (beepOn) wifiResetPulse(false);
+      buttonDown = false;
+      Serial.println("WiFi reset button held for " + String(BUTTON_HOLD_MS / 1000) + " s - resetting the WiFi...");
+      ClockWifiReset();
+      return;
+    }
+    int corners = (int)(held / (BUTTON_HOLD_MS / 5));
+    if (corners > 4) corners = 4;
+    int phase = (int)((held / 250UL) & 1UL);
+    if (corners != lastCorners && corners > 0) {  // a new corner LED: start its beeps
+      beepCount = corners;
+      beepStart = millis();
+    }
+    if (corners != lastCorners || phase != lastPhase) {
+      lastCorners = corners;
+      lastPhase = phase;
+      dunkel();
+      for (int i = 0; i < corners; i++) setLED(minLed(i), minLed(i), 1);  // minute LEDs
+      if (phase == 0)
+        for (int k = 0; k < 3; k++)
+          for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), orange);
+      showLimited();
+    }
+    ESP_WDT_FEED();
+    delay(5);
+  }
+  if (beepOn) wifiResetPulse(false);  // released early: buzzer + vibrator off
+  buttonDown = false;  // released early (or an alarm started): the main loop draws the clock again
+  buttonCorners = 0;
+  alIdleRelT = 0;
+}
+
 void checkResetButton() {  // Called every ~5 ms from serviceDelay()
   if (!buttonEnabled) return;
   if (alRing >= 0) {  // [V34] an alarm rings: the button snoozes (short) / stops (1 s) it and does NOT start the WiFi reset
     alButton();
     return;
   }
+  if (alBtnWaitRel) {  // [V57] the alarm was stopped by holding the button: ignore it until it is released (no WiFi reset countdown, no snooze check)
+    if (digitalRead(al2.btnPin) == LOW) return;
+    alBtnWaitRel = false;
+    buttonDown = false;
+    buttonCorners = 0;
+    return;
+  }
   if (digitalRead(al2.btnPin) == HIGH) {  // not pressed (pull-up). A released button cancels everything:
+    if (buttonDown && alSnoozeIdx >= 0) {  // [V51] a recall (snooze) is waiting: two short presses within AL_DBL_MS cancel it, RAPPEL + NOK
+      unsigned long nowR = millis(), heldR = nowR - buttonDownSince;
+      if (heldR >= 30UL && heldR < 600UL) {
+        if (alIdleRelT != 0 && nowR - alIdleRelT < AL_DBL_MS) {
+          alIdleRelT = 0;
+          alSnoozeIdx = -1;
+          alAutoCnt = 0;
+          buttonDown = false;
+          buttonCorners = 0;
+          flashSaveOk(false, 4);
+          return;
+        }
+        alIdleRelT = nowR | 1;
+      } else alIdleRelT = 0;
+    } else if (buttonDown) alIdleRelT = 0;
     buttonDown = false;
     buttonCorners = 0;
     return;
@@ -6998,10 +8210,23 @@ void checkResetButton() {  // Called every ~5 ms from serviceDelay()
   // Warning while holding: one more corner LED every BUTTON_HOLD_MS / 5 (the main loop redraws the display, so refresh it every 200 ms)
   int corners = (int)(held / (BUTTON_HOLD_MS / 5));
   if (corners > 4) corners = 4;
-  if (corners > 0 && (corners != buttonCorners || now - buttonLastShow > 200)) {
+  if (corners > 0 && plate16()) {  // [FIX] the warning takes over the display
+    holdWarning16();
+    return;
+  }
+  if (corners > 0 && (corners != buttonCorners || now - buttonLastShow > 100)) {
     buttonCorners = corners;
     buttonLastShow = now;
+    if (plate16()) dunkel();  // [FIX] the clock is erased while the button is held
     for (int i = 0; i < corners; i++) setLED(minLed(i), minLed(i), 1);  // minute LEDs
+    if (plate16()) {  // [FIX] RESET CONFIG WIFI blinks (2 Hz) while the button is held: the WiFi reset is about to start
+      if (((held / 250UL) & 1UL) == 0) {  // "on" phase, "off" phase = only the corner LEDs
+        const uint32_t orange = pixels.Color(255, 60, 0);  // same orange as RESET at the end of the update
+        const FrWord ws[3] = { frW(W_RESET), frW(W_CONFIG), frW(W_WIFI) };
+        for (int k = 0; k < 3; k++)
+          for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), orange);
+      }
+    }
     showLimited();
   }
 }
@@ -7334,6 +8559,7 @@ void WIFI_check() {
     // Start the NTP requests only now that the network is up. Started before (as up to V6.3.1 at startup), the first
     // request failed without network and the next one only followed after a long wait: the clock showed SET WLAN again
     // after the IP-address until it finally had the time. Started here, the time arrives while the IP-address scrolls.
+    wifiUpSince = millis() | 1;
     configNTPTime();
     if (!servicesStarted) startNetworkServices();
   }
@@ -8018,9 +9244,8 @@ void update_started() {  // Callback update start function
 void update_finished() {  // Callback update success finish function
   Serial.println(F("CALLBACK:  HTTP update process finished"));
   if (plate16()) {  // [V41] 16 x 16: same end picture as the local update (RESET + OK + full bar), then the library restarts the clock
-    otaDrawSuccess();
+    otaScrollEnd(1);  // [V59] "Mise à jour vers vX OK ..." (RESET + OK + full bar), then the library restarts the clock
     Serial.println(F("# WORDCLOCK WILL RESTART... #"));
-    delay(1500);
     return;
   }
   switchRainBow = 0;
@@ -8081,9 +9306,8 @@ void update_finished() {  // Callback update success finish function
 void update_error(int err) {  // Callback update error finish function
   Serial.printf("CALLBACK:  HTTP update fatal error code %d\n", err);
   if (plate16()) {  // [V41] 16 x 16: RESET + NOK (no arrows, no CONFIG WIFI), same look as the end picture of the local update
-    otaDrawFailure();
+    otaScrollEnd(2);  // [V59] "Mise à jour vers vX a échoué !!!" (RESET + NOK)
     Serial.println(F("# WORDCLOCK WILL RESTART IN 3 SECONDS... #"));
-    delay(3000);
     return;
   }
   switchRainBow = 0;
@@ -8307,6 +9531,7 @@ void setupWebServer() {
   server.on("/", HTTP_GET, GUARD(handleIndex));
   server.on("/index.html", HTTP_GET, GUARD(handleIndex));
   server.on("/api/state", HTTP_GET, GUARD(handleApiState));
+  server.on("/api/lum", HTTP_GET, GUARD(handleApiLum));  // [V49] light sensor only (small answer, fast refresh of the LED tab)
   server.on("/api/config", HTTP_POST, GUARD(handleApiConfig));
   server.on("/api/restart", HTTP_POST, GUARD(handleApiRestart));
   server.on("/api/shownow", HTTP_POST, GUARD(handleApiShowNow));
@@ -8401,6 +9626,26 @@ int minModeValue() {  // 0 = clockwise, 1 = counter-clockwise, 2 = custom order
   return switchLEDOrder ? 0 : 1;
 }
 
+// [V49] Only the live values of the light sensor (a few bytes instead of the whole state): the web page asks for them every second while the LED tab is open
+// [FORK] snooze state for the web page (preview of the blinking A / R): 0 = none, 1 = an alarm is snoozed (A blinks), 2 = a reminder is snoozed (R blinks)
+int alSnzBits() {
+  if (alSnoozeIdx < 0) return 0;
+  return (alSnoozeIdx < alCfg.n && alCfg.e[alSnoozeIdx].kind == 1) ? 2 : 1;
+}
+
+void handleApiLum() {
+  JsonDocument doc;
+  doc["alSnz"] = alSnzBits();  // [FORK] the page polls this small answer to blink the A / R in its preview
+  doc["lumRaw"] = lumRaw;
+  doc["lumPos"] = (int)(lumPosF * 1000.0f + 0.5f);  // [V50] position in the range, per mille
+  doc["lumNow"] = curIntensity();
+  doc["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
+  doc["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
+  doc["lumLearned"] = lum.learned != 0;
+  { float rl, rh; lumRange(rl, rh); doc["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); doc["lumRLo"] = (int)(rl + 0.5f); doc["lumRHi"] = (int)(rh + 0.5f); }  // [V50] the smoothed value and the range the clock really uses (with the minimum gap)
+  sendJson(200, doc);
+}
+
 void handleApiState() {
   if (useupdate < 0 || useupdate > 2) useupdate = 1;  // Fix for settings from older versions
 
@@ -8426,6 +9671,14 @@ void handleApiState() {
   sn["lon"] = serialized(String(sun.lon, 4));
   sn["rise"] = sun.riseOffset;
   sn["set"] = sun.setOffset;
+  JsonObject ss = c["sunTxt"].to<JsonObject>();  // [V54] sunrise / sunset text (the location is c["sun"].lat / lon, shared with the night mode)
+  ss["on"] = ssCfg.on != 0;
+  ss["int"] = ssCfg.interval;
+  ss["speed"] = ssCfg.speed;
+  ss["fmt"] = ssCfg.fmt;
+  ss["what"] = ssCfg.what;
+  ss["real"] = (ssCfg.real & 1) != 0;
+  ss["emo"] = (ssCfg.real & 2) != 0;
   c["lang"] = switchLangWeb;
   c["deSpecial"] = DEspecial1;
   c["layout"] = lay.layout;  // [V6]
@@ -8462,6 +9715,8 @@ void handleApiState() {
   tx["tempDec"] = txt.tempDec != 0;
   tx["dateYear"] = txt.dateYear != 0;
   tx["dateSep"] = txt.dateSep;  // [V4 CHANGE 4]
+  tx["dateFmt"] = txt.dateFmt;  // [V52]
+  tx["dateTpl"] = (const char*)dfCfg.tpl;  // [V53]
   c["bootText"] = useBootText != 0;
   c["boot1"] = bootText1;
   c["boot2"] = bootText2;
@@ -8497,6 +9752,7 @@ void handleApiState() {
   pins["sda"] = hw.sdaPin;
   pins["scl"] = hw.sclPin;
   pins["buz"] = al2.bzPin;  // [V34] buzzer (-1 = none), applied at once, no restart
+  pins["vib"] = vbCfg.pin;  // [V55] vibrator (-1 = none), applied at once, no restart
   pins["btn"] = al2.btnPin;  // [V36] push button (-1 = none), applied at once, no restart
   JsonObject lm = c["lum"].to<JsonObject>();
   lm["on"] = lum.on != 0;
@@ -8504,6 +9760,7 @@ void handleApiState() {
   lm["max"] = lum.bMax;
   lm["invert"] = lum.invert != 0;
   lm["pin"] = lum.pin;
+  lm["curve"] = lumCurveIdx();  // [V49] 0 linear, 1 power 1.5, 2 square, 3 cubic
   JsonObject tp = c["dht"].to<JsonObject>();  // AM2302 / DHT22 (c["temp"] is the scrolling temperature text)
   tp["on"] = tempCfg.on != 0;
   tp["pin"] = tempCfg.pin;
@@ -8517,11 +9774,14 @@ void handleApiState() {
 
   JsonObject s = doc["status"].to<JsonObject>();
   s["version"] = WORD_CLOCK_VERSION;
+  s["alSnz"] = alSnzBits();  // [FORK] snooze state (see alSnzBits)
   s["lumRaw"] = lumRaw;  // Light sensor: live values for the configuration page
+  s["lumPos"] = (int)(lumPosF * 1000.0f + 0.5f);  // [V50]
   s["lumNow"] = curIntensity();
   s["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
   s["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
   s["lumLearned"] = lum.learned != 0;
+  { float rl, rh; lumRange(rl, rh); s["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); s["lumRLo"] = (int)(rl + 0.5f); s["lumRHi"] = (int)(rh + 0.5f); }  // [V50] same as /api/lum
   s["dhtFound"] = tempFound;  // AM2302: detected automatically
   if (tempFound) {
     s["dhtTemp"] = serialized(String(tempC, 1));
@@ -8653,6 +9913,18 @@ void handleApiConfig() {
     newSun.setOffset = set;
   }
 
+  ssRec newSs = ssCfg;  // [V54] sunrise / sunset text: needs a location (the one of the night mode, edited in both places of the web page)
+  JsonObjectConst ssc = c["sunTxt"].as<JsonObjectConst>();
+  if (!ssc.isNull()) {
+    newSs.on = (ssc["on"] | (ssCfg.on != 0)) ? 1 : 0;
+    newSs.interval = (uint16_t)constrain((int)(ssc["int"] | (int)ssCfg.interval), 30, 86400);
+    newSs.speed = (uint16_t)constrain((int)(ssc["speed"] | (int)ssCfg.speed), 30, 600);
+    newSs.fmt = (uint8_t)constrain((int)(ssc["fmt"] | (int)ssCfg.fmt), 0, 2);
+    newSs.what = (uint8_t)constrain((int)(ssc["what"] | (int)ssCfg.what), 0, 2);
+    newSs.real = ((ssc["real"] | ((ssCfg.real & 1) != 0)) ? 1 : 0) | ((ssc["emo"] | ((ssCfg.real & 2) != 0)) ? 2 : 0);
+    if ((newSs.on || (newSs.real & 1)) && newSun.lat == 0 && newSun.lon == 0) return sendError(400, "sun.loc");
+  }
+
   int lang = constrain((int)(c["lang"] | switchLangWeb), 0, 3);  // 0 = DE, 1 = EN, 2 = ES, 3 = FR (11 x 11 plate)
   int deSpecial = constrain((int)(c["deSpecial"] | DEspecial1), 0, 1);
   bool blink = c["blink"] | (blinkTime != 0);
@@ -8673,6 +9945,8 @@ void handleApiConfig() {
   bool tempDec = tx["tempDec"] | (txt.tempDec != 0);
   bool dateYear = tx["dateYear"] | (txt.dateYear != 0);
   int dateSep = constrain((int)(tx["dateSep"] | txt.dateSep), 0, 3);  // [V4 CHANGE 4]
+  int dateFmt = constrain((int)(tx["dateFmt"] | (int)txt.dateFmt), 0, 4);  // [V52] absent = unchanged
+  String dateTpl = tx["dateTpl"].is<const char*>() ? cleanDateTpl(tx["dateTpl"].as<const char*>()) : String(dfCfg.tpl);  // [V53] absent = unchanged
   bool bootOn = c["bootText"] | (useBootText != 0);
   String boot1 = bootText1, boot2 = bootText2;
   if (c["boot1"].is<const char*>()) boot1 = cleanBootText(c["boot1"].as<const char*>());
@@ -8732,6 +10006,7 @@ void handleApiConfig() {
 
   int ledPin = hw.ledPin, sdaPin = hw.sdaPin, sclPin = hw.sclPin;
   int buzPin = al2.bzPin;  // [V34] buzzer pin, -1 = none
+  int vibPin = vbCfg.pin;  // [V55] vibrator pin, -1 = none
   int btnPin = al2.btnPin;  // [V36] push button pin, -1 = none
   JsonObjectConst pinCfg = c["pins"].as<JsonObjectConst>();
   if (!pinCfg.isNull()) {
@@ -8740,11 +10015,14 @@ void handleApiConfig() {
     sclPin = pinCfg["scl"] | sclPin;
     buzPin = pinCfg["buz"] | buzPin;
     btnPin = pinCfg["btn"] | btnPin;
+    vibPin = pinCfg["vib"] | vibPin;  // [V55]
     if (!validPin(ledPin) || !validPin(sdaPin) || !validPin(sclPin) || ledPin == sdaPin || ledPin == sclPin || sdaPin == sclPin) return sendError(400, "pins");
     if (buzPin < -1 || buzPin > 48) return sendError(400, "pins");
     if (btnPin < -1 || btnPin > 48) return sendError(400, "pins");
-    if (btnPin >= 0 && (!validPin(btnPin) || btnPin == ledPin || btnPin == sdaPin || btnPin == sclPin)) return sendError(400, "pins");
-    if (buzPin >= 0 && (!validPin(buzPin) || buzPin == ledPin || buzPin == sdaPin || buzPin == sclPin || buzPin == btnPin)) return sendError(400, "pins");
+    if (btnPin >= 0 && (!validPin(btnPin) || !btnPinAllowed(btnPin) || btnPin == ledPin || btnPin == sdaPin || btnPin == sclPin)) return sendError(400, "pins");
+    if (buzPin >= 0 && (!validPin(buzPin) || buzPin == ledPin || buzPin == sdaPin || buzPin == sclPin || buzPin == btnPin || buzPin == vibPin)) return sendError(400, "pins");
+    if (vibPin < -1 || vibPin > 48) return sendError(400, "pins");  // [V55] the vibrator has its own pin, different from all the others
+    if (vibPin >= 0 && (!validPin(vibPin) || vibPin == ledPin || vibPin == sdaPin || vibPin == sclPin || vibPin == btnPin || vibPin == buzPin)) return sendError(400, "pins");
   }
 
   lumRec newLum = lum;
@@ -8759,6 +10037,9 @@ void handleApiConfig() {
     newLum.bMin = lmin;
     newLum.bMax = lmax;
     newLum.pin = lpin;
+    int lcurve = lc["curve"] | lumCurveIdx();  // [V49] absent = unchanged
+    if (lcurve < 0 || lcurve > 3) return sendError(400, "lum.curve");
+    newLum.curve1 = lcurve + 1;
   }
 
   tempRec newTemp = tempCfg;
@@ -8834,7 +10115,7 @@ void handleApiConfig() {
   showTempIntervalSec = tempInt;
   showHumidity = hum ? -1 : 0;
   showHumidityIntervalSec = humInt;
-  bool txtChanged = dateStyle != txt.dateStyle || tempStyle != txt.tempStyle || humStyle != txt.humStyle || dateSpeed != txt.dateSpeed || tempSpeed != txt.tempSpeed || humSpeed != txt.humSpeed || holdMs != txt.holdMs || tempDec != (txt.tempDec != 0) || dateYear != (txt.dateYear != 0) || dateSep != txt.dateSep;
+  bool txtChanged = dateStyle != txt.dateStyle || tempStyle != txt.tempStyle || humStyle != txt.humStyle || dateSpeed != txt.dateSpeed || tempSpeed != txt.tempSpeed || humSpeed != txt.humSpeed || holdMs != txt.holdMs || tempDec != (txt.tempDec != 0) || dateYear != (txt.dateYear != 0) || dateSep != txt.dateSep || dateFmt != txt.dateFmt;
   txt.dateStyle = dateStyle;
   txt.tempStyle = tempStyle;
   txt.humStyle = humStyle;
@@ -8845,6 +10126,7 @@ void handleApiConfig() {
   txt.tempDec = tempDec ? 1 : 0;
   txt.dateYear = dateYear ? 1 : 0;
   txt.dateSep = dateSep;  // [V4 CHANGE 4]
+  txt.dateFmt = dateFmt;  // [V52]
   useBootText = bootOn ? -1 : 0;
   bootText1 = boot1;
   bootText2 = boot2;
@@ -8914,6 +10196,17 @@ void handleApiConfig() {
     bvWrite();
   }
 
+  if (strcmp(dateTpl.c_str(), dfCfg.tpl) != 0) {  // [V53] template of the date format "own text"
+    memset(dfCfg.tpl, 0, sizeof(dfCfg.tpl));
+    strlcpy(dfCfg.tpl, dateTpl.c_str(), sizeof(dfCfg.tpl));
+    dfWrite();
+  }
+
+  if (memcmp(&newSs, &ssCfg, sizeof(ssCfg)) != 0) {  // [V54] sunrise / sunset text (before resetAutoShowTimers(): the new interval counts at once)
+    ssCfg = newSs;
+    ssWrite();
+  }
+
   resetAutoShowTimers();  // [V3 CHANGE 2] new interval / switched on screens start counting from the moment of saving
   writeEEPROM();
   if (txtChanged) writeTxtConfig();
@@ -8926,17 +10219,19 @@ void handleApiConfig() {
     writeMqttConfig();
     mqttRestart();  // Connect again with the new settings (or disconnect)
   }
-  if (newLum.on != lum.on || newLum.invert != lum.invert || newLum.bMin != lum.bMin || newLum.bMax != lum.bMax || newLum.pin != lum.pin) {
+  if (newLum.on != lum.on || newLum.invert != lum.invert || newLum.bMin != lum.bMin || newLum.bMax != lum.bMax || newLum.pin != lum.pin || newLum.curve1 != lum.curve1) {
     bool relearn = newLum.invert != lum.invert || newLum.pin != lum.pin;  // the learned range does not fit any more
     lum.on = newLum.on;
     lum.invert = newLum.invert;
     lum.bMin = newLum.bMin;
     lum.bMax = newLum.bMax;
     lum.pin = newLum.pin;
+    lum.curve1 = newLum.curve1;  // [V49]
     if (relearn) lumReset();
-    autoBri = 0;  // calculated again in the next loop pass
+    autoBri = 0;  // calculated again right now (see below)
     pixels.fineFor = -1;
     writeLumConfig();
+    lumUpdate();  // [V61] new brightness from the sensor NOW: otherwise autoBri stayed 0 and the OK / CONFIG flash below (brightnessNow() -> curIntensity()) used the fixed day value
   }
   if (newTemp.on != tempCfg.on || newTemp.pin != tempCfg.pin || newTemp.tOff != tempCfg.tOff) {
     tempCfg.on = newTemp.on;
@@ -8949,12 +10244,15 @@ void handleApiConfig() {
   configNTPTime();   // also sets the time zone
   pixels.setBrightness(brightnessNow());  // The next loop pass shows the new settings; at night with the night brightness
 
-  if (buzPin != al2.bzPin || btnPin != al2.btnPin) {  // [V34] the buzzer pin / [V36] the button pin apply at once
+  if (buzPin != al2.bzPin || btnPin != al2.btnPin || vibPin != vbCfg.pin) {  // [V34] the buzzer pin / [V36] the button pin / [V55] the vibrator pin apply at once
     al2.bzPin = (int16_t)buzPin;
     al2.btnPin = (int16_t)btnPin;
+    vbCfg.pin = (int16_t)vibPin;
     al2Write();
+    vbWrite();
     setupResetButton();  // [V36] new button pin (pull-up) or button off
     alBzInit();
+    vbInit();  // [V55]
   }
   bool pinsChanged = ledPin != hw.ledPin || sdaPin != hw.sdaPin || sclPin != hw.sclPin;
   if (pinsChanged) {  // Used after the next restart
@@ -8975,6 +10273,32 @@ void handleApiConfig() {
   }
 }
 
+String cleanDateTpl(const char* in) {  // [V53] template of the date format "own text": like cleanText() + the % of the date codes, max. DF_TPL_CHARS CHARACTERS (an accented letter = 2 bytes of the buffer)
+  String out = "";
+  int chars = 0;
+  const uint8_t* p = (const uint8_t*)in;
+  int rem = (int)strlen(in);
+  while (rem > 0 && chars < DF_TPL_CHARS) {
+    char rep[4];
+    int used = 1;
+    rep[0] = 0;
+    if (*p < 0x80) {
+      char ch = (char)*p;
+      if ((ch >= 'A' && ch <= 'Z') || ch == ' ' || ch == '%' || isTextChar(ch)) { rep[0] = ch; rep[1] = 0; }
+    } else {
+      used = keepUtf8Letter(p, rem, rep);
+    }
+    int nc = 0;
+    for (const uint8_t* q = (const uint8_t*)rep; *q; q++)
+      if ((*q & 0xC0) != 0x80) nc++;
+    if (chars + nc > DF_TPL_CHARS || (int)(out.length() + strlen(rep)) > (int)sizeof(dfCfg.tpl) - 1) break;
+    out += rep;
+    chars += nc;
+    p += used;
+    rem -= used;
+  }
+  return out;
+}
 String cleanBootText(const char* in) {  // Boot texts: letters (also accented), digits, symbols and spaces, max. 20 bytes
   return cleanText(in, 20);
 }
@@ -9000,7 +10324,7 @@ String cleanText(const char* in, int maxLen) {  // [V16 CHANGE 4] same, with a m
   return out;
 }
 
-void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"}
+void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"sun"}
   JsonDocument doc;
   if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
   String what = doc["what"] | "";
@@ -9012,6 +10336,10 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"}
     cancelRunningTest();  // [V37]
     if (what == "temp") triggerShowTempNow = true;
     else triggerShowHumidityNow = true;
+  } else if (what == "sun") {  // [V54] sunrise / sunset text
+    if (!sunLocationSet()) return sendError(503, "sun");
+    cancelRunningTest();
+    triggerShowSunNow = true;
   } else if (what == "cus") {  // [V14 CHANGE 1] interval text
     cancelRunningTest();  // [V37]
     triggerShowCusNow = true;
@@ -9107,6 +10435,7 @@ void handleApiWifiReset() {
 void handleApiLumReset() {
   lumReset();
   writeLumConfig();
+  lumUpdate();  // [V61] brightness from the sensor right away (autoBri was 0 until the next loop pass = fixed day value)
   sendOk();
 }
 
@@ -9254,6 +10583,7 @@ void update_error_quiet(int err) {
 
 void installReleaseNow(const String& tag) {  // Download and install the update file of the release (called with as much free memory as possible)
   bootStage(STAGE_UPDATE);
+  otaSetVer(tag);  // [V59] version shown in the texts of the update on the clock
   Serial.println("Update: installing release " + tag + " (" UPDATE_BIN_NAME ")");
   // [V16 CHANGE 2] WiFi power saving adds latency and lowers the speed: off during the download (weak signal = timeouts)
 #if defined(ESP32)
