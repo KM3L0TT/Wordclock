@@ -13,6 +13,7 @@
 // # [FORK] V6.4.1.56 (the last number follows the internal change marker, V6.4.1.56 = [V56]; before: V6.4.1.49 = [V49])
 // # [FORK] V6.4.1.62 = [V62] (the last number follows the internal change marker)
 // #   [V62] PUSH BUTTON FORBIDDEN ON D0 / GPIO16 (ESP8266). The GPIO16 has no internal pull-up (INPUT_PULLUP is ignored by the core): without an external resistor the pin floats, reads LOW at random, the "hold = WiFi reset" starts and the clock restarts in a loop (boot-reset loop). New btnPinAllowed(): the button pin is refused on GPIO16 at load (a saved GPIO16 becomes -1 = no button, so a clock already caught in the loop starts again after the update), in setupResetButton() and in the API /api/config (error 400 "pins"). ESP32: no change.
+// #   [V62] NIGHT MODE "DIMMED" WITH THE LIGHT SENSOR: it did nothing (curIntensityNight() returned the brightness of the sensor, like the day). Now, during the night times, the brightness is the MIN value of the sensor (Min slider, "dark") fixed; without sensor it is still the NIGHT value of the page. lumTick() leaves the brightness alone while the night mode is active.
 // #   [V62] LOCAL UPDATE PAGE (web page /update, port 2022): MORE AIR. One card per upload (Firmware / FileSystem) with the title, the file chooser and the button on separate lines (full width), bigger margins, line-height 1.6, width 420 -> 520 px; the <hr> / <br> separators are gone. The result page (OK / NOT OK / waiting) has bigger boxes and spacing. The version script (@WCVER, data-ver) is unchanged.
 // # [FORK] V6.4.1.60 = [V60] (texts: "Mise à jour [vX] réussie..." / "Échec mise à jour [vX] !", scroll speed = speed of the other texts, OK/NOK alone -> text alone -> RESET alone) END OF THE UPDATE ON THE 16 x 16 PLATE (local + GitHub): 1) OK (green) / NOK (red) words, 2) scrolling result text ("Mise à jour vers vX OK ..." / "... a échoué !!!"), 3) RESET (orange) before the reboot (not after a failed local update: the clock keeps running). otaScrollEnd(), otaDrawFrame().
 // # [FORK] V6.4.1.59 (the last number follows the internal change marker, V6.4.1.59 = [V59]; before: V6.4.1.49 = [V49])
@@ -1448,7 +1449,13 @@ int curIntensity() {
   return (lum.on && autoBri > 0) ? autoBri : intensity;
 }
 int curIntensityNight() {
-  return (lum.on && autoBri > 0) ? autoBri : intensityNight;
+  // [V62] night brightness with the light sensor on = the MIN value of the sensor (lum.bMin, "dark"), fixed; without sensor: the NIGHT value of the page
+  if (lum.on && autoBri > 0) {
+    const int maxB = powersupply ? 255 : 128;
+    const int bMax = constrain((int)lum.bMax, 1, maxB);
+    return constrain((int)lum.bMin, 1, bMax);
+  }
+  return intensityNight;
 }
 
 // [V62] The push button needs an internal pull-up. The ESP8266 GPIO16 (D0) has none (INPUT_PULLUP is ignored): the pin floats, reads LOW at random,
@@ -6169,6 +6176,7 @@ void lumTick() {
   if (fabsf(autoBriF - beforeF) < 0.02f) return;
   if (!LEDsON || !RESTmanLEDsON || playActive) return;
   if (pixels.getBrightness() != before) return;  // not driven by the auto brightness right now (display off at night, ping off, animation): leave it
+  if (NightModeActive) return;  // [V62] night mode "dimmed": fixed at the MIN value of the sensor (curIntensityNight()), the live sensor does not move it
   pixels.setBrightness(autoBri);
   showLimited();
 }
