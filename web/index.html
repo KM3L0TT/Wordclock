@@ -7,6 +7,21 @@
 <link rel="icon" href="data:,">
 <title>WordClock - KM3L0TT</title>
 <!--
+  [V6.4.1.62] System > Hardware: the GPIO ALREADY USED by another connection (LED, SDA, SCL, DHT22, buzzer, vibrator, button and, on the ESP32, the light sensor) are GREYED OUT (disabled) in the other pin dropdowns; the pin of the dropdown itself stays selectable, "None" is never locked; updated live (refreshPinLocks()). On the ESP8266 D0 / GPIO16 is also greyed out in the BUTTON dropdown (no internal pull-up: the pin floats and the clock restarts in a WiFi-reset loop; the firmware refuses it too).
+  [V6.4.1.62] System > Update: MORE AIR in the update area. The two links of the local update (port 2022) are now two separate clickable blocks (arrow), spaced out; the hint, the install button and the messages (weak signal, last error) are spaced 16 px. Page only for these two points; the firmware part is in the changelog of the .ino (button forbidden on GPIO16, local update page /update with more space).
+  [V6.4.1.59] System > Firmware update: RESULT MESSAGE. Automatic (GitHub) update: after "Install now" the page follows the clock (progress banner), then shows OK (old -> new version, page reloaded) or NOT OK (error code / reason, same version after restart, no answer after 4 min). Local OTA / any other way: when the version reported by the clock differs from the last one seen by this browser, a banner says the update succeeded. Page only, nothing changes in the firmware (the page of the local OTA on port 2022 is served by the firmware).
+  [V6.4.1.59] Alarms tab > Birthdays / special dates: the options of "Message on the day" and of "Countdown" are folded away while their switch is off. Emojis tab: interval and order folded away while the emojis are off. Texts tab > Free text: the text field now comes BEFORE the interval / speed options.
+  [V6.4.1.58] Texts tab: the options of the date / temperature / humidity / sunrise-sunset texts are folded away while the text is switched off (like the free text); the sun location stays visible while the night mode follows the sun.
+  [V6.4.1.58] Birthdays / special dates: NEW time window "Show from … to …" (message of the day and countdown, each its own), repeat intervals: message of the day 30 min / 1 / 2 / 3 / 4 / 5 / 6 h, countdown 1 / 2 / 3 / 4 / 5 / 6 / 8 / 12 / 24 h.
+  [V6.4.1.58] The repeat intervals (message of the day and countdown) are counted from the start of their time window.
+  [V6.4.1.58] Birthdays / special dates: the Test button no longer saves; it sends the values of the card to the clock (live test).
+  [V6.4.1.58] Alarms tab > Birthdays and special dates: the COUNTDOWN option is only offered for special dates (hidden for birthdays, switched off when an entry becomes a birthday); countdown texts of the clock are in lower case.
+  [V6.4.1.57] All tabs: more space between the boxes (22 px) and inside them (16 px), wiring diagram heading further from the pin list. Alarms tab: the options of the alarms / reminders are laid out in separate blocks (Duration and snooze / Buzzer / Vibrator / A-R indicator / Colours), each in its own box with more space between them. Alarms tab: VIBRATION PER ENTRY (select in each alarm / reminder card, shown while the vibrator is on; 13 patterns + "no vibration"; JSON list[].vib; the pattern above is the default of new entries); the options text (alHint) is shorter and clearer in the 4 languages. Alarms tab: the test buttons of the buzzer / vibrator no longer save the configuration: they send the values on screen (type, sound, volume / pattern, strength) with the command (live test). NEW sound "SOS (Morse code)" for the buzzer / entries (value 13: active buzzer = on / off in Morse rhythm, passive buzzer = Morse tone) and NEW vibration pattern "SOS (Morse code)" (12). xVbFill() (list of the vibration patterns) was called but missing: added. JSON: mel 0..13 (4 = silent), vib.pat 0..12.
+  [V6.4.1.56] Alarms tab: 12 vibration patterns (triple pulse, continuous, long - short, fast, heartbeat, staccato, acceleration, crescendo, wave, bounce, soft pulse, double tap), 8 more buzzer sounds (digital alarm, radar, marimba, chimes, emergency, soft wake-up, scale, fanfare), vibrator STRENGTH slider (10..100 %) and VOLUME slider of a passive buzzer (5..100 %; an active buzzer cannot change its volume). JSON: buz.vol, vib.pow, mel 0..12 (4 = silent).
+  [V6.4.1.55] Alarms tab + System > Hardware: NEW optional VIBRATOR, independent of the buzzer: own switch, own pattern (3 pulses / continuous / long - short / fast), own test button and own GPIO (System > Hardware "Vibrator", -1 = none; different from LED, SDA, SCL, buzzer and button). It vibrates with the alarms / reminders even if the buzzer is off or the sound of an entry is "silent". Wiring list: signal (+ driver) and GND. JSON: alarm.vib {on,pat,pin,ok}, pins.vib, /api/alarm cmd "vib".
+  [V6.4.1.54] Texts tab: NEW module "Sunrise / sunset" (between Humidity and Free text): on / off, interval, speed, content (sunrise + sunset / sunrise / sunset), format (long words / short words / times only; every choice shows today's times), "Show now" button, preview ("Sun"). The LOCATION (latitude / longitude + "Locate via IP") can be set here too: it is the SAME as the one of the night mode (cfg.sun.lat / lon), both pairs of fields follow each other. Switching the module on without a location asks the IP location, like the night mode. The codes %s / %S of the date template (V53) are gone (this module replaces them). Firmware key: cfg.sunTxt {on, int, speed, fmt, what}, test {"what":"sun"}.
+  [V6.4.1.50] Status box (left): NEW order Time, RTC, Sensor, Temperature, Humidity, Brightness, Light sensor, WiFi, Firmware. The row "Sensor" also lists the light sensor (red when it is on but the value is not plausible: missing, out of 0..1023 or saturated at 1022+). Temperature and humidity are separate rows with a coloured bar and a marker (temperature blue = cold, green = normal, red = hot; humidity orange = dry, green = comfortable, blue = humid). Brightness: bar 0 / 128 (255 with the maximum brightness option) with the active min / max band and the value in %. Light sensor: raw value n / 1023 and the % in the row, the learned range in brackets centred under the bar; the line "range used" is gone. Page only, nothing changes in the firmware.
+  [V6.4.1.49] Light sensor: the status box (left) ALWAYS shows "Brightness n / MAX"; with the sensor on, a block "Light sensor" under it shows the % of the learned range, a small gauge (learned range + live marker), the raw value and the learned range. LED tab > Auto brightness: graph "position in the range -> LED brightness" with the live point and a choice of the curve (new setting lum.curve: 0 linear, 1 power 1.5, 2 square = old behaviour and default, 3 cubic; the firmware must read it, until then it is ignored). The status is refreshed every 5 s while the sensor is on.
   [V6.4.1.48] Tabs: NEW order Alarms, Extras, Games, Emojis, Scrolling text, LED, Night mode, Display, Time, Network, System. The alarms / reminders and the birthdays / special dates left the tab Extras and have their own tab "Alarms" (tabAlarm; same ids, same JSON, same save bar, own unsaved dot per tab). The tab "Play" is now called "Games" (Spiele / Juegos / Jeux; the ids p-play / t-play and the hash #play are unchanged). Page width 1140 -> 1400 px (and a bit less padding on the tabs) so that all the tabs fit on a wide screen. Alarms tab / Extras tab: the groups "options" of the timers and of the alarms / reminders are folded (the birthdays options stay visible: the main switch is in it), a click on the title (arrow) shows them. System > Hardware: the labels of the buzzer / button pins no longer say "(GPIO, -1 = none)"; the tabs are centred. Page only, nothing changes in the firmware logic.
   [V6.4.1.47] Texts preview: the scrolling texts (date, temperature, humidity) are shown in the colour mode of the clock: single colour, rainbow per word / per letter (same hue as the firmware: random start of the minute + unit * 40503, units numbered like drawText() / txtDecorPaint()), random colour, Christmas colour, ambient effects (before: always yellow except in single colour). Same preview for the INFO / degree / C / % words of the 16 x 16 plate.
   [V6.4.1.47] Emojis: the pumpkin has a dimmer yellow face (eyes, nose, mouth) so that it stands out from the orange body: new colour "y" = 80 / 55 / 0 in the emoji palette (EMO.pal), same value as emojiColor() in the firmware. Nothing else changes.
@@ -15,7 +30,7 @@
   [V46] Extras: buttons of the stopwatch, alarms / reminders and birthdays are centred. Same tile size (130 x 56 px) for the saved timers, the stopwatch buttons and the Snooze / Stop buttons of the ringing alarm. CSS / HTML only, same ids, nothing changes in the firmware.
   [V45] Extras > Timer and Birthdays / special dates: same presentation as the alarms. Timer: the big minutes : seconds start box, the saved timers as buttons (empty message) and the "add" form come first, the options (Pomodoro, end colour, end text) are under them in the same group. Birthdays: one card per entry (date, type, name, test, delete) with "Add" + counter n / 16, the options (show on the day, repeat every) under them in the same group. Same ids, same JSON, nothing changes in the firmware.
   [V44] Extras > Alarms / reminders: NEW PRESENTATION. The entries come first, one card per entry (big time, Alarm / Reminder switch, Once / Recurring, round day buttons, text, sound, test, delete), with the buttons "+ Alarm" / "+ Reminder", a counter (n / 8) and the snooze / stop buttons of the ringing alarm. The options (ringing, A / R indicator, colours) are in the same group, under the entries. Same ids, same JSON, nothing changes in the firmware.
-  [V39] Extras > Alarms: new switch "hide the A / R" (#xAOff, JSON alarm.a.off = al2.indOff of the firmware). The preview (alIndCells()) then shows no A / R for armed alarms / reminders and is repainted at once (xAlRefresh() calls renderFace()).
+  [V39] Extras > Alarms: new switch "hide the A / R" (#xAOn, JSON alarm.a.off = al2.indOff of the firmware). The preview (alIndCells()) then shows no A / R for armed alarms / reminders and is repainted at once (xAlRefresh() calls renderFace()).
   [V38] 16 x 16 preview: thermometer like txtDrawBar() of the firmware (bulb L13-L15 / C02-C04, gauge in column C03, legend = 3 dots in column C02). [V37] Preview: A / R of the armed alarms (the alarms are loaded at the start), text window of 11 lines on the 16 x 16 / French plate, thermometer in the 3 left columns.
   [V36] System > Hardware: push button pin (-1 = none); a new tab starts at the top of the page. [V35] Alarms: ringing sound per entry, colours of the time (hours / minutes) and of the text. [V34] Extras > Alarms / reminders, buzzer (System > Hardware). [V33] stopwatch, saved timers with seconds. [V32] saved timers.
   [V29 CHANGE 1] Greeting help texts: new schedule (2 min until 00:14, then 30 min) and fireworks before the text.
@@ -85,6 +100,7 @@
 :root{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.dep-off{display:none!important}   /* [V58] options of a text that is switched off are folded away */
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1400px;margin-inline:auto;padding-inline:16px;padding-block:0 110px}
@@ -150,6 +166,37 @@ p{margin:0}
 .simrow output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;min-width:3.2em;text-align:right}
 
 /* status */
+/* [V49] light sensor: block in the status box (left) + curve graph in the LED tab */
+.lumblock{border-top:1px solid var(--line);margin-top:6px;padding:12px 0 6px;display:grid;gap:8px}
+.lumblock[hidden]{display:none}
+.lumblock.intab{border-top:0;margin:0;padding:12px 14px;background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-s)}
+.lumblock.intab .lumgauge{background:var(--surface)}
+.lumhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lumhead b{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lumhead output{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent)}
+.lumgauge{position:relative;height:12px;border-radius:6px;background:var(--sunken);border:1px solid var(--line)}
+.lumgauge i{position:absolute;top:-1px;bottom:-1px;border-radius:6px;background:var(--accent-soft);border:1px solid var(--accent);min-width:4px}
+.lumgauge u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--fg);text-decoration:none}
+.sscale{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:3px;font-size:11.5px;color:var(--muted);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sscale span:nth-child(2){text-align:center}.sscale span:last-child{text-align:right}
+.credits{margin:22px 12px 84px;text-align:center;font-size:12px;color:var(--muted)}.credits a{color:inherit;text-decoration:underline}
+/* [V50] rows of the status box with a bar: label + value, the bar uses the whole width under them */
+dl.kv dt.hb,dl.kv dd.hb{padding-bottom:5px}
+dl.kv dd.sbr{grid-column:1/-1;border-top:0;padding:5px 0 9px;text-align:left}
+.lumgauge.grad{background:var(--sunken);border:1px solid var(--line);overflow:visible}
+.lumgauge.grad .gr{position:absolute;inset:0;border-radius:6px;opacity:.9}
+.lumgauge.grad u{box-shadow:0 0 0 1.5px var(--surface)}
+.lumgauge u.lv{box-shadow:0 0 0 1.5px var(--surface)}
+.lumblock dl.kv{margin:0}
+#lumFields{display:grid;gap:12px;min-width:0}
+#lumFields[hidden]{display:none}
+.lumgraph{display:grid;gap:10px;min-width:0}
+.lumgraph svg{width:100%;height:auto;display:block}
+.lumgraph .gt{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lumtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.lumtiles div{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 12px}
+.lumtiles small{display:block;font-size:12px;color:var(--muted)}
+.lumtiles b{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
 .statuscard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 14px}
 dl.kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:0}
 dl.kv dd{padding-left:16px}
@@ -177,8 +224,9 @@ dl.kv dd{text-align:right;overflow-wrap:anywhere}
 .tabs .tdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:.15em}
 
 /* panels & groups */
-.panel{display:grid;gap:14px}
-.group{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:12px;min-width:0}
+.panel{display:grid;gap:22px}   /* [V57] more air between the boxes of every tab (was 14px) */
+.group{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:16px;min-width:0}   /* [V57] gap 16px (was 12px) */
+.group>.rows+.rows{margin-top:8px}
 .group.off{opacity:.5}
 .ghead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hint{font-size:13.5px;color:var(--muted)}   /* [V46] uses the whole width of its group (was max-width:62ch) */
@@ -221,6 +269,16 @@ input:disabled,select:disabled{opacity:.55}
 .btn.sm{padding:6px 10px;font-size:13px}
 .btn:disabled{opacity:.6;cursor:default}
 .field{display:grid;gap:6px}
+/* [V6.4.1.62] GPIO already used by another connection: greyed out in the dropdowns */
+select option.pinused,select option:disabled{color:#9a9a9a}
+/* [V6.4.1.62] System > Update: more air in the update area (local OTA links, update button, messages) */
+#updDetail{gap:16px;margin-top:6px}
+#updDetail p{margin:0}
+#updDetail .inline{gap:14px}
+.otalinks{display:grid;gap:12px}
+.otalink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--sunken);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;text-decoration:none;word-break:break-all}
+.otalink::after{content:"\2197";flex:none;color:var(--muted)}
+.otalink:hover{border-color:var(--accent)}
 .field>label{font-size:13.5px;font-weight:600}
 
 /* LED panel */
@@ -274,6 +332,7 @@ details.alopts[open]>summary{margin-bottom:12px}
 /* [V45] timer + birthdays: same look as the alarm cards */
 .tmrnow{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--sunken)}
 .tmrset,.bdate{display:inline-flex;align-items:center;gap:6px}
+.bcd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer}   /* [FIX] countdown checkbox of a birthday card */
 .tmrset small{color:var(--muted)}
 .tmrset input,.bdate input{font-size:26px;font-weight:650;line-height:1.1;width:2.9em;text-align:center;padding:6px 8px}
 .tmrcol{font-family:var(--mono);font-size:26px;font-weight:650;color:var(--muted)}
@@ -288,6 +347,10 @@ details.alopts[open]>summary{margin-bottom:12px}
 .tmradd{display:grid;gap:8px;padding:12px 14px;border:1px dashed var(--line);border-radius:var(--r)}
 .tmradd .alrow input[type=text]{flex:1 1 8em}
 h4.sub{margin:6px 0 -4px;font-size:13.5px;font-weight:650;color:var(--muted)}
+.alsec{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunken);min-width:0}   /* [V57] each group of options of the alarms in its own block */
+.alsec>h4.sub{margin:0 0 2px;font-size:14px;color:var(--fg)}
+details.alopts>.alsec{margin-top:20px}   /* explicit margin: the gap of a grid does not apply inside <details> */
+details.alopts>.alsec:first-of-type{margin-top:16px}
 
 /* night */
 .week{display:grid;gap:2px}
@@ -339,6 +402,10 @@ a{color:var(--accent)}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgb(0 0 0 / .08)}
 .savebar .in{max-width:1400px;margin-inline:auto;display:flex;align-items:center;gap:10px}
 .savebar .in span{flex:1;font-weight:600}
+.updbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-left-width:5px;border-radius:var(--r);background:var(--surface);font-weight:600;font-size:14px}
+.updbanner.ok{border-left-color:var(--ok)}.updbanner.bad{border-left-color:var(--bad);background:var(--bad-soft)}.updbanner.run{border-left-color:var(--warn)}
+.updbanner .ubt{flex:1 1 16em;min-width:0;white-space:pre-line}
+.updbanner .dot{margin-right:0}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -410,6 +477,7 @@ canvas.playcv{cursor:pointer}
           <span class="corner c110" data-k="0"></span><span class="corner c111" data-k="1"></span>
         </div>
         <div class="readout"><span class="clock" id="clock">--:--</span><span class="muted" id="dateLine"></span></div>
+        <div class="readout muted" id="sunLine" style="font-size:.92em;justify-content:flex-end" hidden><span id="sunLn"></span></div>
         <p class="facestate" id="faceState" hidden></p>
         <label class="row lamp" for="lamp"><span class="rt"><b data-t="lamp">Lampenmodus</b><small data-t="lampSub"></small></span><input type="checkbox" class="sw" id="lamp"></label>
         <div class="sim">
@@ -425,6 +493,7 @@ canvas.playcv{cursor:pointer}
     </aside>
 
     <main>
+      <div id="updBanner" class="updbanner" role="status" aria-live="polite" hidden></div>
       <div class="tabwrap">
       <button type="button" class="tabarrow l" id="tabL" aria-hidden="true" tabindex="-1" hidden>‹</button>
       <button type="button" class="tabarrow r" id="tabR" aria-hidden="true" tabindex="-1" hidden>›</button>
@@ -484,13 +553,25 @@ canvas.playcv{cursor:pointer}
               <label class="row" for="lumOn"><span class="rt"><b data-t="lumAuto"></b><small data-t="lumAutoSub"></small></span><input type="checkbox" class="sw" id="lumOn" data-k="lum.on"></label>
             </div>
             <div id="lumFields" hidden>
+              <p class="hint" id="lumLive"></p>
+              <div class="lumblock intab" id="lumBlock2" hidden></div>
+              <div class="field"><label for="lumCurve" data-t="lumCurve"></label><select id="lumCurve" data-k="lum.curve" data-type="num"><option value="0" data-t="lumCurve0"></option><option value="1" data-t="lumCurve1"></option><option value="2" data-t="lumCurve2"></option><option value="3" data-t="lumCurve3"></option></select></div>
+              <p class="hint" data-t="lumCurveSub"></p>
+              <div class="lumgraph">
+                <div class="gt" data-t="lumGraph"></div>
+                <svg id="lumCv" viewBox="0 0 640 200" role="img" aria-labelledby="lumCvT"><title id="lumCvT"></title></svg>
+                <div class="lumtiles">
+                  <div><small data-t="lumPos"></small><b id="lumT1">–</b></div>
+                  <div><small data-t="lumAfter"></small><b id="lumT2">–</b></div>
+                  <div><small data-t="lumLed"></small><b id="lumT3">–</b></div>
+                </div>
+              </div>
               <div class="slider"><label for="lumMin" data-t="lumMin">Min</label><input type="range" id="lumMin" min="1" max="128" data-k="lum.min" data-type="num"><output id="lumMinOut" for="lumMin"></output></div>
               <div class="slider"><label for="lumMax" data-t="lumMax">Max</label><input type="range" id="lumMax" min="1" max="128" data-k="lum.max" data-type="num"><output id="lumMaxOut" for="lumMax"></output></div>
               <div class="rows">
                 <label class="row" for="lumInvert"><span class="rt"><b data-t="lumInvert"></b><small data-t="lumInvertSub"></small></span><input type="checkbox" class="sw" id="lumInvert" data-k="lum.invert"></label>
               </div>
               <div class="field" id="lumPinField"><label for="lumPin" data-t="lumPin">ADC</label><input type="number" id="lumPin" min="0" max="48" data-k="lum.pin" data-type="num"></div>
-              <p class="hint" id="lumLive"></p>
               <div class="actionrow">
                 <span class="rt"><b data-t="lumReset"></b><small data-t="lumResetSub"></small></span>
                 <button type="button" class="btn" id="lumResetBtn" data-t="lumResetBtn"></button>
@@ -610,6 +691,7 @@ canvas.playcv{cursor:pointer}
               <input type="radio" name="pvKind" id="pvK0" value="date" checked><label for="pvK0" data-t="pvDate"></label>
               <input type="radio" name="pvKind" id="pvK1" value="temp"><label for="pvK1" data-t="pvTemp"></label>
               <input type="radio" name="pvKind" id="pvK2" value="hum"><label for="pvK2" data-t="pvHum"></label>
+              <input type="radio" name="pvKind" id="pvK3" value="sun"><label for="pvK3" data-t="pvSun"></label>
             </div>
             <div class="face pface" id="pface" role="img"><div class="grid" id="pgrid"></div><span class="corner c112" hidden></span><span class="corner c113" hidden></span><span class="corner c110" hidden></span><span class="corner c111" hidden></span></div>
             <div class="inline">
@@ -623,36 +705,46 @@ canvas.playcv{cursor:pointer}
             <h3 data-t="gTxtDate"></h3>
             <div class="rows">
               <label class="row" for="date"><span class="rt"><b data-t="date"></b><small data-t="dateSub"></small></span><input type="checkbox" class="sw" id="date" data-k="date"></label>
-              <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="dateInt" data-k="dateInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="date" data-t="showNow">Jetzt anzeigen</button></span></div>
+              <div data-dep="date" class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="dateInt" data-k="dateInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="date" data-t="showNow">Jetzt anzeigen</button></span></div>
             </div>
-            <div class="seg" role="radiogroup">
+            <div data-dep="date" class="seg" role="radiogroup">
               <input type="radio" name="txt_dateStyle" id="dateSt0" value="0" data-k="txt.dateStyle"><label for="dateSt0" data-t="sty0"></label>
               <input type="radio" name="txt_dateStyle" id="dateSt1" value="1" data-k="txt.dateStyle"><label for="dateSt1" data-t="sty1"></label>
               <input type="radio" name="txt_dateStyle" id="dateSt2" value="2" data-k="txt.dateStyle"><label for="dateSt2" data-t="sty2d"></label>
             </div>
-            <p class="hint" id="dateStyleHint"></p>
-            <div class="slider w"><label for="dateSpeed" data-t="speed"></label><input type="range" id="dateSpeed" min="40" max="400" step="10" data-k="txt.dateSpeed" data-type="num"><output id="dateSpeedOut" for="dateSpeed"></output></div>
-            <div class="rows">
-              <label class="row" for="dateYear"><span class="rt"><b data-t="year"></b><small data-t="yearSub"></small></span><input type="checkbox" class="sw" id="dateYear" data-k="txt.dateYear"></label>
+            <p data-dep="date" class="hint" id="dateStyleHint"></p>
+            <div data-dep="date" class="slider w"><label for="dateSpeed" data-t="speed"></label><input type="range" id="dateSpeed" min="40" max="400" step="10" data-k="txt.dateSpeed" data-type="num"><output id="dateSpeedOut" for="dateSpeed"></output></div>
+            <div data-dep="date" class="rows">
+              <div class="row"><span class="rt"><b data-t="dfmt"></b><small data-t="dfmtSub"></small></span><span class="inline"><select class="ivsel" id="dateFmt" data-k="txt.dateFmt" data-type="num"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4" data-t="dfmt4"></option></select></span></div>
+            </div>
+            <div data-dep="date" class="field" id="dateTplField" hidden>
+              <label for="dateTpl" data-t="dtpl"></label>
+              <input type="text" id="dateTpl" class="mono" data-k="txt.dateTpl" maxlength="64" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="%V" style="width:100%;max-width:34em">
+              <p class="hint" id="dateTplOut"></p>
+              <p class="hint" data-t="dtplHint"></p>
+              <div id="dateTplCodes" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+            </div>
+            <div data-dep="date" class="rows">
               <div class="row"><span class="rt"><b data-t="dsep"></b><small data-t="dsepSub"></small></span><span class="inline"><select class="ivsel" id="dateSep" data-k="txt.dateSep" data-type="num"><option value="0">.</option><option value="1">,</option><option value="2">-</option><option value="3">/</option></select></span></div>
+              <label class="row" for="dateYear"><span class="rt"><b data-t="year"></b><small data-t="yearSub"></small></span><input type="checkbox" class="sw" id="dateYear" data-k="txt.dateYear"></label>
             </div>
           </div>
           <div class="group">
             <h3 data-t="gTxtTemp"></h3>
             <div class="rows">
               <label class="row" for="temp"><span class="rt"><b data-t="temp"></b><small data-t="tempSub"></small></span><input type="checkbox" class="sw" id="temp" data-k="temp"></label>
-              <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="tempInt" data-k="tempInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="temp" data-t="showNow">Jetzt anzeigen</button></span></div>
+              <div data-dep="temp" class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="tempInt" data-k="tempInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="temp" data-t="showNow">Jetzt anzeigen</button></span></div>
             </div>
-            <p class="hint" id="htuHint" hidden></p>
-            <div class="seg" role="radiogroup">
+            <p data-dep="temp" class="hint" id="htuHint" hidden></p>
+            <div data-dep="temp" class="seg" role="radiogroup">
               <input type="radio" name="txt_tempStyle" id="tempSt0" value="0" data-k="txt.tempStyle"><label for="tempSt0" data-t="sty0"></label>
               <input type="radio" name="txt_tempStyle" id="tempSt1" value="1" data-k="txt.tempStyle"><label for="tempSt1" data-t="sty1"></label>
               <input type="radio" name="txt_tempStyle" id="tempSt2" value="2" data-k="txt.tempStyle"><label for="tempSt2" data-t="sty2v"></label>
               <input type="radio" name="txt_tempStyle" id="tempSt3" value="3" data-k="txt.tempStyle"><label for="tempSt3" data-t="sty3v"></label><!-- [V2] compact + colour bar -->
             </div>
-            <p class="hint" id="tempStyleHint"></p>
-            <div class="slider w"><label for="tempSpeed" data-t="speed"></label><input type="range" id="tempSpeed" min="40" max="400" step="10" data-k="txt.tempSpeed" data-type="num"><output id="tempSpeedOut" for="tempSpeed"></output></div>
-            <div class="rows">
+            <p data-dep="temp" class="hint" id="tempStyleHint"></p>
+            <div data-dep="temp" class="slider w"><label for="tempSpeed" data-t="speed"></label><input type="range" id="tempSpeed" min="40" max="400" step="10" data-k="txt.tempSpeed" data-type="num"><output id="tempSpeedOut" for="tempSpeed"></output></div>
+            <div data-dep="temp" class="rows">
               <label class="row" for="tempDec"><span class="rt"><b data-t="dec"></b><small data-t="decSub"></small></span><input type="checkbox" class="sw" id="tempDec" data-k="txt.tempDec"></label>
             </div>
           </div>
@@ -660,30 +752,57 @@ canvas.playcv{cursor:pointer}
             <h3 data-t="gTxtHum"></h3>
             <div class="rows">
               <label class="row" for="hum"><span class="rt"><b data-t="hum"></b><small data-t="humSub"></small></span><input type="checkbox" class="sw" id="hum" data-k="hum"></label>
-              <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="humInt" data-k="humInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="hum" data-t="showNow">Jetzt anzeigen</button></span></div>
+              <div data-dep="hum" class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="humInt" data-k="humInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="hum" data-t="showNow">Jetzt anzeigen</button></span></div>
             </div>
-            <div class="seg" role="radiogroup">
+            <div data-dep="hum" class="seg" role="radiogroup">
               <input type="radio" name="txt_humStyle" id="humSt0" value="0" data-k="txt.humStyle"><label for="humSt0" data-t="sty0"></label>
               <input type="radio" name="txt_humStyle" id="humSt1" value="1" data-k="txt.humStyle"><label for="humSt1" data-t="sty1"></label>
               <input type="radio" name="txt_humStyle" id="humSt2" value="2" data-k="txt.humStyle"><label for="humSt2" data-t="sty2v"></label>
               <input type="radio" name="txt_humStyle" id="humSt3" value="3" data-k="txt.humStyle"><label for="humSt3" data-t="sty3v"></label><!-- [V2] compact + colour bar -->
             </div>
-            <p class="hint" id="humStyleHint"></p>
-            <div class="slider w"><label for="humSpeed" data-t="speed"></label><input type="range" id="humSpeed" min="40" max="400" step="10" data-k="txt.humSpeed" data-type="num"><output id="humSpeedOut" for="humSpeed"></output></div>
+            <p data-dep="hum" class="hint" id="humStyleHint"></p>
+            <div data-dep="hum" class="slider w"><label for="humSpeed" data-t="speed"></label><input type="range" id="humSpeed" min="40" max="400" step="10" data-k="txt.humSpeed" data-type="num"><output id="humSpeedOut" for="humSpeed"></output></div>
+          </div>
+          <div class="group" id="sunTxtGroup">
+            <h3 data-t="gTxtSun"></h3>
+            <div class="rows">
+              <label class="row" for="sunTxtReal"><span class="rt"><b data-t="sunReal"></b><small data-t="sunRealSub"></small></span><input type="checkbox" class="sw" id="sunTxtReal" data-k="sunTxt.real"></label>
+              <label class="row" for="sunTxtOn"><span class="rt"><b data-t="sunTxt"></b><small data-t="sunTxtSub"></small></span><input type="checkbox" class="sw" id="sunTxtOn" data-k="sunTxt.on"></label>
+              <label data-dep="sunMain" class="row" for="sunTxtEmo"><span class="rt"><b data-t="sunEmo"></b><small data-t="sunEmoSub"></small></span><input type="checkbox" class="sw" id="sunTxtEmo" data-k="sunTxt.emo"></label>
+              <div data-dep="sunInt" class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="sunTxtInt" data-k="sunTxt.int" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option><option value="7200">2 h</option><option value="14400">4 h</option><option value="21600">6 h</option></select><button type="button" class="btn sm" data-now="sun" data-t="showNow">Jetzt anzeigen</button></span></div>
+              <div data-dep="sunInt" class="row"><span class="rt"><b data-t="sunWhat"></b></span><span class="inline"><select class="ivsel" id="sunTxtWhat" data-k="sunTxt.what" data-type="num"><option value="0" data-t="sunWhat0"></option><option value="1" data-t="sunWhat1"></option><option value="2" data-t="sunWhat2"></option></select></span></div>
+              <div data-dep="sunInt" class="row"><span class="rt"><b data-t="sunFmt"></b><small data-t="sunFmtSub"></small></span><span class="inline"><select class="ivsel" id="sunTxtFmt" data-k="sunTxt.fmt" data-type="num"><option value="0"></option><option value="1"></option><option value="2"></option></select></span></div>
+            </div>
+            <div data-dep="sunMain" class="slider w"><label for="sunTxtSpeed" data-t="speed"></label><input type="range" id="sunTxtSpeed" min="40" max="400" step="10" data-k="sunTxt.speed" data-type="num"><output id="sunTxtSpeedOut" for="sunTxtSpeed"></output></div>
+            <details data-dep="sunLoc" class="alopts" id="ssLocDet">
+              <summary><h4 class="sub" data-t="sunLocTitle"></h4></summary>
+              <div style="display:grid;gap:12px">
+                <div class="ipgrid" id="ssFields">
+                  <div class="field"><label for="ssLat" data-t="sunLat"></label><input type="number" id="ssLat" data-k="sun.lat" data-type="num" step="0.0001" min="-90" max="90" inputmode="decimal"></div>
+                  <div class="field"><label for="ssLon" data-t="sunLon"></label><input type="number" id="ssLon" data-k="sun.lon" data-type="num" step="0.0001" min="-180" max="180" inputmode="decimal"></div>
+                </div>
+                <div class="inline"><button type="button" class="btn sm" id="ssLocate" data-t="sunLocate">Standort per IP ermitteln</button><span class="hint" id="ssLocHint"></span></div>
+                <p class="hint" data-t="ssLocShared"></p>
+                <p class="hint" id="ssToday"></p>
+              </div>
+            </details>
+            <p data-dep="sunLoc" class="err" id="ssErr" hidden></p>
           </div>
           <div class="group">
             <h3 data-t="gTxtCus">Freitext</h3>
             <div class="rows">
               <label class="row" for="cusOn"><span class="rt"><b data-t="cusTitle"></b><small data-t="cusSub"></small></span><input type="checkbox" class="sw" id="cusOn" data-k="cusOn"></label>
-              <div id="cusFields">
-                <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="cusInt" data-k="cusInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="cus" data-t="showNow">Jetzt anzeigen</button></span></div>
-                <div class="row"><span class="rt"><b data-t="speed"></b></span><span class="inline"><input type="range" id="cusSpeed" min="40" max="400" step="10" data-k="cusSpeed" data-type="num"><output id="cusSpeedOut" for="cusSpeed"></output></span></div>
-              </div>
             </div>
             <div class="field" id="cusTextField">
               <label for="cusText" data-t="cusText"></label>
               <input type="text" id="cusText" class="mono" data-k="cusText" maxlength="80" spellcheck="false" autocapitalize="none" style="width:100%;max-width:34em">
               <p class="hint" data-t="cusTextHint"></p>
+            </div>
+            <div id="cusFields" style="display:contents">
+              <div class="rows">
+                <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="cusInt" data-k="cusInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option></select><button type="button" class="btn sm" data-now="cus" data-t="showNow">Jetzt anzeigen</button></span></div>
+              </div>
+              <div class="slider w"><label for="cusSpeed" data-t="speed"></label><input type="range" id="cusSpeed" min="40" max="400" step="10" data-k="cusSpeed" data-type="num"><output id="cusSpeedOut" for="cusSpeed"></output></div>
             </div>
           </div>
           <div class="group" id="holdGroup">
@@ -697,6 +816,7 @@ canvas.playcv{cursor:pointer}
               <button type="button" class="btn sm" data-now="date" data-t="pvDate"></button>
               <button type="button" class="btn sm" data-now="temp" data-t="pvTemp"></button>
               <button type="button" class="btn sm" data-now="hum" data-t="pvHum"></button>
+              <button type="button" class="btn sm" data-now="sun" data-t="pvSun"></button>
             </div>
             <p class="hint" data-t="testHint"></p>
           </div>
@@ -736,8 +856,8 @@ canvas.playcv{cursor:pointer}
             <h3 data-t="gEmoji"></h3>
             <div class="rows">
               <label class="row" for="emojiOn"><span class="rt"><b data-t="emojiOn"></b><small data-t="emojiOnSub"></small></span><input type="checkbox" class="sw" id="emojiOn" data-k="fx.emoji"></label>
-              <div class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="emojiInt" data-k="fx.emojiInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option><option value="7200">2 h</option></select></span></div>
-              <div class="row"><span class="rt"><b data-t="emojiMode"></b></span>
+              <div data-dep="emoji" class="row"><span class="rt"><b data-t="interval"></b></span><span class="inline"><select class="ivsel" id="emojiInt" data-k="fx.emojiInt" data-type="num"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 h</option><option value="7200">2 h</option></select></span></div>
+              <div data-dep="emoji" class="row"><span class="rt"><b data-t="emojiMode"></b></span>
                 <div class="seg" role="radiogroup">
                   <input type="radio" name="emojiMode" id="emMode0" value="0" data-k="fx.emojiMode"><label for="emMode0" data-t="emOrder"></label>
                   <input type="radio" name="emojiMode" id="emMode1" value="1" data-k="fx.emojiMode"><label for="emMode1" data-t="emRandom"></label>
@@ -931,6 +1051,7 @@ canvas.playcv{cursor:pointer}
               <div class="field"><label for="pinScl" data-t="pinScl">RTC SCL</label><select id="pinScl" data-k="pins.scl" data-type="num" data-pin="1"></select></div>
               <div class="field"><label for="tempPin" data-t="pinTemp">DHT22</label><select id="tempPin" data-k="dht.pin" data-type="num" data-pin="1"></select></div>
               <div class="field"><label for="pinBuz" data-t="pinBuz">Buzzer</label><select id="pinBuz" data-k="pins.buz" data-type="num" data-pin="none"></select></div>
+              <div class="field"><label for="pinVib" data-t="pinVib">Vibrator</label><select id="pinVib" data-k="pins.vib" data-type="num" data-pin="none"></select></div>
               <div class="field"><label for="pinBtn" data-t="pinBtn">Button</label><select id="pinBtn" data-k="pins.btn" data-type="num" data-pin="none"></select></div>
             </div>
             <p class="err" id="pinErr" hidden></p>
@@ -938,7 +1059,7 @@ canvas.playcv{cursor:pointer}
             <p class="hint" id="pinBootHint" hidden></p>
             <div class="field" style="margin-top:10px"><label for="tempOff" data-t="tOffLabel">Temperature correction</label><input type="number" id="tempOff" min="-10" max="10" step="0.1" data-k="dht.off" data-type="num"></div>
             <p class="hint" id="tempOffHint"></p>
-            <h3 data-t="gWiring" style="margin-top:14px">Anschlussplan</h3>
+            <h3 data-t="gWiring" style="margin-top:26px">Anschlussplan</h3>
             <dl class="kv" id="wiringList"></dl>
             <p class="hint" id="wiringHint" style="white-space:pre-line"></p>
           </div>
@@ -1003,25 +1124,45 @@ canvas.playcv{cursor:pointer}
             <details class="alopts">
             <summary><h3 data-t="gAlarmOpt"></h3></summary>
             <p class="hint" data-t="alHint"></p>
-            <h4 class="sub" data-t="alSecRing"></h4>
-            <div class="rows">
+            <div class="alsec">
+              <h4 class="sub" data-t="alSecSnz"></h4>
+              <div class="rows">
               <div class="row"><span class="rt"><b data-t="alSnooze"></b></span><input type="number" id="xAlSnooze" min="1" max="60" value="9" style="width:4.6em"></div>
               <div class="row"><span class="rt"><b data-t="alRing"></b><small data-t="alRingSub"></small></span><input type="number" id="xAlRing" min="10" max="240" value="60" style="width:4.6em"></div>
+              </div>
+            </div>
+            <div class="alsec">
+              <h4 class="sub" data-t="alSecBz"></h4>
+              <div class="rows">
               <label class="row" for="xBzOn"><span class="rt"><b data-t="alBzOn"></b><small data-t="alBzOnSub"></small></span><input type="checkbox" class="sw" id="xBzOn"></label>
               <div class="row" id="xBzTypeRow"><span class="rt"><b data-t="alBzType"></b></span><select id="xBzType"><option value="0" data-t="alBzT0"></option><option value="1" data-t="alBzT1"></option></select></div>
               <div class="row" id="xBzMelRow"><span class="rt"><b data-t="alBzMel"></b></span><select id="xBzMel"></select></div>
               <div class="row" id="xBzTestRow"><span class="rt"><small id="xBzPinTxt"></small></span><button type="button" class="btn sm" id="xBzTest" data-t="alBzTest"></button></div>
+              <div class="row" id="xBzVolRow"><span class="rt"><b data-t="alBzVol"></b><small data-t="alBzVolSub"></small></span><span class="inline"><input type="range" id="xBzVol" min="5" max="100" step="5" value="100"><output id="xBzVolOut">100</output></span></div>
+              </div>
             </div>
-            <h4 class="sub" data-t="alSecInd"></h4>
-            <div class="rows">
-              <label class="row" for="xAOff"><span class="rt"><b data-t="alAOff"></b><small data-t="alAOffSub"></small></span><input type="checkbox" class="sw" id="xAOff"></label>
-              <div class="row"><span class="rt"><b data-t="alAMode"></b><small data-t="alASub"></small></span><select id="xAMode"><option value="0" data-t="alAM0"></option><option value="1" data-t="alAM1"></option></select></div>
-              <div class="row"><span class="rt"><b data-t="alAMax"></b><small data-t="alAIndep"></small></span><span class="inline"><input type="range" id="xAMax" min="1" max="100" value="100"><output id="xAMaxOut">100</output></span></div>
+            <div class="alsec">
+              <h4 class="sub" data-t="alSecVb"></h4>
+              <div class="rows">
+              <label class="row" for="xVbOn"><span class="rt"><b data-t="alVbOn"></b><small data-t="alVbOnSub"></small></span><input type="checkbox" class="sw" id="xVbOn"></label>
+              <div class="row" id="xVbPatRow"><span class="rt"><b data-t="alVbPat"></b></span><select id="xVbPat"></select></div>
+              <div class="row" id="xVbPowRow"><span class="rt"><b data-t="alVbPow"></b><small data-t="alVbPowSub"></small></span><span class="inline"><input type="range" id="xVbPow" min="10" max="100" step="5" value="100"><output id="xVbPowOut">100</output></span></div>
+              <div class="row" id="xVbTestRow"><span class="rt"><small id="xVbPinTxt"></small></span><button type="button" class="btn sm" id="xVbTest" data-t="alVbTest"></button></div>
+              </div>
+            </div>
+            <div class="alsec">
+              <h4 class="sub" data-t="alSecInd"></h4>
+              <div class="rows">
+              <label class="row" for="xAOn"><span class="rt"><b data-t="alAOn"></b><small data-t="alAOnSub"></small></span><input type="checkbox" class="sw" id="xAOn"></label>
+              <div class="row" id="xAModeRow"><span class="rt"><b data-t="alAMode"></b><small data-t="alASub"></small></span><select id="xAMode"><option value="0" data-t="alAM0"></option><option value="1" data-t="alAM1"></option></select></div>
+              <div class="row" id="xAMaxRow"><span class="rt"><b data-t="alAMax"></b><small data-t="alAIndep"></small></span><span class="inline"><input type="range" id="xAMax" min="1" max="100" value="100"><output id="xAMaxOut">100</output></span></div>
               <div class="row" id="xAMinRow"><span class="rt"><b data-t="alAMin"></b></span><span class="inline"><input type="range" id="xAMin" min="1" max="100" value="15"><output id="xAMinOut">15</output></span></div>
-              <div class="row"><span class="rt"><b data-t="alAUse"></b></span><span class="inline"><select id="xAUse"><option value="0" data-t="alAU0"></option><option value="1" data-t="alAU1"></option></select><input type="color" id="xACol" value="#ff9600"></span></div>
+              <div class="row" id="xAUseRow"><span class="rt"><b data-t="alAUse"></b></span><span class="inline"><select id="xAUse"><option value="0" data-t="alAU0"></option><option value="1" data-t="alAU1"></option></select><input type="color" id="xACol" value="#ff9600"></span></div>
+              </div>
             </div>
-            <h4 class="sub" data-t="alSecCol"></h4>
-            <div class="rows">
+            <div class="alsec">
+              <h4 class="sub" data-t="alSecCol"></h4>
+              <div class="rows">
               <div class="row"><span class="rt"><b data-t="alTCol"></b></span><span class="inline"><select id="xTMode">
                 <option value="0" data-t="alTC0"></option><option value="1" data-t="fcGreen"></option><option value="2" data-t="fcRed"></option><option value="3" data-t="fcBlue"></option>
                 <option value="4" data-t="fcWhite"></option><option value="5" data-t="fcPurple"></option><option value="6" data-t="fcClock"></option><option value="7" data-t="alAU1"></option></select><input type="color" id="xTCol" value="#ff9600"></span></div>
@@ -1031,6 +1172,7 @@ canvas.playcv{cursor:pointer}
               <div class="row"><span class="rt"><b data-t="alXCol"></b></span><span class="inline"><select id="xXMode">
                 <option value="0" data-t="alXC0"></option><option value="1" data-t="fcGreen"></option><option value="2" data-t="fcRed"></option><option value="3" data-t="fcBlue"></option>
                 <option value="4" data-t="fcWhite"></option><option value="5" data-t="fcPurple"></option><option value="6" data-t="fcClock"></option><option value="7" data-t="alAU1"></option></select><input type="color" id="xXCol" value="#ff9600"></span></div>
+              </div>
             </div>
             </details>
           </div>
@@ -1043,9 +1185,22 @@ canvas.playcv{cursor:pointer}
             <div class="albar"><span class="inline"><button type="button" class="btn primary" id="xBdayAdd" data-t="bdayAdd"></button></span></div>
             <div class="alopts">
               <h3 data-t="gBdayOpt"></h3>
-              <div class="rows">
-                <label class="row" for="xBdayOn"><span class="rt"><b data-t="bdayOn"></b></span><input type="checkbox" class="sw" id="xBdayOn"></label>
-                <div class="row"><span class="rt"><b data-t="bdayEvery"></b></span><select id="xBdayEvery"><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option></select></div>
+              <div class="alsec">
+                <h4 class="sub" data-t="cdSecDay"></h4>
+                <div class="rows">
+                  <label class="row" for="xBdayOn"><span class="rt"><b data-t="bdayOn"></b></span><input type="checkbox" class="sw" id="xBdayOn"></label>
+                  <div class="row" data-xdep="bday"><span class="rt"><b data-t="bdWin"></b><small data-t="bdWinSub"></small></span><span class="bwin"><select id="xBdFrom"></select> <span class="tmrcol">–</span> <select id="xBdTo"></select></span></div>
+<div class="row" data-xdep="bday"><span class="rt"><b data-t="bdayEvery"></b></span><select id="xBdayEvery"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option></select></div>
+                                  </div>
+              </div>
+              <div class="alsec">
+                <h4 class="sub" data-t="cdSecCd"></h4>
+                <div class="rows">
+                  <label class="row" for="xCdOn"><span class="rt"><b data-t="cdOn"></b><small data-t="cdOnSub"></small></span><input type="checkbox" class="sw" id="xCdOn"></label>
+                  <div class="row" data-xdep="cd"><span class="rt"><b data-t="cdWithin"></b></span><select id="xCdWithin"><option value="7">7</option><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="365">365</option></select></div>
+                  <div class="row" data-xdep="cd"><span class="rt"><b data-t="bdWin"></b><small data-t="bdWinSub"></small></span><span class="bwin"><select id="xCdFrom"></select> <span class="tmrcol">–</span> <select id="xCdTo"></select></span></div>
+<div class="row" data-xdep="cd"><span class="rt"><b data-t="cdEvery"></b></span><select id="xCdEvery"><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option><option value="480">8 h</option><option value="720">12 h</option><option value="1440">24 h</option></select></div>
+                                  </div>
               </div>
             </div>
           </div>
@@ -1130,6 +1285,7 @@ canvas.playcv{cursor:pointer}
       </form>
     </main>
   </div>
+  <footer class="credits" id="credits" hidden><span data-t="credits"></span> <a id="repoLink" target="_blank" rel="noopener noreferrer"></a><div id="creditAuthors"></div></footer>
 </div>
 
 <div class="savebar" id="savebar" hidden>
@@ -1151,17 +1307,18 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const mock = {
   cfg: {
     color: "#00ff00", rainbow: 0, amb: 0, rbSub: 0, rndEvery: 0, bright: 42, brightNight: 21, psu: false,
-    lum: { on: false, min: 6, max: 120, invert: false, pin: 34 },
+    lum: { on: false, min: 6, max: 120, invert: false, pin: 34, curve: 2 },
     dht: { on: true, pin: 4, off: 0 },
     night: 0, nightDays: [[22,6],[22,6],[22,6],[22,6],[23,6],[23,7],[22,6]],
     lang: 0, deSpecial: 0, blink: false, blinkColor: "#ff8000", date: false, dateInt: 60, temp: false, tempInt: 300, hum: false, humInt: 300,
-    txt: { dateStyle: 0, tempStyle: 0, humStyle: 0, dateSpeed: 150, tempSpeed: 150, humSpeed: 150, hold: 2000, tempDec: true, dateYear: true, dateSep: 0 },
+    txt: { dateStyle: 0, tempStyle: 0, humStyle: 0, dateSpeed: 150, tempSpeed: 150, humSpeed: 150, hold: 2000, tempDec: true, dateYear: true, dateSep: 0, dateFmt: 0, dateTpl: "" },
     bootText: true, boot1: "COMPANY", boot2: "NAME", cusOn: false, cusInt: 300, cusSpeed: 80, cusText: "", minMode: 0, minOrder: "3,4,1,2",
     sun: { on: false, lat: 0, lon: 0, rise: 0, set: 0 },
+    sunTxt: { on: false, int: 3600, speed: 150, fmt: 1, what: 0, real: false, emo: false },
     ledTest: true, setWlan: true, showIp: true, verOn: false, verTxt: "",
     ntp: "de.pool.ntp.org", tz: "CET-1CEST,M3.5.0/02,M10.5.0/03",
     hostNum: 0, ping: { on: false, ips: ["192.168.178.56","0.0.0.0","0.0.0.0"], tries: 10, debug: false },
-    rest: true, update: 1, pins: { led: 12, sda: 4, scl: 5, buz: -1, btn: 14 },
+    rest: true, update: 1, pins: { led: 12, sda: 4, scl: 5, buz: -1, vib: -1, btn: 14 },
     fx: { emoji: true, emojiInt: 600, emojiMode: 0, mask: 4095, greet: true, festAll: false, xmasOn: false, xmasStyle: 0, xmasUnit: 0, xmasAll: false, xmasColor: "#ff0000" },
     layout: 0, rowMirror: false, maxMA: 0,
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
@@ -1229,12 +1386,12 @@ const T = {
     chrStop: "Beenden",
     chrHint: "Stoppuhr: „Anzeigen“ zeigt 00:00 auf der Uhr, ohne zu zählen. „Start / Pause“ startet oder hält die Stoppuhr an. Minuten oben, Sekunden unten; die Leiste in Zeile 14 läuft in Millisekunden (0 bis 100 % = 0 bis 1 s, 16 x 16). „Beenden“ zeigt wieder die Uhrzeit. Maximal 99:59.\nIn Pause blinken die Ziffern. Farben wie beim Timer.",
     gAlarm: "Wecker & Erinnerungen",
-    alHint: "Wecker: Glocke und Uhrzeit (zentriert, gleiche Größe) wechseln sich bis zum Stopp ab, zusammen mit dem eigenen Text, falls vorhanden; auf der 16 x 16 Platte blinkt das Wort ALARME (Erinnerung: RAPPEL). Taste der Uhr: kurz = Schlummern (das A blinkt bei einem Wecker, das R bei einer Erinnerung), 1 s halten = Stopp. Erinnerung: Melodie, dann Glocke / Uhrzeit und Text, zweimal. Jeder Eintrag hat seinen eigenen Klingelton (Summer). Kein Tag = einmalig. 16 x 16 Platte: das A (unten links) leuchtet, solange ein Wecker aktiv ist, das R von RAPPEL, solange eine Erinnerung aktiv ist; gleiche Einstellungen für beide, mit eigener Helligkeit (unabhängig von der Uhr).",
+    alHint: "Wecker: Glocke / Uhrzeit und Text wechseln sich ab bis zum Stopp oder bis zur automatischen Wiederholung (Klingeldauer).\nErinnerung: Glocke / Uhrzeit und Text, zweimal, dann ist Schluss.\nTaste der Uhr: kurz drücken = Wiederholung, 1 s halten = sofort Stopp.\nJeder Eintrag hat seinen eigenen Klingelton und seine eigene Vibration.\nPlatte 16 x 16: A (Wecker) und R (Erinnerung) leuchten, solange ein Eintrag aktiv ist; bei der Wiederholung blinken sie.",
     alSnooze: "Schlummern (Minuten)",
     alRing: "Klingeldauer (Sekunden)",
     alRingSub: "danach schlummert der Wecker von selbst (höchstens 3 Mal)",
     alAdd: "Hinzufügen",
-    alListHint: "Bis zu 8 Einträge. Ein Wecker klingelt bis zum Stopp, eine Erinnerung spielt ihre Melodie und zeigt danach ihren Text, zweimal.",
+    alListHint: "Bis zu 8 Einträge.",
     alAddAlarm: "+ Wecker",
     alAddRem: "+ Erinnerung",
     alEmpty: "Noch kein Eintrag. Füge einen Wecker oder eine Erinnerung hinzu.",
@@ -1243,6 +1400,9 @@ const T = {
     alNowSub: "Klingelnden Wecker oder Erinnerung schlummern lassen oder stoppen",
     gAlarmOpt: "Optionen für Wecker & Erinnerungen",
     alSecRing: "Klingeln",
+    alSecSnz: "Dauer und Wiederholung",
+    alSecBz: "Summer",
+    alSecVb: "Vibrator",
     alSecInd: "Anzeige „A“ / „R“ (16 x 16 Platte)",
     alSecCol: "Farben beim Klingeln",
     alK0: "Wecker",
@@ -1265,10 +1425,16 @@ const T = {
     alBzTest: "Summer testen",
     alBzPin: "Summer an GPIO {p}",
     alBzNoPin: "Kein Pin gesetzt: trage ihn unter System > Hardware ein.",
+    alVbOn: "Vibrator",
+    alVbOnSub: "Pin: System > Hardware",
+    alVbPat: "Vibrationsmuster (Test / neue Einträge)",
+    alVbTest: "Vibrator testen",
+    alVbPin: "Vibrator an GPIO {p}",
+    alVbNoPin: "Kein Pin gesetzt: trage ihn unter System > Hardware ein.",
     alAMode: "Das „A“ / „R“ (16 x 16)",
     alASub: "A (Wecker) / R (Erinnerung) blinken beim Schlummern",
-    alAOff: "„A“ / „R“ ausblenden",
-    alAOffSub: "Zeigt nicht mehr an, dass ein Wecker / eine Erinnerung scharf ist (das Blinken beim Schlummern bleibt)",
+    alAOn: "„A“ / „R“ anzeigen",
+    alAOnSub: "Zeigt an, dass ein Wecker / eine Erinnerung scharf ist (das Blinken beim Schlummern bleibt)",
     alAM0: "Konstant",
     alAM1: "Fade (atmen)",
     alAMax: "A / R: Helligkeit (max.) %",
@@ -1294,6 +1460,8 @@ const T = {
     wBtnGnd: "Taste: anderer Anschluss / GND",
     wBuzSig: "Summer: „+“ (Signal)",
     wBuzGnd: "Summer: „−“ / GND",
+    wVibSig: "Vibrator: Signal (über Transistor / Treiber)",
+    wVibGnd: "Vibrator: „−“ / GND",
     tmrStart: "Start",
     tmrPomo: "Pomodoro 25/5",
     tmrStop: "Stopp",
@@ -1321,7 +1489,9 @@ const T = {
     tmrEndTxtPh: "Fertig!",
     gBday: "Geburtstage & Termine",
     bdayHint: "Am angegebenen Tag läuft der Name über die Uhr. Nur Buchstaben A–Z, a–z und Buchstaben mit Akzent (é, ñ, ü …), max. 32 Byte (ein Akzentbuchstabe zählt 2), max. 16 Einträge.",
-    bdayOn: "Am Tag anzeigen",
+    bdayOn: "Aktivieren",
+    cdSecDay: "Meldung am Tag selbst", cdSecCd: "Countdown",
+    cdOn: "Aktivieren", cdOnSub: "Zeigt die verbleibenden Tage bis zum Datum, für die markierten Termine (nicht für Geburtstage).", cdWithin: "Anzeigen ab (Tage vorher)", cdEvery: "Countdown wiederholen alle", bdWin: "Anzeige von … bis …", bdWinSub: "Außerhalb dieser Zeitspanne läuft kein Text; er wartet bis zur Öffnung. 00:00 – 24:00 = ganzer Tag.", bdayCd: "Countdown",
     bdayEvery: "Wiederholung",
     bdayAdd: "Eintrag hinzufügen",
     xSave: "Speichern",
@@ -1445,6 +1615,7 @@ const T = {
     pvDate: "Datum",
     pvTemp: "Temperatur",
     pvHum: "Luftfeuchtigkeit",
+    pvSun: "Sonne",
     pvTempVal: "Temperatur (°C)",
     pvHumVal: "Feuchte (%)",
     pvReplay: "Neu starten",
@@ -1452,6 +1623,19 @@ const T = {
     gTxtDate: "Datum",
     gTxtTemp: "Temperatur",
     gTxtHum: "Luftfeuchtigkeit",
+    gTxtSun: "Sonnenaufgang / Sonnenuntergang",
+    sunTxt: "Sonnenaufgang und -untergang als Lauftext",
+    sunTxtSub: "Die Uhrzeiten von Sonnenauf- und -untergang laufen im eingestellten Intervall über die Uhr.",
+    sunWhat: "Inhalt",
+    sunWhat0: "Aufgang und Untergang",
+    sunWhat1: "Nur Aufgang",
+    sunWhat2: "Nur Untergang",
+    sunFmt: "Format",
+    sunReal: "Zur echten Zeit anzeigen", sunRealSub: "Beim Sonnenaufgang und -untergang läuft „Die Sonne geht auf / unter“ über die Uhr. Funktioniert allein, auch wenn der Lauftext unten ausgeschaltet ist.", sunEmo: "Sonnen-Emoji davor", sunEmoSub: "Zeigt vor dem Text das Sonnen-Emoji (gilt für die Anzeige zur echten Zeit und für den Lauftext im Intervall).", sunRiseLbl: "Aufgang", sunSetLbl: "Untergang", sunFmtSub: "Mit Wörtern oder nur Uhrzeiten.",
+    ssLocShared: "Standort: derselbe wie im Nachtmodus. Hier oder dort ändern ist dasselbe.",
+    ssNow: "Heute: Sonnenaufgang {r}, Sonnenuntergang {s}.",
+    ssNoLoc: "Bitte zuerst einen Standort eintragen und speichern.",
+    sunTxtErr: "Für die Anzeige von Sonnenauf- und -untergang bitte einen Standort eintragen (Breitengrad −90…90, Längengrad −180…180).",
     sty0: "Lauftext",
     sty1: "Mit Pausen",
     sty2d: "Seiten",
@@ -1469,6 +1653,12 @@ const T = {
     hold: "Pause",
     gHold: "Pausen",
     holdHint: "So lange bleibt eine Seite oder ein angehaltener Text stehen. Wirkt nur bei den Stilen „Mit Pausen“, „Seiten“ und „Kompakt“.",
+    dfmt: "Datumsformat",
+    dfmtSub: "Zahlen oder Text in der Sprache der Uhr (Laufschrift).",
+    dfmt4: "Eigener Text (mit Datumscodes)",
+    dtpl: "Eigener Text",
+    dtplHint: "Bis zu 64 Zeichen. Ein Code mit % wird durch das heutige Datum ersetzt, alles andere bleibt stehen. Beispiel: Woche %V - %A %e %B. Ein langer Text läuft einfach länger. Leer = Tag + Monat.",
+    dtplNow: "Vorschau:",
     dsep: "Trennzeichen Datum",
     dsepSub: "Nur bei Laufschrift: Punkt, Komma, Bindestrich oder Schrägstrich.",
     year: "Jahr anzeigen",
@@ -1496,10 +1686,11 @@ const T = {
     psu: "Volle Helligkeit freigeben", psuSub: "Erlaubt Werte bis 255. Nur mit ausreichend starkem Netzteil.",
     lumAuto: "Automatische Helligkeit", lumAutoSub: "Ein Lichtsensor regelt die Helligkeit zwischen Min und Max. Die Uhr lernt den Bereich selbst und passt sich langsam den Jahreszeiten an.",
     lumMin: "Min", lumMax: "Max", lumInvert: "Sensor invertieren", lumInvertSub: "Einschalten, falls die Uhr im Dunkeln heller wird.", lumPin: "Sensor-Pin (ADC1)",
-    lumLive: "Sensor: {raw} von 1023 · gelernter Bereich {lo}–{hi} · aktuelle Helligkeit {now}", lumLiveLearn: "Sensor: {raw} von 1023 · Bereich {lo}–{hi} (Lernphase, wird nach einem Tag-Nacht-Zyklus genauer) · aktuelle Helligkeit {now}",
+    lumLive: "Aktuelle Helligkeit: {pct} % ({now} von {max})", stLum: "Lichtsensor", stLumVal: "Sensorwert", stLumRange: "Gelernter Bereich", stLumRangeL: "Bereich (Lernphase)", stLumBri: "Helligkeit",
+    lumCurve: "Kurve", lumCurve0: "Linear", lumCurve1: "Sanft (Potenz 1,5)", lumCurve2: "Quadratisch (Standard)", lumCurve3: "Kubisch (dunkle Räume)", lumCurveSub: "Bestimmt, wie die Position im gelernten Bereich in Helligkeit umgerechnet wird. Je steiler die Kurve, desto dunkler bleibt die Uhr bei wenig Licht.", lumGraph: "Berechnung: Position im Bereich → Helligkeit", lumPos: "Position", lumAfter: "Nach der Kurve", lumLed: "LED-Helligkeit", lumGMin: "0 % (Bereich min.: {v})", lumGMax: "(Bereich max.: {v}) 100 %", lumVals: "Gelernte Werte", credits: "Quellcode & Credits :", creditsBase: "Basierend auf der Arbeit von", lumValsL: "Werte (Lernphase)", lumGAxis: "LED-Helligkeit", stLumBlock: "Lichtsensor", stLumRaw: "Rohwert", stLumBriMax: "Helligkeit", stLumUsed: "Verwendeter Bereich (Mindestabstand)", lumGauge0: "0", lumGauge1: "1023",
     lumReset: "Lernen zurücksetzen", lumResetSub: "Sinnvoll, wenn die Uhr in einen anderen Raum umzieht.", lumResetBtn: "Zurücksetzen", lumResetDone: "Gelernter Bereich zurückgesetzt.",
     gTemp: "Temperatur", tempOn: "Temperatur anzeigen", tempOnSub: "AM2302 / DHT22: zeigt Temperatur und Luftfeuchte auf dieser Seite. Der Sensor wird automatisch erkannt.", tempPin: "Sensor-Pin (Daten)",
-    stTemp: "Temperatur", tempNone: "Kein Sensor erkannt", tempLive: "Aktuell: {t} °C · {h} % Luftfeuchte",
+    stTemp: "Temperatur", stHum: "Luftfeuchte", stLumOn: "aktiv", stLumOff: "aus", stLumBad: "Wert unplausibel", tempNone: "Kein Sensor erkannt", tempLive: "Aktuell: {t} °C · {h} % Luftfeuchte",
     gNightMode: "Verhalten in der Nacht", n0: "Unverändert", n1: "Display aus", n2: "Gedimmt",
     nHint0: "Die Uhr leuchtet rund um die Uhr mit der Tag-Helligkeit.",
     nHint1: "In den Nachtzeiten bleiben alle LEDs aus.",
@@ -1511,7 +1702,7 @@ const T = {
     gSun: "Sonnenauf- und -untergang", sunOn: "An Sonnenauf- und -untergang anpassen",
     sunOnSub: "Hell ab Sonnenaufgang, aber nicht vor der Zeit „an von“. Nachtmodus ab Sonnenuntergang, spätestens zur Zeit „bis“. Die Uhr rechnet die Zeiten selbst aus, auch ohne Internet.",
     sunLat: "Breitengrad", sunLon: "Längengrad", sunRise: "Versatz Aufgang (Min.)", sunSet: "Versatz Untergang (Min.)",
-    sunLocate: "Standort per IP ermitteln", sunLocating: "Standort wird ermittelt …",
+    sunLocate: "Standort per IP ermitteln", sunLocating: "Standort wird ermittelt …", sunLocTitle: "Standort",
     sunLocFound: "Ungefährer Standort deiner Internetverbindung: {c}. Bei Bedarf genauer eintragen.",
     sunLocErr: "Standort konnte nicht ermittelt werden. Bitte Breiten- und Längengrad eintragen.",
     sunLocNote: "Fragt den Dienst geojs.io nach dem ungefähren Standort deiner Internetverbindung.",
@@ -1576,6 +1767,7 @@ const T = {
     gUpd: "Update", u0: "Aus", u1: "Lokal", u2: "Automatisch",
     uHint0: "Updates sind ausgeschaltet.", uHint1: "Lade eine .bin-Datei über die Update-Seite hoch:",
     uHint2Ok: "Installiert ist die aktuelle Version {v}.", uHint2New: "Version {v} ist verfügbar.", uInstall: "Jetzt installieren", uStarted: "Update auf {v} läuft. Die Uhr zeigt den Fortschritt an und startet danach neu.",
+    uRunning: "Update läuft … Uhr nicht vom Strom trennen. Das Ergebnis erscheint hier.", uDoneOk: "Update erfolgreich: Version {a} → {b}.", uDoneErr: "Update fehlgeschlagen: {m} (Fehler {c}). Die Uhr läuft weiter mit der alten Version.", uDoneSame: "Update fehlgeschlagen: Die Uhr ist neu gestartet, aber die Version ist unverändert ({v}).", uDoneTimeout: "Keine Antwort der Uhr nach 4 Minuten. Stromversorgung und WLAN prüfen und die Seite neu laden.", uReload: "Seite neu laden", uClose: "Schließen",
     uChecking: "Suche nach Updates auf GitHub …", uErr: "GitHub ist gerade nicht erreichbar.", uErrMem: "Zu wenig freier Speicher für die Verbindung zu GitHub. Nach einem Neustart erneut versuchen.", uRecheck: "Erneut prüfen", actionErr: "Die Uhr hat nicht geantwortet.",
     gLayout: "Bauform der Uhr",
     layoutStd: "Standard",
@@ -1602,8 +1794,10 @@ const T = {
     pinErr: "Bitte drei verschiedene GPIO-Nummern von 0 bis 48 angeben.", savedRestart: "Gespeichert. Die neuen Pins gelten nach einem Neustart.",
     pinBuz: "Summer",
     pinBuzErr: "Summer-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA und SCL.",
+    pinVib: "Vibrator",
+    pinVibErr: "Vibrator-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Taste.",
     pinBtn: "Taste",
-    pinBtnErr: "Tasten-Pin: -1 (keine) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL und Summer.",
+    pinBtnErr: "Tasten-Pin: -1 (keine) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Vibrator.",
     gRestart: "Neustart", restartSub: "Startet die Uhr neu. Einstellungen bleiben erhalten.", restartBtn: "Neu starten",
     restartQ: "Uhr jetzt neu starten?", cancel: "Abbrechen", restartDone: "Neustart läuft, die Seite ist in etwa 15 Sekunden wieder da.",
     gWreset: "WLAN zurücksetzen", wresetSub: "Löscht die gespeicherten WLAN-Daten. Danach öffnet die Uhr den Hotspot „WordClock“ zur Einrichtung.",
@@ -1625,12 +1819,12 @@ const T = {
     chrStop: "Quit",
     chrHint: "Stopwatch: “Show” displays 00:00 on the clock without counting. “Start / Pause” starts or freezes it. Minutes on top, seconds below; the bar on line 14 runs in milliseconds (0 to 100 % = 0 to 1 s, 16 x 16). “Quit” shows the time again. Maximum 99:59.\nWhen paused the digits blink. Colours as for the timer.",
     gAlarm: "Alarms & reminders",
-    alHint: "Alarm: the bell and the alarm time (centred, same size) alternate until stopped, together with the own text if there is one; on the 16 x 16 plate the word ALARME blinks (reminder: RAPPEL). Button of the clock: short press = snooze (the A blinks for an alarm, the R for a reminder), hold 1 s = stop. Reminder: melody, then bell / time and the text, twice. Every entry has its own ringing sound (buzzer). No day ticked = once. 16 x 16 plate: the A (bottom left) is lit while an alarm is armed, the R of RAPPEL while a reminder is armed; same settings for both, with their own intensity (independent of the clock).",
+    alHint: "Alarm: bell / time and text alternate until stopped or until the automatic snooze (ringing time).\nReminder: bell / time and text, twice, then it stops.\nClock button: short press = snooze, hold 1 s = stop at once.\nEach entry has its own sound and its own vibration.\n16 x 16 plate: A (alarm) and R (reminder) stay lit while an entry is active; they blink while snoozed.",
     alSnooze: "Snooze (minutes)",
     alRing: "Ringing time (seconds)",
     alRingSub: "then the alarm is snoozed by itself (3 times at most)",
     alAdd: "Add",
-    alListHint: "Up to 8 entries. An alarm rings until stopped; a reminder plays its melody, then shows its text, twice.",
+    alListHint: "Up to 8 entries.",
     alAddAlarm: "+ Alarm",
     alAddRem: "+ Reminder",
     alEmpty: "No entries yet. Add an alarm or a reminder.",
@@ -1639,6 +1833,9 @@ const T = {
     alNowSub: "Snooze or stop the alarm or reminder that is ringing",
     gAlarmOpt: "Alarm & reminder options",
     alSecRing: "Ringing",
+    alSecSnz: "Duration and snooze",
+    alSecBz: "Buzzer",
+    alSecVb: "Vibrator",
     alSecInd: "A / R indicator (16 x 16 plate)",
     alSecCol: "Colours while ringing",
     alK0: "Alarm",
@@ -1661,10 +1858,44 @@ const T = {
     alBzTest: "Test the buzzer",
     alBzPin: "Buzzer on GPIO {p}",
     alBzNoPin: "No pin set: enter it under System > Hardware.",
+    alVbOn: "Vibrator",
+    alVbOnSub: "Pin: System > Hardware",
+    alVbPat: "Vibration pattern (test / new entries)",
+    alVbTest: "Test the vibrator",
+    alVbPin: "Vibrator on GPIO {p}",
+    alVbNoPin: "No pin set: enter it under System > Hardware.",
+    alBzVol: "Volume",
+    alBzVolSub: "Passive buzzer only: an active buzzer has a fixed volume.",
+    alVbPow: "Vibration strength",
+    alVbPowSub: "Needs a transistor / driver on the pin (PWM).",
+    alSnd5: "Digital alarm",
+    alSnd6: "Radar",
+    alSnd7: "Marimba",
+    alSnd8: "Chimes",
+    alSnd9: "Emergency",
+    alSnd10: "Soft wake-up",
+    alSnd11: "Scale",
+    alSnd12: "Fanfare",
+    alSnd13: "SOS (Morse code)",
+    alEntVib: "Vibration of this entry",
+    alVbOffEnt: "No vibration",
+    alVbP0: "Triple pulse",
+    alVbP1: "Continuous",
+    alVbP2: "Long - short",
+    alVbP3: "Fast",
+    alVbP4: "Heartbeat",
+    alVbP5: "Staccato",
+    alVbP6: "Acceleration",
+    alVbP7: "Crescendo",
+    alVbP8: "Wave",
+    alVbP9: "Bounce",
+    alVbP10: "Soft pulse",
+    alVbP11: "Double tap",
+    alVbP12: "SOS (Morse code)",
     alAMode: "The \"A\" / \"R\" (16 x 16)",
     alASub: "A (alarm) / R (reminder) blink while snoozed",
-    alAOff: "Hide the A / R",
-    alAOffSub: "No longer shows that an alarm / reminder is armed (the blinking while snoozed stays)",
+    alAOn: "Show the A / R",
+    alAOnSub: "Shows that an alarm / reminder is armed (the blinking while snoozed stays)",
     alAM0: "Steady",
     alAM1: "Fade (breathing)",
     alAMax: "A / R: intensity (max.) %",
@@ -1690,6 +1921,8 @@ const T = {
     wBtnGnd: "Button: other terminal / GND",
     wBuzSig: "Buzzer: \"+\" (signal)",
     wBuzGnd: "Buzzer: \"−\" / GND",
+    wVibSig: "Vibrator: signal (through a transistor / driver)",
+    wVibGnd: "Vibrator: \"−\" / GND",
     tmrStart: "Start",
     tmrPomo: "Pomodoro 25/5",
     tmrStop: "Stop",
@@ -1717,7 +1950,9 @@ const T = {
     tmrEndTxtPh: "Done!",
     gBday: "Birthdays & special dates",
     bdayHint: "On the given day the name scrolls across the clock. Letters A–Z, a–z and accented letters (é, ñ, ü …), max. 32 bytes (an accented letter counts 2), max. 16 entries.",
-    bdayOn: "Show on the day",
+    bdayOn: "Enable",
+    cdSecDay: "Message on the day", cdSecCd: "Countdown",
+    cdOn: "Enable", cdOnSub: "Shows the days left before the date, for the ticked special dates (not for birthdays).", cdWithin: "Show from (days before)", cdEvery: "Repeat the countdown every", bdWin: "Show from … to …", bdWinSub: "Outside this time range nothing scrolls; a due text waits until it opens. 00:00 – 24:00 = all day.", bdayCd: "Countdown",
     bdayEvery: "Repeat every",
     bdayAdd: "Add entry",
     xSave: "Save",
@@ -1841,6 +2076,7 @@ const T = {
     pvDate: "Date",
     pvTemp: "Temperature",
     pvHum: "Humidity",
+    pvSun: "Sun",
     pvTempVal: "Temperature (°C)",
     pvHumVal: "Humidity (%)",
     pvReplay: "Restart",
@@ -1848,6 +2084,19 @@ const T = {
     gTxtDate: "Date",
     gTxtTemp: "Temperature",
     gTxtHum: "Humidity",
+    gTxtSun: "Sunrise / sunset",
+    sunTxt: "Sunrise and sunset as scrolling text",
+    sunTxtSub: "The times of sunrise and sunset scroll across the clock at the set interval.",
+    sunWhat: "Content",
+    sunWhat0: "Sunrise and sunset",
+    sunWhat1: "Sunrise only",
+    sunWhat2: "Sunset only",
+    sunFmt: "Format",
+    sunReal: "Show at the real time", sunRealSub: "At sunrise and sunset the clock scrolls “The sun is rising / setting”. Works on its own, even if the interval text below is off.", sunEmo: "Sun emoji first", sunEmoSub: "Shows the sun emoji before the text (for the real-time display and for the interval text).", sunRiseLbl: "Sunrise", sunSetLbl: "Sunset", sunFmtSub: "With words or times only.",
+    ssLocShared: "Location: the same as in the night mode. Changing it here or there is the same.",
+    ssNow: "Today: sunrise {r}, sunset {s}.",
+    ssNoLoc: "Please enter a location first and save.",
+    sunTxtErr: "To show sunrise and sunset please enter a location (latitude −90…90, longitude −180…180).",
     sty0: "Scroll",
     sty1: "With stops",
     sty2d: "Pages",
@@ -1865,6 +2114,12 @@ const T = {
     hold: "Pause",
     gHold: "Pauses",
     holdHint: "How long a page or a stopped text stays. Only used by the styles “With stops”, “Pages” and “Compact”.",
+    dfmt: "Date format",
+    dfmtSub: "Numbers or text in the clock language (always scrolls).",
+    dfmt4: "Custom text (with date codes)",
+    dtpl: "Custom text",
+    dtplHint: "Up to 64 characters. A code with % is replaced by today's date, everything else stays as typed. Example: Week %V - %A %e %B. A long text simply scrolls for longer. Empty = day + month.",
+    dtplNow: "Preview:",
     dsep: "Date separator",
     dsepSub: "Scroll style only: dot, comma, hyphen or slash.",
     year: "Show year",
@@ -1892,10 +2147,11 @@ const T = {
     psu: "Unlock full brightness", psuSub: "Allows values up to 255. Only with a strong enough power supply.",
     lumAuto: "Automatic brightness", lumAutoSub: "A light sensor sets the brightness between Min and Max. The clock learns the range itself and slowly adapts to the seasons.",
     lumMin: "Min", lumMax: "Max", lumInvert: "Invert sensor", lumInvertSub: "Switch on if the clock gets brighter in the dark.", lumPin: "Sensor pin (ADC1)",
-    lumLive: "Sensor: {raw} of 1023 · learned range {lo}–{hi} · current brightness {now}", lumLiveLearn: "Sensor: {raw} of 1023 · range {lo}–{hi} (learning, gets more precise after one day / night cycle) · current brightness {now}",
+    lumLive: "Current brightness: {pct} % ({now} of {max})", stLum: "Light sensor", stLumVal: "Sensor value", stLumRange: "Learned range", stLumRangeL: "Range (learning)", stLumBri: "Brightness",
+    lumCurve: "Curve", lumCurve0: "Linear", lumCurve1: "Soft (power 1.5)", lumCurve2: "Squared (default)", lumCurve3: "Cubic (dark rooms)", lumCurveSub: "How the position inside the learned range is turned into brightness. The steeper the curve, the darker the clock stays in low light.", lumGraph: "Calculation: position in the range → brightness", lumPos: "Position", lumAfter: "After the curve", lumLed: "LED brightness", lumGMin: "0 % (range min.: {v})", lumGMax: "(range max.: {v}) 100 %", lumVals: "Learned values", credits: "Source code & credits:", creditsBase: "Based on the work of", lumValsL: "Values (learning)", lumGAxis: "LED brightness", stLumBlock: "Light sensor", stLumRaw: "Raw value", stLumBriMax: "Brightness", stLumUsed: "Range used (minimum gap)",
     lumReset: "Reset learning", lumResetSub: "Useful when the clock moves to another room.", lumResetBtn: "Reset", lumResetDone: "Learned range reset.",
     gTemp: "Temperature", tempOn: "Show temperature", tempOnSub: "AM2302 / DHT22: shows temperature and humidity on this page. The sensor is detected automatically.", tempPin: "Sensor pin (data)",
-    stTemp: "Temperature", tempNone: "No sensor detected", tempLive: "Now: {t} °C · {h} % humidity",
+    stTemp: "Temperature", stHum: "Humidity", stLumOn: "active", stLumOff: "off", stLumBad: "implausible value", tempNone: "No sensor detected", tempLive: "Now: {t} °C · {h} % humidity",
     gNightMode: "At night", n0: "Unchanged", n1: "Display off", n2: "Dimmed",
     nHint0: "The clock stays at day brightness around the clock.",
     nHint1: "All LEDs stay off during the night times.",
@@ -1907,7 +2163,7 @@ const T = {
     gSun: "Sunrise and sunset", sunOn: "Follow sunrise and sunset",
     sunOnSub: "Bright from sunrise, but not before the \"on from\" time. Night mode from sunset, at the latest at the \"until\" time. The clock calculates the times itself, also without internet.",
     sunLat: "Latitude", sunLon: "Longitude", sunRise: "Sunrise offset (min)", sunSet: "Sunset offset (min)",
-    sunLocate: "Locate via IP", sunLocating: "Locating …",
+    sunLocate: "Locate via IP", sunLocating: "Locating …", sunLocTitle: "Location",
     sunLocFound: "Approximate location of your internet connection: {c}. Enter it more precisely if needed.",
     sunLocErr: "The location could not be determined. Please enter latitude and longitude.",
     sunLocNote: "Asks the service geojs.io for the approximate location of your internet connection.",
@@ -1972,6 +2228,7 @@ const T = {
     gUpd: "Update", u0: "Off", u1: "Local", u2: "Automatic",
     uHint0: "Updates are turned off.", uHint1: "Upload a .bin file on the update page:",
     uHint2Ok: "The latest version {v} is installed.", uHint2New: "Version {v} is available.", uInstall: "Install now", uStarted: "Updating to {v}. The clock shows the progress and restarts afterwards.",
+    uRunning: "Update in progress… do not unplug the clock. The result will appear here.", uDoneOk: "Update successful: version {a} → {b}.", uDoneErr: "Update failed: {m} (error {c}). The clock keeps running with the old version.", uDoneSame: "Update failed: the clock restarted but the version is unchanged ({v}).", uDoneTimeout: "No answer from the clock after 4 minutes. Check the power and the WiFi, then reload the page.", uReload: "Reload page", uClose: "Close",
     uChecking: "Checking GitHub for updates…", uErr: "GitHub is not reachable right now.", uErrMem: "Not enough free memory for the connection to GitHub. Try again after a restart.", uRecheck: "Check again", actionErr: "The clock did not respond.",
     gLayout: "Clock type",
     layoutStd: "Standard",
@@ -1998,8 +2255,10 @@ const T = {
     pinErr: "Enter three different GPIO numbers from 0 to 48.", savedRestart: "Saved. The new pins apply after a restart.",
     pinBuz: "Buzzer",
     pinBuzErr: "Buzzer pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA and SCL.",
+    pinVib: "Vibrator",
+    pinVibErr: "Vibrator pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and button.",
     pinBtn: "Button",
-    pinBtnErr: "Button pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL and buzzer.",
+    pinBtnErr: "Button pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and vibrator.",
     gRestart: "Restart", restartSub: "Restarts the clock. Settings are kept.", restartBtn: "Restart",
     restartQ: "Restart the clock now?", cancel: "Cancel", restartDone: "Restarting. The page will be back in about 15 seconds.",
     gWreset: "Reset Wi-Fi", wresetSub: "Deletes the stored Wi-Fi credentials. The clock then opens the “WordClock” hotspot for setup.",
@@ -2010,6 +2269,7 @@ const T = {
     ledsOnT: "LEDs switched on", ledsOffT: "LEDs switched off", locale: "en-GB"
   },
   es: {
+    lumCurve: "Curva", lumCurve0: "Lineal", lumCurve1: "Suave (potencia 1,5)", lumCurve2: "Al cuadrado (predeterminada)", lumCurve3: "Cúbica (habitaciones oscuras)", lumCurveSub: "Cómo se convierte la posición dentro del rango aprendido en brillo. Cuanto más pronunciada la curva, más oscuro se mantiene el reloj con poca luz.", lumGraph: "Cálculo: posición en el rango → brillo", lumPos: "Posición", lumAfter: "Tras la curva", lumLed: "Brillo LED", lumGMin: "0 % (rango mín.: {v})", lumGMax: "(rango máx.: {v}) 100 %", lumVals: "Valores aprendidos", credits: "Código fuente y créditos:", creditsBase: "Basado en el trabajo de", lumValsL: "Valores (aprendiendo)", lumGAxis: "brillo LED", stLumBlock: "Sensor de luz", stTemp: "Temperatura", stHum: "Humedad", stLumOn: "activo", stLumOff: "apagado", stLumBad: "valor incoherente", stLumRaw: "Valor bruto", stLumBriMax: "Brillo", stLumUsed: "Rango usado (separación mínima)",
     tabAlarm: "Alarmas",
     tabExtra: "Extras",
     gTimer: "Temporizador",
@@ -2021,12 +2281,12 @@ const T = {
     chrStop: "Salir",
     chrHint: "Cronómetro: «Mostrar» muestra 00:00 en el reloj sin contar. «Iniciar / Pausa» lo arranca o lo detiene. Minutos arriba, segundos abajo; la barra de la línea 14 avanza en milisegundos (0 a 100 % = 0 a 1 s, 16 x 16). «Salir» vuelve a mostrar la hora. Máximo 99:59.\nEn pausa los dígitos parpadean. Colores como en el temporizador.",
     gAlarm: "Alarmas y recordatorios",
-    alHint: "Alarma: la campana y la hora (centradas, mismo tamaño) se alternan hasta que se detiene, junto con el texto propio si lo hay; en la placa 16 x 16 parpadea la palabra ALARME (recordatorio: RAPPEL). Botón del reloj: pulsación corta = repetir (la A parpadea en una alarma, la R en un recordatorio), mantener 1 s = parar. Recordatorio: melodía, luego campana / hora y el texto, dos veces. Cada entrada tiene su propio sonido (zumbador). Sin día marcado = una sola vez. Placa 16 x 16: la A (abajo a la izquierda) se enciende mientras haya una alarma activa, la R de RAPPEL mientras haya un recordatorio activo; mismos ajustes para ambas, con su propia intensidad (independiente del reloj).",
+    alHint: "Alarma: campana / hora y texto se alternan hasta que se detiene o hasta la repetición automática (duración del timbre).\nRecordatorio: campana / hora y texto, dos veces, y se detiene.\nBotón del reloj: pulsación corta = repetir, mantener 1 s = detener al instante.\nCada entrada tiene su propio sonido y su propia vibración.\nPlaca 16 x 16: la A (alarma) y la R (recordatorio) quedan encendidas mientras haya una entrada activa; parpadean durante la repetición.",
     alSnooze: "Repetir (snooze) en minutos",
     alRing: "Duración del sonido (segundos)",
     alRingSub: "después la alarma se repite sola (3 veces como máximo)",
     alAdd: "Añadir",
-    alListHint: "Hasta 8 entradas. Una alarma suena hasta que se detiene; un recordatorio reproduce su melodía y luego muestra su texto, dos veces.",
+    alListHint: "Hasta 8 entradas.",
     alAddAlarm: "+ Alarma",
     alAddRem: "+ Recordatorio",
     alEmpty: "Aún no hay entradas. Añade una alarma o un recordatorio.",
@@ -2035,6 +2295,9 @@ const T = {
     alNowSub: "Repetir o parar la alarma o el recordatorio que está sonando",
     gAlarmOpt: "Opciones de alarmas y recordatorios",
     alSecRing: "Sonido",
+    alSecSnz: "Duración y repetición",
+    alSecBz: "Zumbador",
+    alSecVb: "Vibrador",
     alSecInd: "Indicador A / R (placa 16 x 16)",
     alSecCol: "Colores al sonar",
     alK0: "Alarma",
@@ -2057,10 +2320,16 @@ const T = {
     alBzTest: "Probar el zumbador",
     alBzPin: "Zumbador en GPIO {p}",
     alBzNoPin: "Sin pin: introdúcelo en System > Hardware.",
+    alVbOn: "Vibrador",
+    alVbOnSub: "Pin: System > Hardware",
+    alVbPat: "Patrón de vibración (prueba / nuevas entradas)",
+    alVbTest: "Probar el vibrador",
+    alVbPin: "Vibrador en GPIO {p}",
+    alVbNoPin: "Sin pin: introdúcelo en System > Hardware.",
     alAMode: "La «A» / «R» (16 x 16)",
     alASub: "A (alarma) / R (recordatorio) parpadean al repetir",
-    alAOff: "Ocultar la A / R",
-    alAOffSub: "Ya no indica que hay una alarma / un recordatorio activo (el parpadeo al repetir se mantiene)",
+    alAOn: "Mostrar la A / R",
+    alAOnSub: "Indica que hay una alarma / un recordatorio activo (el parpadeo al repetir se mantiene)",
     alAM0: "Fija",
     alAM1: "Fade (respiración)",
     alAMax: "A / R: intensidad (máx.) %",
@@ -2086,6 +2355,8 @@ const T = {
     wBtnGnd: "Pulsador: otro terminal / GND",
     wBuzSig: "Zumbador: «+» (señal)",
     wBuzGnd: "Zumbador: «−» / GND",
+    wVibSig: "Vibrador: señal (con transistor / driver)",
+    wVibGnd: "Vibrador: «−» / GND",
     tmrStart: "Iniciar",
     tmrPomo: "Pomodoro 25/5",
     tmrStop: "Parar",
@@ -2113,7 +2384,9 @@ const T = {
     tmrEndTxtPh: "¡Listo!",
     gBday: "Cumpleaños y fechas especiales",
     bdayHint: "El día indicado el nombre pasa por el reloj. Solo letras A–Z, a–z y letras con acento (é, ñ, ü …), máx. 32 bytes (una letra con acento cuenta 2), máx. 16 entradas.",
-    bdayOn: "Mostrar el día indicado",
+    bdayOn: "Activar",
+    cdSecDay: "Mensaje el día D", cdSecCd: "Cuenta atrás",
+    cdOn: "Activar", cdOnSub: "Muestra los días que faltan para la fecha, en las fechas marcadas (no en los cumpleaños).", cdWithin: "Mostrar desde (días antes)", cdEvery: "Repetir la cuenta atrás cada", bdWin: "Mostrar de … a …", bdWinSub: "Fuera de este horario no se muestra nada; el texto espera a que se abra. 00:00 – 24:00 = todo el día.", bdayCd: "Cuenta atrás",
     bdayEvery: "Repetir cada",
     bdayAdd: "Añadir entrada",
     xSave: "Guardar",
@@ -2237,6 +2510,7 @@ const T = {
     pvDate: "Fecha",
     pvTemp: "Temperatura",
     pvHum: "Humedad",
+    pvSun: "Sol",
     pvTempVal: "Temperatura (°C)",
     pvHumVal: "Humedad (%)",
     pvReplay: "Reiniciar",
@@ -2244,6 +2518,19 @@ const T = {
     gTxtDate: "Fecha",
     gTxtTemp: "Temperatura",
     gTxtHum: "Humedad",
+    gTxtSun: "Salida / puesta del sol",
+    sunTxt: "Salida y puesta del sol como texto desplazable",
+    sunTxtSub: "Las horas de la salida y de la puesta del sol se desplazan por el reloj al intervalo ajustado.",
+    sunWhat: "Contenido",
+    sunWhat0: "Salida y puesta",
+    sunWhat1: "Solo la salida",
+    sunWhat2: "Solo la puesta",
+    sunFmt: "Formato",
+    sunReal: "Mostrar a la hora real", sunRealSub: "Al amanecer y al atardecer el reloj desplaza «Sale el sol / Se pone el sol». Funciona solo, aunque el texto por intervalo de abajo esté desactivado.", sunEmo: "Emoji del sol antes", sunEmoSub: "Muestra el emoji del sol antes del texto (para la hora real y para el texto por intervalo).", sunRiseLbl: "Salida", sunSetLbl: "Puesta", sunFmtSub: "Con palabras o solo las horas.",
+    ssLocShared: "Ubicación: la misma que la del modo noche. Cambiarla aquí o allí es lo mismo.", sunLocTitle: "Ubicación",
+    ssNow: "Hoy: salida {r}, puesta {s}.",
+    ssNoLoc: "Introduce primero una ubicación y guarda.",
+    sunTxtErr: "Para mostrar la salida y la puesta del sol, introduce una ubicación (latitud −90…90, longitud −180…180).",
     sty0: "Desplazar",
     sty1: "Con pausas",
     sty2d: "Páginas",
@@ -2261,6 +2548,12 @@ const T = {
     hold: "Pausa",
     gHold: "Pausas",
     holdHint: "Cuánto tiempo se queda una página o un texto detenido. Solo se usa en los estilos «Con pausas», «Páginas» y «Compacto».",
+    dfmt: "Formato de la fecha",
+    dfmtSub: "Números o texto en el idioma del reloj (siempre desplazamiento).",
+    dfmt4: "Texto propio (con códigos de fecha)",
+    dtpl: "Texto propio",
+    dtplHint: "Hasta 64 caracteres. Un código con % se sustituye por la fecha de hoy, el resto se queda tal cual. Ejemplo: Semana %V - %A %e %B. Un texto largo simplemente se desplaza más tiempo. Vacío = día + mes.",
+    dtplNow: "Vista previa:",
     dsep: "Separador de la fecha",
     dsepSub: "Solo en desplazamiento: punto, coma, guion o barra.",
     year: "Mostrar el año",
@@ -2331,6 +2624,7 @@ const T = {
     gUpd: "Actualización", u0: "Desactivada", u1: "Local", u2: "Automática",
     uHint0: "Las actualizaciones están desactivadas.", uHint1: "Sube un archivo .bin en la página de actualización:",
     uHint2Ok: "Está instalada la última versión {v}.", uHint2New: "Hay disponible la versión {v}.", uInstall: "Instalar ahora", uStarted: "Actualizando a {v}. El reloj muestra el progreso y se reinicia después.",
+    uRunning: "Actualización en curso… no desconectes el reloj. El resultado aparecerá aquí.", uDoneOk: "Actualización correcta: versión {a} → {b}.", uDoneErr: "La actualización ha fallado: {m} (error {c}). El reloj sigue con la versión anterior.", uDoneSame: "La actualización ha fallado: el reloj se ha reiniciado pero la versión no ha cambiado ({v}).", uDoneTimeout: "Sin respuesta del reloj tras 4 minutos. Revisa la alimentación y el WiFi y recarga la página.", uReload: "Recargar la página", uClose: "Cerrar",
     uChecking: "Buscando actualizaciones en GitHub…", uErr: "GitHub no está accesible en este momento.", uErrMem: "No hay memoria libre suficiente para la conexión con GitHub. Inténtalo de nuevo tras reiniciar.", uRecheck: "Comprobar de nuevo", actionErr: "El reloj no respondió.",
     gLayout: "Tipo de reloj",
     layoutStd: "Estándar",
@@ -2348,6 +2642,8 @@ const T = {
     pinErr: "Introduce tres números GPIO distintos del 0 al 48.", savedRestart: "Guardado. Los nuevos pines se aplican tras reiniciar.",
     pinBuz: "Zumbador",
     pinBuzErr: "Pin del zumbador: -1 (ninguno) o un GPIO de 0 a 48, distinto de LED, SDA y SCL.",
+    pinVib: "Vibrador",
+    pinVibErr: "Pin del vibrador: -1 (ninguno) o un GPIO de 0 a 48, distinto de LED, SDA, SCL, zumbador y botón.",
     pinBtn: "Pulsador",
     pinBtnErr: "Pin del pulsador: -1 (ninguno) o un GPIO de 0 a 48, distinto de LED, SDA, SCL y zumbador.",
     gRestart: "Reiniciar", restartSub: "Reinicia el reloj. Los ajustes se conservan.", restartBtn: "Reiniciar",
@@ -2377,10 +2673,11 @@ const T = {
     psu: "Débloquer la luminosité maximale", psuSub: "Autorise les valeurs jusqu'à 255. Uniquement avec une alimentation suffisamment puissante.",
     lumAuto: "Luminosité automatique", lumAutoSub: "Un capteur de lumière règle la luminosité entre Min et Max.\nL'horloge apprend seule la plage et s'adapte lentement aux saisons.",
     lumMin: "Min", lumMax: "Max", lumInvert: "Inverser le capteur", lumInvertSub: "À activer si l'horloge s'éclaire davantage dans le noir.", lumPin: "Broche du capteur (ADC1)",
-    lumLive: "Capteur : {raw} sur 1023 · plage apprise {lo}–{hi} · luminosité actuelle {now}", lumLiveLearn: "Capteur : {raw} sur 1023 · plage {lo}–{hi} (apprentissage, plus précis après un cycle jour/nuit) · luminosité actuelle {now}",
+    lumLive: "Luminosité actuelle : {pct} % ({now} sur {max})", stLum: "Capteur de lumière", stLumVal: "Valeur du capteur", stLumRange: "Plage apprise", stLumRangeL: "Plage (en apprentissage)", stLumBri: "Luminosité",
+    lumCurve: "Courbe", lumCurve0: "Linéaire", lumCurve1: "Douce (puissance 1,5)", lumCurve2: "Au carré (par défaut)", lumCurve3: "Cubique (pièces sombres)", lumCurveSub: "Définit comment la position dans la plage apprise est convertie en luminosité. Plus la courbe est raide, plus l'horloge reste sombre quand il y a peu de lumière.", lumGraph: "Calcul : position dans la plage → luminosité", lumPos: "Position", lumAfter: "Après la courbe", lumLed: "Luminosité LED", lumGMin: "0 % (plage mini : {v})", lumGMax: "(plage maxi : {v}) 100 %", lumVals: "Valeurs apprises", credits: "Code source & crédits :", creditsBase: "Basé sur le travail de", lumValsL: "Valeurs (en apprentissage)", lumGAxis: "luminosité LED", stLumBlock: "Capteur de lumière", stLumRaw: "Valeur brute", stLumBriMax: "Luminosité", stLumUsed: "Plage utilisée (écart mini)",
     lumReset: "Réinitialiser l'apprentissage", lumResetSub: "Utile si vous déplacez l'horloge dans une autre pièce.", lumResetBtn: "Réinitialiser", lumResetDone: "Plage apprise réinitialisée.",
     gTemp: "Température", tempOn: "Afficher la température", tempOnSub: "AM2302 / DHT22 : affiche la température et l'humidité sur cette page.\nLe capteur est détecté automatiquement.", tempPin: "Broche du capteur (données)",
-    stTemp: "Température", tempNone: "Aucun capteur détecté", tempLive: "Actuellement : {t} °C · {h} % d'humidité",
+    stTemp: "Température", stHum: "Hygrométrie", stLumOn: "actif", stLumOff: "désactivé", stLumBad: "valeur incohérente", tempNone: "Aucun capteur détecté", tempLive: "Actuellement : {t} °C · {h} % d'humidité",
     gNightMode: "La nuit", n0: "Inchangé", n1: "Affichage éteint", n2: "Luminosité réduite",
     nHint0: "L'horloge conserve la luminosité de jour en permanence.",
     nHint1: "Toutes les LED restent éteintes pendant les heures de nuit.",
@@ -2392,7 +2689,7 @@ const T = {
     gSun: "Lever et coucher du soleil", sunOn: "Suivre le lever et le coucher du soleil",
     sunOnSub: "Luminosité de jour dès le lever du soleil, mais pas avant l'heure « allumée de ». Mode nuit dès le coucher du soleil, au plus tard à l'heure « à ». L'horloge calcule les heures elle-même, même sans Internet.",
     sunLat: "Latitude", sunLon: "Longitude", sunRise: "Décalage lever du soleil (min)", sunSet: "Décalage coucher du soleil (min)",
-    sunLocate: "Localiser via IP", sunLocating: "Localisation…",
+    sunLocate: "Localiser via IP", sunLocating: "Localisation…", sunLocTitle: "Localisation",
     sunLocFound: "Emplacement approximatif de votre connexion Internet : {c}.\nSaisissez-le plus précisément si nécessaire.",
     sunLocErr: "L'emplacement n'a pas pu être déterminé.\nVeuillez saisir la latitude et la longitude.",
     sunLocNote: "Interroge le service geojs.io pour connaître l'emplacement approximatif de votre connexion Internet.",
@@ -2451,6 +2748,7 @@ const T = {
     gUpd: "Mise à jour", u0: "Désactivée", u1: "Locale", u2: "Automatique",
     uHint0: "Les mises à jour sont désactivées.", uHint1: "Téléversez un fichier .bin sur la page de mise à jour :",
     uHint2Ok: "La dernière version {v} est installée.", uHint2New: "La version {v} est disponible.", uInstall: "Installer maintenant", uStarted: "Mise à jour vers {v}.\nL'horloge affiche la progression puis redémarre.",
+    uRunning: "Mise à jour en cours… ne pas débrancher l'horloge. Le résultat s'affichera ici.", uDoneOk: "Mise à jour réussie : version {a} → {b}.", uDoneErr: "Mise à jour échouée : {m} (erreur {c}).\nL'horloge continue avec l'ancienne version.", uDoneSame: "Mise à jour échouée : l'horloge a redémarré mais la version n'a pas changé ({v}).", uDoneTimeout: "Pas de réponse de l'horloge après 4 minutes.\nVérifier l'alimentation et le WiFi, puis recharger la page.", uReload: "Recharger la page", uClose: "Fermer",
     uChecking: "Recherche de mises à jour sur GitHub…", uErr: "GitHub est inaccessible pour le moment.", uErrMem: "Mémoire libre insuffante pour la connexion à GitHub.\nRéessayez après un redémarrage.", uRecheck: "Vérifier à nouveau", actionErr: "L'horloge n'a pas répondu.",
     pinTemp: "Capteur 1-Wire DHT22", gHw: "Matériel", pinLed: "Bande LED DIN", pinSda: "RTC SDA (« D »)", pinScl: "RTC SCL (« C »)",
     pinHint: "Numéros GPIO des connexions.\nLes modifications s'appliquent après un redémarrage.\nValeurs par défaut pour {chip} : LED {l}, SDA {d}, SCL {c}.",
@@ -2467,8 +2765,10 @@ const T = {
     pinErr: "Saisissez trois numéros GPIO différents compris entre 0 et 48.", savedRestart: "Enregistré. Les nouvelles broches s'appliqueront après un redémarrage.",
     pinBuz: "Buzzer",
     pinBuzErr: "Broche du buzzer : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA et SCL.",
+    pinVib: "Vibreur",
+    pinVibErr: "Broche du vibreur : -1 (aucune) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et bouton.",
     pinBtn: "Bouton",
-    pinBtnErr: "Broche du bouton : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA, SCL et buzzer.",
+    pinBtnErr: "Broche du bouton : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et vibreur.",
     gRestart: "Redémarrage", restartSub: "Redémarre l'horloge. Les paramètres sont conservés.", restartBtn: "Redémarrer",
     restartQ: "Redémarrer l'horloge maintenant ?", cancel: "Annuler", restartDone: "Redémarrage en cours.\nLa page sera de nouveau disponible dans environ 15 secondes.",
     gWreset: "Réinitialiser le Wi-Fi", wresetSub: "Supprime les identifiants Wi-Fi enregistrés. L'horloge ouvre ensuite le point d'accès « WordClock » pour la configuration.",
@@ -2488,12 +2788,12 @@ const T = {
     chrStop: "Quitter",
     chrHint: "Chronomètre : « Afficher » montre 00:00 sur l'horloge sans lancer le comptage.\n« Lancer / Pause » démarre ou fige le chrono.\nMinutes en haut, secondes en bas ; la barre de la ligne 14 avance en millisecondes (0 à 100 % = 0 à 1 s, 16 x 16).\n« Quitter » ré-affiche l'heure.\nMaximum 99:59.\nEn pause, les chiffres clignotent. Couleurs identiques au timer.",
     gAlarm: "Alarmes et rappels",
-    alHint: "Alarme : la cloche et l'heure (centrées, même taille) alternent jusqu'à l'arrêt, avec le texte perso s'il y en a un ; sur la plaque 16 x 16 le mot ALARME clignote (rappel : RAPPEL).\nBouton de l'horloge : appui court = répétition (le A clignote pour une alarme, le R pour un rappel), maintenir 1 s = arrêt.\nRappel : mélodie, puis cloche / heure et texte, deux fois.\nChaque entrée a sa propre sonnerie (buzzer).\nAucun jour coché = une seule fois.\nPlaque 16 x 16 : le A (en bas à gauche) est allumé tant qu'une alarme est active, le R de RAPPEL tant qu'un rappel est actif ; même réglage pour les deux, avec leur propre intensité (indépendante de l'horloge).",
+    alHint: "Alarme : cloche / heure et texte s'affichent en alternance jusqu'à l'arrêt ou jusqu'à la répétition automatique (durée de sonnerie).\nRappel : cloche / heure et texte, deux fois, puis il s'arrête.\nBouton de l'horloge : appui court = répétition, maintenir 1 s = arrêt immédiat.\nChaque entrée a sa propre sonnerie et sa propre vibration.\nPlaque 16 x 16 : A (alarme) et R (rappel) restent allumés tant qu'une entrée est active ; ils clignotent pendant la répétition.",
     alSnooze: "Répétition (snooze) en minutes",
     alRing: "Durée de sonnerie (secondes)",
     alRingSub: "puis l'alarme se répète toute seule (snooze automatique, 3 fois maximum)",
     alAdd: "Ajouter",
-    alListHint: "Jusqu'à 8 entrées.\nUne alarme sonne jusqu'à l'arrêt ; un rappel joue sa mélodie puis affiche son texte, deux fois.",
+    alListHint: "Jusqu'à 8 entrées.",
     alAddAlarm: "+ Alarme",
     alAddRem: "+ Rappel",
     alEmpty: "Aucune entrée pour l'instant.\nAjoutez une alarme ou un rappel.",
@@ -2502,6 +2802,9 @@ const T = {
     alNowSub: "Répéter ou arrêter l'alarme ou le rappel qui sonne en ce moment",
     gAlarmOpt: "Options des alarmes et rappels",
     alSecRing: "Sonnerie",
+    alSecSnz: "Durée et répétition",
+    alSecBz: "Buzzer",
+    alSecVb: "Vibreur",
     alSecInd: "Voyant A / R (plaque 16 x 16)",
     alSecCol: "Couleurs pendant la sonnerie",
     alK0: "Alarme",
@@ -2512,7 +2815,7 @@ const T = {
     alSnoozeNow: "Répéter",
     alStopNow: "Arrêter",
     alBzOn: "Buzzer",
-    alBzOnSub: "Broche : Système > Matériel",
+    alBzOnSub: "Configuration matériel dans l'onglet Système",
     alBzType: "Type de buzzer",
     alBzT0: "Actif (classique)",
     alBzT1: "Passif (mélodie)",
@@ -2524,10 +2827,44 @@ const T = {
     alBzTest: "Tester le buzzer",
     alBzPin: "Buzzer sur GPIO {p}",
     alBzNoPin: "Aucune broche : saisissez-la dans Système > Matériel.",
+    alVbOn: "Vibreur",
+    alVbOnSub: "Configuration matériel dans l'onglet Système",
+    alVbPat: "Motif de vibration (test / nouvelles entrées)",
+    alVbTest: "Tester le vibreur",
+    alVbPin: "Vibreur sur GPIO {p}",
+    alVbNoPin: "Aucune broche : saisissez-la dans Système > Matériel.",
+    alBzVol: "Volume",
+    alBzVolSub: "Buzzer passif uniquement : un buzzer actif a un volume fixe.",
+    alVbPow: "Puissance de vibration",
+    alVbPowSub: "Demande un transistor / driver sur la broche (PWM).",
+    alSnd5: "Réveil digital",
+    alSnd6: "Radar",
+    alSnd7: "Marimba",
+    alSnd8: "Carillon",
+    alSnd9: "Urgence",
+    alSnd10: "Réveil doux",
+    alSnd11: "Gamme montante",
+    alSnd12: "Fanfare",
+    alSnd13: "SOS (morse)",
+    alEntVib: "Vibration de cette entrée",
+    alVbOffEnt: "Sans vibration",
+    alVbP0: "Triple impulsion",
+    alVbP1: "Continu",
+    alVbP2: "Long - court",
+    alVbP3: "Rapide",
+    alVbP4: "Battement de cœur",
+    alVbP5: "Staccato",
+    alVbP6: "Accélération",
+    alVbP7: "Crescendo",
+    alVbP8: "Vague",
+    alVbP9: "Rebond",
+    alVbP10: "Pulsation douce",
+    alVbP11: "Double tap",
+    alVbP12: "SOS (morse)",
     alAMode: "Lettres « A » / « R » (16 x 16)",
     alASub: "A (alarme) / R (rappel) clignotent pendant la répétition",
-    alAOff: "Masquer les lettres « A » / « R »",
-    alAOffSub: "N'indique plus qu'une alarme / un rappel est actif\n(le clignotement pendant la répétition reste)",
+    alAOn: "Afficher les lettres « A » / « R »",
+    alAOnSub: "Indique qu'une alarme / un rappel est actif\n(le clignotement pendant la répétition reste)",
     alAM0: "Fixe",
     alAM1: "Fade (respiration)",
     alAMax: "A / R : intensité (max.) %",
@@ -2553,6 +2890,8 @@ const T = {
     wBtnGnd: "Bouton : autre borne / GND",
     wBuzSig: "Buzzer : « + » (signal)",
     wBuzGnd: "Buzzer : « − » / GND",
+    wVibSig: "Vibreur : signal (via transistor / driver)",
+    wVibGnd: "Vibreur : « − » / GND",
     tmrStart: "Démarrer",
     tmrPomo: "Pomodoro 25/5",
     tmrStop: "Arrêter",
@@ -2580,7 +2919,9 @@ const T = {
     tmrEndTxtPh: "Temps écoulé...",
     gBday: "Anniversaires et dates spéciales",
     bdayHint: "Le jour indiqué, le nom défile sur l'horloge.\nLettres A–Z, a–z et lettres accentuées (é, ñ, ü …),\n32 octets max. (une lettre accentuée compte 2), 16 entrées max.",
-    bdayOn: "Afficher le jour indiqué",
+    bdayOn: "Activer",
+    cdSecDay: "Message le jour J", cdSecCd: "Compte à rebours",
+    cdOn: "Activer", cdOnSub: "Affiche le nombre de jours restants avant la date, pour les dates spéciales cochées (pas pour les anniversaires).", cdWithin: "Afficher à partir de (jours avant)", cdEvery: "Répéter le compte à rebours toutes les", bdWin: "Afficher de … à …", bdWinSub: "En dehors de cette plage rien ne défile : le texte attend l'ouverture. 00:00 – 24:00 = toute la journée.", bdayCd: "Compte à rebours",
     bdayEvery: "Répéter toutes les",
     bdayAdd: "Ajouter une entrée",
     xSave: "Enregistrer",
@@ -2704,6 +3045,7 @@ const T = {
     pvDate: "Date",
     pvTemp: "Température",
     pvHum: "Humidité",
+    pvSun: "Soleil",
     pvTempVal: "Température (°C)",
     pvHumVal: "Humidité (%)",
     pvReplay: "Relancer",
@@ -2711,6 +3053,25 @@ const T = {
     gTxtDate: "Date",
     gTxtTemp: "Température",
     gTxtHum: "Humidité",
+    gTxtSun: "Lever / coucher du soleil",
+    sunTxt: "Lever et coucher du soleil en texte défilant",
+    sunTxtSub: "Les heures du lever et du coucher du soleil défilent sur l'horloge à l'intervalle réglé.",
+    sunWhat: "Contenu",
+    sunWhat0: "Lever et coucher",
+    sunWhat1: "Lever uniquement",
+    sunWhat2: "Coucher uniquement",
+    sunFmt: "Format",
+    sunReal: "Afficher à l'heure réelle",
+    sunRealSub: "Au lever et au coucher du soleil, l'horloge fait défiler « Le soleil se lève / se couche ». Fonctionne seul, même si le texte à intervalle ci-dessous est désactivé.",
+    sunEmo: "Emoji soleil avant le texte",
+    sunEmoSub: "Affiche l'emoji soleil avant le texte (pour l'heure réelle et pour le texte à intervalle).",
+    sunRiseLbl: "Lever",
+    sunSetLbl: "Coucher",
+    sunFmtSub: "Avec les mots ou seulement les heures.",
+    ssLocShared: "Localisation : la même que celle du mode nuit. La modifier ici ou là revient au même.",
+    ssNow: "Aujourd'hui : lever {r}, coucher {s}.",
+    ssNoLoc: "Saisir d'abord une localisation, puis enregistrer.",
+    sunTxtErr: "Pour afficher le lever et le coucher du soleil, veuillez saisir une localisation (latitude −90…90, longitude −180…180).",
     sty0: "Défilement",
     sty1: "Avec pauses",
     sty2d: "Pages",
@@ -2728,6 +3089,12 @@ const T = {
     hold: "Pause",
     gHold: "Pauses",
     holdHint: "Durée pendant laquelle une page ou un texte reste immobile.\nUtilisé uniquement dans les styles « Avec pauses », « Pages » et « Compact ».",
+    dfmt: "Format de la date",
+    dfmtSub: "Chiffres ou texte dans la langue de l'horloge (toujours en défilement).",
+    dfmt4: "Texte perso (avec codes date)",
+    dtpl: "Texte perso",
+    dtplHint: "Jusqu'à 64 caractères. Un code avec % est remplacé par la date du jour, le reste reste tel quel. Exemple : Semaine %V - %A %e %B. Un texte long défile simplement plus longtemps. Vide = jour + mois.",
+    dtplNow: "Aperçu :",
     dsep: "Séparateur de la date",
     dsepSub: "Uniquement en défilement : point, virgule, tiret ou barre oblique.",
     year: "Année",
@@ -3001,21 +3368,39 @@ function rbHues(seed, count) {
 }
 
 // [V37] 16 x 16 plate: the A (bottom left, L15 C2) is lit when an alarm is armed, the R (V45: bottom right, L15 C15; before: the R of RAPPEL, L3 C2) when a reminder is armed (W_ALARM_A / W_RAPPEL_R of the firmware).
-// Colour: the own colour of the A (Extras > Alarms) or the colour of the clock. The fade / breathing and the snooze words are not shown in the preview.
+// Colour: the own colour of the A (Extras > Alarms) or the colour of the clock. The fade / breathing is shown in the preview (alIndTick()); the blinking while snoozed (500 ms) follows st.alSnz (1 = A, 2 = R) from /api/state and /api/lum of the firmware (alSnzBits()).
 // [V46] clockColor(i) = colour that the firmware gives the cell i in "colour of the clock" (alOvlWord(): the letter is drawn outside the time, so in the rainbow modes it has the
 // colour of the text units in the rainbow modes (see renderFace()), in the random mode the current random colour); before the preview always showed cfg.color (green by default).
 function alIndCells(clockColor) {
   if (!plate16() || typeof AL === "undefined" || !AL.list) return [];
-  if ($("#xAOff") && $("#xAOff").checked) return [];   // switch "hide the A / R" (al2.indOff of the firmware)
+  const showArmed = !$("#xAOn") || $("#xAOn").checked;   // switch "show the A / R" (JSON a.off = inverse)
+  const snz = Number(st && st.alSnz) || 0;   // snoozed: bit 1 = alarm (A), bit 2 = reminder (R); the blinking stays even with the switch off
+  if (!showArmed && !snz) return [];
   const armed = AL.list.filter(a => a.on && alValid(a));
   const own = Number($("#xAUse").value) === 1 && /^#[0-9a-f]{6}$/i.test($("#xACol").value) ? $("#xACol").value : null;
   const col = i => own || (clockColor ? clockColor(i) : cfg.color);
   const out = [];
-  if (armed.some(a => !a.k)) out.push([14 * 16 + 1, col(14 * 16 + 1)]);
-  if (armed.some(a => a.k)) out.push([14 * 16 + 14, col(14 * 16 + 14)]);   // [V45] the reminder R is the r at the bottom right (L15 C15, was the R of RAPPEL)
+  if ((showArmed && armed.some(a => !a.k)) || (snz & 1)) out.push([14 * 16 + 1, col(14 * 16 + 1)]);
+  if ((showArmed && armed.some(a => a.k)) || (snz & 2)) out.push([14 * 16 + 14, col(14 * 16 + 14)]);   // [V45] the reminder R is the r at the bottom right (L15 C15, was the R of RAPPEL)
   return out;
 }
 
+// A / R intensity in the preview: fixed = "max" %, fade = breathing between "min" and "max" % (own intensity, independent of the clock brightness)
+let alIndEls = [], alIndTimer = null;
+function alIndTick() {
+  if (!alIndEls.length) { if (alIndTimer) { clearInterval(alIndTimer); alIndTimer = null; } return; }
+  if (!alIndTimer) alIndTimer = setInterval(alIndTick, 40);
+  // fixed 100 %, fade 30 % <-> 100 % (period 4 s, same curve as alAFactor() of the firmware), snoozed: 0 / 100 % every 500 ms; the min / max settings are not used in the preview
+  const now = performance.now(), snz = Number(st && st.alSnz) || 0;
+  let lv = 1;
+  if (Number($("#xAMode").value) === 1) {
+    const ph = (now % 4000) / 4000, tri0 = ph < 0.5 ? ph * 2 : (1 - ph) * 2, tri = tri0 * tri0 * (3 - 2 * tri0);
+    const lo = Math.pow(0.3, 1 / 2.2);
+    lv = Math.pow(lo + (1 - lo) * tri, 2.2);
+  }
+  const blinkLv = Math.floor(now / 500) % 2 === 0 ? 1 : 0;
+  alIndEls.forEach(o => o.el.style.setProperty("--lvl", ((snz & o.bit) ? blinkLv : lv).toFixed(3)));
+}
 function renderFace() {
   if (!cfg) return;
   syncRows();
@@ -3043,6 +3428,7 @@ function renderFace() {
   const xmasPal3 = ["#ff0000", "#00c800", "#ffffff"], xmasPal4 = ["#ff0000", "#00c800", "#ffffff", "#ffaa00"];
   cells.forEach((el, i) => {
     if (!el) return;
+    el.classList.remove("alown");
     const show = !dark && (lamp || on.has(i));
     el.classList.toggle("on", show);
     if (!show) return;
@@ -3058,8 +3444,12 @@ function renderFace() {
     el.style.setProperty("--c", c);
   });
   // [V46] A / R in "colour of the clock": rainbow = own colour like the words of a text (unit 20 = A, 21 = R; hue = random start of the minute (555 per letter, 999 per word) + unit * 40503), random = current colour
-  const alClockColor = i => cfg.rainbow === 1 ? `hsl(${Math.round(((rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) & 0xFFFF) * 360 / 65536)} 100% 55%)` : cfg.rainbow === 2 ? randomColor : cfg.color;
-  if (!dark && !lamp) alIndCells(alClockColor).forEach(([i, c]) => { const el = cells[i]; if (!el) return; el.classList.add("on"); el.style.setProperty("--c", c); });   // [V37] A / R of the alarms
+  const alUnit = i => i === 14 * 16 + 1 ? 20 : 21;   // unit 20 = A, 21 = R (as in the firmware)
+  const alXmas = i => { const xi = cfg.fx.xmasUnit === 1 ? alUnit(i) : i; return cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[xi % 3] : xmasPal4[(xmasSeed + xi) % 4]; };
+  const alClockColor = i => xmasOn ? alXmas(i) : cfg.rainbow === 1 ? `hsl(${Math.round(((rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) & 0xFFFF) * 360 / 65536)} 100% 55%)` : cfg.rainbow === 2 ? randomColor : cfg.color;
+  alIndEls.forEach(o => o.el.style.removeProperty("--lvl")); alIndEls = [];
+  if (!dark && !lamp) alIndCells(alClockColor).forEach(([i, c]) => { const el = cells[i]; if (!el) return; el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", c); alIndEls.push({ el, bit: i === 14 * 16 + 1 ? 1 : 2 }); });   // [V37] A / R of the alarms
+  alIndTick();
   if (cfg.rainbow === 1 && !dark && !lamp) {  // minute LEDs in the rainbow mode: same as showMinutes() of the firmware, they take their colour from rainbowHue()
     // rainbow per word: the lit minute LEDs are counted as words AFTER the words of the time (word.get(led), already in wordColors)
     // rainbow per letter: the words do not use rainbowHue(), so the lit minute LEDs take the slots 0, 1, 2 ... in the order of the minute LEDs
@@ -3080,6 +3470,11 @@ function renderFace() {
   $("#face").setAttribute("aria-label", dark ? t("faceOff") : lamp ? t("lamp") : phrase(on));
   $("#clock").textContent = pad(h) + ":" + pad(m);
   $("#dateLine").textContent = now.toLocaleDateString(t("locale"), { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }) + tempSuffix();
+  {  // sunrise / sunset of today under the date (only with a location, nothing in polar day / night)
+    const sn = cfg.sun, r = sunLocSet(sn) ? sunTimes(now, sn.lat, sn.lon) : null, ok = !!r && !r.polar;
+    $("#sunLine").hidden = !ok;
+    if (ok) $("#sunLn").textContent = "\u2600\uFE0F " + t("sunRiseLbl") + " : " + hhmm(r.rise) + " | " + t("sunSetLbl") + " : " + hhmm(r.set);
+  }
   const fs = $("#faceState");
   const msg = !st.ledsOn ? t("faceOff") : lamp ? (isNight ? t("faceLampNight") : "") : isNight ? t(cfg.night === 1 ? "faceNightOff" : "faceNightDim") : "";
   if (!lampBusy) $("#lamp").checked = lamp;
@@ -3115,7 +3510,7 @@ function ambPrepare(list) {   // [V47] list = the cells to animate (the clock fa
   ambLit = [];
   if (!cfg.amb) { if (ambTimer) { clearInterval(ambTimer); ambTimer = null; } return; }
   (list || cells).forEach((el, i) => {
-    if (!el || !el.classList.contains("on") || el.classList.contains("num") || el.classList.contains("keep")) return;
+    if (!el || !el.classList.contains("on") || el.classList.contains("num") || el.classList.contains("keep") || el.classList.contains("alown")) return;   // [V6.4.1.49] alown = A / R: overlay LEDs of the firmware (ovlApply() runs after ambRender()), so the ambient effect never repaints them
     const [r, g, b] = cssToRgb(el.style.getPropertyValue("--c").trim() || "#ffffff");
     ambLit.push({ el, i, r, g, b, l: Math.max(r, g, b) });
   });
@@ -3282,13 +3677,152 @@ function pvValue(out, style, speed, hold, numScroll, numInt, unit, raw) {
   if (style === 1) { pvSegment(out, numScroll, 1, speed, hold, 0); if (!(plate16() && (unit === "C" || unit === "%"))) pvSegment(out, unit, 1, speed, hold, pvPerLetter() ? numScroll.length : 1); return; }   // [V47] the unit sign gets the next colour unit
   pvScroll(out, plate16() && (unit === "C" || unit === "%") ? numScroll : numScroll + unit, speed, 0);
 }
+// ---------------------------------------------------------------------------------------------
+// [V53] 5x7 font of the scrolling texts (letters, digits, symbols, accents): copied from the firmware (fontA..fontZ, EXTRA_GLYPHS, ACC_BASE / ACC_KIND / ACC_PAT,
+// toCells() and cellColumns()). Column bytes: bit 0 = top row. The date as text (and the own text) is drawn with this font, the digits of the numeric
+// date styles keep the GLYPH font above.
+// ---------------------------------------------------------------------------------------------
+const FWG = {"A":[126,17,17,17,126],"B":[127,73,73,73,54],"C":[62,65,65,65,34],"D":[127,65,65,65,62],"E":[127,73,73,73,65],"F":[127,9,9,9,1],"G":[62,65,73,73,122],"H":[127,8,8,8,127],"I":[0,65,127,65,0],"J":[32,64,65,63,1],"K":[127,8,20,34,65],"L":[127,64,64,64,64],"M":[127,2,12,2,127],"N":[127,4,8,16,127],"O":[62,65,65,65,62],"P":[127,9,9,9,6],"Q":[62,65,81,33,94],"R":[127,9,25,41,70],"S":[70,73,73,73,49],"T":[1,1,127,1,1],"U":[63,64,64,64,63],"V":[31,32,64,32,31],"W":[63,64,56,64,63],"X":[99,20,8,20,99],"Y":[7,8,112,8,7],"Z":[97,81,73,69,67],"0":[62,81,73,69,62],"1":[0,66,127,64,0],"2":[66,97,81,73,70],"3":[33,65,69,75,49],"4":[24,20,18,127,16],"5":[39,69,69,69,57],"6":[60,74,73,73,48],"7":[1,113,9,5,3],"8":[54,73,73,73,54],"9":[6,73,73,41,30],".":[0,96,96,0,0],",":[0,160,96,0,0],":":[0,54,54,0,0],"!":[0,0,95,0,0],"?":[2,1,81,9,6],"-":[8,8,8,8,8],"+":[8,8,62,8,8],"/":[32,16,8,4,2],"(":[0,28,34,65,0],")":[0,65,34,28,0],"&":[54,73,85,34,80],"#":[20,127,20,127,20],"@":[50,73,121,65,62],"'":[0,5,3,0,0],"a":[32,84,84,84,120],"b":[127,72,68,68,56],"c":[56,68,68,68,32],"d":[56,68,68,72,127],"e":[56,84,84,84,24],"f":[8,126,9,1,2],"g":[12,82,82,82,62],"h":[127,8,4,4,120],"i":[0,68,125,64,0],"j":[32,64,68,61,0],"k":[127,16,40,68,0],"l":[0,65,127,64,0],"m":[124,4,120,4,120],"n":[124,8,4,4,120],"o":[56,68,68,68,56],"p":[124,20,20,20,8],"q":[8,20,20,24,124],"r":[124,8,4,4,8],"s":[72,84,84,84,32],"t":[4,63,68,64,32],"u":[60,64,64,32,124],"v":[28,32,64,32,28],"w":[60,64,48,64,60],"x":[68,40,16,40,68],"y":[12,80,80,80,60],"z":[68,100,84,76,68]};
+const ACC_BASE = ["A", "A", "A", "A", "A", "A", 0, "C", "E", "E", "E", "E", "I", "I", "I", "I", 0, "N", "O", "O", "O", "O", "O", 0, "O", "U", "U", "U", "U", "Y", 0, "s", "a", "a", "a", "a", "a", "a", 0, "c", "e", "e", "e", "e", "i", "i", "i", "i", 0, "n", "o", "o", "o", "o", "o", 0, "o", "u", "u", "u", "u", "y", 0, "y"];   // Latin-1 U+00C0..U+00FF: base letter (0 = not drawn)
+const ACC_KIND = [1, 2, 3, 4, 5, 6, 0, 7, 1, 2, 3, 5, 1, 2, 3, 5, 0, 4, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 5, 2, 0, 8, 1, 2, 3, 4, 5, 6, 0, 7, 1, 2, 3, 5, 1, 2, 3, 5, 0, 4, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 5, 2, 0, 5];   // accent: 0 none, 1 grave, 2 acute, 3 circumflex, 4 tilde, 5 diaeresis, 6 ring, 7 cedilla, 8 sharp s
+const ACC_PAT = [[0, 0], [2, 4], [8, 4], [4, 10], [6, 25], [0, 10], [0, 4]];
+const GLYPH_SZ = [126, 1, 73, 86, 32];
+const pvCapCell = c => (c >= 65 && c <= 90) || (c >= 0x80 && c <= 0xBF && typeof ACC_BASE[c - 0x80] === "string" && ACC_BASE[c - 0x80] >= "A" && ACC_BASE[c - 0x80] <= "Z");
+function pvToCells(str) {   // toCells(): one cell per letter. 1 = small dot, 46 = big dot (only after a capital letter)
+  const out = [];
+  for (const ch of str) {
+    const c = ch.codePointAt(0);
+    if (ch === ".") { let k = out.length - 1; while (k >= 0 && (out[k] === 46 || out[k] === 1)) k--; out.push(k >= 0 && pvCapCell(out[k]) ? 46 : 1); }
+    else if (c < 0x80) out.push(ch === "~" ? 0x91 : c);
+    else if (c >= 0xC0 && c <= 0xFF) out.push(0x80 + (c - 0xC0));
+    else if (c === 0x152 || c === 0x153) out.push(c === 0x152 ? 79 : 111, c === 0x152 ? 69 : 101);
+    if (out.length >= 200) break;
+  }
+  return out.slice(0, 200);
+}
+function pvCellRows(cell) {   // cellColumns(): 10 rows, top first (row 0 = 2 rows above the letter, row 9 = 1 row below the baseline), 5 columns; null = blank cell
+  const col = [0, 0, 0, 0, 0];
+  if (cell === 1) col[2] = 0x40 << 2;
+  else {
+    let b = String.fromCharCode(cell), kind = 0;
+    if (cell >= 0x80) { if (cell > 0xBF) return null; b = ACC_BASE[cell - 0x80]; kind = ACC_KIND[cell - 0x80]; if (!b) return null; }
+    const g = kind === 8 ? GLYPH_SZ : FWG[b];
+    if (!g) return null;
+    const capital = b >= "A" && b <= "Z", accent = kind >= 1 && kind <= 6;
+    for (let c = 0; c < 5; c++) { let bits = g[c]; if (accent && !capital) bits &= 0xFC; col[c] = bits << 2; }
+    if (accent) {
+      const rFar = capital ? -2 : 0, rNear = capital ? -1 : 1;
+      for (let c = 0; c < 5; c++) { if (ACC_PAT[kind][0] & (1 << c)) col[c] |= 1 << (rFar + 2); if (ACC_PAT[kind][1] & (1 << c)) col[c] |= 1 << (rNear + 2); }
+    }
+    if (kind === 7) col[2] |= 1 << 9;
+  }
+  const rows = [];
+  for (let bit = 0; bit < 10; bit++) rows.push(col.map(v => (v & (1 << bit) ? "X" : ".")).join(""));
+  return rows;
+}
+// scrolling text (showScrollTextSpeed() of the firmware): from the right edge completely out to the left, 6 columns per letter. Returns the number of colour units (txtDecorN)
+function pvScrollText(out, str, speed) {
+  const cells = pvToCells(str), rows = cells.map(pvCellRows), pl = pvPerLetter(), un = [];
+  let w = 0;
+  cells.forEach((c, i) => { un.push(pl ? i : w); if (c === 32) w++; });   // rbUnitOfCell(): per letter the letter number, per word the number of spaces before
+  const total = cells.length * 6;
+  for (let x = PW(); x > -(total + PW()); x--) {
+    const b = pvBlank();
+    rows.forEach((r, i) => { if (r) pvPut(b, x + i * 6, 1, r, un[i]); });
+    out.push([b, speed]);
+  }
+  out.push([pvBlank(), 150]);
+  return cells.length ? (pl ? cells.length : un[cells.length - 1] + 1) : 0;
+}
+
+// [V52] / [V53] date as text: names of the weekdays (0 = Sunday) and months in DE / EN / ES / FR, same builders as dateTextBuild() / dateTplBuild() of the firmware
+const DATE_WD = [["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]];
+const DATE_MO = [["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]];
+const dateCut = (t, n) => n ? [...t].slice(0, n).join("") : t;
+function dateTextJs(fmt, d, lg, withYear) {   // fmt 1..3
+  const sh = fmt === 3, de = d.getDate();
+  let t = (fmt === 1 || fmt === 3) ? dateCut(DATE_WD[lg][d.getDay()], sh ? 3 : 0) + " " : "";
+  t += (lg === 3 && de === 1 && !sh ? "1er" : de + (lg === 0 && !sh ? "." : "")) + (lg === 2 && !sh ? " de " : " ") + dateCut(DATE_MO[lg][d.getMonth()], sh ? 3 : 0);
+  if (withYear) t += (lg === 2 && !sh ? " de " : " ") + String(d.getFullYear() % 10000).padStart(4, "0");
+  return t;
+}
+const dateLeapY = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const dateWeeksOfYear = y => { const p = v => (v + Math.floor(v / 4) - Math.floor(v / 100) + Math.floor(v / 400)) % 7; return (p(y) === 4 || p(y - 1) === 3) ? 53 : 52; };
+function dateIsoWeek(d) {   // same formula as dateIsoWeek() of the firmware
+  const y = d.getFullYear(), m = d.getMonth() + 1, cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  const yday = cum[m - 1] + d.getDate() + (m > 2 && dateLeapY(y) ? 1 : 0), iso = d.getDay() || 7;
+  const w = Math.floor((yday - iso + 10) / 7);
+  return w < 1 ? dateWeeksOfYear(y - 1) : (w > dateWeeksOfYear(y) ? 1 : w);
+}
+// the codes of the date template: [code, value of the date d in the language lg]
+const DTPL_CODES = ["A", "a", "d", "e", "E", "B", "b", "m", "Y", "y", "V", "v", "j", "r", "u", "q", "H", "M"];
+function dateCodeValue(c, d, lg) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, de = d.getDate(), iso = d.getDay() || 7, cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  const yday = cum[m - 1] + de + (m > 2 && dateLeapY(y) ? 1 : 0);
+  switch (c) {
+    case "A": return DATE_WD[lg][d.getDay()];
+    case "a": return dateCut(DATE_WD[lg][d.getDay()], 3);
+    case "B": return DATE_MO[lg][d.getMonth()];
+    case "b": return dateCut(DATE_MO[lg][d.getMonth()], 3);
+    case "d": return pad(de);
+    case "e": return String(de);
+    case "E": return lg === 3 && de === 1 ? "1er" : de + (lg === 0 ? "." : "");
+    case "m": return pad(m);
+    case "Y": return String(y % 10000).padStart(4, "0");
+    case "y": return pad(y % 100);
+    case "V": return pad(dateIsoWeek(d));
+    case "v": return String(dateIsoWeek(d));
+    case "j": return String(yday);
+    case "r": return String((dateLeapY(y) ? 366 : 365) - yday);
+    case "u": return String(iso);
+    case "q": return String(Math.floor((m - 1) / 3) + 1);
+    case "H": return pad(d.getHours());
+    case "M": return pad(d.getMinutes());
+  }
+  return null;
+}
+function dateTplJs(tpl, d, lg) {
+  let out = "";
+  for (let i = 0; i < tpl.length; i++) {
+    if (tpl[i] !== "%") { out += tpl[i]; continue; }
+    i++; if (i >= tpl.length) break;
+    const v = dateCodeValue(tpl[i], d, lg); if (v !== null) out += v;
+  }
+  return out;
+}
+const dateNumJs = (d, sep, withYear) => { const dd = pad(d.getDate()), mm = pad(d.getMonth() + 1); return withYear ? dd + sep + mm + sep + String(d.getFullYear() % 10000).padStart(4, "0") : (sep === "." ? dd + sep + mm + sep : dd + sep + mm); };
+// text of the date for the format fmt (0..4) = what the clock scrolls today; used by the preview and by the labels of the format list
+function dateAsText(fmt, d, lg) {
+  const x = cfg.txt;
+  if (fmt === 4) return x.dateTpl ? dateTplJs(x.dateTpl, d, lg) : dateTextJs(2, d, lg, false);
+  if (fmt >= 1) return dateTextJs(fmt, d, lg, !!x.dateYear);
+  return dateNumJs(d, [".", ",", "-", "/"][(x.dateSep | 0) & 3], !!x.dateYear);
+}
+// [V54] sunrise / sunset text = what the clock scrolls (sunTextBuild() of the firmware). The location is the one of the night mode (cfg.sun); "--:--" without location / in polar day or night
+const SS_RISE = [["Sonnenaufgang", "Aufgang"], ["Sunrise", "Rise"], ["Salida del sol", "Salida"], ["Lever du soleil", "Lever"]];
+const SS_SET = [["Sonnenuntergang", "Untergang"], ["Sunset", "Set"], ["Puesta del sol", "Puesta"], ["Coucher du soleil", "Coucher"]];
+function sunAsText(d, lg, fmt, what) {
+  const sn = cfg.sun, r = sunLocSet(sn) ? sunTimes(d, sn.lat, sn.lon) : null, none = !r || !!r.polar;
+  const hm = v => none ? "--:--" : hhmm(v), words = fmt <= 1, w = fmt === 0 ? 0 : 1;
+  let out = "";
+  if (what !== 2) out += (words ? SS_RISE[lg][w] + " " : "") + hm(r && r.rise);
+  if (what === 0) out += " - ";
+  if (what !== 1) out += (words ? SS_SET[lg][w] + " " : "") + hm(r && r.set);
+  return out;
+}
 function pvBuild() {
   const x = cfg.txt, out = [], rnd = v => Math.sign(v) * Math.round(Math.abs(v));
   if (pv.kind === "date") {
     const d = new Date(), dd = pad(d.getDate()), mm = pad(d.getMonth() + 1), yy = String(d.getFullYear()).padStart(4, "0");
-    if (x.dateStyle === 0) { const sp = ["\u0001", "\u0002", "\u0003", "\u0004"][(x.dateSep | 0) & 3]; pvScroll(out, x.dateYear ? `${dd}${sp}${mm}${sp}${yy}` : ((x.dateSep | 0) === 0 ? `${dd}${sp}${mm}${sp}` : `${dd}${sp}${mm}`), x.dateSpeed, 0); }
+    const fmt = (x.dateFmt | 0), lg = cfg.lang | 0;
+    if (fmt >= 1 && fmt <= 4) {   // [V52] / [V53] date as text or own text (same builders as dateTextBuild() / dateTplBuild() of the firmware, drawn with the font of the scrolling texts)
+      pv.decorN = pvScrollText(out, dateAsText(fmt, d, lg), x.dateSpeed);
+    } else if (x.dateStyle === 0) { const sp = ["\u0001", "\u0002", "\u0003", "\u0004"][(x.dateSep | 0) & 3]; pvScroll(out, x.dateYear ? `${dd}${sp}${mm}${sp}${yy}` : ((x.dateSep | 0) === 0 ? `${dd}${sp}${mm}${sp}` : `${dd}${sp}${mm}`), x.dateSpeed, 0); }
     else { pvSegment(out, dd, x.dateStyle, x.dateSpeed, x.hold, 0); pvSegment(out, mm, x.dateStyle, x.dateSpeed, x.hold, 2); if (x.dateYear) pvSegment(out, yy, x.dateStyle, x.dateSpeed, x.hold, 4); }   // [V47] same colour units as showCurrentDate()
-    pv.decorN = pvPerLetter() ? (x.dateYear ? 10 : ((x.dateSep | 0) === 0 ? 6 : 5)) : 5;   // INFO continues after the units of the date
+    if (!(fmt >= 1 && fmt <= 4)) pv.decorN = pvPerLetter() ? (x.dateYear ? 10 : ((x.dateSep | 0) === 0 ? 6 : 5)) : 5;   // INFO continues after the units of the date
+  } else if (pv.kind === "sun") {   // [V54] same scrolling text as showCurrentSun()
+    const sx = cfg.sunTxt;
+    pv.decorN = pvScrollText(out, sunAsText(new Date(), cfg.lang | 0, sx.fmt | 0, sx.what | 0), sx.speed);
   } else if (pv.kind === "temp") {
     const tx10 = rnd(pv.temp * 10), numInt = String(rnd(pv.temp));
     const numDec = (tx10 < 0 ? "-" : "") + Math.floor(Math.abs(tx10) / 10) + "." + (Math.abs(tx10) % 10);
@@ -3363,6 +3897,58 @@ function pvPlay() {
 // Rendering of dependent UI
 // ---------------------------------------------------------------------------------------------
 const uiKey = () => cfg ? LANG_KEY[cfg.lang] : L;   // header switch = language of the clock
+// [V53] Date format list: every choice shows the date of today in the language of the clock (no more made-up example); the own text has its own field with the date codes
+const DTPL_DESC = {
+  de: ["Wochentag", "Wochentag kurz", "Tag 01-31", "Tag 1-31", "Tag (1er / 12.)", "Monat", "Monat kurz", "Monat 01-12", "Jahr 4-stellig", "Jahr 2-stellig", "Kalenderwoche 01-53", "Kalenderwoche ohne 0", "Tag im Jahr", "Tage bis Jahresende", "Wochentag Nr. (1 = Montag)", "Quartal", "Stunde", "Minute"],
+  en: ["weekday", "weekday short", "day 01-31", "day 1-31", "day (1er / 12.)", "month", "month short", "month 01-12", "year 4 digits", "year 2 digits", "ISO week number 01-53", "week number without 0", "day of the year", "days left in the year", "weekday no. (1 = Monday)", "quarter", "hour", "minute"],
+  es: ["día de la semana", "día corto", "día 01-31", "día 1-31", "día (1er / 12.)", "mes", "mes corto", "mes 01-12", "año 4 cifras", "año 2 cifras", "n.º de semana ISO 01-53", "semana sin 0", "día del año", "días que quedan", "n.º del día (1 = lunes)", "trimestre", "hora", "minuto"],
+  fr: ["jour de la semaine", "jour court", "jour 01-31", "jour 1-31", "jour (1er / 12.)", "mois", "mois court", "mois 01-12", "année 4 chiffres", "année 2 chiffres", "n° de semaine ISO 01-53", "semaine sans 0", "jour de l'année", "jours restants", "n° du jour (1 = lundi)", "trimestre", "heure", "minute"]
+};
+function renderDateFmt() {
+  if (!cfg || !cfg.txt || !$("#dateFmt")) return;
+  const d = new Date(), lg = cfg.lang | 0, sel = $("#dateFmt");
+  for (let f = 0; f < 4; f++) sel.options[f].textContent = dateAsText(f, d, lg);
+  const own = (cfg.txt.dateFmt | 0) === 4;
+  $("#dateTplField").hidden = !own;
+  if (!own) return;
+  $("#dateTplOut").textContent = t("dtplNow") + " " + dateAsText(4, d, lg);
+  const box = $("#dateTplCodes");
+  if (box.dataset.lang !== L + "|" + lg) {   // build the code buttons once per language
+    box.dataset.lang = L + "|" + lg; box.textContent = "";
+    DTPL_CODES.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm"; b.dataset.code = "%" + c;
+      b.textContent = "%" + c + " " + (DTPL_DESC[L] || DTPL_DESC.en)[i] + ": " + dateCodeValue(c, d, lg);
+      b.onclick = () => dtplInsert("%" + c);
+      box.appendChild(b);
+    });
+  }
+}
+// [V54] module "Sunrise / sunset": the format list shows today's times in every format, the two pairs of location fields (night mode / this module) follow each other
+function renderSunTxt() {
+  if (!cfg || !cfg.sunTxt || !$("#sunTxtFmt")) return;
+  const sx = cfg.sunTxt, sn = cfg.sun, d = new Date(), lg = cfg.lang | 0, sel = $("#sunTxtFmt");
+  for (let f = 0; f < 3; f++) sel.options[f].textContent = sunAsText(d, lg, f, sx.what | 0);
+  $("#sunTxtSpeedOut").textContent = sx.speed + " ms";
+  [["sunLat", "ssLat", "lat"], ["sunLon", "ssLon", "lon"]].forEach(([a, b, k]) => [a, b].forEach(id => {
+    const el = $("#" + id); if (document.activeElement !== el && Number(el.value) !== Number(sn[k])) el.value = sn[k];   // the field that is being typed in is left alone
+  }));
+  $("#ssLocHint").textContent = sunLocInfo ? t(sunLocInfo.k, sunLocInfo.v) : t("sunLocNote");
+  let info = "";
+  if (sunLocSet(sn)) {
+    const s = sunTimes(d, sn.lat, sn.lon);
+    info = s.polar ? t(s.polar > 0 ? "sunPolarDay" : "sunPolarNight") : t("ssNow", { r: hhmm(s.rise), s: hhmm(s.set) });
+  }
+  $("#ssToday").textContent = info; $("#ssToday").hidden = !info;
+}
+function dtplInsert(code) {   // inserts a code at the cursor of the template field (max. 64 characters)
+  const el = $("#dateTpl"), s0 = el.selectionStart == null ? el.value.length : el.selectionStart, e0 = el.selectionEnd == null ? s0 : el.selectionEnd;
+  const v = el.value.slice(0, s0) + code + el.value.slice(e0);
+  if (v.length > 64) return;
+  el.value = v; el.focus(); el.setSelectionRange(s0 + code.length, s0 + code.length);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function applyLang() {
   document.documentElement.lang = L;
   $("#ui-" + uiKey()).checked = true;
@@ -3371,6 +3957,7 @@ function applyLang() {
   $("#tzSel").innerHTML = TZ.map((z, i) => `<option value="${z[0]}">${L === "de" ? z[1] : L === "es" ? TZ_ES[i] : L === "fr" ? (z[3] || z[2]) : z[2]}</option>`).join("") + `<option value="custom">${t("tzCustom")}</option>`;
   buildWeek();
   fillForm();
+  if ($("#dateTplCodes")) $("#dateTplCodes").dataset.lang = "";
 }
 
 // Each weekday stores [night from, night until HH:59] (firmware format). The page shows the day time of the same weekday instead:
@@ -3428,7 +4015,7 @@ const hhmm = v => pad(Math.floor(v / 60) % 24) + ":" + pad(v % 60);
 // Approximate location of the internet connection, as a suggestion that can be changed by hand
 let sunLocInfo = null;  // { k: text key, v: values }
 async function locateByIp() {
-  const btn = $("#sunLocate"); btn.disabled = true;
+  const btns = [$("#sunLocate"), $("#ssLocate")]; btns.forEach(b => { b.disabled = true; });   // [V54] the same button exists in the night mode and in the sunrise / sunset module
   sunLocInfo = { k: "sunLocating" }; renderDeps();
   try {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
@@ -3436,12 +4023,12 @@ async function locateByIp() {
     const lat = Number(r.latitude), lon = Number(r.longitude);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) throw new Error("no location");
     cfg.sun.lat = Math.round(lat * 10000) / 10000; cfg.sun.lon = Math.round(lon * 10000) / 10000;
-    $("#sunLat").value = cfg.sun.lat; $("#sunLon").value = cfg.sun.lon;
+    $("#sunLat").value = $("#ssLat").value = cfg.sun.lat; $("#sunLon").value = $("#ssLon").value = cfg.sun.lon;
     sunLocInfo = { k: "sunLocFound", v: { c: [r.city, r.country].filter(Boolean).join(", ") || "?" } };
-    if ($("#sunLat").classList.contains("invalid")) validate();
+    if (["sunLat", "ssLat"].some(id => $("#" + id).classList.contains("invalid"))) validate();
     after();
   } catch (e) { sunLocInfo = { k: "sunLocErr" }; renderDeps(); }
-  btn.disabled = false;
+  btns.forEach(b => { b.disabled = false; });
 }
 
 // Wiring plan: GPIO numbers with the names printed on the board (D1 mini / NodeMCU use D0..D8)
@@ -3467,6 +4054,26 @@ function buildPinSelects() {
   });
 }
 
+// [V6.4.1.62] GPIO already used by another connection are greyed out (disabled) in the other pin dropdowns.
+// The pin of the dropdown itself stays selectable; -1 (none) is never locked.
+function refreshPinLocks() {
+  if (!cfg) return;
+  const sels = $$("select[data-pin]");
+  const owners = sels.map(el => ({ el, v: Number(getPath(cfg, el.dataset.k)) }));
+  const lum = st && st.chip === "ESP8266" ? NaN : Number(getPath(cfg, "lum.pin"));   // ESP8266: light sensor is always A0, no GPIO
+  sels.forEach(el => {
+    const used = new Set(owners.filter(o => o.el !== el && Number.isInteger(o.v) && o.v >= 0).map(o => o.v));
+    if (Number.isInteger(lum) && lum >= 0 && el.id !== "lumPin") used.add(lum);
+    Array.from(el.options).forEach(o => {
+      const g = Number(o.value);
+      const noPull = el.id === "pinBtn" && st && st.chip === "ESP8266" && g === 16;   // [V6.4.1.62] D0 / GPIO16 has no pull-up: forbidden for the button
+      const lock = g >= 0 && (noPull || used.has(g)) && !o.selected;
+      o.disabled = lock;
+      o.classList.toggle("pinused", lock);
+    });
+  });
+}
+
 function boardPin(gpio) {
   if (!Number.isInteger(gpio)) return "–";
   const name = st.chip === "ESP8266" ? ESP8266_PIN_NAMES[gpio] : null;
@@ -3488,6 +4095,7 @@ function renderWiring() {
     row(t("wDhtVcc"), t("w33")) +
     row(t("wDhtGnd"), t("wGnd")) +
     (p.buz >= 0 ? row(t("wBuzSig"), boardPin(p.buz)) + row(t("wBuzGnd"), t("wGnd")) : "") +   // [V34] buzzer (+ on the pin, - on GND)
+    (p.vib >= 0 ? row(t("wVibSig"), boardPin(p.vib)) + row(t("wVibGnd"), t("wGnd")) : "") +   // [V55] vibrator (pin -> driver / transistor, GND)
     (p.btn >= 0 ? row(t("wBtnSig"), boardPin(p.btn)) + row(t("wBtnGnd"), t("wGnd")) : "") +   // [V36] push button (between the pin and GND, internal pull-up)
     row(t("wLumSig"), st.chip === "ESP8266" ? '<span class="mono">A0</span>' : boardPin((cfg.lum || {}).pin)) +   // light sensor (auto brightness): analog input, ESP8266 always A0
     row(t("wLumVcc"), t("w33")) +
@@ -3500,9 +4108,159 @@ const fmtTemp = v => Number(v).toLocaleString(t("locale"), { minimumFractionDigi
 function tempSuffix() { const v = st && (st.tempVal ?? (st.dhtFound ? st.dhtTemp : null)); return v != null ? ` · ${fmtTemp(v)} °C · ${st.humVal ?? st.dhtHum} %` : ""; }
 function renderTemp() {}   // the temperature / humidity are in the status box
 
+// Position of the sensor value inside the learned range, in percent (0 % = darkest seen, 100 % = brightest seen)
+function lumPct() {
+  if (st.lumPos != null) return Math.round(Number(st.lumPos) / 10);   // [V50] the position exactly as the clock calculated it
+  // [V50] same data as the clock: smoothed sensor value + range really used (with the minimum gap); older firmware: raw value + learned range
+  const lo = Number(st.lumRLo ?? st.lumLo), hi = Number(st.lumRHi ?? st.lumHi), raw = Number(st.lumFilt ?? st.lumRaw);
+  if (!(hi > lo)) return 0;
+  return Math.round(Math.max(0, Math.min(1, (raw - lo) / (hi - lo))) * 100);
+}
+
+// Under "Auto brightness": the brightness the LEDs use right now, in percent and on the 0..255 scale
 function renderLum() {
-  if (!st || !cfg.lum) return;
-  $("#lumLive").textContent = t(st.lumLearned ? "lumLive" : "lumLiveLearn", { raw: st.lumRaw, lo: st.lumLo, hi: st.lumHi, now: st.lumNow });
+  if (!st || !cfg || !cfg.lum) return;
+  // le 100 % = le curseur Max (au plus 128 sans « luminosité maximale », 255 avec)
+  const lim = cfg.psu ? 255 : 128, mx = Math.max(1, Math.min(lim, Number(cfg.lum.max) || lim));
+  $("#lumLive").textContent = t("lumLive", { pct: Math.min(100, Math.round(st.lumNow / mx * 100)), now: st.lumNow, max: mx });
+  renderLumBlock(); renderLumGraph();   // [V49]
+  renderStatus();   // [V50] bar + band of the status box follow the sliders
+}
+
+// [V50] Status box (left): rows with a bar (temperature, humidity, brightness, light sensor)
+const TEMP_STOPS = [[0, [59, 130, 246]], [20, [59, 130, 246]], [43, [34, 197, 94]], [58, [34, 197, 94]], [77, [239, 68, 68]], [100, [239, 68, 68]]];   // -10..50 °C: blue (cold) - green (normal) - red (hot)
+const HUM_STOPS = [[0, [245, 158, 11]], [20, [245, 158, 11]], [40, [34, 197, 94]], [60, [34, 197, 94]], [80, [59, 130, 246]], [100, [59, 130, 246]]];   // 0..100 %: orange (dry) - green (comfortable) - blue (humid)
+const T_MIN = -10, T_MAX = 50;
+const stopGrad = stops => `linear-gradient(90deg,${stops.map(([p, c]) => `rgb(${c.join(",")}) ${p}%`).join(",")})`;
+function stopColor(stops, p) {
+  p = Math.max(0, Math.min(100, p));
+  for (let k = 1; k < stops.length; k++) {
+    if (p <= stops[k][0]) {
+      const [p0, c0] = stops[k - 1], [p1, c1] = stops[k], f = p1 > p0 ? (p - p0) / (p1 - p0) : 0;
+      return `rgb(${c0.map((v, n) => Math.round(v + (c1[n] - v) * f)).join(",")})`;
+    }
+  }
+  return `rgb(${stops[stops.length - 1][1].join(",")})`;
+}
+const clampPct = (v, lo, hi) => Math.max(0, Math.min(100, (Number(v) - lo) / (hi - lo) * 100));
+// row = label + value on one line, the bar (HTML) under them over the whole width
+const barRow = (k, v, bar, dotColor) =>
+  `<dt class="hb">${k}</dt><dd class="hb">${dotColor ? `<span class="dot" style="background:${dotColor}"></span>` : ""}${v}</dd><dd class="sbr">${bar}</dd>`;
+// coloured gauge (temperature / humidity): the colours are the zones, the marker is the value
+function zoneGauge(stops, pct, lo, hi) {
+  return `<div class="lumgauge grad" aria-hidden="true"><span class="gr" style="background:${stopGrad(stops)}"></span><u style="left:${pct.toFixed(2)}%"></u></div>` +
+    `<div class="sscale"><span>${lo}</span><span></span><span>${hi}</span></div>`;
+}
+// gauge with an optional band (learned range / active min..max), a marker and a text centred under the bar
+function bandGauge(lo, hi, v, max, mid, title) {
+  const pc = x => Math.max(0, Math.min(max, Number(x))) / max * 100;
+  const band = lo != null && hi != null ? `<i style="left:${pc(lo).toFixed(2)}%;width:${Math.max(0, pc(hi) - pc(lo)).toFixed(2)}%"></i>` : "";
+  return `<div class="lumgauge" aria-hidden="true">${band}<u class="lv" style="left:${pc(v).toFixed(2)}%"></u></div>` +
+    `<div class="sscale"><span>0</span><span${title ? ` title="${title}"` : ""}>${mid || ""}</span><span>${max}</span></div>`;
+}
+
+// Temperature and humidity: two separate rows
+function tempStatusRows(row) {
+  const tv = st.tempVal ?? (st.dhtFound ? st.dhtTemp : null), hv = st.humVal ?? (st.dhtFound ? st.dhtHum : null);
+  const tp = tv != null ? clampPct(tv, T_MIN, T_MAX) : 0, hp = hv != null ? clampPct(hv, 0, 100) : 0;
+  const tr = tv != null && isFinite(Number(tv))
+    ? barRow(t("stTemp"), `<span class="mono">${fmtTemp(tv)} °C</span>`, zoneGauge(TEMP_STOPS, tp, `${T_MIN} °C`, `${T_MAX} °C`), stopColor(TEMP_STOPS, tp))
+    : row(t("stTemp"), "–");
+  const hr = hv != null && isFinite(Number(hv))
+    ? barRow(t("stHum"), `<span class="mono">${hv} %</span>`, zoneGauge(HUM_STOPS, hp, "0 %", "100 %"), stopColor(HUM_STOPS, hp))
+    : row(t("stHum"), "–");
+  return tr + hr;
+}
+
+// State of the light sensor: off / ok / bad (on, but the value is not plausible)
+function lumSensorState() {
+  if (!st || !cfg || !cfg.lum || !cfg.lum.on) return "off";
+  const raw = Number(st.lumRaw), lo = Number(st.lumLo), hi = Number(st.lumHi);
+  if (st.lumRaw == null || !isFinite(raw) || raw < 0 || raw > 1023) return "bad";   // missing / out of the ADC range
+  if (raw >= 1022) return "bad";                                                      // saturated: pin shorted to 3.3 V or no divider
+  if (isFinite(lo) && isFinite(hi) && lo > hi) return "bad";                          // learned range upside down
+  return "ok";
+}
+// line in the row "Sensor"
+function lumSensorLine() {
+  const state = lumSensorState();
+  const txt = state === "off" ? t("stLumOff") : state === "bad" ? t("stLumBad") : t("stLumOn");
+  return `<span class="dot ${state === "ok" ? "ok" : state === "bad" ? "bad" : ""}"></span>${t("stLumBlock")} : ${txt}`;
+}
+
+// Brightness: bar 0 / 128 (255 with the maximum brightness option), band = active min..max (auto brightness only)
+function lumStatusRow() {
+  if (!st || !cfg) return "";
+  const auto = !!(cfg.lum && cfg.lum.on), lim = cfg.psu ? 255 : 128;
+  const now = Number(st.lumNow ?? cfg.bright);
+  if (!isFinite(now)) return "";
+  // auto: band = min..max of the auto brightness; manual: band = night..day brightness (the two manual sliders)
+  const cl = v => Math.max(0, Math.min(lim, Number(v) || 0));
+  const a = auto ? cl(cfg.lum.min) : cl(cfg.brightNight), b = auto ? (Number(cfg.lum.max) ? cl(cfg.lum.max) : lim) : cl(cfg.bright);
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  // % = value / active Max (or Day), same as the LED tab: the LEDs really shine at that share of the maximum
+  const pct = Math.min(100, Math.round(now / Math.max(1, hi) * 100));
+  return barRow(t("stLumBriMax"), `<span class="mono">${now} / ${hi} · ${pct} %</span>`, bandGauge(lo, hi, now, lim, auto ? `(${t("lumMin")} : ${a} - ${t("lumMax")} : ${b})` : `(${t("night")} : ${a} - ${t("day")} : ${b})`, ""));
+}
+
+// Light sensor (only with the sensor on): raw value / 1023 and %, the learned range in brackets under the bar
+function lumSensorRow() {
+  if (!st || !cfg || !cfg.lum || !cfg.lum.on) return "";
+  const lo = Number(st.lumLo), hi = Number(st.lumHi), raw = Number(st.lumRaw), bad = lumSensorState() === "bad";
+  const val = isFinite(raw) ? `<span class="mono">${lumPct()} %</span>` : "–";
+  const rawLine = isFinite(raw) ? `<div class="sscale" style="display:block;text-align:right"><span>${t("stLumRaw")} : ${raw} / 1023</span></div>` : "";
+  return barRow(t("stLumBlock"), val, bandGauge(lo, hi, isFinite(raw) ? raw : 0, 1023, `(${t(st.lumLearned ? "lumVals" : "lumValsL")} : ${lo} - ${hi})`, "") + rawLine, bad ? "var(--bad)" : "");
+}
+
+// [V49] the block "Light sensor" in the LED tab > Auto brightness (#lumBlock2)
+function renderLumBlock() {
+  [$("#lumBlock2")].forEach(fillLumBlock);
+}
+function fillLumBlock(box) {
+  if (!box) return;
+  if (!st || !cfg || !cfg.lum || !cfg.lum.on) { box.hidden = true; box.innerHTML = ""; return; }
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const lo = Number(st.lumLo), hi = Number(st.lumHi), raw = Number(st.lumRaw);
+  box.hidden = false;
+  box.innerHTML =
+    `<div class="lumhead"><b>${t("stLumBlock")}</b><output>${lumPct()} %</output></div>` +
+    bandGauge(lo, hi, raw, 1023, `(${t(st.lumLearned ? "lumVals" : "lumValsL")} : ${lo} - ${hi})`, "") +
+    `<dl class="kv">${row(t("stLumRaw"), `<span class="mono">${raw} / 1023</span>`)}</dl>`;
+}
+
+// [V49] Curve of the auto brightness: exponent of the position in the learned range (0 linear, 1 power 1.5, 2 square = old behaviour, 3 cubic)
+const LUM_EXP = [1, 1.5, 2, 3];
+const lumExp = () => LUM_EXP[cfg && cfg.lum && cfg.lum.curve != null ? cfg.lum.curve : 2] || 2;
+
+// [V49] Graph in the LED tab: position in the range (x) -> LED brightness (y), with the live point
+function renderLumGraph() {
+  const svg = $("#lumCv");
+  if (!svg || !st || !cfg || !cfg.lum || !cfg.lum.on) return;
+  const p = lumExp(), bMin = cfg.lum.min, bMax = cfg.lum.max;
+  const f = st.lumPos != null ? Number(st.lumPos) / 1000 : lumPct() / 100, g = Math.pow(f, p);
+  // [V50] settings saved = the number of the clock itself; settings changed but not saved yet = preview of the new ones
+  const same = st.lumNow != null && typeof saved === "object" && saved && saved.lum && saved.lum.min === cfg.lum.min && saved.lum.max === cfg.lum.max && saved.lum.curve === cfg.lum.curve;
+  const br = same ? Number(st.lumNow) : Math.round(bMin + (bMax - bMin) * g);
+  const rLo = Math.round(Number(st.lumRLo ?? st.lumLo)), rHi = Math.round(Number(st.lumRHi ?? st.lumHi));   // range used by lumPct()
+  const X0 = 56, X1 = 620, Y0 = 160, Y1 = 14;   // bottom-left / top-right of the plot
+  let d = "";
+  for (let i = 0; i <= 40; i++) { const u = i / 40; d += (i ? " L" : "M") + (X0 + u * (X1 - X0)).toFixed(1) + " " + (Y0 - Math.pow(u, p) * (Y0 - Y1)).toFixed(1); }
+  const px = X0 + f * (X1 - X0), py = Y0 - g * (Y0 - Y1);
+  const tx = (x, y, a, txt, c) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" fill="${c || "var(--muted)"}">${txt}</text>`;
+  svg.innerHTML = `<title id="lumCvT">${t("lumGraph")}</title>` +
+    `<rect x="${X0}" y="${Y1}" width="${X1 - X0}" height="${Y0 - Y1}" rx="6" fill="var(--sunken)" stroke="var(--line)"/>` +
+    `<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y1}" stroke="var(--line)" stroke-dasharray="4 4"/>` +
+    `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<line x1="${px}" y1="${Y0}" x2="${px}" y2="${py}" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 3"/>` +
+    `<line x1="${X0}" y1="${py}" x2="${px}" y2="${py}" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 3"/>` +
+    `<circle cx="${px}" cy="${py}" r="15" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>` +
+    `<text x="${px}" y="${py + 4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-ink)">${br}</text>` +
+    tx(X0 - 8, Y1 + 4, "end", bMax) + tx(X0 - 8, Y0 + 4, "end", bMin) +
+    tx(X0, Y0 + 18, "start", t("lumGMin", { v: rLo })) + tx(X1, Y0 + 18, "end", t("lumGMax", { v: rHi })) +
+    tx(X0 + 10, Y1 + 18, "start", t("lumGAxis"));
+  $("#lumT1").textContent = Math.round(f * 100) + " %";
+  $("#lumT2").textContent = Math.round(g * 100) + " %";
+  $("#lumT3").textContent = br + " / " + bMax + " (" + Math.min(100, Math.round(br / Math.max(1, bMax) * 100)) + " %)";
 }
 
 function renderDeps() {
@@ -3511,7 +4269,7 @@ function renderDeps() {
   ["bright", "brightNight"].forEach(k => { $("#" + k).max = max; if (cfg[k] > max) cfg[k] = max; $("#" + k).value = cfg[k]; $("#" + k + "Out").textContent = cfg[k]; });
   $("#psuNote").hidden = cfg.psu;
   if (cfg.lum) {
-    [["lumMin", "min"], ["lumMax", "max"]].forEach(([id, k]) => { $("#" + id).max = max; if (cfg.lum[k] > max) cfg.lum[k] = max; });
+    [["lumMin", "min", "lever du soleil", "coucher du soleil"], ["lumMax", "max"]].forEach(([id, k]) => { $("#" + id).max = max; if (cfg.lum[k] > max) cfg.lum[k] = max; });
     if (cfg.lum.min > cfg.lum.max) cfg.lum.max = cfg.lum.min;
     [["lumMin", "min"], ["lumMax", "max"]].forEach(([id, k]) => { $("#" + id).value = cfg.lum[k]; $("#" + id + "Out").textContent = cfg.lum[k]; });
     $("#lumFields").hidden = !cfg.lum.on;
@@ -3532,6 +4290,9 @@ function renderDeps() {
   $("#blinkColorRow").hidden = !cfg.blink; { const xo = !!(cfg.fx && cfg.fx.xmasOn), stl = cfg.fx ? cfg.fx.xmasStyle : 0;   // own option: independent of the greetings
       $("#xmasSub").hidden = !xo;
       $("#xmasColorRow").hidden = stl !== 0; $("#xmasUnitRow").hidden = stl === 0; } $("#cusFields").hidden = !cfg.cusOn; $("#cusTextField").hidden = !cfg.cusOn;
+  { const dep = (k, on) => $$('[data-dep="' + k + '"]').forEach(e => e.classList.toggle("dep-off", !on));   // [V58] date / temperature / humidity / sun: options folded away while the text is switched off (like the free text)
+    const sx = cfg.sunTxt || {}; dep("date", !!cfg.date); dep("temp", !!cfg.temp); dep("hum", !!cfg.hum); dep("emoji", !!(cfg.fx && cfg.fx.emoji));
+    dep("sunMain", !!(sx.on || sx.real)); dep("sunInt", !!sx.on); dep("sunLoc", !!(sx.on || sx.real || (cfg.sun && cfg.sun.on))); }   // the location stays visible while the night mode follows the sun (shared)
   $("#cusSpeedOut").textContent = cfg.cusSpeed + " ms";
   // Night
   $("#nightHint").textContent = t("nHint" + cfg.night, { v: cfg.brightNight });
@@ -3581,6 +4342,8 @@ function renderDeps() {
     $("#" + k + "StyleHint").textContent = t(kind + "Hint" + cfg.txt[k + "Style"]);
   });
   $("#holdOut").textContent = (cfg.txt.hold / 1000).toFixed(1) + " s";
+  renderDateFmt();   // [V53] the list shows the date of TODAY in every format
+  renderSunTxt();    // [V54]
   $("#holdGroup").hidden = cfg.txt.dateStyle === 0 && cfg.txt.tempStyle === 0 && cfg.txt.humStyle === 0;
   // [V20] Sensor error only when the temperature / humidity text is switched on AND neither sensor (GY-21 / HTU21D, DHT22) answers.
   // Switched off, or one of the two sensors works: no error (the indicators are in the status box).
@@ -3621,7 +4384,7 @@ function renderDeps() {
   // System
   const u = $("#updDetail");
   if (cfg.update === 0) u.innerHTML = `<p class="hint">${t("uHint0")}</p>`;
-  if (cfg.update === 1) u.innerHTML = `<p class="hint">${t("uHint1")}</p><p><a href="http://${hostName().toLowerCase()}.local:2022/update" target="_blank" rel="noopener">http://${hostName().toLowerCase()}.local:2022/update</a><br><a href="http://${st.ip}:2022/update" target="_blank" rel="noopener">http://${st.ip}:2022/update</a></p>`;
+  if (cfg.update === 1) { const h1 = `http://${hostName().toLowerCase()}.local:2022/update`, h2 = `http://${st.ip}:2022/update`; u.innerHTML = `<p class="hint">${t("uHint1")}</p><div class="otalinks"><a class="otalink" href="${h1}" target="_blank" rel="noopener">${h1}</a><a class="otalink" href="${h2}" target="_blank" rel="noopener">${h2}</a></div>`; }
   if (cfg.update === 2) {
     const again = `<button type="button" class="btn sm" id="recheckUpd">${t("uRecheck")}</button>`;
     // [V16 CHANGE 3] weak signal (yellow / red): a failed download is likely
@@ -3653,9 +4416,11 @@ function renderStatus() {
     row(t("stTime"), st.ntpOk ? t("ntpAgo", { n: st.ntpAgoMin }) : t("ntpNone"), st.ntpOk ? "ok" : "warn") +
     // RTC: also warn when its time was unusable at startup (battery), although the NTP time repaired it meanwhile
     row(t("stRtc"), !st.rtc ? t("rtcNo") : st.rtcOk === false || st.rtcStart === "invalid" ? t("rtcBadShort") : rtcStartBad ? t("rtcBattShort") : t("rtcOk"), !st.rtc ? "bad" : st.rtcOk === false || rtcStartBad ? "warn" : "ok") +
-    // both sensor types in ONE row (GY-21 / HTU21D on the I²C bus, DHT22 / AM2302 on its own pin); the values are a separate row below
-    row(t("stHtu"), `<span class="dot ${st.htu ? "ok" : "warn"}"></span>GY-21 / HTU21D : ${st.htu ? t("sOk") : t("sNo")}<br><span class="dot ${st.dhtFound ? "ok" : "warn"}"></span>DHT22 / AM2302 : ${st.dhtFound ? t("sOk") : t("sNo")}`) +
-    row(t("stTemp"), (st.tempVal ?? (st.dhtFound ? st.dhtTemp : null)) != null ? `${fmtTemp(st.tempVal ?? st.dhtTemp)} °C · ${st.humVal ?? st.dhtHum} %` : "–", (st.tempVal ?? (st.dhtFound ? st.dhtTemp : null)) != null ? "ok" : "") +
+    // sensors in ONE row (GY-21 / HTU21D on the I²C bus, DHT22 / AM2302 on its own pin, light sensor); the values are in the rows below
+    row(t("stHtu"), `<span class="dot ${st.htu ? "ok" : "warn"}"></span>GY-21 / HTU21D : ${st.htu ? t("sOk") : t("sNo")}<br><span class="dot ${st.dhtFound ? "ok" : "warn"}"></span>DHT22 / AM2302 : ${st.dhtFound ? t("sOk") : t("sNo")}<br>${lumSensorLine()}`) +
+    tempStatusRows(row) +
+    lumStatusRow() +
+    lumSensorRow() +
     row(t("stWifi"), `${st.ssid}, ${sig}`, sigCls) +
     row(t("stFw"), `<span class="mono">${st.version}</span> · ${st.chip}`);
   $("#sourceList").innerHTML =
@@ -3681,6 +4446,7 @@ function renderStatus() {
     // Analysis of restarts: what the run before the last restart was doing, and how often the clock started since power on
     (st.prevRunStage != null ? row(t("fPrev"), t("prevFmt", { s: st.prevRunSec, w: t("stage_" + st.prevRunStage) })) : "") +
     (st.boots ? row(t("fBoots"), `<span class="mono">${st.boots}</span>${st.boots > 1 ? " · " + t("bootsMore") : ""}`, st.boots > 1 ? "warn" : "") : "");
+  renderLumBlock();   // [V49] block of the LED tab
   updateSetTimeLabel();
 }
 
@@ -3705,6 +4471,7 @@ function fillForm() {
   });
   if (!$("#hostNum").options.length) $("#hostNum").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i}">${i}</option>`).join("");
   $("#hostNum").value = cfg.hostNum;
+  refreshPinLocks();
 }
 
 function readEl(el) {
@@ -3730,6 +4497,7 @@ function simSend(min) {
 
 function onInput(e) {
   const el = e.target;
+  if (el.dataset.k === "txt.dateTpl") el.value = el.value.replace(/[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0152\u0153 .,:!?+\/()&#@'%\-]/g, "").slice(0, 64);   // [V53] date template (the % starts a date code)
   if (el.dataset.k === "boot1" || el.dataset.k === "boot2" || el.dataset.k === "verTxt" || el.dataset.k === "cusText") el.value = el.value.replace(/[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0152\u0153 .,:!?+\/()&#@'\-]/g, "");
   if (el.id === "simTime") { simMin = Number(el.value); renderFace(); simSend(simMin); return; }  // [V25] also on the clock
   if (el.id === "colorHex") {
@@ -3743,8 +4511,10 @@ function onInput(e) {
     setColorMode(Number(el.value));  // [V14 CHANGE 2]
   } else if (el.dataset.k) {
     setPath(cfg, el.dataset.k, readEl(el));
+    if (el.dataset.pin !== undefined || el.dataset.k === "lum.pin") refreshPinLocks();   // [V6.4.1.62] grey out the GPIO already used
     if (el.dataset.k === "color") cfg.color = cfg.color.toLowerCase();
     if (el.dataset.k === "sun.on" && cfg.sun.on && !sunLocSet(cfg.sun) && e.type === "change") locateByIp();
+    if ((el.dataset.k === "sunTxt.on" || el.dataset.k === "sunTxt.real") && (cfg.sunTxt.on || cfg.sunTxt.real) && !sunLocSet(cfg.sun) && e.type === "change") locateByIp();   // [V54]
   } else return;
   if (el.classList.contains("invalid")) validate(false);
   after();
@@ -3764,13 +4534,75 @@ function renderFxUI() {
   $("#emojiInt").disabled = !cfg.fx.emoji; $$("[name=emojiMode]").forEach(r => { r.disabled = !cfg.fx.emoji; });
 }
 
+// [V49] Fast refresh of the light sensor values only (small request /api/lum). Falls back to the full status if the firmware does not have it yet.
+let lumBusy = false, lumLight = true, lumFullMs = 0;
+async function refreshLum() {
+  if (MOCK || lumBusy || !st) return;
+  lumBusy = true;
+  try {
+    if (lumLight) {
+      try { Object.assign(st, await call("/api/lum")); renderLum(); return; }
+      catch (e) { lumLight = false; }   // older firmware: use the full status from now on
+    }
+    if (Date.now() - lumFullMs >= 5000) { lumFullMs = Date.now(); await refreshStatus(); }   // full status is heavy: at most every 5 s
+  } finally { lumBusy = false; }
+}
+
 // Reload only the device status (not the settings, which may have unsaved changes)
 async function refreshStatus() {
   if (MOCK) return;
-  try { const data = await api.load(); st = data.status; renderStatus(); renderLum(); renderTemp(); renderFace(); } catch (e) {}
+  try { const data = await api.load(); st = data.status; renderStatus(); renderLum(); renderTemp(); renderFace(); checkUpdResult(true); } catch (e) {}
 }
 
 // Update check runs only on demand: when the System tab is open and the mode is "automatic".
+// [V59] result message of a firmware update (banner at the top of the page)
+const updStoreGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const updStoreSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function updBanner(ok, text, reload) {   // ok: true = OK, false = not OK, null = running
+  const b = $("#updBanner"); if (!b) return;
+  b.className = "updbanner " + (ok === null ? "run" : ok ? "ok" : "bad");
+  b.innerHTML = `<span class="dot ${ok === null ? "warn" : ok ? "ok" : "bad"}"></span><span class="ubt"></span>` +
+    (reload ? `<button type="button" class="btn sm" id="updBannerReload">${t("uReload")}</button>` : "") +
+    (ok === null ? "" : `<button type="button" class="btn sm" id="updBannerClose" aria-label="${t("uClose")}">×</button>`);
+  b.querySelector(".ubt").textContent = text;
+  b.hidden = false;
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+}
+// Called with every status: a version different from the last one seen by this browser = the clock was updated (local OTA, GitHub, USB)
+function checkUpdResult(stale) {
+  if (MOCK || !st || !st.version) return;
+  const known = updStoreGet("wcVer");
+  updStoreSet("wcVer", st.version);
+  if (known && known !== st.version && !updWatching) updBanner(true, t("uDoneOk", { a: known, b: st.version }), !!stale);
+}
+function showPendingUpdMsg() {   // message kept over the reload that follows a successful update
+  let m = null; try { m = JSON.parse(sessionStorage.getItem("wcUpdMsg") || "null"); sessionStorage.removeItem("wcUpdMsg"); } catch (e) {}
+  if (m && m.ok) updBanner(true, t("uDoneOk", { a: m.a, b: m.b }));
+}
+let updWatching = false;
+async function updWatch(from, prevErr) {   // after "Install now": follow the clock until it answers with a result
+  if (updWatching) return; updWatching = true;
+  updBanner(null, t("uRunning"));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const t0 = Date.now(); let down = false;
+  try {
+    while (Date.now() - t0 < 240000) {
+      await sleep(3000);
+      let s;
+      try { s = (await api.load()).status; } catch (e) { down = true; continue; }   // the clock restarts: no answer for a while
+      if (s && s.version && s.version !== from) {   // OK: new version, reload the page (it may be a new one) and keep the message
+        updStoreSet("wcVer", s.version);
+        try { sessionStorage.setItem("wcUpdMsg", JSON.stringify({ ok: true, a: from, b: s.version })); } catch (e) {}
+        updBanner(true, t("uDoneOk", { a: from, b: s.version }));
+        setTimeout(() => location.reload(), 1500);
+        return;
+      }
+      if (s && s.updErr && (s.updErr !== prevErr || down)) { st = s; updBanner(false, t("uDoneErr", { c: s.updErr, m: t(updErrKey(s.updErr)) })); return; }
+      if (down) { updBanner(false, t("uDoneSame", { v: from })); return; }
+    }
+    updBanner(false, t("uDoneTimeout"));
+  } finally { updWatching = false; renderDeps(); }   // the update area is rebuilt (button active again)
+}
 let upd = { state: "idle", latest: "" };
 function maybeCheckUpdate() {
   if (cfg && cfg.update === 2 && upd.state === "idle" && !$("#p-sys").hidden) checkUpdate();
@@ -3794,7 +4626,7 @@ function updateDirty() {
   const xs = xAll(), xnA = (xs.alarm || []).length + (xs.bday || []).length, xnE = xn - xnA;   // [V48] dot of the Alarms tab / of the Extras tab
   $("#savebar").hidden = n === 0;
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
-  const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightDays","sun"], disp: ["lang","deSpecial","blink","blinkColor","bootText","boot1","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","date","dateInt","temp","tempInt","hum","humInt","cusOn","cusInt","cusSpeed","cusText"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","layout","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
+  const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightDays","sun"], disp: ["lang","deSpecial","blink","blinkColor","bootText","boot1","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","date","dateInt","temp","tempInt","hum","humInt","cusOn","cusInt","cusSpeed","cusText"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","layout","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
     const has = b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 : ch.some(k => tabOf[b.dataset.tab].includes(k) || tabOf[b.dataset.tab].includes(k.split(".")[0]));
     let d = b.querySelector(".tdot");
@@ -3819,7 +4651,11 @@ function validate() {
     ["sunLat", "sunLon"].forEach(id => $("#" + id).classList.toggle("invalid", !locOk));
     ["sunRise", "sunSet"].forEach(id => $("#" + id).classList.toggle("invalid", !offOk));
     $("#sunErr").textContent = t("sunErr"); $("#sunErr").hidden = locOk && offOk;
-    if (!locOk) bad.push("sunLat"); else if (!offOk) bad.push("sunRise");
+    // [V54] the sunrise / sunset text needs a location too (the same one): its own error line under its own fields
+    const ssLocOk = !cfg.sunTxt || !(cfg.sunTxt.on || cfg.sunTxt.real) || (inRange(sn.lat, -90, 90) && inRange(sn.lon, -180, 180) && sunLocSet(sn));
+    [["sunLat", "ssLat"], ["sunLon", "ssLon"]].forEach(([a, b]) => { $("#" + b).classList.toggle("invalid", !(locOk && ssLocOk)); $("#" + a).classList.toggle("invalid", !(locOk && ssLocOk)); });
+    $("#ssErr").textContent = t("sunTxtErr"); $("#ssErr").hidden = ssLocOk;
+    if (!locOk) bad.push("sunLat"); else if (!offOk) bad.push("sunRise"); else if (!ssLocOk) bad.push("ssLat");
   }
   mark("ntp", cfg.ntp.trim().length > 0, "ntpErr");
   mark("tz", cfg.tz.trim().length > 0, "tzErr");
@@ -3827,12 +4663,13 @@ function validate() {
   cfg.ping.ips.forEach((ip, i) => mark("ip" + i, !cfg.ping.on || ipOk(ip)));
   const p = cfg.pins || {}, vals = [p.led, p.sda, p.scl];
   const pinsOk = !cfg.pins || (vals.every(v => Number.isInteger(v) && v >= 0 && v <= 48) && new Set(vals).size === 3);
-  const buzOk = !cfg.pins || p.buz === undefined || (Number.isInteger(p.buz) && p.buz >= -1 && p.buz <= 48 && (p.buz < 0 || (!vals.includes(p.buz) && p.buz !== p.btn)));   // [V34] -1 = no buzzer
-  const btnOk = !cfg.pins || p.btn === undefined || (Number.isInteger(p.btn) && p.btn >= -1 && p.btn <= 48 && (p.btn < 0 || (!vals.includes(p.btn) && p.btn !== p.buz)));   // [V36] -1 = no button
+  const buzOk = !cfg.pins || p.buz === undefined || (Number.isInteger(p.buz) && p.buz >= -1 && p.buz <= 48 && (p.buz < 0 || (!vals.includes(p.buz) && p.buz !== p.btn && p.buz !== p.vib)));   // [V34] -1 = no buzzer ([V55] not the vibrator pin either)
+  const btnOk = !cfg.pins || p.btn === undefined || (Number.isInteger(p.btn) && p.btn >= -1 && p.btn <= 48 && (p.btn < 0 || (!vals.includes(p.btn) && p.btn !== p.buz && p.btn !== p.vib)));   // [V36] -1 = no button ([V55] not the vibrator pin either)
+  const vibOk = !cfg.pins || p.vib === undefined || (Number.isInteger(p.vib) && p.vib >= -1 && p.vib <= 48 && (p.vib < 0 || (!vals.includes(p.vib) && p.vib !== p.buz && p.vib !== p.btn)));   // [V55] -1 = no vibrator
   ["pinLed", "pinSda", "pinScl"].forEach(id => $("#" + id).classList.toggle("invalid", !pinsOk));
-  $("#pinBuz").classList.toggle("invalid", !buzOk); $("#pinBtn").classList.toggle("invalid", !btnOk);
-  $("#pinErr").textContent = t(!pinsOk ? "pinErr" : !buzOk ? "pinBuzErr" : "pinBtnErr"); $("#pinErr").hidden = pinsOk && buzOk && btnOk;
-  if (!pinsOk) bad.push("pinLed"); else if (!buzOk) bad.push("pinBuz"); else if (!btnOk) bad.push("pinBtn");
+  $("#pinBuz").classList.toggle("invalid", !buzOk); $("#pinBtn").classList.toggle("invalid", !btnOk); $("#pinVib").classList.toggle("invalid", !vibOk);
+  $("#pinErr").textContent = t(!pinsOk ? "pinErr" : !buzOk ? "pinBuzErr" : !vibOk ? "pinVibErr" : "pinBtnErr"); $("#pinErr").hidden = pinsOk && buzOk && btnOk && vibOk;
+  if (!pinsOk) bad.push("pinLed"); else if (!buzOk) bad.push("pinBuz"); else if (!vibOk) bad.push("pinVib"); else if (!btnOk) bad.push("pinBtn");
   if (cfg.mqtt) {
     const m = cfg.mqtt, hostOk = !m.on || /^[^\s]{1,63}$/.test(String(m.host).trim()), portOk = !m.on || (Number.isInteger(m.port) && m.port >= 1 && m.port <= 65535);
     $("#mqttHost").classList.toggle("invalid", !hostOk); $("#mqttPort").classList.toggle("invalid", !portOk);
@@ -3947,6 +4784,8 @@ function xCur() {
   return { alarm: XS.alBody().alarm, bday: XS.bdayBody(), ttxt: $("#xTmrTxt").value.trim(), pomo: XS.pomoBody() };
 }
 function xTake() { const c = xCur(); xSnap = c ? clone(c) : null; }
+function xFillHours(sel, lo, hi) { const e = $(sel); if (e.options.length) return; for (let h = lo; h <= hi; h++) e.add(new Option(String(h).padStart(2, "0") + ":00", String(h))); }   // [V58]
+function xSetNear(sel, v) { const e = $(sel); let best = null; for (const o of e.options) if (best === null || Math.abs(Number(o.value) - v) < Math.abs(Number(best.value) - v)) best = o; if (best) e.value = best.value; }   // [V58] nearest listed value
 function xTakeSec(k) { const c = xCur(); if (c) { if (!xSnap) xSnap = clone(c); else xSnap[k] = clone(c[k]); } updateDirty(); }
 function xAll() {   // { section: [changed units] }; unit = one field, or one whole entry of a list (alarm / birthday)
   const out = {}, c = xSnap && xCur();
@@ -3960,12 +4799,18 @@ function xAll() {   // { section: [changed units] }; unit = one field, or one wh
 }
 const xChanged = () => Object.values(xAll()).flat();
 const xDirtySections = () => Object.keys(xAll());
+function xBdayDeps() {   // [V59] options of the message of the day / countdown: folded away while their switch is off
+  const on = { bday: $("#xBdayOn").checked, cd: $("#xCdOn").checked };
+  $$("[data-xdep]").forEach(e => e.classList.toggle("dep-off", !on[e.dataset.xdep]));
+}
 async function xLoad() {
-  if (MOCK) { X.d = { token: "demo1234demo1234", hasPass: false, hasApPass: false, amb: 0, pomo: { work: 25, brk: 5, lng: 15 }, tflash: 0, ttxt: "", bdayOn: 1, bdayEvery: 30, bday: [], alarm: { snooze: 9, ring: 60, buz: { on: 0, type: 0, mel: 0, pin: -1 }, a: { mode: 0, min: 15, max: 100, use: 0, col: "#ff9600" }, tc: { mode: 0, col: "#ff9600" }, mc: { mode: 0, col: "#6e6e6e" }, xc: { mode: 0, col: "#ff9600" }, list: [] } }; }
+  if (MOCK) { X.d = { token: "demo1234demo1234", hasPass: false, hasApPass: false, amb: 0, pomo: { work: 25, brk: 5, lng: 15 }, tflash: 0, ttxt: "", bdayOn: 1, bdayEvery: 30, bdayFrom: 0, bdayTo: 24, bdayCd: { on: 0, within: 30, every: 120, from: 0, to: 24 }, bday: [], alarm: { snooze: 9, ring: 60, buz: { on: 0, type: 0, mel: 0, vol: 100, pin: -1 }, vib: { on: 0, pat: 0, pow: 100, pin: -1 }, a: { mode: 0, min: 15, max: 100, use: 0, col: "#ff9600" }, tc: { mode: 0, col: "#ff9600" }, mc: { mode: 0, col: "#6e6e6e" }, xc: { mode: 0, col: "#ff9600" }, list: [] } }; }
   else { try { X.d = await call("/api/extras"); } catch (e) { return; } }
   const d = X.d;
   X.list = (d.bday || []).map(b => ({ ...b }));
-  $("#xBdayOn").checked = !!d.bdayOn; $("#xBdayEvery").value = String(d.bdayEvery);
+  $("#xBdayOn").checked = !!d.bdayOn; xSetNear("#xBdayEvery", d.bdayEvery || 30); xFillHours("#xBdFrom", 0, 23); xFillHours("#xBdTo", 1, 24); $("#xBdFrom").value = String(d.bdayFrom | 0); $("#xBdTo").value = String(d.bdayTo || 24);   // [V58]
+  { const cd = d.bdayCd || {}; $("#xCdOn").checked = !!cd.on; $("#xCdWithin").value = String(cd.within || 30); xSetNear("#xCdEvery", cd.every || 120); xFillHours("#xCdFrom", 0, 23); xFillHours("#xCdTo", 1, 24); $("#xCdFrom").value = String(cd.from | 0); $("#xCdTo").value = String(cd.to || 24); }   // [FIX] countdown
+  xBdayDeps();
   $("#xTmrFlash").value = String(d.tflash || 0);
   $("#xTmrTxt").value = d.ttxt || "";
   const po = d.pomo || {}; $("#xPomoWork").value = po.work || 25; $("#xPomoBrk").value = po.brk || 5; $("#xPomoLng").value = po.lng || 15;
@@ -3991,7 +4836,8 @@ function xRenderList() {   // [V45] one card per entry
     <div class="alrow">
       <input type="text" data-f="n" class="mono" maxlength="32" value="${esc(b.n)}" autocapitalize="none" spellcheck="false">
       <span class="acts"><button type="button" class="btn sm" data-bt="${i}">${t("bdayTest")}</button><button type="button" class="btn sm danger" data-bd="${i}" aria-label="✕">✕</button></span>
-    </div></div>`).join("");
+    </div>
+    ${b.k ? `<div class="alrow"><label class="bcd"><input type="checkbox" class="sw" data-f="c"${b.c ? " checked" : ""}><span>${t("bdayCd")}</span></label></div>` : ""}</div>`).join("");   // [V58] countdown: special dates only
   $("#xBdayCount").textContent = X.list.length + " / 16";
   $("#xBdayAdd").disabled = X.list.length >= 16;
   $("#xBdayEmpty").hidden = X.list.length > 0;
@@ -4007,10 +4853,13 @@ const alValid = a => Number.isInteger(a.h) && Number.isInteger(a.m) && a.h >= 0 
 function xAlLoad(d) {
   const a = d.alarm || {};
   $("#xAlSnooze").value = a.snooze || 9; $("#xAlRing").value = a.ring || 60;
-  AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", mel: Math.min(4, Math.max(0, o.mel | 0)) }));
+  AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", mel: Math.min(13, Math.max(0, o.mel | 0)), vib: Math.min(13, Math.max(0, o.vib | 0)) }));   // [V57] vib: 0..12 pattern, 13 = none
+  //   // [V56] 0..3 + 5..12 sounds, 4 = silent, [V57] 13 = SOS
   const bz = a.buz || {}, ai = a.a || {};   // buzzer + the A of the 16 x 16 plate
-  $("#xBzOn").checked = !!bz.on; $("#xBzType").value = bz.type ? 1 : 0; xAlFillMel(bz.mel | 0);
-  $("#xAOff").checked = !!ai.off;   // hide the A / R of armed alarms / reminders
+  $("#xBzOn").checked = !!bz.on; $("#xBzType").value = bz.type ? 1 : 0; xAlFillMel(bz.mel | 0); $("#xBzVol").value = Math.min(100, Math.max(5, bz.vol || 100));
+  const vb = a.vib || {};   // [V55] vibrator, independent of the buzzer
+  $("#xVbOn").checked = !!vb.on; xVbFill(vb.pat | 0); $("#xVbPow").value = Math.min(100, Math.max(10, vb.pow || 100));
+  $("#xAOn").checked = !ai.off;   // show the A / R of armed alarms / reminders (JSON a.off = inverse)
   $("#xAMode").value = ai.mode ? 1 : 0; $("#xAMax").value = ai.max || 100; $("#xAMin").value = ai.min || 15;
   $("#xAUse").value = ai.use ? 1 : 0; $("#xACol").value = /^#[0-9a-f]{6}$/i.test(ai.col || "") ? ai.col : "#ff9600";
   const tc = a.tc || {}, mc = a.mc || {}, xc = a.xc || {};   // colour of the time / of the text (0 default, 1..5 fixed, 6 clock, 7 own)
@@ -4023,24 +4872,45 @@ function xAlLoad(d) {
 function xAlRefresh(bz) {   // show only what the chosen options need
   const type = Number($("#xBzType").value) || 0, on = $("#xBzOn").checked;
   $("#xBzTypeRow").hidden = !on; $("#xBzTestRow").hidden = !on; $("#xBzMelRow").hidden = !on;
-  $("#xAMinRow").hidden = Number($("#xAMode").value) !== 1;
+  const vOn = $("#xVbOn").checked;   // [V55] vibrator rows: only while the vibrator is switched on
+  $("#xVbPatRow").hidden = !vOn; $("#xVbTestRow").hidden = !vOn; $("#xVbPowRow").hidden = !vOn; xVbFill();
+  $("#xBzVolRow").hidden = !on || type !== 1;   // [V56] volume only for a PASSIVE buzzer (an active one has its own oscillator)
+  $("#xBzVolOut").textContent = $("#xBzVol").value; $("#xVbPowOut").textContent = $("#xVbPow").value;
+  const aOn = $("#xAOn").checked;   // the A / R options only matter while the letters are shown
+  ["#xAModeRow", "#xAMaxRow", "#xAUseRow"].forEach(q => { $(q).hidden = !aOn; });
+  $("#xAMinRow").hidden = !aOn || Number($("#xAMode").value) !== 1;
   $("#xAMaxOut").textContent = $("#xAMax").value; $("#xAMinOut").textContent = $("#xAMin").value;
   $("#xACol").hidden = Number($("#xAUse").value) !== 1;
   $("#xTCol").hidden = Number($("#xTMode").value) !== 7; $("#xMCol").hidden = Number($("#xMMode").value) !== 7; $("#xXCol").hidden = Number($("#xXMode").value) !== 7;
   if (Number($("#xAMin").value) > Number($("#xAMax").value)) { $("#xAMin").value = $("#xAMax").value; $("#xAMinOut").textContent = $("#xAMin").value; }
   const cp = (typeof cfg === "object" && cfg && cfg.pins) || {}, pin = cp.buz;
   $("#xBzPinTxt").textContent = (Number.isInteger(pin) && pin >= 0) ? t("alBzPin", { p: pin }) : t("alBzNoPin");
+  const vpin = cp.vib;   // [V55]
+  $("#xVbPinTxt").textContent = (Number.isInteger(vpin) && vpin >= 0) ? t("alVbPin", { p: vpin }) : t("alVbNoPin");
   if (typeof cfg === "object" && cfg && typeof renderFace === "function") renderFace();   // refresh the preview (A / R)
 }
 // Ringing sounds: 4 melodies (passive buzzer) or 4 rhythms (active buzzer); in the list of an entry there is also "silent" (value 4).
+const AL_SND = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13];   // [V56] sound values (4 = silent, only in the list of an entry), [V57] 13 = SOS (Morse)
+const VB_PATS = 13;   // [V57] vibration patterns 0..12 (12 = SOS, Morse)
 function alMelOpts(sel, withOff) {
-  const passive = Number($("#xBzType").value) === 1, n = [0, 1, 2, 3].map(i => t((passive ? "alMel" : "alRh") + i));
-  if (withOff) n.push(t("alMelOff"));
-  return n.map((s, i) => `<option value="${i}"${Number(sel) === i ? " selected" : ""}>${s}</option>`).join("");
+  const passive = Number($("#xBzType").value) === 1;
+  const items = AL_SND.map(v => [v, v <= 3 ? t((passive ? "alMel" : "alRh") + v) : t("alSnd" + v)]);
+  if (withOff) items.push([4, t("alMelOff")]);
+  return items.map(([v, n]) => `<option value="${v}"${Number(sel) === v ? " selected" : ""}>${n}</option>`).join("");
 }
-function xAlFillMel(v) { const s = $("#xBzMel"); v = Math.min(3, Math.max(0, v === undefined ? Number(s.value) || 0 : v)); s.innerHTML = alMelOpts(v, false); s.value = v; }
+function xVbFill(v) {   // [V57] fills the list of the vibration patterns (0..12, 12 = SOS in Morse code)
+  const s = $("#xVbPat"); v = v === undefined ? Number(s.value) || 0 : v; if (!(v >= 0 && v < VB_PATS)) v = 0;
+  s.innerHTML = Array.from({ length: VB_PATS }, (_, i) => `<option value="${i}"${i === v ? " selected" : ""}>${t("alVbP" + i)}</option>`).join("");
+  s.value = v;
+}
+function alVbOpts(sel) {   // [V57] vibration of an entry: the 13 patterns + "no vibration" (value 13)
+  const items = Array.from({ length: VB_PATS }, (_, i) => [i, t("alVbP" + i)]);
+  items.push([VB_PATS, t("alVbOffEnt")]);
+  return items.map(([v, n]) => `<option value="${v}"${Number(sel) === v ? " selected" : ""}>${n}</option>`).join("");
+}
+function xAlFillMel(v) { const s = $("#xBzMel"); v = v === undefined ? Number(s.value) || 0 : v; if (!AL_SND.includes(v)) v = 0; s.innerHTML = alMelOpts(v, false); s.value = v; }
 function xAlRender() {   // [V44] one card per entry
-  const days = t("alDays").split(","), bzOn = $("#xBzOn").checked;
+  const days = t("alDays").split(","), bzOn = $("#xBzOn").checked, vbOn = $("#xVbOn").checked;
   $("#xAlList").innerHTML = AL.list.map((a, i) => {
     const esc = String(a.t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     return `<div class="alcard${a.k ? " rem" : ""}${a.on ? "" : " off"}" data-i="${i}">
@@ -4055,6 +4925,7 @@ function xAlRender() {   // [V44] one card per entry
     </div>
     <div class="alrow">
       <input type="text" data-f="t" class="mono" maxlength="24" value="${esc}" placeholder="${t(a.k ? "alTxtPh" : "alTxtPhA")}" autocapitalize="none" spellcheck="false">
+      ${vbOn ? `<select data-f="vib" title="${t("alEntVib")}" aria-label="${t("alEntVib")}">${alVbOpts(a.vib)}</select>` : ""}
       ${bzOn ? `<select data-f="mel" title="${t("alEntMel")}" aria-label="${t("alEntMel")}">${alMelOpts(a.mel, true)}</select>` : ""}
       <span class="acts"><button type="button" class="btn sm" data-at="${i}">${t("bdayTest")}</button><button type="button" class="btn sm danger" data-ad="${i}" aria-label="✕">✕</button></span>
     </div></div>`;
@@ -4195,7 +5066,7 @@ function wireExtras() {
   // [V34] alarms / reminders
   const alAddEntry = k => {   // [V44] "+ Alarm" (k = 0) / "+ Reminder" (k = 1)
     if (AL.list.length >= AL_MAX) return;
-    AL.list.push({ on: 1, h: 7, m: 0, d: 0, k, t: "", mel: Math.min(3, Number($("#xBzMel").value) || 0) });   // [V43] d = 0: once (recurring: 31 = Monday to Friday, see f === "rec")
+    AL.list.push({ on: 1, h: 7, m: 0, d: 0, k, t: "", mel: Number($("#xBzMel").value) || 0, vib: Number($("#xVbPat").value) || 0 });   // [V43] d = 0: once (recurring: 31 = Monday to Friday, see f === "rec")
     xAlRender();
     const c = $("#xAlList").lastElementChild; if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
@@ -4211,14 +5082,17 @@ function wireExtras() {
     else if (f === "k") { a.k = Number(e.target.value); xAlRender(); }
     else if (f === "t") { e.target.value = alFilter(e.target.value); a.t = e.target.value; }
     else if (f === "mel") a.mel = Number(e.target.value) || 0;
+    else if (f === "vib") a.vib = Number(e.target.value) || 0;
   });
-  ["xBzOn", "xBzType", "xBzMel", "xAOff", "xAMode", "xAMax", "xAMin", "xAUse", "xACol", "xTMode", "xTCol", "xMMode", "xMCol", "xXMode", "xXCol"].forEach(id => $("#" + id).addEventListener("input", () => {
+  ["xBzOn", "xBzType", "xBzMel", "xVbOn", "xVbPat", "xBzVol", "xVbPow", "xAOn", "xAMode", "xAMax", "xAMin", "xAUse", "xACol", "xTMode", "xTCol", "xMMode", "xMCol", "xXMode", "xXCol"].forEach(id => $("#" + id).addEventListener("input", () => {
+    if (id === "xVbOn") xAlRender();   // [V57] the vibration select of each entry depends on the vibrator switch
     if (id === "xBzOn" || id === "xBzType") { xAlFillMel(); xAlRender(); }   // the sounds (melodies / rhythms) and the sound select of each entry depend on these two
     xAlRefresh();
   }));
   const alBody = () => ({ alarm: { snooze: Number($("#xAlSnooze").value) || 9, ring: Number($("#xAlRing").value) || 60,
-    buz: { on: $("#xBzOn").checked ? 1 : 0, type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0 },
-    a: { off: $("#xAOff").checked ? 1 : 0, mode: Number($("#xAMode").value) || 0, max: Number($("#xAMax").value) || 100, min: Number($("#xAMin").value) || 15, use: Number($("#xAUse").value) || 0, col: $("#xACol").value },
+    buz: { on: $("#xBzOn").checked ? 1 : 0, type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0, vol: Number($("#xBzVol").value) || 100 },
+    vib: { on: $("#xVbOn").checked ? 1 : 0, pat: Number($("#xVbPat").value) || 0, pow: Number($("#xVbPow").value) || 100 },
+    a: { off: $("#xAOn").checked ? 0 : 1, mode: Number($("#xAMode").value) || 0, max: Number($("#xAMax").value) || 100, min: Number($("#xAMin").value) || 15, use: Number($("#xAUse").value) || 0, col: $("#xACol").value },
     tc: { mode: Number($("#xTMode").value) || 0, col: $("#xTCol").value },
     mc: { mode: Number($("#xMMode").value) || 0, col: $("#xMCol").value },
     xc: { mode: Number($("#xXMode").value) || 0, col: $("#xXCol").value },
@@ -4236,37 +5110,39 @@ function wireExtras() {
       if (await alSave(false, true)) post("/api/alarm?" + key(), { cmd: "test", i: idx }).catch(() => toast(t("xErr")));
     }
   });
-  $("#xBzTest").addEventListener("click", async () => { if (await alSave(false, true)) post("/api/alarm?" + key(), { cmd: "buzz" }).catch(() => toast(t("xErr"))); });   // save first (type / melody), then 2 s of the buzzer
+  $("#xBzTest").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0, vol: Number($("#xBzVol").value) || 100 }).catch(() => toast(t("xErr"))));   // [V57] live test: the values on screen are sent with the command, nothing is saved
+  $("#xVbTest").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "vib", pat: Number($("#xVbPat").value) || 0, pow: Number($("#xVbPow").value) || 100 }).catch(() => toast(t("xErr"))));   // [V57] live test: pattern + strength on screen are sent with the command, nothing is saved
   $("#xAlSnoozeNow").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "snooze" }).catch(() => toast(t("xErr"))));
   $("#xAlStopNow").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "stop" }).catch(() => toast(t("xErr"))));
 
   $("#xTmrPomo").addEventListener("click", () => post("/api/timer?" + key(), { pomo: 1 }).catch(() => toast(t("xErr"))));
   $("#xTmrStop").addEventListener("click", () => post("/api/timer?" + key(), { cmd: "stop" }).catch(() => {}));
-  $("#xBdayAdd").addEventListener("click", () => { if (X.list.length < 16) { X.list.push({ d: 1, m: 1, k: 0, n: "" }); xRenderList(); } });
+  $("#xBdayAdd").addEventListener("click", () => { if (X.list.length < 16) { X.list.push({ d: 1, m: 1, k: 0, c: 0, n: "" }); xRenderList(); } });
   $("#xBdayList").addEventListener("input", e => {
     const row = e.target.closest("[data-i]"); if (!row || !e.target.dataset.f) return;
     const b = X.list[row.dataset.i], f = e.target.dataset.f;
     if (f === "n") { e.target.value = e.target.value.replace(/[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0152\u0153 .,:!?+\/()&#@'\-]/g, ""); b.n = e.target.value; }
+    else if (f === "c") b.c = e.target.checked ? 1 : 0;   // [FIX] countdown checkbox
     else b[f] = Number(e.target.value);
-    if (f === "k") xRenderList();   // [V45] the colour bar of the card follows the type
+    if (f === "k") { if (!b.k) b.c = 0; xRenderList(); }   // [V58] a birthday has no countdown   // [V45] the colour bar of the card follows the type
   });
   $("#xBdayList").addEventListener("click", async e => {
     const bd = e.target.closest("[data-bd]"), bt = e.target.closest("[data-bt]");
     if (bd) { X.list.splice(Number(bd.dataset.bd), 1); xRenderList(); }
-    if (bt) {  // save first, then test the entry (the clock stores only entries with a name -> index among those)
-      const idx = X.list.filter(b => b.n).indexOf(X.list[Number(bt.dataset.bt)]);
-      if (idx < 0) return toast(t("bdayBlank"));
-      if (await bdaySave()) post("/api/test", { what: "bday", i: idx }).catch(() => {});
+    if (bt) {  // [V58] test WITHOUT saving: the values of the card are sent with the command
+      const b = X.list[Number(bt.dataset.bt)];
+      if (!b || !b.n) return toast(t("bdayBlank"));
+      post("/api/test", { what: "bday", d: b.d, m: b.m, k: b.k ? 1 : 0, c: (b.k && b.c) ? 1 : 0, n: b.n }).catch(() => {});
     }
   });
-  const bdayBody = () => ({ on: $("#xBdayOn").checked ? 1 : 0, every: Number($("#xBdayEvery").value), list: X.list.filter(b => b.n).map(b => ({ ...b, n: b.n })) });
+  const bdayBody = () => ({ on: $("#xBdayOn").checked ? 1 : 0, every: Number($("#xBdayEvery").value), from: Number($("#xBdFrom").value), to: Number($("#xBdTo").value), cd: { on: $("#xCdOn").checked ? 1 : 0, within: Number($("#xCdWithin").value), every: Number($("#xCdEvery").value), from: Number($("#xCdFrom").value), to: Number($("#xCdTo").value) }, list: X.list.filter(b => b.n).map(b => ({ ...b, c: (b.k && b.c) ? 1 : 0, n: b.n })) });   // [FIX] cd = countdown
   // [V9] The clock answers with the list it really stored; the page shows exactly that (and warns if something was dropped)
   async function bdaySave(quiet) {
     const sent = bdayBody(), blank = X.list.filter(b => !b.n).length;
     const r = await xPost({ bday: sent }, true);
     if (!r) return false;
-    if (Array.isArray(r.bday)) { X.list = r.bday.map(b => ({ ...b })); X.d.bday = r.bday; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; xRenderList(); }
-    else { X.d.bday = sent.list; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; }   // [V42] no xLoad() here: it would drop the unsaved changes of the other sections
+    if (Array.isArray(r.bday)) { X.list = r.bday.map(b => ({ ...b })); X.d.bday = r.bday; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; xRenderList(); }
+    else { X.d.bday = sent.list; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; }   // [V42] no xLoad() here: it would drop the unsaved changes of the other sections
     xTakeSec("bday");
     let msg = null;
     if (typeof r.n === "number" && r.n < sent.list.length) msg = t("bdayMismatch", { n: r.n });
@@ -4295,7 +5171,7 @@ function wireExtras() {
     const r = await xPost(body);
     if (r && r.restart && !MOCK) setTimeout(() => location.reload(), 15000);
   });
-  ["input", "change"].forEach(ev => ["#p-extra", "#p-alarm"].forEach(p => $(p).addEventListener(ev, () => { if (X.d) updateDirty(); })));   // [V42] [V48]
+  ["input", "change"].forEach(ev => ["#p-extra", "#p-alarm"].forEach(p => $(p).addEventListener(ev, () => { xBdayDeps(); if (X.d) updateDirty(); })));   // [V42] [V48]
   if (X.d) { xTake(); updateDirty(); }   // [V42] the sections were loaded before the page was wired
 }
 
@@ -4333,6 +5209,7 @@ function wire() {
   });
 
   $("#sunLocate").addEventListener("click", () => locateByIp());
+  $("#ssLocate").addEventListener("click", () => locateByIp());   // [V54]
   $("#copyMon").addEventListener("click", () => {
     const mon = cfg.nightDays[0]; cfg.nightDays = cfg.nightDays.map(() => [...mon]);
     buildWeek(); after(); toast(t("copied"));
@@ -4349,7 +5226,7 @@ function wire() {
   $$("[data-now]").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
     try { await api.action("shownow", { what: b.dataset.now }); }
-    catch (err) { toast(t(String(err.message).includes("sensor") ? "htuErr" : "actionErr")); }
+    catch (err) { const m = String(err.message); toast(t(m.includes("sensor") ? "htuErr" : m.includes("sun") ? "ssNoLoc" : "actionErr")); }
     setTimeout(() => { b.disabled = false; }, 1500);
   }));
 
@@ -4404,7 +5281,12 @@ function wire() {
     if (e.target.id === "installUpd") {
       if (st.rssi <= -72 && !confirm(t("uWeakConfirm"))) return;  // [V16 CHANGE 3] red signal: ask first
       const b = e.target; b.disabled = true;
-      try { await api.action("update"); toast(t("uStarted", { v: upd.latest })); if (!MOCK) setTimeout(() => location.reload(), 90000); }
+      try {
+        const from = st.version, prevErr = st.updErr || 0;
+        await api.action("update"); toast(t("uStarted", { v: upd.latest }));
+        if (MOCK) { updBanner(null, t("uRunning")); setTimeout(() => updBanner(true, t("uDoneOk", { a: from, b: upd.latest || from })), 3000); }
+        else updWatch(from, prevErr);
+      }
       catch (err) { toast(t("actionErr")); b.disabled = false; }
     }
   });
@@ -5067,15 +5949,22 @@ async function init() {
     if (cfg.fx.xmasOn === undefined) Object.assign(cfg.fx, { xmasOn: false, xmasStyle: 0, xmasUnit: 0, xmasAll: false, xmasColor: "#ff0000" });  // firmware without Christmas colour
     if (cfg.layout === undefined) { cfg.layout = 0; cfg.rowMirror = false; cfg.maxMA = 0; }  // [V6] older firmware: standard panel
     customEmo = (data.custom || []).concat(["", "", "", ""]).slice(0, 4);
-    if (!cfg.txt) cfg.txt = { dateStyle: 0, tempStyle: 0, humStyle: 0, dateSpeed: 150, tempSpeed: 150, humSpeed: 150, hold: 2000, tempDec: true, dateYear: true, dateSep: 0 };  // older firmware
+    if (!cfg.txt) cfg.txt = { dateStyle: 0, tempStyle: 0, humStyle: 0, dateSpeed: 150, tempSpeed: 150, humSpeed: 150, hold: 2000, tempDec: true, dateYear: true, dateSep: 0, dateFmt: 0, dateTpl: "" };  // older firmware
     if (cfg.amb === undefined) { cfg.amb = 0; cfg.rbSub = 0; cfg.rndEvery = 0; cfg.cusOn = false; cfg.cusInt = 300; cfg.cusSpeed = 80; }  // [V14] older firmware
     if (cfg.blinkColor === undefined) cfg.blinkColor = "#ff8000";  // firmware without blink colour: orange
+    if (cfg.lum && cfg.lum.curve === undefined) cfg.lum.curve = 2;  // [V49] firmware without the curve setting: square (old behaviour)
+    if (cfg.txt.dateTpl === undefined) cfg.txt.dateTpl = "";  // [V53] firmware before the date template
+    if (!cfg.sunTxt) cfg.sunTxt = { on: false, int: 3600, speed: 150, fmt: 1, what: 0, real: false, emo: false };
+    if (cfg.sunTxt.real === undefined) cfg.sunTxt.real = false;
+    if (cfg.sunTxt.emo === undefined) cfg.sunTxt.emo = false;  // [V54] firmware before the sunrise / sunset text
     if (cfg.cusText === undefined) cfg.cusText = cfg.boot2 || "";  // [V16] firmware before 6.2.0.8
     if (cfg.mqtt && cfg.mqtt.pass == null) cfg.mqtt.pass = "";  // The clock never sends the password
     saved = clone(cfg);
   } catch (e) { toast(t("loadErr")); return; }
   L = LANG_KEY[cfg.lang] || "de";
   applyLang(); renderStatus(); after();
+  showPendingUpdMsg(); checkUpdResult(false);   // [V59] result of the last update
+  $("#updBanner").addEventListener("click", e => { if (e.target.id === "updBannerClose") $("#updBanner").hidden = true; if (e.target.id === "updBannerReload") location.reload(); });
   xLoad().catch(() => {});   // [V37] the alarms are needed for the A / R of the preview (otherwise they are only loaded with the Extras tab)
   setInterval(() => {
     renderFace(); updateSetTimeLabel();
@@ -5083,7 +5972,32 @@ async function init() {
     if (saved && saved.rainbow !== 0 && new Date().getSeconds() === 2) refreshStatus();  // New random colors of the minute
   }, 1000);
   setInterval(refreshStatus, 60000);  // Time sync, uptime, WiFi signal
+  // [V49] live sensor value (left block + graph): every 1 s while the LED tab is open (small request), every 5 s on the other tabs
+  setInterval(() => {
+    if (document.hidden || !cfg || !cfg.lum || !cfg.lum.on) return;
+    if (!$("#p-led").hidden) refreshLum();
+  }, 1000);
+  setInterval(() => { if (!document.hidden && cfg && cfg.lum && cfg.lum.on && $("#p-led").hidden) refreshStatus(); }, 5000);
+  // Snooze state of the alarms (blinking A / R in the preview): small request every 2 s while an alarm / reminder is armed or snoozed
+  let snzBusy = false;
+  setInterval(async () => {
+    if (MOCK || snzBusy || document.hidden || !cfg || !st || !plate16() || typeof AL === "undefined" || !AL.list) return;
+    if (!st.alSnz && !AL.list.some(a => a.on && alValid(a))) return;
+    snzBusy = true;
+    try { const r = await call("/api/lum"), v = Number(r.alSnz) || 0; if (v !== (Number(st.alSnz) || 0)) { st.alSnz = v; renderFace(); } } catch (e) {} finally { snzBusy = false; }
+  }, 2000);
 }
+// Credits footer (hidden while REPO_URL is empty)
+const REPO_URL = "https://github.com/KM3L0TT/Wordclock";
+const CREDIT_BASE = [["N1cls", "https://github.com/N1cls"], ["AWSW-de", "https://github.com/AWSW-de"], ["jffbbb2011", "https://github.com/jffbbb2011"]];
+const CREDIT_EXTRA = [["Thingiverse", "https://www.thingiverse.com/thing:4693081"], ["GPL v3.0", "https://github.com/N1cls/Wordclock/blob/master/LICENSE.md"]];
+(function () {
+  const f = $("#credits"); if (!f || !REPO_URL) return;
+  const a = $("#repoLink"); a.href = REPO_URL; a.textContent = REPO_URL.replace(/^https?:\/\/(www\.)?/, "");
+  const link = ([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`;
+  $("#creditAuthors").innerHTML = `<span data-t="creditsBase"></span> ${CREDIT_BASE.map(link).join(", ")} · ${CREDIT_EXTRA.map(link).join(" · ")}`;
+  f.hidden = false;
+})();
 init();
 </script>
 </body>
