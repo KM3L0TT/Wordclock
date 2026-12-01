@@ -219,6 +219,171 @@ Install these libraries in the Arduino IDE library manager (the ESP8266Ping libr
            with the update mode "Automatic", progress in 10 % steps.
 
 <hr>
+# Changelog — WordClock KM3L0TT fork
+
+Fork of the WordClock by [N1cls](https://github.com/N1cls) / [AWSW-de](https://github.com/AWSW-de), merging
+**the fork of jffbbb2011 (V6.2.0.8)** and **N1cls V6.4.1**, with the French 11 x 11 plate (Space Age font), the new 16 x 16 plate
+and many further improvements: https://github.com/KM3L0TT/Wordclock
+
+Version numbers have 4 parts. The last number follows the internal change marker of the code (V6.4.1.62 = `[V62]`).
+
+> **Updating:** every new setting is stored in a **new EEPROM record placed behind all the others**, so no saved setting moves.
+> An update keeps your configuration (Wi-Fi, colours, alarms, birthdays, pins ...).
+
+---
+## WordClock KM3L0TT — V6.4.1.62 (latest)
+
+### Fixes
+- **Boot-reset loop when the push button is set on D0 / GPIO16 (ESP8266).** GPIO16 has no internal pull-up: the pin floated and triggered the Wi-Fi reset again and again.
+  The button is now refused on this pin (page + firmware + API). A clock already stuck in the loop starts again after this update (a saved GPIO16 becomes "no button").
+- **Night mode "Dimmed" now works with the light sensor:** during the night times the brightness is the **MIN value of the sensor** (fixed). Without sensor: the NIGHT value as before.
+
+### New / improved
+- **GPIO already used are greyed out** in the pin dropdowns (System > Hardware).
+- **System > Update** and the **local update page `/update`** have more space (cards, bigger margins, dark mode).
+
+### Upgrade
+- Keeps all your settings (no EEPROM record moved).
+- Local update (port 2022): upload `WordClockWithWeb.ino.bin` (firmware) — the page version needs the matching firmware.
+- Automatic update: "Install now" in System > Update.
+
+Full history since the merge of the two original forks: see [CHANGELOG.md](CHANGELOG.md).
+
+### Fixes
+- **Push button on D0 / GPIO16 (ESP8266) caused a boot-reset loop.** GPIO16 has no internal pull-up, so the pin floated, read LOW at random,
+  the "hold = Wi-Fi reset" started and the clock restarted again and again. The button is now **refused on GPIO16**:
+  at load (a saved GPIO16 becomes "no button", so a clock already stuck in the loop starts again after this update),
+  when the button is started, and by the API (`/api/config` answers 400 `pins`). ESP32: no change.
+- **Night mode "Dimmed" did nothing with the light sensor on** (the night brightness was the sensor's brightness, like the day).
+  Now, during the night times, the brightness is the **MIN value of the sensor** (fixed); without sensor it is still the NIGHT value.
+  The live sensor no longer moves it while the night mode is active. The hint text of the page says so.
+
+### Web page
+- **GPIO already used are greyed out** in the pin dropdowns (System > Hardware): LED, SDA, SCL, DHT22, buzzer, vibrator, button and,
+  on the ESP32, the light sensor pin. The pin of the dropdown itself stays selectable, "None" is never locked, updated live.
+  On the ESP8266, D0 / GPIO16 is also greyed out for the button.
+- **System > Update has more air:** the two local-update links (port 2022) are separate clickable blocks, spacing between hint, install button and messages.
+- **Local update page `/update` (served by the clock) redesigned with more space:** one card per upload (Firmware / FileSystem),
+  title, file chooser and button on separate lines, wider page, bigger result boxes. The version detection script is unchanged.
+
+### Also included from the unreleased `[V61]`
+- Dark mode of the local update page (same colours as the web page of the clock).
+- Light sensor: first reading at boot, so the auto brightness is known for the whole start and the OK / CONFIG flashes use it.
+
+---
+
+## V6.4.1.60
+- **End of the update on the 16 x 16 plate (local + GitHub):** 1) OK (green) / NOK (red) words, 2) scrolling result text
+  ("Mise à jour vers vX OK ..." / "... a échoué !!!"), 3) RESET (orange) before the reboot (not after a failed local update: the clock keeps running).
+
+## V6.4.1.59
+- **Texts of the update on the clock** (local OTA and GitHub): "Mise à jour en cours vX ..." while running, then the OK / NOK result text.
+  Version shown: GitHub = tag of the release; local = read from the uploaded file (marker `@WCVER=` of firmwares V6.4.1.59 and later).
+- **Local update page: clear result page** (OK / NOT OK + reason + link back, in German / English / French). The page waits for the clock
+  and shows "the clock is back, version old -> new". The update form shows the installed version.
+- **Fix:** an upload without any file (or an unfinished one) was treated as a success and restarted the clock; it is now a failure.
+- **Web:** System > Firmware update shows an OK / NOT OK result message (progress banner during the GitHub update; banner when the version changed after a local OTA).
+  Options of birthdays / countdown, emojis and free text are folded away while their switch is off.
+
+## V6.4.1.58 — Birthdays / special dates
+- **Time windows** "show from ... to ..." (message of the day and countdown, each its own; A > B = over midnight).
+- **Repeat intervals:** message of the day every 30 min ... 6 h, countdown every 1 h ... 24 h, counted from the start of the window.
+- **Countdown only for special dates** (never for birthdays); texts in lower case ("dans 12 jours", "demain").
+- Special dates / countdown use the colour of the clock; INFO stays lit on the 16 x 16 plate.
+- Texts due at the full hour wait until the hourly blink is over.
+- The birthday **Test button no longer saves**: the page sends the values of the card and the clock shows them.
+- Web: options of date / temperature / humidity / sunrise-sunset texts are folded away while the text is off.
+
+## V6.4.1.57 — Alarms
+- **Vibration per alarm / reminder** (pattern chosen in each card; the page value is the default of new entries).
+- **SOS in Morse code** (`... --- ...`): new vibration pattern and new buzzer sound (active buzzer: on / off rhythm; passive: Morse tone).
+- Button: holding it 1 s while an alarm / reminder rings **stops it at once**.
+- Web: more space between and inside all boxes; alarm options in separate blocks (duration and snooze / buzzer / vibrator / A-R indicator / colours).
+  The test buttons of buzzer / vibrator send the values on screen (live test, nothing saved).
+
+## V6.4.1.56 — More sounds, vibrations and power
+- Vibrator: **12 patterns** (triple pulse, continuous, long-short, fast, heartbeat, staccato, acceleration, crescendo, wave, bounce, soft pulse, double tap) and **strength 10..100 %** (PWM).
+- Buzzer: **8 more sounds** (digital alarm, radar, marimba, chimes, emergency, soft wake-up, scale, fanfare) and **volume 5..100 %** for a passive buzzer.
+
+## V6.4.1.55 — Vibrator
+- **Optional vibrator**, independent of the buzzer: own switch, pattern, test and GPIO (System > Hardware, -1 = none, applied without restart).
+  Works with the buzzer off or a "silent" entry ("vibrator only"). Never shares a GPIO with buzzer, button, LED or RTC.
+- API: `alarm.vib`, `pins.vib`, `/api/alarm cmd "vib"` (2 s test).
+
+## V6.4.1.54 — Sunrise / sunset text
+- **New text module "Sunrise / sunset"**: on / off, interval, speed, format (long words / short words / times only), content (both / sunrise / sunset), "Show now" + preview.
+  The location is shared with the night mode. (The `%s` / `%S` date codes of V53 were removed in favour of this module.)
+
+## V6.4.1.53 → V6.4.1.50 — Date texts, light sensor display
+- **V53 — Date format "own text":** template up to 64 characters with codes (`%A` weekday, `%e` day, `%B` month, `%Y` year, `%V` ISO week, `%j` day of the year, `%q` quarter ...). Scrolling texts up to 200 characters.
+- **V52 — Date format in words** in the language of the clock ("Samedi 12 décembre 2026", "12 décembre", ...).
+- **V51 — Button double press** (two short presses within 450 ms) cancels the snooze; a reminder's sound plays until its text ends.
+- **V50 — Web status box:** new order, light sensor row, separate temperature / humidity rows with coloured bars and markers.
+
+---
+
+## Merged fork V6.4.1.49 and before (`[V24]` ... `[V49]`)
+*Merge of jffbbb2011 V6.2.0.8 + N1cls V6.4.1, French 11 x 11 plate, new 16 x 16 plate.*
+
+### Plates and display
+- **16 x 16 plate** (French letter matrix V1 -> V4): layout of the words (LE / DIX / QUART / DEMIE / INFO / MESSAGE / RAPPEL / ALARME / RESET / OK / NOK / CONFIG / WIFI / TIMER ...),
+  text window of 11 lines, lamp mode on the inner 14 x 14 matrix + 4 corners, thermometer on the letters of the plate (bulb, gauge, legend MIN / MOY / MAX).
+- **French 11 x 11 plate** with the Space Age font; letters, accents (é è ê ë à â ä ç î ï ô ö ù û ü ÿ ñ ß ...) in upper and lower case, big and small full stop.
+- **Thermometer** for temperature / humidity texts (bulb + gauge, number to the right).
+- **"Try a time" slider** also shows the time on the clock; the preview matches the clock's random colour / rainbow seed.
+- Scrolling texts: stop at once when a test button is pressed.
+
+### Alarms, reminders, buzzer (V34 - V51)
+- **Alarms and reminders** (up to 8, stored on the clock, work without Wi-Fi): on / off, time, days (no day = once), snooze (1-60 min), ringing time (10-240 s),
+  bell + time pictures, blinking word ALARME / RAPPEL, own text, automatic snooze (3 times), own colours for hours / minutes / text.
+- **Buzzer** (active or passive, 4 melodies, own sound per entry), GPIO set on the page (System > Hardware).
+- **Indicators A (alarm) and R (reminder)** on the 16 x 16 plate: own colour or colour of the clock, steady or fade, blink while snoozed, switch to hide them.
+- **Push button** (pin on the page): short press = snooze, hold 1 s = stop; no Wi-Fi reset while an alarm rings.
+- **API** `/api/alarm?key=KEY&cmd=stop|snooze|test|on|off` (e.g. MacroDroid "phone alarm = clock alarm").
+
+### Timer, stopwatch, games
+- **Stopwatch** (up to 99:59, minutes on top, seconds below, corner LEDs = quarters), API `/api/timer?cmd=chrono...`.
+- **Timer:** progress bar on the 16 x 16 plate, choice of the end-of-timer flash colour, own end text, saved timers with seconds.
+- **Game "Dice"** (number of dice, faces, colours, a kept die blinks) in the Games tab.
+
+### Texts, colours, festive effects
+- **Christmas / New Year / Halloween:** greetings (tree + snow, fireworks + sparkles, pumpkin + ghost + bats), festive overlay on the clock itself
+  (falling snow / twinkling sparkles), **Christmas colour** of the time and texts, pumpkin emoji, colour of the hourly blink.
+- **Rainbow per word / per letter** also for scrolling texts; the ambient effect keeps moving during texts.
+- **Version shown at startup** (own text + version), optional.
+- Birthday names up to 32 bytes; free text up to 80 characters.
+
+### Light sensor
+- **Real-time auto brightness**, **curve of the auto brightness** as a setting (linear / 1.5 / square / cubic), graph with the live point,
+  gauge and learned range in the status box.
+
+### Web page
+- **New tab order** (Alarms, Extras, Games, Emojis, Scrolling text, LED, Night mode, Display, Time, Network, System), alarms / birthdays in their own tab.
+- **One save bar** for everything (alarms, birthdays, timer text, pomodoro included).
+- **Redesigned cards** for alarms, timer and birthdays; centred buttons, equal tiles.
+- Preview follows the firmware: indicators, thermometer, colour modes, ambient effects, rainbow.
+- Tab bar on one line with arrows and faded edges.
+- Web server stays responsive during texts and animations (`checkClient()` in every wait); about 2.2 KB of RAM freed (`F()` for Serial texts).
+
+---
+
+## Inherited from the fork of jffbbb2011 (V6.1.0.x -> V6.2.0.8), before the merge
+- **V6.2.0.8:** Z of the scrolling font fixed; GitHub update with Wi-Fi power saving off and 3 attempts; error code of the last failed update shown on the page; interval text up to 80 characters.
+- **V6.2.0.7:** ambient effects also colour the scrolling texts.
+- **V6.2.0.6:** 2nd boot text becomes an interval text; rainbow per word / per letter; random mode frequency; ambient effects chosen with the colour mode.
+- **V6.2.0.5:** notification text switch for every app (WhatsApp, call, SMS, mail, Telegram, Outlook, Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger, Signal, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom).
+- **V6.1.0.9:** fix of the automatic update (error -104): GitHub download redirect followed by hand.
+- **V6.1.0.8:** digits and symbols in scrolling texts; emoji import in the emoji editor.
+- **V6.1.0.7:** **security** (optional password for the web page, `/api` and the REST server; the local update page starts only with a password; host and Origin checks; setup hotspot password),
+  **timer / pomodoro**, **birthdays and special dates**, **ambient modes** (fire, aurora, breathing, sun, ocean, candle, rainbow wave, sparkle, sunset), **notification icons**,
+  **API for MacroDroid** (`/api/notify`, `/api/timer`).
+- **V6.1.0.2:** Wi-Fi reset button; selectable style, speed and hold time of the floating texts; compact temperature / humidity styles.
+- **V6:** one firmware for all panels (layout, row mirroring and current limit are settings).
+- **V2:** new 10 x 11 panel layout, automatic current limit, row mirroring.
+
+*Not changed: the GitHub update download does not verify the certificate (`setInsecure`).*
+
+
 
 
 <h3><b>For developers:</b></h3>
