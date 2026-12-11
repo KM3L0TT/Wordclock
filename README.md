@@ -231,139 +231,160 @@ Version numbers have 4 parts. The last number follows the internal change marker
 > An update keeps your configuration (Wi-Fi, colours, alarms, birthdays, pins ...).
 
 ---
-## WordClock KM3L0TT — V6.4.1.62 (latest)
+# Journal des modifications : WordClock (fork KM3L0TT)
 
-### Fixes
-- **Boot-reset loop when the push button is set on D0 / GPIO16 (ESP8266).** GPIO16 has no internal pull-up: the pin floated and triggered the Wi-Fi reset again and again.
-  The button is now refused on this pin (page + firmware + API). A clock already stuck in the loop starts again after this update (a saved GPIO16 becomes "no button").
-- **Night mode "Dimmed" now works with the light sensor:** during the night times the brightness is the **MIN value of the sensor** (fixed). Without sensor: the NIGHT value as before.
+De l'origine du fork à la version 6.4.1.220, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
-### New / improved
-- **GPIO already used are greyed out** in the pin dropdowns (System > Hardware).
-- **System > Update** and the **local update page `/update`** have more space (cards, bigger margins, dark mode).
+## Minuteur, mode nuit et coins (213 à 220)
 
-### Upgrade
-- Keeps all your settings (no EEPROM record moved).
-- Local update (port 2022): upload `WordClockWithWeb.ino.bin` (firmware) — the page version needs the matching firmware.
-- Automatic update: "Install now" in System > Update.
+- **213 à 215 – Fin du minuteur et du pomodoro :** son et vibration au choix, avec volume, puissance et test. Muet par défaut. Le texte de fin défile une fois, puis le son se coupe (30 s au maximum).
+- **216 – Correctif :** « Tester les coins » suit le sens choisi (horaire, antihoraire, personnalisé).
+- **217 – Correctif :** en mode nuit « affichage éteint », l'écran s'allume quand une alarme sonne (luminosité de nuit, ou min avec le capteur).
+- **219 – Rappels la nuit :** en mode nuit « affichage éteint », aucun son, écran ni voyant R. Un rappel prévu la nuit est abandonné.
+- **218 à 220 – Voyant A la nuit :** fixe à la luminosité 1, clignotant en snooze, sans fondu.
 
-Full history since the merge of the two original forks: see [CHANGELOG.md](CHANGELOG.md).
+## Jeux (195 à 212)
 
-### Fixes
-- **Push button on D0 / GPIO16 (ESP8266) caused a boot-reset loop.** GPIO16 has no internal pull-up, so the pin floated, read LOW at random,
-  the "hold = Wi-Fi reset" started and the clock restarted again and again. The button is now **refused on GPIO16**:
-  at load (a saved GPIO16 becomes "no button", so a clock already stuck in the loop starts again after this update),
-  when the button is started, and by the API (`/api/config` answers 400 `pins`). ESP32: no change.
-- **Night mode "Dimmed" did nothing with the light sensor on** (the night brightness was the sensor's brightness, like the day).
-  Now, during the night times, the brightness is the **MIN value of the sensor** (fixed); without sensor it is still the NIGHT value.
-  The live sensor no longer moves it while the night mode is active. The hint text of the page says so.
+- **195 à 200, 204 – Pendu :** nouvelle potence (11 erreurs), clavier AZERTY / QWERTY / ABC, mot affiché sur l'horloge, mise en page revue.
+- **201 et 202 :** pendu partagé entre plusieurs téléphones.
+- **203 – Dessin :** bouton Supprimer toujours visible, effacement des emojis enregistrés.
+- **205 à 208 :** nouveau jeu Simon, sons et volume dans les jeux, musique de Tetris.
+- **209 et 210 :** meilleurs scores conservés après redémarrage, remise à zéro ; correctif de compilation.
+- **211 :** vibreur dans les jeux.
+- **212 :** le solitaire remplace le Jeu de la vie.
 
-### Web page
-- **GPIO already used are greyed out** in the pin dropdowns (System > Hardware): LED, SDA, SCL, DHT22, buzzer, vibrator, button and,
-  on the ESP32, the light sensor pin. The pin of the dropdown itself stays selectable, "None" is never locked, updated live.
-  On the ESP8266, D0 / GPIO16 is also greyed out for the button.
-- **System > Update has more air:** the two local-update links (port 2022) are separate clickable blocks, spacing between hint, install button and messages.
-- **Local update page `/update` (served by the clock) redesigned with more space:** one card per upload (Firmware / FileSystem),
-  title, file chooser and button on separate lines, wider page, bigger result boxes. The version detection script is unchanged.
+## Fêtes, bouton, heure et voyants (174 à 194)
 
-### Also included from the unreleased `[V61]`
-- Dark mode of the local update page (same colours as the web page of the clock).
-- Light sensor: first reading at boot, so the auto brightness is known for the whole start and the OK / CONFIG flashes use it.
+- **174 à 176 – Halloween :** couleur de l'heure (par lettre ou par mot), test et chauves-souris sur l'horloge.
+- **177 – Correctif :** la page affiche la luminosité réelle en mode nuit.
+- **178 à 184 – Nouvel An :** année animée par feux d'artifice, bouquet final, nouveau décompte blanc et rouge, répétitions dans la langue de l'horloge.
+- **185, 189 à 192 :** heure du module RTC et écart avec l'horloge dans l'onglet Heure.
+- **186, 194 :** en mode nuit éteint, un appui court affiche l'heure.
+- **187 :** option « Voyant A la nuit ».
+- **188 :** les voyants A et R suivent la luminosité de l'horloge ; intensité manuelle en option.
+- **193 :** logo multicolore.
 
----
+## Textes et capteurs : tendances et défilement (145 à 173)
 
-## V6.4.1.60
-- **End of the update on the 16 x 16 plate (local + GitHub):** 1) OK (green) / NOK (red) words, 2) scrolling result text
-  ("Mise à jour vers vX OK ..." / "... a échoué !!!"), 3) RESET (orange) before the reboot (not after a failed local update: the clock keeps running).
+- **145 à 149 :** tendance (+ / - / =) et mot de confort pour la température et l'humidité ; options séparées de la météo pour le baromètre.
+- **150, 153, 154 :** nouvelles couleurs et échelle du thermomètre (5 à 40 °C).
+- **155, 156, 159 à 161 :** « défilement avec arrêts » revu, parties enchaînées, unité du baromètre corrigée.
+- **157 – Correctif :** l'historique s'enregistre aussi la nuit.
+- **158 :** la décimale nulle de la température n'est plus affichée.
+- **162, 165 :** mots de confort et de météo entre parenthèses, avec leur propre couleur.
+- **163, 164 :** arrêts sur le jour et l'année, option année sur 2 chiffres.
+- **166, 167, 171 – Correctifs :** l'aperçu de la page correspond à l'horloge.
+- **168 à 170 – Page web :** correction du blocage avec les gestionnaires de mots de passe.
+- **172, 173 :** aides du baromètre, navigation sur téléphone, comptes à rebours dans le mini tableau de bord.
 
-## V6.4.1.59
-- **Texts of the update on the clock** (local OTA and GitHub): "Mise à jour en cours vX ..." while running, then the OK / NOK result text.
-  Version shown: GitHub = tag of the release; local = read from the uploaded file (marker `@WCVER=` of firmwares V6.4.1.59 and later).
-- **Local update page: clear result page** (OK / NOT OK + reason + link back, in German / English / French). The page waits for the clock
-  and shows "the clock is back, version old -> new". The update form shows the installed version.
-- **Fix:** an upload without any file (or an unfinished one) was treated as a success and restarted the clock; it is now a failure.
-- **Web:** System > Firmware update shows an OK / NOT OK result message (progress banner during the GitHub update; banner when the version changed after a local OTA).
-  Options of birthdays / countdown, emojis and free text are folded away while their switch is off.
+## Tableau de bord web (118 à 144)
 
-## V6.4.1.58 — Birthdays / special dates
-- **Time windows** "show from ... to ..." (message of the day and countdown, each its own; A > B = over midnight).
-- **Repeat intervals:** message of the day every 30 min ... 6 h, countdown every 1 h ... 24 h, counted from the start of the window.
-- **Countdown only for special dates** (never for birthdays); texts in lower case ("dans 12 jours", "demain").
-- Special dates / countdown use the colour of the clock; INFO stays lit on the 16 x 16 plate.
-- Texts due at the full hour wait until the hourly blink is over.
-- The birthday **Test button no longer saves**: the page sends the values of the card and the clock shows them.
-- Web: options of date / temperature / humidity / sunrise-sunset texts are folded away while the text is off.
+- **118, 122, 123 :** historique de 48 h (une valeur toutes les 5 min), utilisé aussi pour la tendance du baromètre.
+- **119 :** état détaillé des capteurs et des modules RTC, source de l'heure.
+- **120 :** ordre des informations du bouton revu, sortie par appui de 0,5 s.
+- **120 à 141 :** graphiques, jauges, mini / maxi, tendances, couleurs et rafraîchissement en direct.
+- **142, 143 :** boutons Snooze / Arrêter pendant la sonnerie.
+- **144 :** thème clair / sombre, qualité du Wi-Fi.
+- **146b, 151, 152 :** onglet LED et graphique de luminosité réorganisés.
 
-## V6.4.1.57 — Alarms
-- **Vibration per alarm / reminder** (pattern chosen in each card; the page value is the default of new entries).
-- **SOS in Morse code** (`... --- ...`): new vibration pattern and new buzzer sound (active buzzer: on / off rhythm; passive: Morse tone).
-- Button: holding it 1 s while an alarm / reminder rings **stops it at once**.
-- Web: more space between and inside all boxes; alarm options in separate blocks (duration and snooze / buzzer / vibrator / A-R indicator / colours).
-  The test buttons of buzzer / vibrator send the values on screen (live test, nothing saved).
+## Capteurs, baromètre et plaque 16x16 (97 à 117)
 
-## V6.4.1.56 — More sounds, vibrations and power
-- Vibrator: **12 patterns** (triple pulse, continuous, long-short, fast, heartbeat, staccato, acceleration, crescendo, wave, bounce, soft pulse, double tap) and **strength 10..100 %** (PWM).
-- Buzzer: **8 more sounds** (digital alarm, radar, marimba, chimes, emergency, soft wake-up, scale, fanfare) and **volume 5..100 %** for a passive buzzer.
+- **97 :** modules RTC DS3231 et PCF8563, seuls ou ensemble.
+- **98 :** compatibilité ESP32-C6.
+- **99 à 102 :** capteurs AHT20 et BMP280 / BME280, nouveau module de pression et ses styles.
+- **103 à 109 :** nouvelles matrices de lettres, unités allumées sur la plaque, option « Afficher l'unité ».
+- **110 :** ESP32 classique, LED pilotées par I2S + DMA.
+- **111 à 114 :** couleurs de la pression, baromètre avec tendance et prévision.
+- **114b :** décompte du Nouvel An avec un chiffre centré et en fondu.
+- **115 :** les vœux allument l'écran en mode nuit éteint.
+- **116 :** détection des capteurs en panne.
+- **117 :** appui court sur le bouton = information suivante.
 
-## V6.4.1.55 — Vibrator
-- **Optional vibrator**, independent of the buzzer: own switch, pattern, test and GPIO (System > Hardware, -1 = none, applied without restart).
-  Works with the buzzer off or a "silent" entry ("vibrator only"). Never shares a GPIO with buzzer, button, LED or RTC.
-- API: `alarm.vib`, `pins.vib`, `/api/alarm cmd "vib"` (2 s test).
+## Sons, vibrations et fêtes (80 à 96)
 
-## V6.4.1.54 — Sunrise / sunset text
-- **New text module "Sunrise / sunset"**: on / off, interval, speed, format (long words / short words / times only), content (both / sunrise / sunset), "Show now" + preview.
-  The location is shared with the night mode. (The `%s` / `%S` date codes of V53 were removed in favour of this module.)
+- **80, 81 :** correctifs des boutons de test et du flash horaire ; effets clignotement, fondu, vague.
+- **82, 83 :** son et vibration des anniversaires et dates spéciales, interrupteurs indépendants.
+- **84 :** 10 sons de notification et 3 sons style Nokia.
+- **85, 86, 89, 90 :** son et vibration de Noël, Nouvel An et Halloween, option minuit, son du décompte.
+- **87, 88 :** grands chiffres pour le décompte, test de 15 s.
+- **91, 94 :** bouton Arrêter à côté des tests.
+- **92 :** couleur aléatoire du flash horaire, vibration à chaque seconde du décompte.
+- **93 à 96 :** nouvelles mélodies, claquements de doigts, feux d'artifice synchronisés avec l'animation.
 
-## V6.4.1.53 → V6.4.1.50 — Date texts, light sensor display
-- **V53 — Date format "own text":** template up to 64 characters with codes (`%A` weekday, `%e` day, `%B` month, `%Y` year, `%V` ISO week, `%j` day of the year, `%q` quarter ...). Scrolling texts up to 200 characters.
-- **V52 — Date format in words** in the language of the clock ("Samedi 12 décembre 2026", "12 décembre", ...).
-- **V51 — Button double press** (two short presses within 450 ms) cancels the snooze; a reminder's sound plays until its text ends.
-- **V50 — Web status box:** new order, light sensor row, separate temperature / humidity rows with coloured bars and markers.
+## Textes, réglages et mode nuit (75 à 79)
 
----
+- **75 :** capteur de lumière : durée du fondu, graphique, fondu pendant les animations et les jeux.
+- **76 :** luminosité figée pendant la mise à jour.
+- **77, 79 :** choix des mots INFO / MESSAGE pendant chaque texte.
+- **78 :** option de confirmation à l'enregistrement.
+- **79b à 79d :** onglets Affichage, Textes et Nuit réorganisés.
+- **79e, 79f :** horaires du mode nuit à la minute.
+- **79g :** aperçu avec les valeurs du capteur.
+- **79h, 79i :** jusqu'à 5 textes libres.
+- **79j :** type de buzzer déplacé dans Système > Matériel.
 
-## Merged fork V6.4.1.49 and before (`[V24]` ... `[V49]`)
-*Merge of jffbbb2011 V6.2.0.8 + N1cls V6.4.1, French 11 x 11 plate, new 16 x 16 plate.*
+## Matériel, stabilité et mise à jour (62 à 74)
 
-### Plates and display
-- **16 x 16 plate** (French letter matrix V1 -> V4): layout of the words (LE / DIX / QUART / DEMIE / INFO / MESSAGE / RAPPEL / ALARME / RESET / OK / NOK / CONFIG / WIFI / TIMER ...),
-  text window of 11 lines, lamp mode on the inner 14 x 14 matrix + 4 corners, thermometer on the letters of the plate (bulb, gauge, legend MIN / MOY / MAX).
-- **French 11 x 11 plate** with the Space Age font; letters, accents (é è ê ë à â ä ç î ï ô ö ù û ü ÿ ñ ß ...) in upper and lower case, big and small full stop.
-- **Thermometer** for temperature / humidity texts (bulb + gauge, number to the right).
-- **"Try a time" slider** also shows the time on the clock; the preview matches the clock's random colour / rainbow seed.
-- Scrolling texts: stop at once when a test button is pressed.
+- **62 – Correctif :** bouton interdit sur D0 / GPIO16 (ESP8266), qui provoquait des redémarrages en boucle.
+- **63 :** nouveaux textes du compte à rebours.
+- **64 – Correctif :** artefacts colorés avec un buzzer passif sur ESP8266.
+- **65, 66 – Correctifs :** plantage au démarrage sur ESP32-WROVER ; seuls les GPIO utilisables sont proposés.
+- **67 :** page web plus rapide sur ESP32.
+- **68 :** broche du capteur de lumière déplacée dans Système > Matériel.
+- **69, 70, 72, 73 :** affichage pendant la mise à jour revu sur la plaque 16x16.
+- **71 :** une seule vitesse de défilement pour les textes.
+- **74 :** délai avant la prise en compte du capteur de lumière (remplacé en 75).
 
-### Alarms, reminders, buzzer (V34 - V51)
-- **Alarms and reminders** (up to 8, stored on the clock, work without Wi-Fi): on / off, time, days (no day = once), snooze (1-60 min), ringing time (10-240 s),
-  bell + time pictures, blinking word ALARME / RAPPEL, own text, automatic snooze (3 times), own colours for hours / minutes / text.
-- **Buzzer** (active or passive, 4 melodies, own sound per entry), GPIO set on the page (System > Hardware).
-- **Indicators A (alarm) and R (reminder)** on the 16 x 16 plate: own colour or colour of the clock, steady or fade, blink while snoozed, switch to hide them.
-- **Push button** (pin on the page): short press = snooze, hold 1 s = stop; no Wi-Fi reset while an alarm rings.
-- **API** `/api/alarm?key=KEY&cmd=stop|snooze|test|on|off` (e.g. MacroDroid "phone alarm = clock alarm").
+## Mise à jour, sons et vibreur (50 à 61)
 
-### Timer, stopwatch, games
-- **Stopwatch** (up to 99:59, minutes on top, seconds below, corner LEDs = quarters), API `/api/timer?cmd=chrono...`.
-- **Timer:** progress bar on the 16 x 16 plate, choice of the end-of-timer flash colour, own end text, saved timers with seconds.
-- **Game "Dice"** (number of dice, faces, colours, a kept die blinks) in the Games tab.
+- **50 :** encadré d'état de la page réorganisé, capteur de lumière signalé s'il est incohérent.
+- **51 :** double appui pour annuler le snooze ; le son d'un rappel n'est plus coupé pendant son texte.
+- **52, 53 :** date en toutes lettres, ou format personnalisé avec codes (numéro de semaine, etc.).
+- **54 :** lever et coucher du soleil dans un module à part.
+- **55 à 57 :** vibreur indépendant, nouveaux sons et motifs, volume et puissance, vibration par alarme, SOS en morse.
+- **57 :** un appui d'1 s arrête immédiatement une alarme.
+- **58 :** compte à rebours réservé aux dates spéciales, texte à la couleur de l'horloge.
+- **59, 60 :** textes affichés sur l'horloge pendant et après la mise à jour.
+- **61 – Correctif :** la confirmation d'enregistrement utilise la bonne luminosité avec le capteur.
 
-### Texts, colours, festive effects
-- **Christmas / New Year / Halloween:** greetings (tree + snow, fireworks + sparkles, pumpkin + ghost + bats), festive overlay on the clock itself
-  (falling snow / twinkling sparkles), **Christmas colour** of the time and texts, pumpkin emoji, colour of the hourly blink.
-- **Rainbow per word / per letter** also for scrolling texts; the ambient effect keeps moving during texts.
-- **Version shown at startup** (own text + version), optional.
-- Birthday names up to 32 bytes; free text up to 80 characters.
+## Alarmes, rappels et chronomètre (30 à 49)
 
-### Light sensor
-- **Real-time auto brightness**, **curve of the auto brightness** as a setting (linear / 1.5 / square / cubic), graph with the live point,
-  gauge and learned range in the status box.
+- **30 :** minuscules et accents dans les textes, noms d'anniversaire plus longs, Halloween toutes les 30 min.
+- **31, 32 :** nouvelle disposition de la plaque 16x16, OK / NOK après mise à jour, enregistrement et configuration Wi-Fi.
+- **33 :** chronomètre, minuteur amélioré, version au démarrage, nouvelles animations de fêtes.
+- **34 à 36 :** alarmes et rappels (8 entrées), buzzer, snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
+- **37, 38 :** thermomètre, arc-en-ciel sur les textes défilants.
+- **39 :** option pour masquer les voyants A / R.
+- **40, 41 :** affichage de la mise à jour harmonisé avec les couleurs de l'horloge.
+- **42, 43 :** une seule barre d'enregistrement sur la page ; alarme « une fois » ou répétée.
+- **44 :** jeu de dés, mode lampe adapté à la plaque 16x16.
+- **45 :** voyant R en bas à droite.
+- **46, 47 :** couleurs et clignotement du chronomètre, emoji citrouille.
+- **48 :** nouvel ordre des onglets, page accessible pendant les animations.
+- **49 :** courbe de luminosité réglable pour le capteur.
 
-### Web page
-- **New tab order** (Alarms, Extras, Games, Emojis, Scrolling text, LED, Night mode, Display, Time, Network, System), alarms / birthdays in their own tab.
-- **One save bar** for everything (alarms, birthdays, timer text, pomodoro included).
-- **Redesigned cards** for alarms, timer and birthdays; centred buttons, equal tiles.
-- Preview follows the firmware: indicators, thermometer, colour modes, ambient effects, rainbow.
-- Tab bar on one line with arrows and faded edges.
-- Web server stays responsive during texts and animations (`checkClient()` in every wait); about 2.2 KB of RAM freed (`F()` for Serial texts).
+## Base 6.4.1 et plaques françaises (17 à 29)
+
+- **17 :** fusion du fork 6.2.0.8 et de la version 6.4.1 de N1cls (mode lampe, nuit selon le soleil, MQTT / Home Assistant, journal des redémarrages) ; plaque française 11x11.
+- **18, 19 :** plaques françaises 11x11 et 16x16 ; détection automatique du DHT22.
+- **20 :** vœux d'Halloween, feux d'artifice du Nouvel An, taille des emojis.
+- **21, 22 :** luminosité automatique en temps réel, sans perte de couleurs.
+- **23 :** correction de la température.
+- **24, 25 :** nouvelle disposition 16x16 ; « Essayer une heure » agit sur l'horloge.
+- **26 :** barre d'onglets défilante.
+- **28, 29 :** feux d'artifice avant le texte français, nouveau rythme des vœux.
+
+## Avant la 6.4.1 (versions 6.1.0.x et 6.2.0.x)
+
+- **6.1.0.x, débuts :** panneau 10x11, limite de courant, bouton de réinitialisation Wi-Fi, styles des textes, emojis, vœux de Noël et du Nouvel An, jeux, un seul firmware pour tous les panneaux.
+- **6.1.0.7 :** mot de passe, minuteur et pomodoro, anniversaires, modes d'ambiance, notifications (API pour MacroDroid).
+- **6.1.0.8 :** chiffres et symboles dans les textes, import d'emojis.
+- **6.1.0.9 :** correctif de la mise à jour automatique (erreur -104).
+- **Jusqu'à 6.2.0.5 :** nouvelles icônes d'applications, texte des notifications activable pour chaque application.
+- **6.2.0.6 :** texte périodique, arc-en-ciel par mot ou par lettre, rythme de la couleur aléatoire.
+- **6.2.0.7 :** les effets d'ambiance colorent aussi les textes.
+- **6.2.0.8 :** correctif de la lettre Z, mise à jour plus fiable, texte libre de 80 caractères.
+
 
 ---
 
