@@ -140,12 +140,13 @@ struct txtSeg {
 #define TEMP_PIN_DEFAULT 3  // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(CONFIG_IDF_TARGET_ESP32)
 #define CHIP_NAME "ESP32"
-#define CHIP_FILE_ID "ESP32"
 #if defined(BOARD_HAS_PSRAM) || defined(CONFIG_SPIRAM) || defined(CONFIG_SPIRAM_SUPPORT) || defined(ARDUINO_ESP32_WROVER_KIT)
 // ESP32-WROVER (PSRAM): GPIO16 and GPIO17 are used by the PSRAM (CS / CLK) and must NOT be used as outputs -> heap corruption / crash at the first show().
+#define CHIP_FILE_ID "ESP32PSRAM"  // [V221] own update file for the PSRAM build (built by build.yml): WordClockWithWeb.ino.ESP32PSRAM.bin
 #define PIN 18              // NeoPixel data (WROVER)
 #define TEMP_PIN_DEFAULT 25 // AM2302 / DHT22 temperature sensor (data pin) (WROVER)
 #else
+#define CHIP_FILE_ID "ESP32"
 #define PIN 16
 #define TEMP_PIN_DEFAULT 17 // AM2302 / DHT22 temperature sensor (data pin)
 #endif
