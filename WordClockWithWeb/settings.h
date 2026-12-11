@@ -10,7 +10,11 @@
 // #
 // # Please set the default settings here only:
 // #
-// # Compatible with WordClock version: V6.4.1.48 (merge of the fork V6.2.0.8 and N1cls V6.4.1, French 11 x 11 and 16 x 16 plates, own improvements)
+// # Compatible with WordClock version: V6.4.1.161 (merge of the fork V6.2.0.8 and N1cls V6.4.1, French 11 x 11 and 16 x 16 plates, own improvements)
+// #
+// # [V65] ESP32-WROVER (PSRAM): GPIO16 and GPIO17 are used by the PSRAM and must not be used as outputs (crash at the first LED transmission).
+// #       With PSRAM (BOARD_HAS_PSRAM / CONFIG_SPIRAM / CONFIG_SPIRAM_SUPPORT / ARDUINO_ESP32_WROVER_KIT): LED data PIN = 18 (was 16), DHT22 TEMP_PIN_DEFAULT = 25 (was 17).
+// #       Without PSRAM nothing changes. Alternative without rewiring: Arduino IDE Tools > PSRAM > Disabled.
 // #
 // ###########################################################################################################################################
 /*
@@ -39,6 +43,69 @@ struct FrWord {
 // State sent to Home Assistant via MQTT. Defined before everything else: the Arduino IDE puts the function prototypes
 // in front of the first function, and on the ESP32 that is SET_LOOP_TASK_STACK_SIZE below.
 struct mqttStateRec { int on, bri, r, g, b, lamp, cmode, nmode, nbri, dbri; };
+
+// [V82] Sound + vibration of the birthdays / special dates. Defined here, like the types above: sgActive() returns this type and the
+// Arduino IDE puts the function prototypes in front of the first function, so the type must be known before.
+struct sgRec {
+  uint32_t magic;
+  uint8_t bd;   // message of the day, BIRTHDAY: sound (default 14 = Happy Birthday)
+  uint8_t sd;   // message of the day, SPECIAL DATE: sound (default 4 = silent)
+  uint8_t dv;   // message of the day, BIRTHDAY: vibration ([V83] special dates have their own, sv)
+  uint8_t cs;   // countdown: sound
+  uint8_t cv;   // countdown: vibration
+  uint8_t sOff; // [V83] 1 = SOUND of all these notifications switched OFF (stored inverted: 0 = on). Was dOff (message of the day)
+  uint8_t vOff; // [V83] 1 = VIBRATION of all these notifications switched OFF (stored inverted: 0 = on). Was cOff (countdown)
+  uint8_t ext;  // SG_EXT = the fields below are valid (record of the first V82 build, 12 bytes: they are set to the defaults at the start)
+  uint8_t vol;  // own volume of a PASSIVE buzzer for these notifications, percent 5..100 (independent of the alarms)
+  uint8_t pow;  // own strength of the vibrator for these notifications, percent 10..100 (independent of the alarms)
+  uint16_t offMask; // bit i = the entry i (card of the web page) plays NO SOUND (stored inverted: 0 = all entries play)
+  uint16_t vOffMask; // [V83] bit i = the entry i plays NO VIBRATION (stored inverted: 0 = all entries vibrate)
+  uint8_t sv;   // [V83] message of the day, SPECIAL DATE: vibration (own choice, like the sound)
+};
+
+// [V85] Sound + vibration of the Christmas / New Year / Halloween greetings (+ option of the New Year countdown). Own record, independent of the alarms AND of the
+// birthdays / special dates (sgRec). Defined here, like sgRec, so the type is known before the Arduino IDE prototypes.
+struct fgRec {
+  uint32_t magic;
+  uint8_t snd[3];  // sound: [0] Christmas, [1] New Year, [2] Halloween (4 = silent, same list as the alarms)
+  uint8_t vib[3];  // vibration pattern: [0] Christmas, [1] New Year, [2] Halloween (VB_NPAT = none)
+  uint8_t vol;     // own volume of a PASSIVE buzzer for the greetings, percent 5..100
+  uint8_t pow;     // own strength of the vibrator for the greetings, percent 10..100
+  uint8_t sOn;     // 1 = SOUND of the greetings on
+  uint8_t vOn;     // 1 = VIBRATION of the greetings on
+  uint8_t mid;     // 1 = sound / vibration ONLY at midnight (first greeting of the day, 00:00), not at the repetitions (every 2 min, then every 30 min)
+  uint8_t cd;      // 1 = New Year countdown on the matrix (31.12., from 23:59:01: 59 ... 1, midnight)
+  uint8_t pad[2];
+  // [V89] sound / vibration of the NEW YEAR COUNTDOWN (31.12.). fgRec is the LAST record, so it may grow: ext = FG_EXT tells that these 4 bytes are valid (older record: defaults are set at start)
+  uint8_t ext;     // FG_EXT = the 4 values below are valid
+  uint8_t cdSnd;   // sound of the countdown (default 74 = The Final Countdown, 4 = silent, same list as the alarms)
+  uint8_t cdVib;   // vibration pattern of the countdown (VB_NPAT = none, default)
+  uint8_t cdSv;    // 1 = SOUND / VIBRATION of the countdown on (default on)
+};
+
+// [V114] Barometer trend. Defined here, like sgRec / fgRec: baroTrend() returns this type and the Arduino IDE puts the function prototypes
+// in front of the first function of the main file, so the type must be known before.
+struct BaroTrend {
+  bool ok;      // a trend can be given (>= 1 h of history)
+  bool full;    // the whole 3 h window is filled
+  int8_t lvl;   // -2 rapid fall, -1 moderate fall, 0 stable, +1 moderate rise, +2 rapid rise
+  float d3;     // difference in hPa per 3 h (signed)
+  uint8_t n;    // samples
+};
+
+// [V161] Parts of the chained strip of txtShowStops() ("scroll with stops": temperature, humidity, barometer, date). Defined here for the same reason
+// (txtShowStops() takes a txtSeg pointer: "'txtSeg' does not name a type" when it is defined further down in the main file).
+#define TXT_STOP_GAP 3   // minimum empty columns between two parts
+#define TXT_STOP_MAX 6   // maximum parts on one strip
+#define TXT_SEG_STOP 0   // digits that stop in the middle (hold time)
+#define TXT_SEG_THRU 1   // digits that scroll through without a stop (style "scroll")
+#define TXT_SEG_TEXT 2   // text of the scrolling font (unit, weather word, comfort word), scrolls through
+struct txtSeg {
+  const char* s;
+  int base;  // colour unit base of the part (per word / per letter colours)
+  int kind;  // TXT_SEG_*
+  int cut;   // TXT_SEG_STOP wider than the panel: number of characters of the FIRST stop (the rest is the second stop), 0 = no second stop
+};
 
 // ###########################################################################################################################################
 // # Hardware settings:
@@ -74,12 +141,18 @@ struct mqttStateRec { int on, bri, r, g, b, lamp, cmode, nmode, nbri, dbri; };
 #elif defined(CONFIG_IDF_TARGET_ESP32)
 #define CHIP_NAME "ESP32"
 #define CHIP_FILE_ID "ESP32"
+#if defined(BOARD_HAS_PSRAM) || defined(CONFIG_SPIRAM) || defined(CONFIG_SPIRAM_SUPPORT) || defined(ARDUINO_ESP32_WROVER_KIT)
+// ESP32-WROVER (PSRAM): GPIO16 and GPIO17 are used by the PSRAM (CS / CLK) and must NOT be used as outputs -> heap corruption / crash at the first show().
+#define PIN 18              // NeoPixel data (WROVER)
+#define TEMP_PIN_DEFAULT 25 // AM2302 / DHT22 temperature sensor (data pin) (WROVER)
+#else
 #define PIN 16
+#define TEMP_PIN_DEFAULT 17 // AM2302 / DHT22 temperature sensor (data pin)
+#endif
 #define SDA_PIN 21
 #define SCL_PIN 22
 #define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
 #define LUM_PIN_DEFAULT 34  // Light sensor (ADC1, input only)
-#define TEMP_PIN_DEFAULT 17 // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(ESP32)  // Other ESP32 variants: no ready-made update file in the releases
 #define CHIP_NAME CONFIG_IDF_TARGET
 #define CHIP_FILE_ID CONFIG_IDF_TARGET
