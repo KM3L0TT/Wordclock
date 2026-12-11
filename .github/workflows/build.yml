@@ -79,6 +79,10 @@ jobs:
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
+          - chip: ESP32PSRAM
+            core: esp32:esp32@3.0.7
+            index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs,PSRAM=enabled
           - chip: ESP32S3
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
