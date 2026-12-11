@@ -22,7 +22,7 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 <img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
 
-*Plaque 16x16 (même heure) : avec les mots RAPPEL, ALARME, MESSAGE et INFO en plus (aperçu de l'interface web).*
+*Plaque 16x16 (19:43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO en plus (aperçu de l'interface web).*
 
 <img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
 
