@@ -18,11 +18,16 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 <img src="./Images/captures/plaque-11x11-fr.png" alt="WordClock plaque française 11x11" width="480">
 
-*Plaque française 11x11 : « il est huit heures moins vingt », soit 19:40 (aperçu de l'interface web).*
+*Plaque française 11x11 : « il est huit heures moins vingt », soit 19h40 (aperçu de l'interface web).*
 
-<img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480"> <img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
+<img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
 
-*Plaque 16x16 (19:43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO en plus (aperçu de l'interface web).*
+*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3» sot 19h43 (aperçu de l'interface web).*
+
+<img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
+
+*Plaque 16x16 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
+
 
 <img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
 
