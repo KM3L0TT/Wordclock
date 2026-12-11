@@ -76,6 +76,8 @@ Attention sur ESP8266 : n'utilisez pas D0 / GPIO16 pour le bouton (redémarrages
 
 ESP32 avec PSRAM (ESP32-WROVER) : les GPIO 16 et 17 sont reliés à la PSRAM et ne peuvent pas servir de sorties. Utilisez le fichier `WordClockWithWeb.ino.ESP32PSRAM.*` de la release (LED sur le GPIO 18, DHT22 sur le GPIO 25 par défaut). Dans l'IDE Arduino, choisissez `Tools > PSRAM > Enabled` : le firmware prend alors ces broches par défaut. Une horloge WROVER installée avec le fichier `ESP32` doit être flashée une fois avec `WordClockWithWeb.ino.ESP32PSRAM.factory.bin`.
 
+ESP32-S3 : les broches par défaut (LED 2, SDA 8, SCL 9, bouton 4, capteur de lumière 1, DHT22 5) ne touchent pas la PSRAM, un seul firmware `ESP32S3` convient donc aux cartes avec ou sans PSRAM. Les GPIO 26 à 37 (flash, PSRAM quad et octale) ne sont jamais proposés dans Système → Matériel et sont refusés par le firmware.
+
 ---
 
 ## Bibliothèques nécessaires

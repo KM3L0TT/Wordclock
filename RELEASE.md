@@ -1,6 +1,10 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.220, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.221, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## ESP32 avec PSRAM (221)
+
+- **221 – Nouveau firmware ESP32 avec PSRAM (ESP32-WROVER) :** la release contient maintenant `WordClockWithWeb.ino.ESP32PSRAM.bin` (mise à jour) et `WordClockWithWeb.ino.ESP32PSRAM.factory.bin` (première installation). Les GPIO 16 et 17 étant utilisés par la PSRAM, les broches par défaut sont différentes : LED sur le GPIO 18 et DHT22 sur le GPIO 25. La mise à jour automatique d'une horloge WROVER télécharge ce fichier. Une horloge WROVER déjà installée avec le firmware ESP32 doit être flashée une fois avec le fichier `factory`. Sur ESP32-S3, les GPIO 33 à 37 (PSRAM octale) sont désormais toujours refusés, comme les GPIO 26 à 32, avec ou sans PSRAM.
 
 ## Minuteur, mode nuit et coins (213 à 220)
 
