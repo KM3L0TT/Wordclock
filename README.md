@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.220
+### Version actuelle : V6.4.1.221
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -27,7 +27,6 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 <img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
 
 *Plaque 16x16 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
-
 
 <img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
 
@@ -69,10 +68,13 @@ Musique : musique libre de droits d'Apple iMovie.
 |------|-------------|---------|---------|
 | ESP8266 (NodeMCU, D1 mini) | 12 (D6) | 4 (D2) | 5 (D1) |
 | ESP32 | 16 | 21 | 22 |
+| ESP32 avec PSRAM (WROVER) | 18 | 21 | 22 |
 | ESP32-S3 | 2 | 8 | 9 |
 | ESP32-C3 | 10 | 8 | 9 |
 
 Attention sur ESP8266 : n'utilisez pas D0 / GPIO16 pour le bouton (redémarrages en boucle).
+
+ESP32 avec PSRAM (ESP32-WROVER) : les GPIO 16 et 17 sont reliés à la PSRAM et ne peuvent pas servir de sorties. Utilisez le fichier `WordClockWithWeb.ino.ESP32PSRAM.*` de la release (LED sur le GPIO 18, DHT22 sur le GPIO 25 par défaut). Dans l'IDE Arduino, choisissez `Tools > PSRAM > Enabled` : le firmware prend alors ces broches par défaut. Une horloge WROVER installée avec le fichier `ESP32` doit être flashée une fois avec `WordClockWithWeb.ino.ESP32PSRAM.factory.bin`.
 
 ---
 
@@ -313,7 +315,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.220), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.221), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -325,6 +327,7 @@ Les points marquants du fork :
 | 80 à 117 | Sons, fêtes, capteurs, baromètre, ESP32-C6 |
 | 118 à 173 | Tableau de bord web, tendances, défilement |
 | 174 à 220 | Fêtes, jeux, voyants, minuteur et mode nuit |
+| 221 | Firmware ESP32 avec PSRAM (ESP32-WROVER) |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -376,9 +379,15 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.220`).
-  La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.221`).
+  La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
+
+---
+
+## Fonctions prévues
+
+Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine travaille sur une [version ESP32 avec matrice LED 16x16 et davantage de domotique](https://www.printables.com/de/model/331012-wordclock-16x16-led-matrix) ainsi que sur une [version ESP32 avec matrice 16x16 sans fonctions connectées (2023)](https://www.printables.com/de/model/350568-wordclock-16x16-led-matrix-2023), pour réduire les soudures à 3 fils et gagner en performances. La carte ESP8266 atteint déjà ses limites dans certains cas.
 
 ---
 
