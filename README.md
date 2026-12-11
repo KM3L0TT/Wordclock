@@ -187,9 +187,9 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 
 ### Quelques écrans
 
-| | |
-|---|---|
+| |
 | <img src="./Images/captures/tableau-de-bord.png" alt="Tableau de bord" width="380"><br>**Tableau de bord** : jauges, graphiques, historique 48 h | <img src="./Images/captures/onglet-led.png" alt="Onglet LED" width="380"><br>**LED** : mode de couleur, couleur, luminosité |
+| <img src="./Images/captures/minidash.png" alt="Mini Tableau de bord" width="380"><br>**Mini Tableau de bord** : jauges, capteurs| <img src="./Images/captures/capteur-luminosité-courbe.png" alt="Mini Dash" width="380"><br>**LED** : Capteur de luminosité, graphique et courbe |
 | <img src="./Images/captures/onglet-alarmes.png" alt="Alarmes et rappels" width="380"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous | <img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="380"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour |
 | <img src="./Images/captures/onglet-textes.png" alt="Textes" width="380"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre... | <img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="380"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés... |
 | <img src="./Images/captures/onglet-materiel.png" alt="Matériel" width="380"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton | <img src="./Images/captures/mise-a-jour.png" alt="Mise à jour" width="380"><br>**Système → Mise à jour** : locale ou automatique |
