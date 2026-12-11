@@ -1,0 +1,153 @@
+# Journal des modifications : WordClock (fork KM3L0TT)
+
+De l'origine du fork à la version 6.4.1.220, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Minuteur, mode nuit et coins (213 à 220)
+
+- **213 à 215 – Fin du minuteur et du pomodoro :** son et vibration au choix, avec volume, puissance et test. Muet par défaut. Le texte de fin défile une fois, puis le son se coupe (30 s au maximum).
+- **216 – Correctif :** « Tester les coins » suit le sens choisi (horaire, antihoraire, personnalisé).
+- **217 – Correctif :** en mode nuit « affichage éteint », l'écran s'allume quand une alarme sonne (luminosité de nuit, ou min avec le capteur).
+- **219 – Rappels la nuit :** en mode nuit « affichage éteint », aucun son, écran ni voyant R. Un rappel prévu la nuit est abandonné.
+- **218 à 220 – Voyant A la nuit :** fixe à la luminosité 1, clignotant en snooze, sans fondu.
+
+## Jeux (195 à 212)
+
+- **195 à 200, 204 – Pendu :** nouvelle potence (11 erreurs), clavier AZERTY / QWERTY / ABC, mot affiché sur l'horloge, mise en page revue.
+- **201 et 202 :** pendu partagé entre plusieurs téléphones.
+- **203 – Dessin :** bouton Supprimer toujours visible, effacement des emojis enregistrés.
+- **205 à 208 :** nouveau jeu Simon, sons et volume dans les jeux, musique de Tetris.
+- **209 et 210 :** meilleurs scores conservés après redémarrage, remise à zéro ; correctif de compilation.
+- **211 :** vibreur dans les jeux.
+- **212 :** le solitaire remplace le Jeu de la vie.
+
+## Fêtes, bouton, heure et voyants (174 à 194)
+
+- **174 à 176 – Halloween :** couleur de l'heure (par lettre ou par mot), test et chauves-souris sur l'horloge.
+- **177 – Correctif :** la page affiche la luminosité réelle en mode nuit.
+- **178 à 184 – Nouvel An :** année animée par feux d'artifice, bouquet final, nouveau décompte blanc et rouge, répétitions dans la langue de l'horloge.
+- **185, 189 à 192 :** heure du module RTC et écart avec l'horloge dans l'onglet Heure.
+- **186, 194 :** en mode nuit éteint, un appui court affiche l'heure.
+- **187 :** option « Voyant A la nuit ».
+- **188 :** les voyants A et R suivent la luminosité de l'horloge ; intensité manuelle en option.
+- **193 :** logo multicolore.
+
+## Textes et capteurs : tendances et défilement (145 à 173)
+
+- **145 à 149 :** tendance (+ / - / =) et mot de confort pour la température et l'humidité ; options séparées de la météo pour le baromètre.
+- **150, 153, 154 :** nouvelles couleurs et échelle du thermomètre (5 à 40 °C).
+- **155, 156, 159 à 161 :** « défilement avec arrêts » revu, parties enchaînées, unité du baromètre corrigée.
+- **157 – Correctif :** l'historique s'enregistre aussi la nuit.
+- **158 :** la décimale nulle de la température n'est plus affichée.
+- **162, 165 :** mots de confort et de météo entre parenthèses, avec leur propre couleur.
+- **163, 164 :** arrêts sur le jour et l'année, option année sur 2 chiffres.
+- **166, 167, 171 – Correctifs :** l'aperçu de la page correspond à l'horloge.
+- **168 à 170 – Page web :** correction du blocage avec les gestionnaires de mots de passe.
+- **172, 173 :** aides du baromètre, navigation sur téléphone, comptes à rebours dans le mini tableau de bord.
+
+## Tableau de bord web (118 à 144)
+
+- **118, 122, 123 :** historique de 48 h (une valeur toutes les 5 min), utilisé aussi pour la tendance du baromètre.
+- **119 :** état détaillé des capteurs et des modules RTC, source de l'heure.
+- **120 :** ordre des informations du bouton revu, sortie par appui de 0,5 s.
+- **120 à 141 :** graphiques, jauges, mini / maxi, tendances, couleurs et rafraîchissement en direct.
+- **142, 143 :** boutons Snooze / Arrêter pendant la sonnerie.
+- **144 :** thème clair / sombre, qualité du Wi-Fi.
+- **146b, 151, 152 :** onglet LED et graphique de luminosité réorganisés.
+
+## Capteurs, baromètre et plaque 16x16 (97 à 117)
+
+- **97 :** modules RTC DS3231 et PCF8563, seuls ou ensemble.
+- **98 :** compatibilité ESP32-C6.
+- **99 à 102 :** capteurs AHT20 et BMP280 / BME280, nouveau module de pression et ses styles.
+- **103 à 109 :** nouvelles matrices de lettres, unités allumées sur la plaque, option « Afficher l'unité ».
+- **110 :** ESP32 classique, LED pilotées par I2S + DMA.
+- **111 à 114 :** couleurs de la pression, baromètre avec tendance et prévision.
+- **114b :** décompte du Nouvel An avec un chiffre centré et en fondu.
+- **115 :** les vœux allument l'écran en mode nuit éteint.
+- **116 :** détection des capteurs en panne.
+- **117 :** appui court sur le bouton = information suivante.
+
+## Sons, vibrations et fêtes (80 à 96)
+
+- **80, 81 :** correctifs des boutons de test et du flash horaire ; effets clignotement, fondu, vague.
+- **82, 83 :** son et vibration des anniversaires et dates spéciales, interrupteurs indépendants.
+- **84 :** 10 sons de notification et 3 sons style Nokia.
+- **85, 86, 89, 90 :** son et vibration de Noël, Nouvel An et Halloween, option minuit, son du décompte.
+- **87, 88 :** grands chiffres pour le décompte, test de 15 s.
+- **91, 94 :** bouton Arrêter à côté des tests.
+- **92 :** couleur aléatoire du flash horaire, vibration à chaque seconde du décompte.
+- **93 à 96 :** nouvelles mélodies, claquements de doigts, feux d'artifice synchronisés avec l'animation.
+
+## Textes, réglages et mode nuit (75 à 79)
+
+- **75 :** capteur de lumière : durée du fondu, graphique, fondu pendant les animations et les jeux.
+- **76 :** luminosité figée pendant la mise à jour.
+- **77, 79 :** choix des mots INFO / MESSAGE pendant chaque texte.
+- **78 :** option de confirmation à l'enregistrement.
+- **79b à 79d :** onglets Affichage, Textes et Nuit réorganisés.
+- **79e, 79f :** horaires du mode nuit à la minute.
+- **79g :** aperçu avec les valeurs du capteur.
+- **79h, 79i :** jusqu'à 5 textes libres.
+- **79j :** type de buzzer déplacé dans Système > Matériel.
+
+## Matériel, stabilité et mise à jour (62 à 74)
+
+- **62 – Correctif :** bouton interdit sur D0 / GPIO16 (ESP8266), qui provoquait des redémarrages en boucle.
+- **63 :** nouveaux textes du compte à rebours.
+- **64 – Correctif :** artefacts colorés avec un buzzer passif sur ESP8266.
+- **65, 66 – Correctifs :** plantage au démarrage sur ESP32-WROVER ; seuls les GPIO utilisables sont proposés.
+- **67 :** page web plus rapide sur ESP32.
+- **68 :** broche du capteur de lumière déplacée dans Système > Matériel.
+- **69, 70, 72, 73 :** affichage pendant la mise à jour revu sur la plaque 16x16.
+- **71 :** une seule vitesse de défilement pour les textes.
+- **74 :** délai avant la prise en compte du capteur de lumière (remplacé en 75).
+
+## Mise à jour, sons et vibreur (50 à 61)
+
+- **50 :** encadré d'état de la page réorganisé, capteur de lumière signalé s'il est incohérent.
+- **51 :** double appui pour annuler le snooze ; le son d'un rappel n'est plus coupé pendant son texte.
+- **52, 53 :** date en toutes lettres, ou format personnalisé avec codes (numéro de semaine, etc.).
+- **54 :** lever et coucher du soleil dans un module à part.
+- **55 à 57 :** vibreur indépendant, nouveaux sons et motifs, volume et puissance, vibration par alarme, SOS en morse.
+- **57 :** un appui d'1 s arrête immédiatement une alarme.
+- **58 :** compte à rebours réservé aux dates spéciales, texte à la couleur de l'horloge.
+- **59, 60 :** textes affichés sur l'horloge pendant et après la mise à jour.
+- **61 – Correctif :** la confirmation d'enregistrement utilise la bonne luminosité avec le capteur.
+
+## Alarmes, rappels et chronomètre (30 à 49)
+
+- **30 :** minuscules et accents dans les textes, noms d'anniversaire plus longs, Halloween toutes les 30 min.
+- **31, 32 :** nouvelle disposition de la plaque 16x16, OK / NOK après mise à jour, enregistrement et configuration Wi-Fi.
+- **33 :** chronomètre, minuteur amélioré, version au démarrage, nouvelles animations de fêtes.
+- **34 à 36 :** alarmes et rappels (8 entrées), buzzer, snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
+- **37, 38 :** thermomètre, arc-en-ciel sur les textes défilants.
+- **39 :** option pour masquer les voyants A / R.
+- **40, 41 :** affichage de la mise à jour harmonisé avec les couleurs de l'horloge.
+- **42, 43 :** une seule barre d'enregistrement sur la page ; alarme « une fois » ou répétée.
+- **44 :** jeu de dés, mode lampe adapté à la plaque 16x16.
+- **45 :** voyant R en bas à droite.
+- **46, 47 :** couleurs et clignotement du chronomètre, emoji citrouille.
+- **48 :** nouvel ordre des onglets, page accessible pendant les animations.
+- **49 :** courbe de luminosité réglable pour le capteur.
+
+## Base 6.4.1 et plaques françaises (17 à 29)
+
+- **17 :** fusion du fork 6.2.0.8 et de la version 6.4.1 de N1cls (mode lampe, nuit selon le soleil, MQTT / Home Assistant, journal des redémarrages) ; plaque française 11x11.
+- **18, 19 :** plaques françaises 11x11 et 16x16 ; détection automatique du DHT22.
+- **20 :** vœux d'Halloween, feux d'artifice du Nouvel An, taille des emojis.
+- **21, 22 :** luminosité automatique en temps réel, sans perte de couleurs.
+- **23 :** correction de la température.
+- **24, 25 :** nouvelle disposition 16x16 ; « Essayer une heure » agit sur l'horloge.
+- **26 :** barre d'onglets défilante.
+- **28, 29 :** feux d'artifice avant le texte français, nouveau rythme des vœux.
+
+## Avant la 6.4.1 (versions 6.1.0.x et 6.2.0.x)
+
+- **6.1.0.x, débuts :** panneau 10x11, limite de courant, bouton de réinitialisation Wi-Fi, styles des textes, emojis, vœux de Noël et du Nouvel An, jeux, un seul firmware pour tous les panneaux.
+- **6.1.0.7 :** mot de passe, minuteur et pomodoro, anniversaires, modes d'ambiance, notifications (API pour MacroDroid).
+- **6.1.0.8 :** chiffres et symboles dans les textes, import d'emojis.
+- **6.1.0.9 :** correctif de la mise à jour automatique (erreur -104).
+- **Jusqu'à 6.2.0.5 :** nouvelles icônes d'applications, texte des notifications activable pour chaque application.
+- **6.2.0.6 :** texte périodique, arc-en-ciel par mot ou par lettre, rythme de la couleur aléatoire.
+- **6.2.0.7 :** les effets d'ambiance colorent aussi les textes.
+- **6.2.0.8 :** correctif de la lettre Z, mise à jour plus fiable, texte libre de 80 caractères.
