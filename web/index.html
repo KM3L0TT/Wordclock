@@ -9,6 +9,7 @@
 
 <title>WordClock - KM3L0TT</title>
 <!--
+  [V221] Needs the firmware V6.4.1.221. The chip is shown with "(PSRAM)" when the clock reports psram (ESP32-WROVER build).
   [V220] Needs the firmware V6.4.1.220. Night A: steady, blinking while snoozed, no fade.
   [V219] Needs the firmware V6.4.1.219. Night mode "display off": only the A of the alarms (no R); reminders do not ring.
   [V218] Needs the firmware V6.4.1.218. Night A / R: the preview shows the R too, blinking while snoozed, breathing with "fade".
@@ -5440,6 +5441,7 @@ const ESP8266_PIN_NAMES = { 16: "D0", 5: "D1", 4: "D2", 0: "D3", 2: "D4", 14: "D
 // Pin dropdowns: on the ESP8266 (D1 mini / NodeMCU) the list shows the names printed on the board (D0..D8), the value stored is still the GPIO number
 const ESP8266_PIN_ORDER = [16, 5, 4, 0, 2, 14, 12, 13, 15, 3, 1];   // D0..D8, RX, TX
 const ESP8266_PIN_WARN = [16, 0, 2, 15, 3, 1];                      // D0, D3, D4, D8, RX, TX: boot / special pins
+function chipLabel() { return st ? (st.chip || "") + (st.psram ? " (PSRAM)" : "") : ""; }   // [V221] "ESP32 (PSRAM)" when the clock reports psram
 function pinShort(g) { return st && st.chip === "ESP8266" && ESP8266_PIN_NAMES[g] ? ESP8266_PIN_NAMES[g] : g; }
 function pinOptionLabel(g) {
   if (st && st.chip === "ESP8266" && ESP8266_PIN_NAMES[g]) return `${ESP8266_PIN_NAMES[g]} (GPIO ${g})${ESP8266_PIN_WARN.includes(g) ? " ⚠" : ""}`;
@@ -6291,7 +6293,7 @@ function renderLeft() {
   const ledTab = !!$("#p-led") && !$("#p-led").hidden;   // [V136] LED tab open: brightness + light sensor are already on the tab, not repeated in the mini dashboard
   setHTML($("#statusList"), tempStatusRows(row) + (ledTab ? "" : lumStatusRow() + lumSensorRow()));   // [Dashboard] gauges only, details in the Dashboard tab
   statusPills();   // [V140]
-  setHTML($("#statusFw"), row(t("stFw"), `<span class="mono">${st.version}</span> · ${st.chip}`));
+  setHTML($("#statusFw"), row(t("stFw"), `<span class="mono">${st.version}</span> · ${chipLabel()}`));
 }
 function renderStatus() {
   const si = sigInfo(st.rssi), sig = si.w, sigCls = si.c;   // [V144]
@@ -6323,7 +6325,7 @@ function renderStatus() {
   } else $("#mqttState").innerHTML = "";
   const up = st.uptime;
   $("#fwList").innerHTML =
-    row(t("fVer"), `<span class="mono">${st.version}</span>`) + row(t("fChip"), st.chip) +
+    row(t("fVer"), `<span class="mono">${st.version}</span>`) + row(t("fChip"), chipLabel()) +
     row(t("fUp"), t("upFmt", { d: Math.floor(up / 86400), h: Math.floor(up % 86400 / 3600), m: Math.floor(up % 3600 / 60) })) +
     row(t("fHeap"), `<span class="mono">${(st.heap / 1024).toLocaleString(t("locale"), { maximumFractionDigits: 1 })} KB</span>`) +
     (st.resetReason ? row(t("fReset"), t("rst_" + st.resetReason, { n: st.resetCode }), ["crash", "watchdog", "brownout"].includes(st.resetReason) ? "bad" : "") : "") +
