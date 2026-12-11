@@ -12,7 +12,7 @@
 // ###########################################################################################################################################
 // # [FORK] V6.4.1.56 (the last number follows the internal change marker, V6.4.1.56 = [V56]; before: V6.4.1.49 = [V49])
 // # [FORK] [V188] A / R BRIGHTNESS: by default the A / R now follow the clock brightness (day / night / light sensor); the min / max percentages are used only with the new switch "manual intensity" (JSON alarm.a.man = al2.rsv[1]). EEPROM layout unchanged. Files changed: WordClockWithWeb.ino, index.html.
-// # [FORK] [V221] V6.4.1.221: NEW BUILD ESP32 WITH PSRAM (ESP32-WROVER, GPIO16 / 17 used by the PSRAM, LED on GPIO18 and DHT22 on GPIO25 by default). build.yml compiles it with PSRAM=enabled and publishes WordClockWithWeb.ino.ESP32PSRAM.bin (+ .factory.bin); settings.h: CHIP_FILE_ID = "ESP32PSRAM" when BOARD_HAS_PSRAM, so the update of a WROVER clock downloads the PSRAM file. A WROVER clock installed before must be flashed once with ESP32PSRAM.factory.bin. Files changed: WordClockWithWeb.ino, settings.h, build.yml.
+// # [FORK] [V221] V6.4.1.221: NEW BUILD ESP32 WITH PSRAM (ESP32-WROVER, GPIO16 / 17 used by the PSRAM, LED on GPIO18 and DHT22 on GPIO25 by default). build.yml compiles it with PSRAM=enabled and publishes WordClockWithWeb.ino.ESP32PSRAM.bin (+ .factory.bin); settings.h: CHIP_FILE_ID = "ESP32PSRAM" when BOARD_HAS_PSRAM, so the update of a WROVER clock downloads the PSRAM file. A WROVER clock installed before must be flashed once with ESP32PSRAM.factory.bin. ESP32-S3: the GPIO 33..37 (octal PSRAM) are now always refused too, like 26..32 (pinReserved), whether the board has a PSRAM or not. Files changed: WordClockWithWeb.ino, settings.h, build.yml.
 // # [FORK] [V220] V6.4.1.220: NIGHT A: back to brightness 1; steady, or blinking 0 / 1 while the alarm is snoozed; no fade at night. Files changed: WordClockWithWeb.ino, index.html.
 // # [FORK] [V219] V6.4.1.219: NIGHT MODE "display off": (1) REMINDERS do not ring and do not light the display, no R (also when the button shows the time). (2) The night A uses the night brightness (light sensor: MIN); snoozed alarm = blinking, fade only between 0 and that value. Files changed: WordClockWithWeb.ino, index.html.
 // # [FORK] [V218] V6.4.1.218: NIGHT A / R: the R of the reminders is shown too at night; blinking while snoozed, breathing with the mode "fade". The alarm wake-up of V217 uses exactly the night brightness (light sensor: MIN). Files changed: WordClockWithWeb.ino, index.html.
@@ -1973,13 +1973,11 @@ bool btnPinAllowed(int p) {
 
 // [V66] GPIO that the hardware does not allow for the LED / SDA / SCL / DHT22 / buzzer / vibrator / button, whatever the user selects:
 //   ESP32 (classic): 6..11 = flash; 16 + 17 = PSRAM (ESP32-WROVER, only if the PSRAM is on: Tools > PSRAM); 34..39 = input only (also refused by validPin()).
-//   ESP32-S3: 26..32 = flash / PSRAM; 33..37 = octal PSRAM (only if a PSRAM is found).   ESP32-C3: 12..17 = flash.
+//   ESP32-S3: 26..37 = flash / quad + octal PSRAM, always refused [V221] (was 33..37 only if a PSRAM is found: the release firmware is built without PSRAM, so they were offered on the boards with octal PSRAM).   ESP32-C3: 12..17 = flash.
 // Driving a PSRAM / flash pin corrupts the heap and crashes the clock (Guru Meditation, LoadProhibited) at the first LED transmission.
 bool pinReserved(int p) {
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
-  if (p >= 26 && p <= 32) return true;
-  if (p >= 33 && p <= 37 && psramFound()) return true;
-  return false;
+  return p >= 26 && p <= 37;  // [V221] 26..32 flash / PSRAM, 33..37 octal PSRAM: always refused, even if this firmware is built without PSRAM (same GPIO list for every ESP32-S3 board)
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
   return p >= 12 && p <= 17;
 #elif defined(CONFIG_IDF_TARGET_ESP32C6)
