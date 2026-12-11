@@ -377,12 +377,6 @@ Les points marquants du fork :
 
 ---
 
-## Fonctions prévues
-
-Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine travaille sur une [version ESP32 avec matrice LED 16x16 et davantage de domotique](https://www.printables.com/de/model/331012-wordclock-16x16-led-matrix) ainsi que sur une [version ESP32 avec matrice 16x16 sans fonctions connectées (2023)](https://www.printables.com/de/model/350568-wordclock-16x16-led-matrix-2023), pour réduire les soudures à 3 fils et gagner en performances. La carte ESP8266 atteint déjà ses limites dans certains cas.
-
----
-
 ## Tutoriels
 
 ### Ajouter la WordClock à Home Assistant (découverte MQTT)
