@@ -57,10 +57,10 @@ jobs:
       - name: Check that the release tag matches the firmware version
         if: github.event_name == 'release'
         run: |
-          VERSION=$(grep -oP 'WORD_CLOCK_VERSION = "\K[^"]+' WordClockWithWeb/WordClockWithWeb.ino)
+          VERSION=$(grep -oP '#define WC_VERSION_STR "\K[^"]+' WordClockWithWeb/WordClockWithWeb.ino)
           TAG="${{ github.event.release.tag_name }}"
           if [ "$VERSION" != "$TAG" ]; then
-            echo "::error::Release tag $TAG does not match WORD_CLOCK_VERSION $VERSION in WordClockWithWeb.ino"
+            echo "::error::Release tag $TAG does not match WC_VERSION_STR $VERSION in WordClockWithWeb.ino"
             exit 1
           fi
 
@@ -101,7 +101,7 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls "${{ matrix.index }}"
           arduino-cli core install "${{ matrix.core }}" --additional-urls "${{ matrix.index }}"
-          arduino-cli lib install "Adafruit NeoPixel@1.12.3" "RTClib@2.1.4" "Adafruit BusIO@1.16.1" "WiFiManager@2.0.17" "ArduinoJson@7.2.1" "PubSubClient@2.8"
+          arduino-cli lib install "Adafruit NeoPixel@1.12.3" "RTClib@2.1.4" "Adafruit BusIO@1.16.1" "WiFiManager@2.0.17" "ArduinoJson@7.2.1" "PubSubClient@2.8" "NeoPixelBus@2.8.3" "Adafruit HTU21DF Library@1.0.5" "DHT sensor library@1.4.6" "Adafruit Unified Sensor@1.1.14"
           arduino-cli lib install --git-url https://github.com/dvarrel/ESPping.git#1.0.5
 
       - name: Compile for ${{ matrix.chip }}
