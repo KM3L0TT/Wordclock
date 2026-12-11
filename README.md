@@ -18,7 +18,7 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 <img src="./Images/captures/plaque-11x11-fr.png" alt="WordClock plaque française 11x11" width="480">
 
-*Plaque française 11x11 : « il est huit heures moins vingt », soit 19:43 (aperçu de l'interface web).*
+*Plaque française 11x11 : « il est huit heures moins vingt », soit 19:40 (aperçu de l'interface web).*
 
 <img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
 
