@@ -2,6 +2,11 @@
 
 De l'origine du fork à la version 6.4.1.221, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
+## V222 : Interface web uniquement
+
+Tableau de bord : en français, les dates et heures des valeurs Mini / Maxi et du curseur du graphique s'écrivent maintenant 07h42 au lieu de 07:42. Les autres langues gardent 07:42.
+Mode nuit « Affichage éteint » + « Voyant A la nuit » : le « A » de la prévisualisation est désormais bien visible (80 % au lieu de 25 %), il se confondait avec les lettres éteintes. Le clignotement pendant le snooze reste inchangé.
+
 ## ESP32 avec PSRAM (221)
 
 - **221 – Nouveau firmware ESP32 avec PSRAM (ESP32-WROVER) :** la release contient maintenant `WordClockWithWeb.ino.ESP32PSRAM.bin` (mise à jour) et `WordClockWithWeb.ino.ESP32PSRAM.factory.bin` (première installation). Les GPIO 16 et 17 étant utilisés par la PSRAM, les broches par défaut sont différentes : LED sur le GPIO 18 et DHT22 sur le GPIO 25. La mise à jour automatique d'une horloge WROVER télécharge ce fichier. Une horloge WROVER déjà installée avec le firmware ESP32 doit être flashée une fois avec le fichier `factory`. Sur ESP32-S3, les GPIO 33 à 37 (PSRAM octale) sont désormais toujours refusés, comme les GPIO 26 à 32, avec ou sans PSRAM.
