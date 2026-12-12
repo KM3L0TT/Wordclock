@@ -1,11 +1,15 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.222, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.224, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
-## V222 : Interface web uniquement
+## Bouton, historique et affichage sur téléphone (222 à 224)
 
-Tableau de bord : en français, les dates et heures des valeurs Mini / Maxi et du curseur du graphique s'écrivent maintenant 07h42 au lieu de 07:42. Les autres langues gardent 07:42.
-Mode nuit « Affichage éteint » + « Voyant A la nuit » : le « A » de la prévisualisation est désormais bien visible (80 % au lieu de 25 %), il se confondait avec les lettres éteintes. Le clignotement pendant le snooze reste inchangé.
+- **222 – Page :** en français, la date et l'heure des valeurs mini / maxi et du curseur du graphique s'écrivent « 07h42 ». En mode nuit « affichage éteint » avec le voyant A la nuit, le A de l'aperçu est bien visible.
+- **223 – Bouton :** un appui court affiche l'information (ou l'heure en mode nuit éteint) aussi pendant qu'une alarme ou un rappel est en snooze ; un double appui annule toujours le rappel.
+- **223 – Mini tableau de bord :** la valeur de la luminosité reste sur une seule ligne, et le mode français s'écrit « (Auto) ».
+- **224 – Historique de 48 h :** il est maintenant enregistré juste avant chaque redémarrage (mise à jour locale ou GitHub, bouton, page web, MQTT, réinitialisation du Wi-Fi), et plus seulement toutes les 30 min : un redémarrage ne fait plus perdre jusqu'à 30 min de courbe.
+- **224 – Téléphone en paysage :** colonne de gauche 20 % plus étroite, valeur de chaque jauge sous son titre (alignée à droite), légende du capteur de lumière raccourcie (« Appris : 12 - 800 »).
+- **224 – Ordinateur :** colonne de droite environ 20 % plus large.
 
 ## ESP32 avec PSRAM (221)
 
