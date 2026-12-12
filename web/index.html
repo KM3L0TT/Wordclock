@@ -9,7 +9,7 @@
 
 <title>WordClock - KM3L0TT</title>
 <!--
-  [V223] Needs the firmware V6.4.1.223. Page: mini dashboard / dashboard bar rows (brightness): the value and the fade arrow stay on one line (nowrap, smaller margins), the % no longer falls to the next line. Firmware: the push button also shows the information / the night time while an alarm or a reminder is snoozed (a double press still cancels the recall).
+  [V223] Needs the firmware V6.4.1.223. Page: mini dashboard / dashboard bar rows (brightness): the % no longer falls to the next line (value on one line, arrow stays after the colour dot, left column 350 -> 380 px, smaller margins); French mode label "(Automatique)" is now "(Auto)". Same font size. Firmware: the push button also shows the information / the night time while an alarm or a reminder is snoozed (a double press still cancels the recall).
   [V222] Page only: (1) Dashboard tab, French: the date / time of the Min / Max values and of the graph cursor is written 07h42 instead of 07:42 (histStamp, histClock). Other languages keep 07:42. (2) Night mode "display off" + "A at night": the A of the preview is now clearly visible (80 % instead of 25 %, it looked unlit next to the dark letters); blinking while snoozed unchanged.
   [V221] Needs the firmware V6.4.1.221. The chip is shown with "(PSRAM)" when the clock reports psram (ESP32-WROVER build).
   [V220] Needs the firmware V6.4.1.220. Night A: steady, blinking while snoozed, no fade.
@@ -300,7 +300,7 @@ p{margin:0}
 @media (max-width:350px){.top{flex-wrap:wrap;row-gap:10px}.brand{flex:1 1 100%}.topr{flex:1 1 100%;flex-direction:row;justify-content:space-between;align-items:center}}   /* very narrow screens: not enough room side by side -> own line */
 
 /* layout */
-.layout{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:24px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:24px;align-items:start}
 .rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:grid;gap:14px}
 @media (max-width:860px){
   .layout{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -359,7 +359,7 @@ p{margin:0}
 .credits{margin:22px 12px 84px;text-align:center;font-size:12px;color:var(--muted)}.credits a{color:inherit;text-decoration:underline}
 /* [V50] rows of the status box with a bar: label + value, the bar uses the whole width under them */
 dl.kv dt.hb,dl.kv dd.hb{padding-bottom:5px}
-dl.kv dd.hb{white-space:nowrap;padding-left:2px;overflow-wrap:normal}dl.kv dd.hb .baro-arrow{margin-right:.15em!important}dl.kv dd.hb .lumv{font-size:12px}dl.kv dd.hb .lumv{letter-spacing:-.01em}dl.kv dd.hb:has(.lumv) .baro-arrow{font-size:1em}dl.kv dd.hb:has(.lumv) .dot{margin-right:4px}   /* [V223] brightness: arrow + value on ONE line (the % no longer falls to the next line): nowrap, smaller margins, slightly smaller value */
+dl.kv dd.hb{white-space:nowrap;padding-left:2px;overflow-wrap:normal}dl.kv dd.hb .dot{margin-right:5px}dl.kv dd.hb .baro-arrow{margin-right:.15em!important}@media (max-width:560px){dl.kv dd.hb .mono{letter-spacing:-.05em}}   /* [V223] brightness: dot + arrow + value never wrap (the % stays on the line): left column 350 -> 380 px, smaller margins, tighter letters on a phone; French "(Automatique)" shortened to "(Auto)" */
 dl.kv dt.hb{font-size:14px;font-weight:650;color:var(--fg)}   /* [V152] title of a bar row (Temperature, Humidity, Barometer, Brightness, Light sensor): bold */
 dl.kv dt.hb .bmode{font-weight:400;color:var(--muted)}
 dl.kv dd.sbr{grid-column:1/-1;border-top:0;padding:5px 0 9px;text-align:left}
@@ -3532,7 +3532,7 @@ const T = {
     lumReset: "Réinitialiser l'apprentissage", lumResetSub: "Utile si vous déplacez l'horloge dans une autre pièce.", lumResetBtn: "Réinitialiser", lumResetDone: "Plage apprise réinitialisée.",
     gTemp: "Température", tempOn: "Afficher la température", tempOnSub: "AM2302 / DHT22 : affiche la température et l'humidité sur cette page.\nLe capteur est détecté automatiquement.", tempPin: "Broche du capteur (données)",
     stTemp: "Température", stHum: "Hygrométrie", trend1h: "Tendance sur 1 h", tCmf0: "Froid", tCmf1: "Frais", tCmf2: "Confortable", tCmf3: "Chaud", tCmf4: "Très chaud", hCmf0: "Sec", hCmf1: "Confortable", hCmf2: "Humide", stLumOn: "actif", stLumOff: "désactivé", stLumBad: "valeur incohérente", tempNone: "Aucun capteur détecté", tempLive: "Actuellement : {t} °C · {h} % d'humidité",
-    snsTitle: "Capteurs", snsTemp: "température, hygrométrie", snsPress: "pression", snsOk: "actif", snsFail: "en panne", snsForget: "Retirer", snsNoTemp: "Aucun capteur de température détecté", snsNoPress: "Aucun capteur de pression détecté", snsAbsent: "non détecté", snsOff: "désactivé", snsWire: "1 fil", snsAdc: "analogique (ADC)", briAuto: "Automatique", briDay: "Jour", briNight: "Nuit", briOff: "Éteint",
+    snsTitle: "Capteurs", snsTemp: "température, hygrométrie", snsPress: "pression", snsOk: "actif", snsFail: "en panne", snsForget: "Retirer", snsNoTemp: "Aucun capteur de température détecté", snsNoPress: "Aucun capteur de pression détecté", snsAbsent: "non détecté", snsOff: "désactivé", snsWire: "1 fil", snsAdc: "analogique (ADC)", briAuto: "Auto", briDay: "Jour", briNight: "Nuit", briOff: "Éteint",
     gNightMode: "La nuit", n0: "Inchangé", n1: "Affichage éteint", n2: "Luminosité réduite",
     nHint0: "L'horloge conserve la luminosité de jour en permanence.",
     nHint1: "Toutes les LED restent éteintes pendant les heures de nuit.\nLes textes spéciaux (date, température, messages, anniversaires, notifications, minuteur …) sont donc désactivés, ainsi que leurs sons et vibrations.\nSeules les alarmes sonnent encore (pas les rappels).\nException : l'affichage se rallume pour les vœux de Noël, du Nouvel An et d'Halloween (s'ils sont activés) de 00:00 à 00:14, et pour le compte à rebours du Nouvel An (s'il est activé) dès 23:59.\nBouton : un appui court affiche l'heure à la luminosité de nuit pendant la pause des textes défilants (Textes > Pause).",
