@@ -9,6 +9,7 @@
 
 <title>WordClock - KM3L0TT</title>
 <!--
+  [V223] Needs the firmware V6.4.1.223. Page: mini dashboard / dashboard bar rows (brightness): the value and the fade arrow stay on one line (nowrap, smaller margins), the % no longer falls to the next line. Firmware: the push button also shows the information / the night time while an alarm or a reminder is snoozed (a double press still cancels the recall).
   [V222] Page only: (1) Dashboard tab, French: the date / time of the Min / Max values and of the graph cursor is written 07h42 instead of 07:42 (histStamp, histClock). Other languages keep 07:42. (2) Night mode "display off" + "A at night": the A of the preview is now clearly visible (80 % instead of 25 %, it looked unlit next to the dark letters); blinking while snoozed unchanged.
   [V221] Needs the firmware V6.4.1.221. The chip is shown with "(PSRAM)" when the clock reports psram (ESP32-WROVER build).
   [V220] Needs the firmware V6.4.1.220. Night A: steady, blinking while snoozed, no fade.
@@ -358,6 +359,7 @@ p{margin:0}
 .credits{margin:22px 12px 84px;text-align:center;font-size:12px;color:var(--muted)}.credits a{color:inherit;text-decoration:underline}
 /* [V50] rows of the status box with a bar: label + value, the bar uses the whole width under them */
 dl.kv dt.hb,dl.kv dd.hb{padding-bottom:5px}
+dl.kv dd.hb{white-space:nowrap;padding-left:2px;overflow-wrap:normal}dl.kv dd.hb .baro-arrow{margin-right:.15em!important}dl.kv dd.hb .lumv{font-size:12px}dl.kv dd.hb .lumv{letter-spacing:-.01em}dl.kv dd.hb:has(.lumv) .baro-arrow{font-size:1em}dl.kv dd.hb:has(.lumv) .dot{margin-right:4px}   /* [V223] brightness: arrow + value on ONE line (the % no longer falls to the next line): nowrap, smaller margins, slightly smaller value */
 dl.kv dt.hb{font-size:14px;font-weight:650;color:var(--fg)}   /* [V152] title of a bar row (Temperature, Humidity, Barometer, Brightness, Light sensor): bold */
 dl.kv dt.hb .bmode{font-weight:400;color:var(--muted)}
 dl.kv dd.sbr{grid-column:1/-1;border-top:0;padding:5px 0 9px;text-align:left}
@@ -5968,7 +5970,7 @@ function lumBriParts() {
 function lumStatusRow() {
   const q = lumBriParts();
   if (!q) return "";
-  return barRow(`${t("stLumBriMax")} <span class="bmode in">(${t(q.mode)})</span>`, `${q.arrow}<span class="mono">${q.now} / ${q.hi} · ${q.pct} %</span>`, bandGauge(q.lo, q.hi, q.now, q.lim, q.mid, ""), stopColor(LUM_STOPS, clampPct(q.now, 0, q.lim)));   // [V151] mode on the line of the word
+  return barRow(`${t("stLumBriMax")} <span class="bmode in">(${t(q.mode)})</span>`, `${q.arrow}<span class="mono lumv">${q.now} / ${q.hi} · ${q.pct} %</span>`, bandGauge(q.lo, q.hi, q.now, q.lim, q.mid, ""), stopColor(LUM_STOPS, clampPct(q.now, 0, q.lim)));   // [V151] mode on the line of the word
 }
 
 // Light sensor (only with the sensor on): raw value / 1023 and %, the learned range in brackets under the bar
