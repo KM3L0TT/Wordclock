@@ -12,6 +12,7 @@
 // ###########################################################################################################################################
 // # [FORK] V6.4.1.56 (the last number follows the internal change marker, V6.4.1.56 = [V56]; before: V6.4.1.49 = [V49])
 // # [FORK] [V188] A / R BRIGHTNESS: by default the A / R now follow the clock brightness (day / night / light sensor); the min / max percentages are used only with the new switch "manual intensity" (JSON alarm.a.man = al2.rsv[1]). EEPROM layout unchanged. Files changed: WordClockWithWeb.ino, index.html.
+// # [FORK] [V224] V6.4.1.224: HISTORY SAVED BEFORE EVERY RESTART. The 48 h history of the dashboard graph (/hist.bin, V209) was saved only every 30 min, so a restart (update, restart button, MQTT / web restart, WiFi reset) lost up to 30 min of it. histSaveNow() now writes it just before the restart: local update (/update), update from GitHub (before the download, and before the restart if it fails), ClockRestart() (restart button, web page, MQTT, saved settings that need a restart), the two WiFi resets. It does nothing while the saved history has not been read yet (it would overwrite the good file with an empty one) or when there is nothing to save. The web page of the same version also changes (phone in landscape: narrower left column, gauge values under their title, shorter light sensor legend; PC: right column 20 % wider). Files changed: WordClockWithWeb.ino, index.html.
 // # [FORK] [V223] V6.4.1.223: PUSH BUTTON WHILE A RECALL (SNOOZE) WAITS. A single short press now shows the information (lit display: date / temperature / humidity ...) or the time (night mode "display off") also while an alarm / reminder is snoozed; it started nothing before because the button only watched for the double press. The information starts AL_DBL_MS (450 ms) after the release, when no second press followed; a double press still cancels the recall (RAPPEL + NOK) and shows nothing. Files changed: WordClockWithWeb.ino, index.html (note only).
 // # [FORK] [V221] V6.4.1.221: NEW BUILD ESP32 WITH PSRAM (ESP32-WROVER, GPIO16 / 17 used by the PSRAM, LED on GPIO18 and DHT22 on GPIO25 by default). build.yml compiles it with PSRAM=enabled and publishes WordClockWithWeb.ino.ESP32PSRAM.bin (+ .factory.bin); settings.h: CHIP_FILE_ID = "ESP32PSRAM" when BOARD_HAS_PSRAM, so the update of a WROVER clock downloads the PSRAM file. A WROVER clock installed before must be flashed once with ESP32PSRAM.factory.bin. ESP32-S3: the GPIO 33..37 (octal PSRAM) are now always refused too, like 26..32 (pinReserved), whether the board has a PSRAM or not. Files changed: WordClockWithWeb.ino, settings.h, build.yml.
 // # [FORK] [V220] V6.4.1.220: NIGHT A: back to brightness 1; steady, or blinking 0 / 1 while the alarm is snoozed; no fade at night. Files changed: WordClockWithWeb.ino, index.html.
@@ -738,7 +739,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.223"
+#define WC_VERSION_STR "V6.4.1.224"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -2890,6 +2891,7 @@ static const char* otaT(uint8_t k) {
   return TXT[k < OTA_T_COUNT ? k : 0][l];
 }
 static bool otaGotFile = false;  // [V92] true once a file really arrived (UPLOAD_FILE_START): a POST without file must not start the update / failure animation
+static void histSaveNow();  // [V224] defined further down (history of the dashboard graph): saves /hist.bin before a restart
 static bool otaLocalDone = false;  // [V59] true only when the upload was written AND Update.end() succeeded (no file / unfinished upload = failure)
 String otaErrText() {              // reason of a failed update (the Update library keeps it)
   const uint8_t c = Update.getError();
@@ -3001,6 +3003,7 @@ void startLocalUpdateServer() {
       const bool ok = otaLocalDone && !Update.hasError();   // [V59] no file / unfinished upload = failure (before: success + restart)
       httpServer.send(200, "text/html; charset=utf-8", otaResultPage(ok, ok ? String() : (Update.hasError() ? otaErrText() : String(otaT(OTA_T_NOFILE)))));   // [V59] OK / NOT OK page
       if (ok) {
+        histSaveNow();    // [V224] the history of the graph is saved before the restart
         otaScrollEnd(1);  // [V59] "Mise à jour vers vX OK ..." (RESET + OK + full bar), then restart
         ESP.restart();
       } else {  // [V32] update failed: NOK (red) for 3 seconds, the clock keeps running and shows the time again
@@ -5134,7 +5137,7 @@ bool txtShowCompact(const char* num, char unit, bool withBar, float raw, int dec
 
 // ###########################################################################################################################################
 // # [V114] BAROMETER: history (RAM), trend over 3 hours, simplified Zambretti forecast, trend symbol of the compact styles.
-// # [V123] History: the pressure at SEA LEVEL of the 5 minute history of the dashboard (hiP, 576 slots = 48 h); the trend uses the last 3 h (36 slots). It is lost at a restart (RAM).
+// # [V123] History: the pressure at SEA LEVEL of the 5 minute history of the dashboard (hiP, 576 slots = 48 h); the trend uses the last 3 h (36 slots). It is saved in LittleFS every 30 min and before a restart ([V209], [V224]).
 // # Trend (d = mean of the newest <= 3 valid points - mean of the oldest <= 3 valid points of the window, scaled to 3 hours): stable |d| <= 1.0 hPa, moderate 1.0 < |d| <= 3.0, rapid |d| > 3.0. Level -2..+2 (rapid fall .. rapid rise).
 // #   after a restart: < 1 hour (first and last valid point less than 12 slots = 60 min apart) = NO trend, 1 h .. 3 h = partial trend (the difference is scaled to 3 h so that the same limits apply), 3 h = full.
 // ###########################################################################################################################################
@@ -5951,6 +5954,10 @@ static void histSave() {
   f.write((const uint8_t*)hiH, sizeof(hiH));
   f.write((const uint8_t*)hiP, sizeof(hiP));
   f.close();
+}
+static void histSaveNow() {              // [V224] called just before a restart: the samples taken since the last save are not lost
+  if (!hiLoaded || hiGapPending || hiCnt == 0) return;   // not read yet (would overwrite the saved file with an empty one) / nothing to save
+  histSave();
 }
 static void histLoad() {
   if (!wcFsMount()) return;
@@ -10238,6 +10245,7 @@ void SetWLAN() {  // Shown at startup and as long as the clock has no time (no W
 // # Restart the clock:
 // ###########################################################################################################################################
 void ClockRestart() {  // Called by the REST function /clockrestart and by the configuration page
+  histSaveNow();  // [V224] history of the graph saved before the restart
   dunkel();
   Serial.println(F("Show RESET before board reset..."));
   switch (switchLangWeb) {
@@ -10324,6 +10332,7 @@ void ClockWifiReset() {  // Called by the REST function /clockwifireset and by t
     Serial.println(F("####################################################################################################"));
     Serial.println(F("# WIFI SETTING WERE SET TO DEFAULT... WORDCLOCK WILL NOW RESTART... PLEASE CONFIGURE WIFI AGAIN... #"));
     Serial.println(F("####################################################################################################"));
+    histSaveNow();  // [V224]
     delay(3000);
     ESP.restart();
     return;
@@ -10384,6 +10393,7 @@ void ClockWifiReset() {  // Called by the REST function /clockwifireset and by t
   Serial.println(F("####################################################################################################"));
   Serial.println(F("# WIFI SETTING WERE SET TO DEFAULT... WORDCLOCK WILL NOW RESTART... PLEASE CONFIGURE WIFI AGAIN... #"));
   Serial.println(F("####################################################################################################"));
+  histSaveNow();  // [V224]
   delay(3000);
   ESP.restart();
 }
@@ -15012,6 +15022,7 @@ void installReleaseNow(const String& tag) {  // Download and install the update 
   WiFi.setSleepMode(WIFI_NONE_SLEEP);
 #endif
   xt.updErr = 0; xt.updRssi = 0; writeXtConfig();  // [V16 CHANGE 3] forget the error of an earlier attempt
+  histSaveNow();  // [V224] history of the graph saved before the download (the library restarts the clock by itself when it succeeds)
   int lastErr = 0;
   for (int attempt = 1; attempt <= 3; attempt++) {  // [V16 CHANGE 2] up to 3 attempts
     Serial.printf("Update: attempt %d of 3, WiFi signal %d dBm\n", attempt, WiFi.RSSI());
@@ -15052,6 +15063,7 @@ void installReleaseNow(const String& tag) {  // Download and install the update 
   xt.updRssi = WiFi.RSSI();
   writeXtConfig();
   update_error(lastErr);  // changes the colors and shows RESET
+  histSaveNow();          // [V224]
   ESP.restart();          // start clean
 }
 
