@@ -814,8 +814,8 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <label class="row" for="sunOn"><span class="rt"><b data-t="sunOn"></b><small data-t="sunOnSub"></small></span><input type="checkbox" class="sw" id="sunOn" data-k="sun.on"></label>
             </div>
             <div class="ipgrid" id="sunFields">
-              <div class="field"><label for="sunRise" data-t="sunRise"></label><input type="number" id="sunRise" data-k="sun.rise" data-type="num" step="5" min="-120" max="120"></div>
-              <div class="field"><label for="sunSet" data-t="sunSet"></label><input type="number" id="sunSet" data-k="sun.set" data-type="num" step="5" min="-120" max="120"></div>
+              <div class="field"><label for="sunRise" data-t="sunRise"></label><input type="number" id="sunRise" data-k="sun.rise" data-type="num" step="5" min="-360" max="360"></div>
+              <div class="field"><label for="sunSet" data-t="sunSet"></label><input type="number" id="sunSet" data-k="sun.set" data-type="num" step="5" min="-360" max="360"></div>
             </div>
             <p class="err" id="sunErr" hidden></p>
             <div class="field"><label for="sunCityNight" data-t="wxCityName"></label><input type="text" id="sunCityNight" data-k="sun.city" data-ph="wxCityPh" maxlength="40" autocomplete="off" spellcheck="false"></div>
@@ -2410,7 +2410,7 @@ const T = {
     sunLocFound: "Ungefährer Standort deiner Internetverbindung: {c}. Bei Bedarf genauer eintragen.",
     sunLocErr: "Standort konnte nicht ermittelt werden. Bitte Breiten- und Längengrad eintragen.",
     sunLocNote: "Fragt den Dienst geojs.io nach dem ungefähren Standort deiner Internetverbindung.",
-    sunErr: "Bitte einen Versatz zwischen −120 und 120 Minuten eintragen.",
+    sunErr: "Bitte einen Versatz zwischen −360 und 360 Minuten eintragen.",
     sunToday: "Heute: Sonnenaufgang {r}, Sonnenuntergang {s}. Die Uhr leuchtet von {a} bis {b}.",
     sunTodayNone: "Heute: Sonnenaufgang {r}, Sonnenuntergang {s}. Die Uhr bleibt den ganzen Tag im Nachtmodus.",
     sunPolarDay: "Heute geht die Sonne nicht unter.", sunPolarNight: "Heute geht die Sonne nicht auf.",
@@ -2988,7 +2988,7 @@ const T = {
     sunLocFound: "Approximate location of your internet connection: {c}. Enter it more precisely if needed.",
     sunLocErr: "The location could not be determined. Please enter latitude and longitude.",
     sunLocNote: "Asks the service geojs.io for the approximate location of your internet connection.",
-    sunErr: "Please enter an offset between −120 and 120 minutes.",
+    sunErr: "Please enter an offset between −360 and 360 minutes.",
     sunToday: "Today: sunrise {r}, sunset {s}. The clock is lit from {a} to {b}.",
     sunTodayNone: "Today: sunrise {r}, sunset {s}. The clock stays in night mode all day.",
     sunPolarDay: "Today the sun does not set.", sunPolarNight: "Today the sun does not rise.",
@@ -3163,7 +3163,7 @@ const T = {
     sunLocFound: "Emplacement approximatif de votre connexion Internet : {c}.\nSaisissez-le plus précisément si nécessaire.",
     sunLocErr: "L'emplacement n'a pas pu être déterminé.\nVeuillez saisir la latitude et la longitude.",
     sunLocNote: "Interroge le service geojs.io pour connaître l'emplacement approximatif de votre connexion Internet.",
-    sunErr: "Veuillez saisir un décalage entre −120 et 120 minutes.",
+    sunErr: "Veuillez saisir un décalage entre −360 et 360 minutes.",
     sunToday: "Aujourd'hui : lever {r}, coucher {s}. L'horloge est allumée de {a} à {b}.",
     sunTodayNone: "Aujourd'hui : lever {r}, coucher {s}. L'horloge reste en mode nuit toute la journée.",
     sunPolarDay: "Aujourd'hui, le soleil ne se couche pas.", sunPolarNight: "Aujourd'hui, le soleil ne se lève pas.",
@@ -6828,7 +6828,7 @@ function validate() {
     const sxT = cfg.sunTxt || {}, wxEn = !!(cfg.wx && cfg.wx.en), txtSun = !!(sxT.on || sxT.real);
     const locNeed = !!(sn.on || txtSun || wxEn);
     const locOk = !locNeed || (inRange(sn.lat, -90, 90) && inRange(sn.lon, -180, 180) && sunLocSet(sn));
-    const offOk = !sn.on || (Number.isInteger(sn.rise) && inRange(sn.rise, -120, 120) && Number.isInteger(sn.set) && inRange(sn.set, -120, 120));
+    const offOk = !sn.on || (Number.isInteger(sn.rise) && inRange(sn.rise, -360, 360) && Number.isInteger(sn.set) && inRange(sn.set, -360, 360));
     ["sunLat", "sunLon"].forEach(id => $("#" + id).classList.toggle("invalid", !locOk));
     ["sunRise", "sunSet"].forEach(id => $("#" + id).classList.toggle("invalid", !offOk));
     $("#wxLocErr").textContent = t("wxLocErr"); $("#wxLocErr").hidden = locOk;
