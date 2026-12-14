@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V226] SUNRISE / SUNSET OFFSETS (night mode "follow sunrise and sunset"): the range is -360..360 minutes (6 h) instead of -120..120, stored value (int16_t) unchanged, so no saved setting moves. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] V6.4.1.226: SOUND + VIBRATION OF THE HOURLY FLASH (web page Display > Effects > Flash on the hour): sound, vibration, volume, strength and test buttons, like the end of the timer. One signal at the start of the REAL flash (option on, display on, first 10 s of the hour), once per hour, ONE cycle of the sound and ONE of the vibration (not repeated); silent by default; not at 00:00 of 25.12. / 01.01. / 31.10. (greeting) and not during the test of the flash. Own record behind ALL others (hsRec / HS_OFFSET, after skRec), JSON key "hsig" of /api/extras (hsTick(), hsWrite()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR in settings.h to raise to 226 by hand.
 // # [FORK] [V225 update] [SKY] NEW TEXT "Conditions" (web key sky {on, int, speed, style, words, what}, record skRec behind wsRec, no saved setting moves): the sky of the weather as a text of its own, with its own switch, interval, speed and words of the plate. Style 0 = scrolling: icon and / or word (what bits 1 / 2); style 2 = compact: the icon alone. "Show now": {"what":"sky"} (manual: code, n). Also the 10th information of the push button (after the wind, only if switched on). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V225 update] [WXUNI] WEATHER TEXT = SAME OPTIONS AS THE OWN TEXTS. In the weather text the outside temperature, the feels-like, the outside humidity and the wind are now drawn by the functions of their own texts (thShowTemp(xoCfg.t), thShowFeels(), thShowHum(xoCfg.h), showCurrentWind()): style, speed, unit, trend, comfort word (so also the comfort word between parentheses of the humidity), decimal + separator and words of the plate are the ones set in "Outside temperature" / "Outside humidity" / "Wind". The switches of the weather text (wx.x bits 1 / 2 / 4 / 16) only decide WHETHER a value is part of it, also when the own text is switched OFF; the bits 32 (comfort word) and 64 (trend) of wx.x are no longer used (stored, ignored). Sky word and min / max keep the style, speed, "Presentation" and decimal of the weather text. Web page: the options of the outside temperature, outside humidity and wind texts stay visible when their switch is OFF (only the interval folds away); comfort / trend rows removed from the weather text; the preview of the weather text is built from the previews of the own texts. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR not changed.
@@ -1846,8 +1847,8 @@ struct sunRec {
   uint32_t magic;
   float lat;           // Latitude in degrees, north positive
   float lon;           // Longitude in degrees, east positive
-  int16_t riseOffset;  // Minutes added to the sunrise, -120..120
-  int16_t setOffset;   // Minutes added to the sunset, -120..120
+  int16_t riseOffset;  // Minutes added to the sunrise, -360..360 ([V226] was -120..120)
+  int16_t setOffset;   // Minutes added to the sunset, -360..360 ([V226] was -120..120: in winter the sunset at 17:00 + 2 h = 19:00 switched the clock off too early)
   uint8_t on;          // 1 = the day times follow sunrise and sunset
   uint8_t reserved[3];
 } sun;
@@ -3534,7 +3535,7 @@ void readEEPROM() {
   // Sunrise and sunset settings, switched off if none are stored yet:
   EEPROM.get(SUN_OFFSET, sun);
   if (sun.magic != SUN_MAGIC || !(sun.lat >= -90 && sun.lat <= 90) || !(sun.lon >= -180 && sun.lon <= 180)
-      || sun.riseOffset < -120 || sun.riseOffset > 120 || sun.setOffset < -120 || sun.setOffset > 120) {
+      || sun.riseOffset < -360 || sun.riseOffset > 360 || sun.setOffset < -360 || sun.setOffset > 360) {
     memset(&sun, 0, sizeof(sun));
     sun.magic = SUN_MAGIC;
   }
@@ -15207,7 +15208,7 @@ void handleApiConfig() {
     int set = sc["set"] | (int)sun.setOffset;
     if (!(newSun.lat >= -90 && newSun.lat <= 90) || !(newSun.lon >= -180 && newSun.lon <= 180)) return sendError(400, "sun.loc");
     if (newSun.on && newSun.lat == 0 && newSun.lon == 0) return sendError(400, "sun.loc");
-    if (rise < -120 || rise > 120 || set < -120 || set > 120) return sendError(400, "sun.offset");
+    if (rise < -360 || rise > 360 || set < -360 || set > 360) return sendError(400, "sun.offset");  // [V226] was -120..120
     newSun.riseOffset = rise;
     newSun.setOffset = set;
   }
