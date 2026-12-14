@@ -901,6 +901,11 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
                 <div class="row" id="blinkModeRow"><span class="rt"><b data-t="blinkMode"></b><small data-t="blinkModeSub"></small></span><span class="inline"><select class="ivsel" id="blinkMode" data-k="blinkMode" data-type="num"><option value="0" data-t="bm0"></option><option value="1" data-t="bm1"></option><option value="2" data-t="bm2"></option></select></span></div>
                 <div class="row" id="blinkRbRow"><span class="rt"><b data-t="blinkRb"></b><small id="blinkRbHint"></small></span><span class="inline"><select class="ivsel" id="blinkRb" data-k="blinkRb" data-type="num"><option value="0" data-t="brb0"></option><option value="1" data-t="brb1"></option><option value="2" data-t="brb2"></option></select></span></div>
                 <div class="row" id="blinkColorRow"><span class="rt"><b data-t="blinkColor"></b><small data-t="blinkColorSub"></small></span><input type="color" id="blinkColor" data-k="blinkColor" aria-label="Farbe"></div>
+                <div class="row" id="xHsSndRow" hidden><span class="rt"><b data-t="hsSnd"></b><small data-t="hsSndSub"></small></span><span class="inline"><select id="xHsSnd"></select><button type="button" class="btn sm" id="xHsSndTest" data-t="sgTestBtn"></button><button type="button" class="btn sm tstop" data-t="testStop"></button></span></div>
+                <div class="row" id="xHsVolRow" hidden><span class="rt"><b data-t="tsVol"></b><small data-t="alBzVolSub"></small></span><span class="inline"><input type="range" id="xHsVol" min="5" max="100" step="5" value="100"><output id="xHsVolOut">100</output></span></div>
+                <div class="row" id="xHsVibRow" hidden><span class="rt"><b data-t="hsVib"></b></span><span class="inline"><select id="xHsVib"></select><button type="button" class="btn sm" id="xHsVibTest" data-t="sgTestBtn"></button><button type="button" class="btn sm tstop" data-t="testStop"></button></span></div>
+                <div class="row" id="xHsPowRow" hidden><span class="rt"><b data-t="tsPow"></b></span><span class="inline"><input type="range" id="xHsPow" min="10" max="100" step="5" value="100"><output id="xHsPowOut">100</output></span></div>
+                <p class="hint" id="xHsHint" data-t="tsNoHw" hidden></p>
               </div>
             </div>
             <div class="alsec">
@@ -2089,7 +2094,7 @@ const T = {
     bdayEmpty: "Noch kein Eintrag. Füge einen Geburtstag oder ein besonderes Datum hinzu.",
     tmrFlash: "Farbe am Ende",
     tmrFlashSub: "Blinken, wenn der Timer abgelaufen ist",
-    tsSnd: "Ton am Ende", tsSndSub: "Wenn Timer oder Pomodoro-Phase abgelaufen ist", tsVol: "Lautstärke", tsVib: "Vibration am Ende", tsPow: "Vibrationsstärke", tsNoHw: "Für Ton oder Vibration zuerst einen Buzzer / Vibrator unter System > Hardware eintragen.",
+    tsSnd: "Ton am Ende", tsSndSub: "Wenn Timer oder Pomodoro-Phase abgelaufen ist", hsSnd: "Ton beim Blinken", hsSndSub: "Zu Beginn des Stundenblinkens", hsVib: "Vibration beim Blinken", tsVol: "Lautstärke", tsVib: "Vibration am Ende", tsPow: "Vibrationsstärke", tsNoHw: "Für Ton oder Vibration zuerst einen Buzzer / Vibrator unter System > Hardware eintragen.",
     fcGreen: "Grün",
     fcRed: "Rot",
     fcBlue: "Blau",
@@ -2667,7 +2672,7 @@ const T = {
     bdayEmpty: "No entries yet. Add a birthday or a special date.",
     tmrFlash: "End colour",
     tmrFlashSub: "Flash when the timer has finished",
-    tsSnd: "End sound", tsSndSub: "When the timer or a pomodoro phase has finished", tsVol: "Volume", tsVib: "End vibration", tsPow: "Vibration strength", tsNoHw: "For sound or vibration, first declare a buzzer / vibrator in System > Hardware.",
+    tsSnd: "End sound", tsSndSub: "When the timer or a pomodoro phase has finished", hsSnd: "Flash sound", hsSndSub: "At the start of the hourly flash", hsVib: "Flash vibration", tsVol: "Volume", tsVib: "End vibration", tsPow: "Vibration strength", tsNoHw: "For sound or vibration, first declare a buzzer / vibrator in System > Hardware.",
     fcGreen: "Green",
     fcRed: "Red",
     fcBlue: "Blue",
@@ -3374,7 +3379,7 @@ const T = {
     bdayEmpty: "Aucune entrée pour l'instant.\nAjoutez un anniversaire ou une date spéciale.",
     tmrFlash: "Couleur de fin",
     tmrFlashSub: "Flash quand le minuteur est terminé",
-    tsSnd: "Son de fin", tsSndSub: "Quand le minuteur ou une phase pomodoro est terminé", tsVol: "Volume", tsVib: "Vibration de fin", tsPow: "Puissance de vibration", tsNoHw: "Pour avoir du son ou une vibration, déclarez d'abord un buzzer / vibreur dans Système > Matériel.",
+    tsSnd: "Son de fin", tsSndSub: "Quand le minuteur ou une phase pomodoro est terminé", hsSnd: "Son du flash", hsSndSub: "Au début du flash de l'heure", hsVib: "Vibration du flash", tsVol: "Volume", tsVib: "Vibration de fin", tsPow: "Puissance de vibration", tsNoHw: "Pour avoir du son ou une vibration, déclarez d'abord un buzzer / vibreur dans Système > Matériel.",
     fcGreen: "Vert",
     fcRed: "Rouge",
     fcBlue: "Bleu",
@@ -6347,7 +6352,7 @@ function renderDeps() {
   $("#colorGroup").hidden = !(cm === 0 || (cm === 3 && [3, 4, 8].includes(cfg.amb)));  // the picker only where the colour is used (ambient: breathing, sun, sparkle)
   $("#colorHint").hidden = cm !== 3; $("#colorHint").textContent = cm === 3 ? t("gColorHintAmb") : "";
   $("#rbHint").textContent = cm === 0 ? "" : t(cm === 1 && cfg.rbSub === 1 ? "rbHint1b" : cm === 2 && cfg.rndEvery !== 0 ? "rbHint2x" : "rbHint" + cm);
-  $("#blinkModeRow").hidden = !cfg.blink; $("#blinkRbRow").hidden = !cfg.blink; $("#blinkColorRow").hidden = !cfg.blink || cfg.blinkRb === 1 || cfg.blinkRb === 2; $("#blinkRbHint").textContent = cfg.blinkRb === 2 ? t("blinkRndHint") : cfg.blinkRb === 1 ? t(cfg.rbSub === 1 ? "blinkRbL" : "blinkRbW") : t("blinkRbSub"); { const xo = !!(cfg.fx && cfg.fx.xmasOn), stl = cfg.fx ? cfg.fx.xmasStyle : 0;   // own option: independent of the greetings
+  hsRefresh(); $("#blinkModeRow").hidden = !cfg.blink; $("#blinkRbRow").hidden = !cfg.blink; $("#blinkColorRow").hidden = !cfg.blink || cfg.blinkRb === 1 || cfg.blinkRb === 2; $("#blinkRbHint").textContent = cfg.blinkRb === 2 ? t("blinkRndHint") : cfg.blinkRb === 1 ? t(cfg.rbSub === 1 ? "blinkRbL" : "blinkRbW") : t("blinkRbSub"); { const xo = !!(cfg.fx && cfg.fx.xmasOn), stl = cfg.fx ? cfg.fx.xmasStyle : 0;   // own option: independent of the greetings
       $("#halSub").hidden = !(cfg.fx && cfg.fx.halOn); $("#xmasSub").hidden = !xo;
       $("#xmasColorRow").hidden = stl !== 0; $("#xmasUnitRow").hidden = stl === 0; } $("#cusFields").hidden = !cfg.cusOn; $("#cusTextField").hidden = !cfg.cusOn; cusSync();
   { const dep = (k, on) => $$('[data-dep="' + k + '"]').forEach(e => e.classList.toggle("dep-off", !on));   // [V58] date / temperature / humidity / sun: options folded away while the text is switched off (like the free text)
@@ -7086,12 +7091,36 @@ function tsRefresh() {
   $("#xTsHint").hidden = bz || vb;
   $("#xTsVolOut").textContent = $("#xTsVol").value; $("#xTsPowOut").textContent = $("#xTsPow").value;
 }
+// [V226] sound + vibration of the hourly flash (Display > Effects): saved at once, like the end of the timer; only shown with the flash switched on and a buzzer / vibrator declared
+const HS_DEF = { snd: 4, vib: 14, vol: 100, pow: 100 };
+function hsFill() {
+  if (!$("#xHsSnd")) return;
+  const g = { ...HS_DEF, ...((X.d && X.d.hsig) || {}) };
+  let s = g.snd; if (!AL_SND.includes(s) || s === 84) s = 4;
+  $("#xHsSnd").innerHTML = alMelOpts(s, true, "sd").replace(/<option value="84"[^<]*<\/option>/, ""); $("#xHsSnd").value = String(s);
+  $("#xHsVib").innerHTML = alVbOpts(g.vib); $("#xHsVib").value = String(g.vib);
+  $("#xHsVol").value = g.vol; $("#xHsPow").value = g.pow;
+  hsRefresh();
+}
+function hsRead() {
+  const n = q => Number($(q).value);
+  return { snd: n("#xHsSnd"), vib: n("#xHsVib"), vol: n("#xHsVol"), pow: n("#xHsPow") };
+}
+function hsRefresh() {
+  if (!$("#xHsSnd")) return;
+  const { bz, vb } = xSgHw(), on = typeof cfg === "object" && cfg && !!cfg.blink, passive = Number(($("#xBzType") || {}).value) === 1;
+  $("#xHsSndRow").hidden = !on || !bz; $("#xHsVolRow").hidden = !on || !bz; $("#xHsVol").disabled = !passive;
+  $("#xHsVibRow").hidden = !on || !vb; $("#xHsPowRow").hidden = !on || !vb;
+  $("#xHsHint").hidden = !on || bz || vb;
+  $("#xHsVolOut").textContent = $("#xHsVol").value; $("#xHsPowOut").textContent = $("#xHsPow").value;
+}
 function xSgFill(sig) {
   const g = sig || xSgRead();
   [["#xSgBd", g.bd, "bd"], ["#xSgSd", g.sd, "sd"], ["#xSgCs", g.cs, "sd"]].forEach(([q, v, m]) => { const e = $(q); if (!AL_SND.includes(v) && v !== 4) v = 4; e.innerHTML = alMelOpts(v, true, m); e.value = String(v); });
   [["#xSgDv", g.dv], ["#xSgSv", g.sv == null ? g.dv : g.sv], ["#xSgCv", g.cv]].forEach(([q, v]) => { const e = $(q); if (!(v >= 0 && v <= VB_PATS)) v = VB_PATS; e.innerHTML = alVbOpts(v); e.value = String(v); });
   $("#xSgSndOn").checked = g.sOn == null ? true : !!g.sOn; $("#xSgVibOn").checked = g.vOn == null ? true : !!g.vOn;   // [V83] ONE switch for the sound, ONE for the vibration
   tsFill();   // [V213]
+  hsFill();   // [V226]
   $("#xSgVol").value = Math.min(100, Math.max(5, g.vol || 100)); $("#xSgPow").value = Math.min(100, Math.max(10, g.pow || 100));   // [V82] own volume / strength (not the ones of the alarms)
 }
 function xSgRead() {
@@ -7546,6 +7575,10 @@ function wireExtras() {
   ["#xTsVol", "#xTsPow"].forEach(q => $(q).addEventListener("input", tsRefresh));
   $("#xTsSndTest").addEventListener("click", () => { const v = tsRead(); if (v.snd !== 4) post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: v.snd, vol: v.vol }).catch(() => toast(t("xErr"))); });
   $("#xTsVibTest").addEventListener("click", () => { const v = tsRead(); if (v.vib < VB_PATS) post("/api/alarm?" + key(), { cmd: "vib", pat: v.vib, pow: v.pow }).catch(() => toast(t("xErr"))); });
+  [{ q: "#xHsSnd" }, { q: "#xHsVib" }, { q: "#xHsVol" }, { q: "#xHsPow" }].forEach(({ q }) => $(q).addEventListener("change", () => { const v = hsRead(); if (X.d) X.d.hsig = v; xPost({ hsig: v }); }));   // [V226]
+  ["#xHsVol", "#xHsPow"].forEach(q => $(q).addEventListener("input", hsRefresh));
+  $("#xHsSndTest").addEventListener("click", () => { const v = hsRead(); if (v.snd !== 4) post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: v.snd, vol: v.vol }).catch(() => toast(t("xErr"))); });
+  $("#xHsVibTest").addEventListener("click", () => { const v = hsRead(); if (v.vib < VB_PATS) post("/api/alarm?" + key(), { cmd: "vib", pat: v.vib, pow: v.pow }).catch(() => toast(t("xErr"))); });
   XS.pomoBody = () => ({ work: Number($("#xPomoWork").value) || 25, brk: Number($("#xPomoBrk").value) || 5, lng: Number($("#xPomoLng").value) || 15 });
   XS.pomoSave = async () => { const pm = XS.pomoBody(); if (!(await xPost({ pomo: pm }, true))) return false; X.d.pomo = pm; xTakeSec("pomo"); return true; };   // [V42] saved by the bar at the bottom
   $("#xTokNew").addEventListener("click", async () => { if (await xPost({ newToken: true })) xLoad(); });
