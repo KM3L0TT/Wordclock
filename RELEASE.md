@@ -1,6 +1,31 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.224, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.225, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Météo par Internet et matrice V8 de la plaque 16x16 (225)
+
+### La matrice V8 a évolué pendant cette version
+
+La plaque 16x16 passe à la **matrice V8** (`WordClock_16x16-V8.xlsx`), et la V8 elle-même a été modifiée en cours de route. Si vous avez fabriqué ou découpé une façade d'après une V8 antérieure à cette version, comparez-la avec le fichier à jour avant de continuer :
+
+- **METEO** remplace ZERO (L02 C10-C14) ; le O reste le signe degré.
+- **KM/H** en colonne C15 : K (le K de NOK, L04), M (L05), / (L06), H (L07). La première version de la V8 les plaçait autrement.
+- **SEPT** décalé d'une colonne vers la gauche (L06 C11-C14) ; **HPA** remonté d'une ligne (H L07, P L08, A L09) ; **CINQ** (heure) d'une colonne vers la gauche ; **TIMER** d'une colonne vers la droite ; L10 C15 devient un T de remplissage.
+- Mots verticaux nouveaux : **MIN** (C02 L04-L06), **MAX** (C02 L08-L10) et **EXT** (C02 L12-L14, juste au-dessus du A de l'alarme).
+- Le mot **SEB** est retiré de la plaque 16x16 (il reste sur la 11x11).
+- Ces mots s'allument maintenant avec les valeurs : EXT pour les valeurs extérieures, MIN / MAX à la place des symboles − / + du min / max, KM/H avec le vent en km/h, METEO au choix pour les textes météo.
+
+### Météo par Internet
+
+- **225 – Nouvel onglet Météo :** l'horloge interroge Open-Meteo (gratuit, sans clé) toutes les 10 à 180 minutes (30 par défaut) : température extérieure, ressentie, hygrométrie, vent, ciel, min / max du jour. La position est celle du mode nuit et du lever / coucher du soleil ; elle se règle maintenant dans l'onglet Météo. Données météo : Open-Meteo.com (CC BY 4.0).
+- **225 – Textes défilants à part :** température extérieure, hygrométrie extérieure, vent et conditions (icône et / ou mot) ont chacun leurs réglages (interrupteur, intervalle, vitesse, styles, mots de la plaque, unité du vent). Icônes météo redessinées et animées.
+- **225 – Bulletin météo :** il enchaîne les textes cochés, chacun avec ses propres réglages, même s'il est désactivé seul : conditions, température extérieure (avec ressentie, min / max), hygrométrie extérieure, vent, et en option **lever / coucher du soleil**. Si le bulletin passe dans le même créneau qu'un de ses textes, ce texte ne s'affiche pas une seconde fois.
+- **225 – Min / max :** « Min / max avec les mots » (styles défilant et avec pauses) ; les mots MIN / MAX restent au premier plan quand le texte défile dessus, comme EXT. L'option est grisée en compact et compact + barre.
+- **225 – Compact sur 16x16 :** vent avec drapeau et jauge propres (drapeau rouge clignotant au-dessus de 100 km/h), lever / coucher en style compact (heures sur minutes, flèches), ressentie avec EXT et R qui « respirent » (aussi en défilant et avec pauses), thermomètre à un point blanc pour les valeurs extérieures.
+- **225 – Historique :** 48 h de température, hygrométrie et vent extérieurs, enregistré avec l'historique de la pièce.
+- **225 – Bouton :** l'appui court enchaîne aussi température et hygrométrie extérieures, conditions et vent (seulement s'ils sont activés).
+- **225 – Page :** l'aperçu « Météo » des textes défilants fonctionne (deux boutons avaient le même identifiant), avec les valeurs manuelles dans l'ordre d'affichage du bulletin, utilisables aussi pour tester sur l'horloge. Libellé « Hygrométrie extérieure ».
+- **225 – Espagnol retiré :** la page et les textes de l'horloge ne sont plus proposés en espagnol (environ 57 Ko de moins). Les numéros de langue ne changent pas ; une horloge enregistrée en espagnol revient à l'allemand. Les vœux de Noël, du Nouvel An et d'Halloween défilent toujours en espagnol.
 
 ## Bouton, historique et affichage sur téléphone (222 à 224)
 

@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.224
+### Version actuelle : V6.4.1.225
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -49,6 +49,7 @@ Musique : musique libre de droits d'Apple iMovie.
 - Des LED WS2812B : 114 (plaque 11x11) ou une matrice 16x16
 - Une alimentation 5 V / ≥ 3 A
 - Facultatif : capteur de température / humidité (DHT22, AHT20), capteur de pression (BMP280 / BME280), capteur de lumière, buzzer, vibreur, bouton
+- Facultatif : un accès Internet pour la météo (Open-Meteo, sans compte ni clé)
 
 ---
 
@@ -155,6 +156,17 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 
 - Température et humidité (DHT22, AHT20), pression (BMP280 / BME280) avec baromètre, tendance et prévision, thermomètre.
 - Détection des capteurs en panne.
+
+### Météo par Internet
+
+- Température extérieure, ressentie, hygrométrie, vent, ciel et min / max du jour, récupérés sur [Open-Meteo](https://open-meteo.com) (gratuit, sans clé, données CC BY 4.0) toutes les 10 à 180 minutes. La position se règle dans l'onglet Météo (elle sert aussi au mode nuit et au lever / coucher du soleil).
+- Température extérieure, hygrométrie extérieure, vent et conditions ont chacun leur texte défilant (styles, vitesse, unité, mots de la plaque), avec des icônes météo animées.
+- Bulletin météo : il enchaîne les textes cochés (conditions, température, hygrométrie, vent, lever / coucher du soleil en option) sans répéter un texte déjà affiché dans le même créneau.
+- Historique de 48 h des valeurs extérieures dans le tableau de bord ; aperçu et test avec valeurs manuelles dans les textes défilants.
+
+### Plaque 16x16 : matrice V8
+
+La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots METEO, KM/H, MIN, MAX et EXT allumés avec les valeurs météo. **La V8 a évolué pendant la version 225** (KM/H en colonne C15, SEPT, HPA, CINQ et TIMER décalés, T de remplissage en L10 C15, SEB retiré de la 16x16) : comparez votre façade avec le fichier à jour. Détails dans [RELEASE.md](./RELEASE.md).
 
 ### Jeux
 
@@ -321,7 +333,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.224), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.225), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -335,6 +347,7 @@ Les points marquants du fork :
 | 174 à 220 | Fêtes, jeux, voyants, minuteur et mode nuit |
 | 221 | Firmware ESP32 avec PSRAM (ESP32-WROVER) |
 | 222 à 224 | Bouton pendant un snooze, historique enregistré avant chaque redémarrage, affichage sur téléphone en paysage |
+| 225 | Météo par Internet (Open-Meteo), bulletin météo, matrice V8 de la plaque 16x16 (évolutive dans cette version), espagnol retiré |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -386,7 +399,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.224`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.225`).
   La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
 
