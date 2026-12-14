@@ -1,6 +1,11 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.225, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.226, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Flash de l'heure : son et vibration (226)
+
+- **226 – Son et vibration du flash de l'heure :** dans Affichage > Effets > Flash de l'heure, nouveaux réglages de son, de vibration, de volume et de puissance, avec boutons de test (comme pour la fin du minuteur). Un seul signal part au début du vrai flash (option activée, affichage allumé, 10 premières secondes de l'heure) : une sonnerie et une vibration, une fois par heure, sans répétition. Muet par défaut. Aucun signal pendant le test du flash ni à minuit les 25 décembre, 1er janvier et 31 octobre (les vœux jouent à la place). Les lignes n'apparaissent que si le flash est activé et qu'un buzzer ou un vibreur est déclaré dans Système > Matériel.
+- **226 – Correctif :** en mode nuit « affichage éteint », la météo n'était plus récupérée (le test se faisait sur un indicateur qui reste faux dans ce mode) : température et hygrométrie extérieures, vent et conditions n'étaient plus enregistrés, et l'historique de 48 h avait des trous. La météo est maintenant demandée aussi quand l'affichage est éteint.
 
 ## Météo par Internet et matrice V8 de la plaque 16x16 (225)
 
@@ -21,7 +26,7 @@ La plaque 16x16 passe à la **matrice V8** (`WordClock_16x16-V8.xlsx`), et la V8
 - **225 – Textes défilants à part :** température extérieure, hygrométrie extérieure, vent et conditions (icône et / ou mot) ont chacun leurs réglages (interrupteur, intervalle, vitesse, styles, mots de la plaque, unité du vent). Icônes météo redessinées et animées.
 - **225 – Bulletin météo :** il enchaîne les textes cochés, chacun avec ses propres réglages, même s'il est désactivé seul : conditions, température extérieure (avec ressentie, min / max), hygrométrie extérieure, vent, et en option **lever / coucher du soleil**. Si le bulletin passe dans le même créneau qu'un de ses textes, ce texte ne s'affiche pas une seconde fois.
 - **225 – Min / max :** « Min / max avec les mots » (styles défilant et avec pauses) ; les mots MIN / MAX restent au premier plan quand le texte défile dessus, comme EXT. L'option est grisée en compact et compact + barre.
-- **225 – Compact sur 16x16 :** vent avec drapeau et jauge propres (drapeau rouge clignotant au-dessus de 100 km/h), lever / coucher en style compact (heures sur minutes, flèches), ressentie avec EXT et R qui « respirent » (aussi en défilant et avec pauses), thermomètre à un point blanc pour les valeurs extérieures.
+- **225 – Compact sur 16x16 :** vent avec drapeau et jauge propres (petit drapeau en compact + barre, grand drapeau en compact ; rouge clignotant au-dessus de 100 km/h), lever / coucher en style compact (heures sur minutes, flèches), ressentie avec EXT et R qui « respirent » (aussi en défilant et avec pauses), thermomètre à un point blanc pour les valeurs extérieures.
 - **225 – Historique :** 48 h de température, hygrométrie et vent extérieurs, enregistré avec l'historique de la pièce.
 - **225 – Bouton :** l'appui court enchaîne aussi température et hygrométrie extérieures, conditions et vent (seulement s'ils sont activés).
 - **225 – Page :** l'aperçu « Météo » des textes défilants fonctionne (deux boutons avaient le même identifiant), avec les valeurs manuelles dans l'ordre d'affichage du bulletin, utilisables aussi pour tester sur l'horloge. Libellé « Hygrométrie extérieure ».
