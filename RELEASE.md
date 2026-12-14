@@ -2,10 +2,12 @@
 
 De l'origine du fork à la version 6.4.1.226, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
-## Flash de l'heure : son et vibration (226)
+## Flash de l'heure, décalages du soleil (226)
 
 - **226 – Son et vibration du flash de l'heure :** dans Affichage > Effets > Flash de l'heure, nouveaux réglages de son, de vibration, de volume et de puissance, avec boutons de test (comme pour la fin du minuteur). Un seul signal part au début du vrai flash (option activée, affichage allumé, 10 premières secondes de l'heure) : une sonnerie et une vibration, une fois par heure, sans répétition. Muet par défaut. Aucun signal pendant le test du flash ni à minuit les 25 décembre, 1er janvier et 31 octobre (les vœux jouent à la place). Les lignes n'apparaissent que si le flash est activé et qu'un buzzer ou un vibreur est déclaré dans Système > Matériel.
 - **226 – Correctif :** en mode nuit « affichage éteint », la météo n'était plus récupérée (le test se faisait sur un indicateur qui reste faux dans ce mode) : température et hygrométrie extérieures, vent et conditions n'étaient plus enregistrés, et l'historique de 48 h avait des trous. La météo est maintenant demandée aussi quand l'affichage est éteint.
+
+- **226 – Mode nuit, suivre le lever et le coucher du soleil :** les décalages vont maintenant de −360 à +360 minutes (6 h) au lieu de −120 à +120. En hiver, avec un coucher à 17 h, +2 h donnait 19 h, trop tôt pour éteindre l'horloge ; on peut par exemple régler +240 pour 21 h. L'heure du soir du mode nuit reste prioritaire si elle est plus tôt.
 
 ## Météo par Internet et matrice V8 de la plaque 16x16 (225)
 
