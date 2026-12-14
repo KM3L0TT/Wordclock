@@ -12510,7 +12510,7 @@ void hsTick() {
     own = false;
     sigStop();
   }
-  if (!timeValid || !switchOn) return;
+  if (!timeValid) return;  // called from ShowTheTime(): never while the display is off at night
   if (hsCfg.snd == 4 && hsCfg.vib >= VB_NPAT) return;  // nothing chosen
   if (blinkTestUntil && (long)(blinkTestUntil - millis()) > 0) return;  // test of the flash: no signal
   int bs; uint8_t br, bg, bb;
