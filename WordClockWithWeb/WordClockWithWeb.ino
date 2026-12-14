@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V226] V6.4.1.226: SOUND + VIBRATION OF THE HOURLY FLASH (web page Display > Effects > Flash on the hour): sound, vibration, volume, strength and test buttons, like the end of the timer. One signal at the start of the REAL flash (option on, display on, first 10 s of the hour), once per hour, ONE cycle of the sound and ONE of the vibration (not repeated); silent by default; not at 00:00 of 25.12. / 01.01. / 31.10. (greeting) and not during the test of the flash. Own record behind ALL others (hsRec / HS_OFFSET, after skRec), JSON key "hsig" of /api/extras (hsTick(), hsWrite()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR in settings.h to raise to 226 by hand.
 // # [FORK] [V225 update] [SKY] NEW TEXT "Conditions" (web key sky {on, int, speed, style, words, what}, record skRec behind wsRec, no saved setting moves): the sky of the weather as a text of its own, with its own switch, interval, speed and words of the plate. Style 0 = scrolling: icon and / or word (what bits 1 / 2); style 2 = compact: the icon alone. "Show now": {"what":"sky"} (manual: code, n). Also the 10th information of the push button (after the wind, only if switched on). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V225 update] [WXUNI] WEATHER TEXT = SAME OPTIONS AS THE OWN TEXTS. In the weather text the outside temperature, the feels-like, the outside humidity and the wind are now drawn by the functions of their own texts (thShowTemp(xoCfg.t), thShowFeels(), thShowHum(xoCfg.h), showCurrentWind()): style, speed, unit, trend, comfort word (so also the comfort word between parentheses of the humidity), decimal + separator and words of the plate are the ones set in "Outside temperature" / "Outside humidity" / "Wind". The switches of the weather text (wx.x bits 1 / 2 / 4 / 16) only decide WHETHER a value is part of it, also when the own text is switched OFF; the bits 32 (comfort word) and 64 (trend) of wx.x are no longer used (stored, ignored). Sky word and min / max keep the style, speed, "Presentation" and decimal of the weather text. Web page: the options of the outside temperature, outside humidity and wind texts stay visible when their switch is OFF (only the interval folds away); comfort / trend rows removed from the weather text; the preview of the weather text is built from the previews of the own texts. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR not changed.
 // # [FORK] [V225 update] [WXTEXT] Weather text: French labels "Température extérieure / Ressentie / Mini / Maxi / Hygrométrie / Vent ... Km/h", in this order in every style; new options outside humidity (wx.x bit 16), comfort word between parentheses (32), trend (64); the French ":" is a word of its own. Files changed: WordClockWithWeb.ino, index.html (rebuild webpage.h). WC_VERSION_STR not changed.
@@ -1379,6 +1380,14 @@ struct tsRec {
 } tsCfg;
 #define TS_MAGIC 0x57435453UL  // "WCTS"
 void tsWrite();                // defined behind TS_OFFSET
+// [V226] Sound + vibration of the hourly flash (web page Display > Effects > Flash on the hour). Own record behind ALL other records (HS_OFFSET, after skRec), so no saved setting moves.
+struct hsRec {
+  uint32_t magic;
+  uint8_t snd, vib, vol, pow;  // sound (4 = silent), vibration (VB_NPAT = none), volume %, strength %
+} hsCfg;
+#define HS_MAGIC 0x53485357UL  // "WSHS"
+void hsWrite();                // defined behind HS_OFFSET
+void hsTick();                 // defined behind sigStop()
 // [V225] Weather from the internet (Open-Meteo): outside temperature + weather as a scrolling text. Own record behind ALL other records (WX_OFFSET, after tsRec), so no saved setting moves.
 // The LOCATION is not stored here: it is the one of the night mode (sunRec: sun.lat / sun.lon), edited on the web page tab Weather.
 struct wxRec {
@@ -1934,7 +1943,8 @@ struct tempRec {
 #define XO_OFFSET (((WX_OFFSET + sizeof(wxRec) + 3) / 4) * 4)  // [V225] behind the weather record
 #define WS_OFFSET (((XO_OFFSET + sizeof(xoRec) + 3) / 4) * 4)
 #define SK_OFFSET (((WS_OFFSET + sizeof(wsRec) + 3) / 4) * 4)  // [SKY]
-#define EEPROM_SIZE (SK_OFFSET + sizeof(skRec))
+#define HS_OFFSET (((SK_OFFSET + sizeof(skRec) + 3) / 4) * 4)  // [V226] behind the sky record
+#define EEPROM_SIZE (HS_OFFSET + sizeof(hsRec))
 static_assert(EEPROM_SIZE <= 4096, "EEPROM records no longer fit into 4096 bytes");
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
@@ -1963,6 +1973,11 @@ void bvWrite() {
 void tsWrite() {  // [V213] sound + vibration of the end of the timer
   tsCfg.magic = TS_MAGIC;
   EEPROM.put(TS_OFFSET, tsCfg);
+  EEPROM.commit();
+}
+void hsWrite() {  // [V226] sound + vibration of the hourly flash
+  hsCfg.magic = HS_MAGIC;
+  EEPROM.put(HS_OFFSET, hsCfg);
   EEPROM.commit();
 }
 void wxWrite() {  // [V225]
@@ -3303,11 +3318,11 @@ void loop() {
       int dayStart, dayEnd;
       nightTimesToday(dayStart, dayEnd);
       DayNightMode(dayStart, dayEnd);
+      if (!isDayTime(dayStart, dayEnd)) wxTick();  // [V226] night with the display off: ShowTheTime() is not called and NightModeActive stays false there (it was tested here: the weather was never requested, the outside history had holes)
     } else {
       pixels.setBrightness(curIntensity());  // DAY brightness
       ShowTheTime();
     }
-    if (NightModeActive) wxTick();  // [V225] display off: ShowTheTime() is not called, the weather is still requested (outside history without a hole)
   }
   // [FORK] the new picture goes to the LEDs at once (it was sent only after the 2nd wait of 250 ms below)
   if (LEDsON == true && RESTmanLEDsON == true && !playActive && !(xt.ambMode && ambReady)) showLimited();
@@ -3589,6 +3604,12 @@ void readEEPROM() {
   EEPROM.get(TS_OFFSET, tsCfg);
   if (tsCfg.magic != TS_MAGIC || tsCfg.snd > AL_SND_MAX || tsCfg.vib > VB_NPAT || tsCfg.vol < 5 || tsCfg.vol > 100 || tsCfg.pow < 10 || tsCfg.pow > 100) {
     tsCfg = { TS_MAGIC, 4, VB_NPAT, 100, 100 };
+  }
+
+  // [V226] sound + vibration of the hourly flash (silent if nothing is stored yet):
+  EEPROM.get(HS_OFFSET, hsCfg);
+  if (hsCfg.magic != HS_MAGIC || hsCfg.snd > AL_SND_MAX || hsCfg.vib > VB_NPAT || hsCfg.vol < 5 || hsCfg.vol > 100 || hsCfg.pow < 10 || hsCfg.pow > 100) {
+    hsCfg = { HS_MAGIC, 4, VB_NPAT, 100, 100 };
   }
 
   // [V225] weather from the internet (off; text every hour with the temperature + the weather word, words, refresh every 30 minutes if nothing is stored yet):
@@ -10268,6 +10289,10 @@ void handleApiExtrasGet() {
   d["tsig"]["vib"] = tsCfg.vib;
   d["tsig"]["vol"] = tsCfg.vol;
   d["tsig"]["pow"] = tsCfg.pow;
+  d["hsig"]["snd"] = hsCfg.snd;  // [V226] sound + vibration of the hourly flash
+  d["hsig"]["vib"] = hsCfg.vib;
+  d["hsig"]["vol"] = hsCfg.vol;
+  d["hsig"]["pow"] = hsCfg.pow;
   bdayToJson(d["bday"].to<JsonArray>());
   JsonObject al = d["alarm"].to<JsonObject>();  // [V34]
   al["snooze"] = alCfg.snooze;
@@ -10428,6 +10453,14 @@ void handleApiExtrasPost() {
     tsCfg.vol = (uint8_t)constrain((int)(g["vol"] | (int)tsCfg.vol), 5, 100);
     tsCfg.pow = (uint8_t)constrain((int)(g["pow"] | (int)tsCfg.pow), 10, 100);
     tsWrite();
+  }
+  if (!d["hsig"].isNull()) {  // [V226] sound + vibration of the hourly flash
+    JsonObject g = d["hsig"];
+    hsCfg.snd = (uint8_t)constrain((int)(g["snd"] | (int)hsCfg.snd), 0, AL_SND_MAX);
+    hsCfg.vib = (uint8_t)constrain((int)(g["vib"] | (int)hsCfg.vib), 0, (int)VB_NPAT);
+    hsCfg.vol = (uint8_t)constrain((int)(g["vol"] | (int)hsCfg.vol), 5, 100);
+    hsCfg.pow = (uint8_t)constrain((int)(g["pow"] | (int)hsCfg.pow), 10, 100);
+    hsWrite();
   }
   if (!d["alarm"].isNull()) {  // [V34] alarms / reminders: snooze, ringing time and the list (up to AL_MAX)
     JsonObject al = d["alarm"];
@@ -11040,6 +11073,7 @@ void ShowTheTime() {
     animAbortReq = false;
   }
   if (!hbk) nyCountdownTick();  // [V85] 31.12. 23:59: the last seconds as digits, ends at midnight (the greeting follows)
+  hsTick();  // [V226] sound + vibration of the hourly flash
   if (!hbk) greetTick();  // slot based: starts right after the blink
   bdayTick();  // [V7] birthdays / special dates
   // [DESACTIVE] rtcTrimTick();
@@ -12465,6 +12499,30 @@ void sigStop() {
   sigSndDelay = 0;  // [V94]
   if (alBzIdx == AL_SIG_IDX) { alBzIdx = -1; alBzStep = -1; alSoundOff(); }
   if (sigForced) { sigForced = false; alBzInit(); vbInit(); }  // pins back to the state of the alarm options (released while the switches are off)
+}
+
+// [V226] SOUND + VIBRATION OF THE HOURLY FLASH: one signal at the start of the REAL flash (option "Flash on the hour" on, display on, first 10 s of the hour): ONE cycle of the sound, ONE of the vibration.
+// Not at 00:00 of 25.12. / 01.01. / 31.10. (the greeting runs instead: hourBlinkNow() is false) and not during the test of the web page (it has its own test buttons).
+void hsTick() {
+  static int key = -1;
+  static bool own = false;
+  if (own && alBzIdx != AL_SIG_IDX) {  // the one cycle (sound + vibration) is over: pins released
+    own = false;
+    sigStop();
+  }
+  if (!timeValid || !switchOn) return;
+  if (hsCfg.snd == 4 && hsCfg.vib >= VB_NPAT) return;  // nothing chosen
+  if (blinkTestUntil && (long)(blinkTestUntil - millis()) > 0) return;  // test of the flash: no signal
+  int bs; uint8_t br, bg, bb;
+  if (!hourBlinkNow(bs, br, bg, bb)) return;
+  const int k = (iMonth * 32 + iDay) * 24 + iHour;
+  if (k == key) return;  // once per hour
+  key = k;
+  sigVolOvr = hsCfg.vol;  // own volume / strength
+  sigPowOvr = hsCfg.pow;
+  sigStart(hsCfg.snd == AL_SND_FWC ? (uint8_t)4 : hsCfg.snd, hsCfg.vib);  // the fireworks cycle needs its animation
+  own = (alBzIdx == AL_SIG_IDX);  // false when an alarm rings or nothing could start
+  if (!own) { sigVolOvr = -1; sigPowOvr = -1; }
 }
 
 void alBzTestRun() {  // web page: test of the buzzer = 2 seconds of the chosen rhythm / melody
