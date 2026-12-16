@@ -486,6 +486,8 @@ struct ThSet {
 #undef BUTTON_HOLD_MS
 #define BUTTON_HOLD_MS 3000
 #endif
+#define FACTORY_WARN_MS 7000UL   // red warning while the button is still held
+#define FACTORY_HOLD_MS 10000UL  // factory reset
 #include "webpage.h"                  // Configuration page (gzipped), generated from web/index.html by tools/build_webpage.py  [V3 CHANGE 5] name reverted from webpage_V2.h (GitHub fork)
 
 // [V84c] FIX 'HbNote does not name a type': the Arduino IDE generates the function prototypes at the top of the file; the type must be declared before them (was declared at the Happy Birthday table, further down).
@@ -13104,6 +13106,63 @@ void handleApiAlarm() {
 }
 
 
+// Factory reset: WiFi data, all settings (EEPROM) and data files are erased, then restart. The web page is part of the firmware and stays.
+void ClockFactoryReset() {
+  Serial.println(F("FACTORY RESET..."));
+  dunkel();
+  if (plate16() && switchLangWeb == 3) {  // RESET CONFIG in red
+    const FrWord ws[2] = { frW(W_RESET), frW(W_CONFIG) };
+    for (int k = 0; k < 2; k++)
+      for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), pixels.Color(255, 0, 0));
+  } else {
+    for (int i = 0; i < 4; i++) setLED(minLed(i), minLed(i), 1);
+  }
+  showLimited();
+  for (int k = 0; k < 3; k++) {
+    wifiResetPulse(true);
+    delay(300);
+    wifiResetPulse(false);
+    delay(150);
+    ESP_WDT_FEED();
+  }
+  WiFi.disconnect(true);
+  delay(500);
+  wifiManager.resetSettings();
+  ESP_WDT_FEED();
+  if (wcFsMount()) {  // files are created again by the clock when it needs them
+    LittleFS.remove("/city.txt");
+    LittleFS.remove(HIST_FILE);
+    LittleFS.remove(HISTX_FILE);
+    LittleFS.remove("/scores.bin");
+  }
+  const uint8_t utc = hw.rtcUtc;  // the RTC keeps its time: remember whether it holds UTC
+  for (int i = 0; i < (int)EEPROM_SIZE; i++) EEPROM.write(i, 0xFF);  // like a new ESP32
+  EEPROM.commit();
+  hw.magic = HW_MAGIC;
+  hw.ledPin = PIN;
+  hw.sdaPin = SDA_PIN;
+  hw.sclPin = SCL_PIN;
+  hw.rtcUtc = utc;
+  hw.reserved = 0;
+  writeHwConfig();
+  delay(1000);
+  ESP.restart();  // no histSaveNow() here, it would write the history again
+}
+
+// Button released between BUTTON_HOLD_MS and FACTORY_HOLD_MS: WiFi reset (forgotten passwords and PIN are removed too).
+static void buttonWifiReset() {
+  if (xt.pass[0] || xt.apPass[0]) {
+    memset(xt.pass, 0, sizeof(xt.pass));
+    memset(xt.apPass, 0, sizeof(xt.apPass));
+    writeXtConfig();
+  }
+  if (pnCfg.pin[0]) {
+    memset(pnCfg.pin, 0, sizeof(pnCfg.pin));
+    pnWrite();
+  }
+  ClockWifiReset();
+}
+
 void setupResetButton() {
   // The pin must exist and must not be one of the pins configured on the configuration page (LED strip, RTC):
   buttonDown = false;
@@ -13124,7 +13183,6 @@ void setupResetButton() {
 void wifiResetPulse(bool on);  // buzzer + vibrator, defined behind the alarm code
 static void holdWarning16() {
   const uint32_t orange = pixels.Color(255, 60, 0);
-  const FrWord ws[3] = { frW(W_RESET), frW(W_CONFIG), frW(W_WIFI) };
   int lastCorners = -1, lastPhase = -1;
   // [FIX] buzzer + vibrator: every new corner LED gives that many beeps (corner 1 = 1 beep ... corner 4 = 4 beeps), then the 5 pulses of the validation.
   // The beeps are short enough to fit in one step of BUTTON_HOLD_MS / 5 (max. 100 ms on / 100 ms off).
@@ -13142,16 +13200,17 @@ static void holdWarning16() {
       if (want != beepOn) { beepOn = want; wifiResetPulse(beepOn); }
       if (idx >= (unsigned long)(2 * beepCount)) beepCount = 0;
     }
-    if (held >= BUTTON_HOLD_MS) {  // held long enough: reset the WiFi (does not return, the clock restarts)
+    if (held >= FACTORY_HOLD_MS) {  // held very long: factory reset (does not return)
       if (beepOn) wifiResetPulse(false);
       buttonDown = false;
-      Serial.println("WiFi reset button held for " + String(BUTTON_HOLD_MS / 1000) + " s - resetting the WiFi...");
-      ClockWifiReset();
+      ClockFactoryReset();
       return;
     }
     int corners = (int)(held / (BUTTON_HOLD_MS / 5));
     if (corners > 4) corners = 4;
-    int phase = (int)((held / 250UL) & 1UL);
+    const bool factorySoon = held >= FACTORY_WARN_MS;  // red, fast blinking
+    int phase = (int)((held / (factorySoon ? 100UL : 250UL)) & 1UL);
+    if (held >= BUTTON_HOLD_MS && !factorySoon) phase = 0;  // steady: releasing now resets the WiFi
     if (corners != lastCorners && corners > 0) {  // a new corner LED: start its beeps
       beepCount = corners;
       beepStart = millis();
@@ -13161,18 +13220,26 @@ static void holdWarning16() {
       lastPhase = phase;
       dunkel();
       for (int i = 0; i < corners; i++) setLED(minLed(i), minLed(i), 1);  // minute LEDs
-      if (phase == 0)
-        for (int k = 0; k < 3; k++)
-          for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), orange);
+      if (plate16()) {
+        if (phase == 0)  // RESET CONFIG WIFI (orange) = release now; RESET CONFIG (red) = keep holding for the factory reset
+          for (int k = 0; k < (factorySoon ? 2 : 3); k++) {
+            const FrWord w = frW(k == 0 ? W_RESET : k == 1 ? W_CONFIG : W_WIFI);
+            for (int c = w.c0; c <= w.c1; c++) setPx(p16(w.row, c), factorySoon ? pixels.Color(255, 0, 0) : orange);
+          }
+      } else if (factorySoon && phase != 0) {
+        dunkel();  // 11 x 11: the four corner LEDs blink fast
+      }
       showLimited();
     }
     ESP_WDT_FEED();
     delay(5);
   }
   if (beepOn) wifiResetPulse(false);  // released early: buzzer + vibrator off
-  buttonDown = false;  // released early (or an alarm started): the main loop draws the clock again
+  const bool doWifi = alRing < 0 && millis() - buttonDownSince >= BUTTON_HOLD_MS;
+  buttonDown = false;  // released (or an alarm started): the main loop draws the clock again
   buttonCorners = 0;
   alIdleRelT = 0;
+  if (doWifi) buttonWifiReset();
 }
 
 void checkResetButton() {  // Called every ~5 ms from serviceDelay()
@@ -13253,46 +13320,9 @@ void checkResetButton() {  // Called every ~5 ms from serviceDelay()
     buttonCorners = 0;
     return;
   }
-  if (held >= BUTTON_HOLD_MS) {  // held long enough: reset the WiFi (does not return, the clock restarts)
-    buttonDown = false;
-    Serial.println("WiFi reset button held for " + String(BUTTON_HOLD_MS / 1000) + " s - resetting the WiFi...");
-    if (xt.pass[0] || xt.apPass[0]) {  // [V64] forgotten passwords: the PHYSICAL button also removes the update password AND the hotspot password (not /clockwifireset or /api/wifireset: they are open on the network)
-      memset(xt.pass, 0, sizeof(xt.pass));
-      memset(xt.apPass, 0, sizeof(xt.apPass));
-      writeXtConfig();
-      Serial.println(F("Update password and hotspot password removed (button held)."));
-    }
-    if (pnCfg.pin[0]) {  // [PIN] the PIN code of the web page too (same rule: only the PHYSICAL button)
-      memset(pnCfg.pin, 0, sizeof(pnCfg.pin));
-      pnWrite();
-      Serial.println(F("PIN code of the web page removed (button held)."));
-    }
-    ClockWifiReset();
-    return;
-  }
-  if (btnInfoRun && animWaitDepth > 0) return;  // [BTNINFO] an information shows: no WiFi reset warning (the 0.5 s hold brings the time back)
-  // Warning while holding: one more corner LED every BUTTON_HOLD_MS / 5 (the main loop redraws the display, so refresh it every 200 ms)
-  int corners = (int)(held / (BUTTON_HOLD_MS / 5));
-  if (corners > 4) corners = 4;
-  if (corners > 0 && plate16()) {  // [FIX] the warning takes over the display
-    holdWarning16();
-    return;
-  }
-  if (corners > 0 && (corners != buttonCorners || now - buttonLastShow > 100)) {
-    buttonCorners = corners;
-    buttonLastShow = now;
-    if (plate16()) dunkel();  // [FIX] the clock is erased while the button is held
-    for (int i = 0; i < corners; i++) setLED(minLed(i), minLed(i), 1);  // minute LEDs
-    if (plate16()) {  // [FIX] RESET CONFIG WIFI blinks (2 Hz) while the button is held: the WiFi reset is about to start
-      if (((held / 250UL) & 1UL) == 0) {  // "on" phase, "off" phase = only the corner LEDs
-        const uint32_t orange = pixels.Color(255, 60, 0);  // same orange as RESET at the end of the update
-        const FrWord ws[3] = { frW(W_RESET), frW(W_CONFIG), frW(W_WIFI) };
-        for (int k = 0; k < 3; k++)
-          for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), orange);
-      }
-    }
-    showLimited();
-  }
+  if (btnInfoRun && animWaitDepth > 0) return;  // [BTNINFO] an information shows: no reset warning (the 0.5 s hold brings the time back)
+  // From the first corner LED the warning takes over until the button is released: WiFi reset or factory reset (holdWarning16, all plates)
+  if (held >= BUTTON_HOLD_MS / 5) holdWarning16();
 }
 
 
@@ -14613,6 +14643,7 @@ void setupWebServer() {
   server.on("/api/pong", HTTP_ANY, GUARD(handleApiPong));
   server.on("/api/scores", HTTP_ANY, GUARD(handleApiScores));  // [FORK] scores in RAM  // [FORK] shared Pong (relay in RAM)    // [FORK] shared Connect 4 (state in RAM)    // [V201] shared hangman (state in RAM)
   server.on("/api/tone", HTTP_ANY, GUARD(handleApiTone));    // [V205] one short note of the buzzer (game SIMON)
+  server.on("/api/factory", HTTP_POST, GUARD(handleApiFactory));
   server.on("/api/wifireset", HTTP_POST, GUARD(handleApiWifiReset));
   server.on("/api/cornertest", HTTP_POST, GUARD(handleApiCornerTest));
   server.on("/api/lumreset", HTTP_POST, GUARD(handleApiLumReset));  // [V17] reset the learned light sensor range
@@ -16065,10 +16096,12 @@ void handleApiPlay() {
   if (!hexToBytes(body, f, nm + 4)) return sendError(400, "frame");
   if (!playActive) {
     playActive = true;
+    animAbortReq = true;  // a temperature / humidity / text sequence still running stops now, it must not draw over the game
+    animBtnAbort = true;  // loop() clears the stop request once that sequence is over
     pixels.setBrightness(brightnessNow());
   }
   playLastMs = millis();
-  pixels.ovlClear();  // [FORK] the A / R of the alarms / reminders (overlay LEDs) must not be drawn on top of the game pictures
+  dunkel();  // whole plate off (also removes the A / R overlay): words outside the game picture (METEO, EXT, unit signs ...) must not stay lit
   for (int i = 0; i < nm; i++) setPx(imgLed(i % imgCols(), i / imgCols()), rgb332Color(f[i]));
   for (int i = 0; i < 4; i++) setPx(minLed(i), rgb332Color(f[nm + i]));
   showLimited();
@@ -16439,6 +16472,12 @@ void handleApiWifiReset() {
   sendOk();
   delay(300);
   ClockWifiReset();
+}
+
+void handleApiFactory() {
+  sendOk();
+  delay(300);
+  ClockFactoryReset();
 }
 
 void handleApiLumReset() {
