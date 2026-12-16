@@ -143,6 +143,15 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 - Textes libres (jusqu'à 5), textes périodiques, emojis (avec éditeur et import), icônes de notifications.
 - Sens de rotation des LED de minute dans les coins : horaire, antihoraire ou personnalisé.
 
+### Bouton : réinitialisation
+
+| Appui maintenu | Effet |
+|----------------|-------|
+| 3 à 10 s, puis relâché | Remet le Wi-Fi à zéro et supprime les mots de passe (mise à jour, hotspot) et le code PIN |
+| 10 s | Réinitialisation d'usine : efface le Wi-Fi, tous les réglages (les broches reviennent aux valeurs par défaut), les scores, l'historique et la ville météo |
+
+Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un clignotement rapide (en rouge sur la 16x16) annonce la réinitialisation d'usine. Pendant qu'une alarme sonne, le bouton sert au snooze et à l'arrêt.
+
 ### Alarmes, minuteur et sons
 
 - Alarmes et rappels (8 entrées), snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
@@ -351,7 +360,7 @@ Les points marquants du fork :
 | 222 à 224 | Bouton pendant un snooze, historique enregistré avant chaque redémarrage, affichage sur téléphone en paysage |
 | 225 | Météo par Internet (Open-Meteo), bulletin météo, matrice V8 de la plaque 16x16 (évolutive dans cette version), espagnol retiré |
 | 226 | Son et vibration du flash de l'heure (pas quand l'affichage est éteint la nuit), décalages du lever / coucher du soleil jusqu'à ±6 h, correctif de la météo la nuit |
-| 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind |
+| 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind, réinitialisation d'usine par le bouton |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
