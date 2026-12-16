@@ -1716,7 +1716,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
                   <label class="row" for="xBdayOn"><span class="rt"><b data-t="bdayOn"></b></span><input type="checkbox" class="sw" id="xBdayOn"></label>
                   <div class="row" data-xdep="bday"><span class="rt"><b data-t="bdWin"></b><small data-t="bdWinSub"></small></span><span class="bwin"><select id="xBdFrom"></select> <span class="tmrcol">–</span> <select id="xBdTo"></select></span></div>
 <label class="row" for="xBdAtOn" data-xdep="bday"><span class="rt"><b data-t="bdAtOn"></b><small data-t="bdAtSub"></small></span><input type="checkbox" class="sw" id="xBdAtOn"></label>
-                  <div class="row" data-xdep="bdat"><span class="rt"><b data-t="bdAtTime"></b></span><input type="time" id="xBdAt" value="09:00"></div>
+                  <div class="row" data-xdep="bdat"><span class="rt"><b data-t="bdAtTime"></b></span><span class="bwin"><select id="xBdAtH" aria-label="h"></select> <span class="tmrcol">:</span> <select id="xBdAtM" aria-label="min"></select><input type="hidden" id="xBdAt" value="09:00"></span></div>
 <div class="row" data-xdep="bday"><span class="rt"><b data-t="bdayEvery"></b></span><select id="xBdayEvery"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option></select></div>
                                   </div>
               </div>
@@ -7194,7 +7194,7 @@ async function xLoad() {
   pinSetHas(!!d.hasPin);   // [PIN]
   $("#xPinOld").value = ""; $("#xPin").value = ""; $("#xPinOldRow").style.display = d.hasPin ? "" : "none";
   X.list = (d.bday || []).map(b => ({ ...b }));
-  { const at = d.bdayAt || { on: 0, t: 540 }; $("#xBdAtOn").checked = !!at.on; $("#xBdAt").value = String(Math.floor(at.t / 60)).padStart(2, "0") + ":" + String(at.t % 60).padStart(2, "0"); }   // [V227]
+  { const at = d.bdayAt || { on: 0, t: 540 }; $("#xBdAtOn").checked = !!at.on; $("#xBdAt").value = String(Math.floor(at.t / 60)).padStart(2, "0") + ":" + String(at.t % 60).padStart(2, "0"); const two = n => String(n).padStart(2, "0"), h = $("#xBdAtH"), m = $("#xBdAtM"); [[h, 24], [m, 60]].forEach(([el, n]) => { if (!el.options.length) for (let k = 0; k < n; k++) el.add(new Option(two(k), two(k))); el.oninput = el.onchange = () => { $("#xBdAt").value = h.value + ":" + m.value; }; }); [h.value, m.value] = $("#xBdAt").value.split(":"); }   // [V227]
   $("#xBdayOn").checked = !!d.bdayOn; xSetNear("#xBdayEvery", d.bdayEvery || 30); xFillHours("#xBdFrom", 0, 23); xFillHours("#xBdTo", 1, 24); $("#xBdFrom").value = String(d.bdayFrom | 0); $("#xBdTo").value = String(d.bdayTo || 24);   // [V58]
   { const cd = d.bdayCd || {}; $("#xCdOn").checked = !!cd.on; $("#xCdWithin").value = String(cd.within || 30); xSetNear("#xCdEvery", cd.every || 120); xFillHours("#xCdFrom", 0, 23); xFillHours("#xCdTo", 1, 24); $("#xCdFrom").value = String(cd.from | 0); $("#xCdTo").value = String(cd.to || 24); }   // [FIX] countdown
   { const mu = d.bdayMulti || {}; $("#xMultiMode").value = String(mu.mode | 0); xSetNear("#xMultiPause", mu.pause == null ? 3 : mu.pause); xMultiDeps(); }   // [MULTI]
