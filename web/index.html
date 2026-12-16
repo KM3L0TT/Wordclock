@@ -800,6 +800,9 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <input type="radio" name="night" id="nm2" value="2" data-k="night"><label for="nm2" data-t="n2">Gedimmt</label>
             </div>
             <p class="hint" id="nightHint"></p>
+            <div class="rows" id="nightQuietRow">
+              <label class="row" for="nightQuiet"><span class="rt"><b data-t="nQuiet"></b><small data-t="nQuietSub"></small></span><input type="checkbox" class="sw" id="nightQuiet" data-k="nightQuiet"></label>
+            </div>
           </div>
           <div class="group" id="nightWeek" data-lock>
             <div class="ghead"><h3 data-t="gWeek">Tagzeiten</h3><button type="button" class="btn sm" id="copyMon" data-t="copyMon">Montag auf alle Tage übertragen</button></div>
@@ -1712,6 +1715,8 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
                 <div class="rows">
                   <label class="row" for="xBdayOn"><span class="rt"><b data-t="bdayOn"></b></span><input type="checkbox" class="sw" id="xBdayOn"></label>
                   <div class="row" data-xdep="bday"><span class="rt"><b data-t="bdWin"></b><small data-t="bdWinSub"></small></span><span class="bwin"><select id="xBdFrom"></select> <span class="tmrcol">–</span> <select id="xBdTo"></select></span></div>
+<label class="row" for="xBdAtOn" data-xdep="bday"><span class="rt"><b data-t="bdAtOn"></b><small data-t="bdAtSub"></small></span><input type="checkbox" class="sw" id="xBdAtOn"></label>
+                  <div class="row" data-xdep="bdat"><span class="rt"><b data-t="bdAtTime"></b></span><input type="time" id="xBdAt" value="09:00"></div>
 <div class="row" data-xdep="bday"><span class="rt"><b data-t="bdayEvery"></b></span><select id="xBdayEvery"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option></select></div>
                                   </div>
               </div>
@@ -1889,7 +1894,7 @@ const mock = {
     color: "#00ff00", rainbow: 0, amb: 0, rbSub: 0, rndEvery: 0, bright: 42, brightNight: 21, psu: false,
     lum: { on: false, min: 6, max: 120, invert: false, pin: 34, curve: 2, delay: 0 },
     dht: { on: true, pin: 4, off: 0 },
-    night: 0, nightDays: [[22,6],[22,6],[22,6],[22,6],[23,6],[23,7],[22,6]],
+    night: 0, nightQuiet: false, nightDays: [[22,6],[22,6],[22,6],[22,6],[23,6],[23,7],[22,6]],
     lang: 3, deSpecial: 0, blink: false, blinkColor: "#ff8000", blinkMode: 0, blinkRb: 0, saveOk: true, date: false, dateInt: 60, temp: false, tempInt: 300, hum: false, humInt: 300,
     ws: { on: false, int: 3600, speed: 150, style: 0, words: 0 },
     txt: { dateStyle: 0, tempStyle: 0, humStyle: 0, dateSpeed: 150, tempSpeed: 150, humSpeed: 150, hold: 2000, tempDec: true, tempDecSep: 0, tempUnit: true, humUnit: true, tempTrend: false, humTrend: false, tempCmf: false, humCmf: false, dateYear: true, dateSep: 0, dateFmt: 0, dateTpl: "", wordsDate: 1, wordsTemp: 1, wordsHum: 1, wordsPress: 1, wordsSun: 1, wordsWx: 1, wordsCus: 2, wordsCnt: 1 },
@@ -2112,7 +2117,7 @@ const T = {
     cdSecMulti: "Mehrere Texte gleichzeitig", multiMode: "Wenn mehrere Einträge gleichzeitig fällig sind", multiSeq: "Nacheinander", multiRot: "Rotation (ein Eintrag pro Intervall)", multiPause: "Pause zwischen zwei Texten", multiSub: "Nacheinander: alle Texte laufen hintereinander, mit Pause. Rotation: pro Intervall nur ein Eintrag, beim nächsten Mal der nächste.",
     cdSecDay: "Meldung am Tag selbst", cdSecCd: "Countdown",
     cdOn: "Aktivieren", cdOnSub: "Zeigt die verbleibenden Tage bis zum Datum, für die markierten Termine und Geburtstage. Bei Terminen kommt auch der Tag selbst („Ereignis heute“); am Geburtstag selbst läuft die normale Geburtstagsmeldung.", cdWithin: "Anzeigen ab (Tage vorher)", cdEvery: "Countdown wiederholen alle", bdWin: "Anzeige von … bis …", bdWinSub: "Außerhalb dieser Zeitspanne läuft kein Text; er wartet bis zur Öffnung. 00:00 – 24:00 = ganzer Tag.", bdayCd: "Countdown",
-    bdayEvery: "Wiederholung",
+    bdayEvery: "Wiederholung", bdAtOn: "Ton nur einmal pro Tag", bdAtSub: "Die Wiederholungen der Nachricht bleiben ohne Ton und Vibration.", bdAtTime: "Uhrzeit des Signals", alSnd86: "Happy Birthday (kurz)",
     bdayAdd: "Eintrag hinzufügen",
     xSave: "Speichern",
     bdayK0: "Geburtstag",
@@ -2389,7 +2394,7 @@ const T = {
     gTemp: "Temperatur", tempOn: "Temperatur anzeigen", tempOnSub: "AM2302 / DHT22: zeigt Temperatur und Luftfeuchte auf dieser Seite. Der Sensor wird automatisch erkannt.", tempPin: "Sensor-Pin (Daten)",
     stTemp: "Temperatur", stHum: "Luftfeuchte", trend1h: "Trend über 1 h", tCmf0: "Kalt", tCmf1: "Kühl", tCmf2: "Angenehm", tCmf3: "Warm", tCmf4: "Heiß", hCmf0: "Trocken", hCmf1: "Angenehm", hCmf2: "Feucht", stLumOn: "aktiv", stLumOff: "aus", stLumBad: "Wert unplausibel", tempNone: "Kein Sensor erkannt", tempLive: "Aktuell: {t} °C · {h} % Luftfeuchte",
     snsTitle: "Sensoren", snsTemp: "Temperatur, Feuchte", snsPress: "Luftdruck", snsOk: "aktiv", snsFail: "Störung", snsForget: "Entfernen", snsNoTemp: "Kein Temperatursensor erkannt", snsNoPress: "Kein Drucksensor erkannt", snsAbsent: "nicht erkannt", snsOff: "ausgeschaltet", snsWire: "1-Draht", snsAdc: "analog (ADC)", briAuto: "Automatik", briDay: "Tag", briNight: "Nacht", briOff: "Aus",
-    gNightMode: "Verhalten in der Nacht", n0: "Unverändert", n1: "Display aus", n2: "Gedimmt",
+    gNightMode: "Verhalten in der Nacht", nQuiet: "Nachtruhe", nQuietSub: "Nur Alarme klingeln und vibrieren. Erinnerungen, Grüße, Geburtstage, Benachrichtigungen, Timer, Stundensignal und Spiele bleiben stumm.", n0: "Unverändert", n1: "Display aus", n2: "Gedimmt",
     nHint0: "Die Uhr leuchtet rund um die Uhr mit der Tag-Helligkeit.",
     nHint1: "In den Nachtzeiten bleiben alle LEDs aus.\nSpezielle Texte (Datum, Temperatur, Nachrichten, Geburtstage, Benachrichtigungen, Timer ...) sind damit deaktiviert, ebenso ihre Töne und Vibrationen.\nNur Alarme läuten weiterhin (Erinnerungen nicht).\nAusnahme: Das Display schaltet sich für die Grüße zu Weihnachten, Neujahr und Halloween (falls aktiviert) von 00:00 bis 00:14 ein und für den Neujahrs-Countdown (falls aktiviert) ab 23:59.\nTaster: Ein kurzer Druck zeigt die Uhrzeit mit der Nacht-Helligkeit für die Pause der Lauftexte (Texte > Pause).",
     nHint2: "In den Nachtzeiten leuchtet die Uhr mit der Nacht-Helligkeit ({v}).",
@@ -2690,7 +2695,7 @@ const T = {
     cdSecMulti: "Several texts at once", multiMode: "When several entries are due at the same time", multiSeq: "One after the other", multiRot: "Rotation (one entry per interval)", multiPause: "Pause between two texts", multiSub: "One after the other: all the texts run in a row, with a pause. Rotation: only one entry per interval, the next one the next time.",
     cdSecDay: "Message on the day", cdSecCd: "Countdown",
     cdOn: "Enable", cdOnSub: "Shows the days left before the date, for the ticked special dates and birthdays. Special dates also get a text on the day itself (“Event today”); on a birthday the normal birthday message is shown.", cdWithin: "Show from (days before)", cdEvery: "Repeat the countdown every", bdWin: "Show from … to …", bdWinSub: "Outside this time range nothing scrolls; a due text waits until it opens. 00:00 – 24:00 = all day.", bdayCd: "Countdown",
-    bdayEvery: "Repeat every",
+    bdayEvery: "Repeat every", bdAtOn: "Sound only once a day", bdAtSub: "The repetitions of the message have no sound or vibration.", bdAtTime: "Time of the notification", alSnd86: "Happy Birthday (short)",
     bdayAdd: "Add entry",
     xSave: "Save",
     bdayK0: "Birthday",
@@ -2967,7 +2972,7 @@ const T = {
     gTemp: "Temperature", tempOn: "Show temperature", tempOnSub: "AM2302 / DHT22: shows temperature and humidity on this page. The sensor is detected automatically.", tempPin: "Sensor pin (data)",
     stTemp: "Temperature", stHum: "Humidity", trend1h: "Trend over 1 h", tCmf0: "Cold", tCmf1: "Cool", tCmf2: "Comfortable", tCmf3: "Warm", tCmf4: "Hot", hCmf0: "Dry", hCmf1: "Comfortable", hCmf2: "Humid", stLumOn: "active", stLumOff: "off", stLumBad: "implausible value", tempNone: "No sensor detected", tempLive: "Now: {t} °C · {h} % humidity",
     snsTitle: "Sensors", snsTemp: "temperature, humidity", snsPress: "pressure", snsOk: "active", snsFail: "failure", snsForget: "Remove", snsNoTemp: "No temperature sensor detected", snsNoPress: "No pressure sensor detected", snsAbsent: "not detected", snsOff: "switched off", snsWire: "single-wire", snsAdc: "analog (ADC)", briAuto: "Automatic", briDay: "Day", briNight: "Night", briOff: "Off",
-    gNightMode: "At night", n0: "Unchanged", n1: "Display off", n2: "Dimmed",
+    gNightMode: "At night", nQuiet: "Silent at night", nQuietSub: "Only alarms ring and vibrate. Reminders, greetings, birthdays, notifications, timer, hourly signal and games stay silent.", n0: "Unchanged", n1: "Display off", n2: "Dimmed",
     nHint0: "The clock stays at day brightness around the clock.",
     nHint1: "All LEDs stay off during the night times.\nSpecial texts (date, temperature, messages, birthdays, notifications, timer ...) are therefore disabled, along with their sounds and vibrations.\nOnly alarms still ring (reminders do not).\nException: the display lights up for the Christmas, New Year and Halloween greetings (if switched on) from 00:00 to 00:14, and for the New Year countdown (if switched on) from 23:59.\nPush button: a short press shows the time at the night brightness for the pause of the scrolling texts (Texts > Pause).",
     nHint2: "During the night times the clock uses the night brightness ({v}).",
@@ -3142,7 +3147,7 @@ const T = {
     gTemp: "Température", tempOn: "Afficher la température", tempOnSub: "AM2302 / DHT22 : affiche la température et l'humidité sur cette page.\nLe capteur est détecté automatiquement.", tempPin: "Broche du capteur (données)",
     stTemp: "Température", stHum: "Hygrométrie", trend1h: "Tendance sur 1 h", tCmf0: "Froid", tCmf1: "Frais", tCmf2: "Confortable", tCmf3: "Chaud", tCmf4: "Très chaud", hCmf0: "Sec", hCmf1: "Confortable", hCmf2: "Humide", stLumOn: "actif", stLumOff: "désactivé", stLumBad: "valeur incohérente", tempNone: "Aucun capteur détecté", tempLive: "Actuellement : {t} °C · {h} % d'humidité",
     snsTitle: "Capteurs", snsTemp: "température, hygrométrie", snsPress: "pression", snsOk: "actif", snsFail: "en panne", snsForget: "Retirer", snsNoTemp: "Aucun capteur de température détecté", snsNoPress: "Aucun capteur de pression détecté", snsAbsent: "non détecté", snsOff: "désactivé", snsWire: "1 fil", snsAdc: "analogique (ADC)", briAuto: "Auto", briDay: "Jour", briNight: "Nuit", briOff: "Éteint",
-    gNightMode: "La nuit", n0: "Inchangé", n1: "Affichage éteint", n2: "Luminosité réduite",
+    gNightMode: "La nuit", nQuiet: "Silence la nuit", nQuietSub: "Seules les alarmes sonnent et vibrent. Rappels, vœux, anniversaires, notifications, minuteur, signal des heures et jeux restent muets.", n0: "Inchangé", n1: "Affichage éteint", n2: "Luminosité réduite",
     nHint0: "L'horloge conserve la luminosité de jour en permanence.",
     nHint1: "Toutes les LED restent éteintes pendant les heures de nuit.\nLes textes spéciaux (date, température, messages, anniversaires, notifications, minuteur …) sont donc désactivés, ainsi que leurs sons et vibrations.\nSeules les alarmes sonnent encore (pas les rappels).\nException : l'affichage se rallume pour les vœux de Noël, du Nouvel An et d'Halloween (s'ils sont activés) de 00:00 à 00:14, et pour le compte à rebours du Nouvel An (s'il est activé) dès 23:59.\nBouton : un appui court affiche l'heure à la luminosité de nuit pendant la pause des textes défilants (Textes > Pause).",
     nHint2: "Pendant les heures de nuit, l'horloge utilise la luminosité de nuit ({v}).",
@@ -3397,7 +3402,7 @@ const T = {
     cdSecMulti: "Plusieurs textes en même temps", multiMode: "Quand plusieurs entrées tombent en même temps", multiSeq: "À la suite", multiRot: "Rotation (une entrée par intervalle)", multiPause: "Pause entre deux textes", multiSub: "À la suite : tous les textes défilent l'un après l'autre, avec une pause. Rotation : une seule entrée par intervalle, la suivante la fois d'après.",
     cdSecDay: "Message le jour J", cdSecCd: "Compte à rebours",
     cdOn: "Activer", cdOnSub: "Affiche le nombre de jours restants avant la date, pour les dates spéciales et les anniversaires cochés. Les dates spéciales ont aussi un texte le jour J (« Événement aujourd'hui ») ; le jour d'un anniversaire, c'est le message anniversaire normal.", cdWithin: "Afficher à partir de (jours avant)", cdEvery: "Répéter le compte à rebours toutes les", bdWin: "Afficher de … à …", bdWinSub: "En dehors de cette plage rien ne défile : le texte attend l'ouverture. 00:00 – 24:00 = toute la journée.", bdayCd: "Compte à rebours",
-    bdayEvery: "Répéter toutes les",
+    bdayEvery: "Répéter toutes les", bdAtOn: "Sonner une seule fois par jour", bdAtSub: "Les répétitions du message restent sans son ni vibration.", bdAtTime: "Heure de la notification", alSnd86: "Happy Birthday (court)",
     bdayAdd: "Ajouter une entrée",
     xSave: "Enregistrer",
     bdayK0: "Anniversaire",
@@ -6363,6 +6368,7 @@ function renderDeps() {
   // Night
   { const ls = !!(cfg.lum && cfg.lum.on);   // [V6.4.1.62] light sensor on: the night brightness is the MIN value of the sensor
     const lim = cfg.psu ? 255 : 128, mx = Number(cfg.lum && cfg.lum.max) || lim;   // [V6.4.1.79d] hints depend on the light sensor (unchanged: automatic range Min..Max)
+    $("#nightQuietRow").hidden = !cfg.night;
     $("#nightHint").textContent = t(ls && cfg.night !== 1 ? "nHint" + cfg.night + "L" : "nHint" + cfg.night, { v: ls ? cfg.lum.min : cfg.brightNight, a: ls ? cfg.lum.min : "", b: mx }); }
   $("#nightWeek").classList.toggle("off", cfg.night === 0);
   $("#sunGroup").classList.toggle("off", cfg.night === 0);
@@ -6804,7 +6810,7 @@ function updateDirty() {
   const xs = xAll(), bzT = (xs.alarm || []).includes("v.buz.type"), xnA = (xs.alarm || []).length - (bzT ? 1 : 0) + (xs.bday || []).length, xnE = xn - xnA - (bzT ? 1 : 0);   // buzzer type lives in System > Hardware: its dot goes on the System tab   // [V48] dot of the Alarms tab / of the Extras tab
   $("#savebar").hidden = n === 0;
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
-  const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
+  const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
     const has = (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
     let d = b.querySelector(".tdot");
@@ -7174,6 +7180,7 @@ function fgTest(snd, vib) {   // live test with the volume / strength on screen 
 }
 function xBdayDeps() {   // [V59] options of the message of the day / countdown: folded away while their switch is off
   const on = { bday: $("#xBdayOn").checked, cd: $("#xCdOn").checked };
+  on.bdat = on.bday && $("#xBdAtOn").checked;   // [V227] time row of the single notification
   const sn = $("#xSgSndOn").checked, vi = $("#xSgVibOn").checked;   // [V83] sgsd / sgsc = sound of the message of the day / countdown, sgvd / sgvc = vibration: shown while their text AND the switch are on
   on.sgsd = on.bday && sn; on.sgsc = on.cd && sn; on.sgvd = on.bday && vi; on.sgvc = on.cd && vi;
   $$("[data-xdep]").forEach(e => e.classList.toggle("dep-off", !on[e.dataset.xdep]));
@@ -7187,6 +7194,7 @@ async function xLoad() {
   pinSetHas(!!d.hasPin);   // [PIN]
   $("#xPinOld").value = ""; $("#xPin").value = ""; $("#xPinOldRow").style.display = d.hasPin ? "" : "none";
   X.list = (d.bday || []).map(b => ({ ...b }));
+  { const at = d.bdayAt || { on: 0, t: 540 }; $("#xBdAtOn").checked = !!at.on; $("#xBdAt").value = String(Math.floor(at.t / 60)).padStart(2, "0") + ":" + String(at.t % 60).padStart(2, "0"); }   // [V227]
   $("#xBdayOn").checked = !!d.bdayOn; xSetNear("#xBdayEvery", d.bdayEvery || 30); xFillHours("#xBdFrom", 0, 23); xFillHours("#xBdTo", 1, 24); $("#xBdFrom").value = String(d.bdayFrom | 0); $("#xBdTo").value = String(d.bdayTo || 24);   // [V58]
   { const cd = d.bdayCd || {}; $("#xCdOn").checked = !!cd.on; $("#xCdWithin").value = String(cd.within || 30); xSetNear("#xCdEvery", cd.every || 120); xFillHours("#xCdFrom", 0, 23); xFillHours("#xCdTo", 1, 24); $("#xCdFrom").value = String(cd.from | 0); $("#xCdTo").value = String(cd.to || 24); }   // [FIX] countdown
   { const mu = d.bdayMulti || {}; $("#xMultiMode").value = String(mu.mode | 0); xSetNear("#xMultiPause", mu.pause == null ? 3 : mu.pause); xMultiDeps(); }   // [MULTI]
@@ -7286,19 +7294,19 @@ function pvHueDeg(hex) {   // hue (0..359) of a #rrggbb colour: the preview of t
   const h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return Math.round((h * 60 + 360) % 360);
 }
-const AL_SND = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 84];   // [V96] only ONE firework sound is offered: 84 = rocket, then explosions + crackles in continuous until the next firework animation (81, 82, 83, 85 removed from the lists). [V95] 84 = fireworks cycle, restarted with every firework animation of the New Year greeting. 79 = We Wish You a Merry Christmas, 80 = Jingle Bells (MIDI). [V93] 75..78 = Jingle Bells, Halloween, Addams Family, Toccata. [V89] 74 = The Final Countdown. [V84] 25..27 = Nokia style; 15..24 = notification sounds
+const AL_SND = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 84, 86];   // [V96] only ONE firework sound is offered: 84 = rocket, then explosions + crackles in continuous until the next firework animation (81, 82, 83, 85 removed from the lists). [V95] 84 = fireworks cycle, restarted with every firework animation of the New Year greeting. 79 = We Wish You a Merry Christmas, 80 = Jingle Bells (MIDI). [V93] 75..78 = Jingle Bells, Halloween, Addams Family, Toccata. [V89] 74 = The Final Countdown. [V84] 25..27 = Nokia style; 15..24 = notification sounds
 //   // [V82] 14 = Happy Birthday   // [V56] sound values (4 = silent, only in the list of an entry), [V57] 13 = SOS (Morse)
 const VB_PATS = 14;   // [V93] vibration patterns 0..13 (12 = SOS, Morse; 13 = finger snaps of the Addams Family) and value of "no vibration" (was 13). [V57]
 function alMelOpts(sel, withOff, mode) {   // [V84] groups separated by a bar: alarms = ringtones (Happy Birthday last) | notifications; mode "bd" (birthday) = Happy Birthday | notifications | ringtones; mode "sd" (special date / countdown) = notifications | ringtones (Happy Birthday last)
   const passive = Number($("#xBzType").value) === 1;
   const nm = v => v <= 3 ? t((passive ? "alMel" : "alRh") + v) : t("alSnd" + v);
   const ring = [0, 1, 2, 3, 28, 29, 30, 31, 32, 33, 34, 35, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 26, 73, 74, 75, 76, 77, 78, 79, 80, 84], note = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 27], nk = [36, 37, 38, 39].concat(Array.from({ length: 33 }, (_, i) => 40 + i)), lb = g => { g.lbl = "Nokia 3310"; return g; };   // [V84d] SMS alerts + ringtones of the 3310 in their own labelled group
-  const AL_RHY = [28, 29, 30, 31, 32, 33, 34, 35], AL_MELODIC = [7, 8, 9, 10, 11, 12, 14, 18, 22, 23, 24, 25, 73, 74, 75, 76, 77, 78, 79, 80, 84].concat(Array.from({ length: 33 }, (_, i) => 40 + i));   // [V84c] rhythms (active buzzer only) / sounds that only make sense on a passive buzzer
+  const AL_RHY = [28, 29, 30, 31, 32, 33, 34, 35], AL_MELODIC = [86, 7, 8, 9, 10, 11, 12, 14, 18, 22, 23, 24, 25, 73, 74, 75, 76, 77, 78, 79, 80, 84].concat(Array.from({ length: 33 }, (_, i) => 40 + i));   // [V84c] rhythms (active buzzer only) / sounds that only make sense on a passive buzzer
   const grp = l => l.filter(v => AL_SND.includes(v) && (passive ? !AL_RHY.includes(v) : (!AL_MELODIC.includes(v) || v === Number(sel))));   // active buzzer: rhythms only (the saved choice stays visible)
   let groups;
-  if (mode === "bd") groups = [grp([14]), grp(note), grp(ring), lb(grp(nk))];
-  else if (mode === "sd") groups = [grp(note), grp(ring).concat(grp([14])), lb(grp(nk))];
-  else groups = [grp(ring).concat(grp([14])), grp(note), lb(grp(nk))];
+  if (mode === "bd") groups = [grp([86, 14]), grp(note), grp(ring), lb(grp(nk))];
+  else if (mode === "sd") groups = [grp(note), grp(ring).concat(grp([14, 86])), lb(grp(nk))];
+  else groups = [grp(ring).concat(grp([14, 86])), grp(note), lb(grp(nk))];
   if (withOff) groups.unshift([4]);   // silent: always at the top
   const opt = v => `<option value="${v}"${Number(sel) === v ? " selected" : ""}>${v === 4 ? t("alMelOff") : nm(v)}</option>`;
   return groups.filter(g => g.length).map((g, i) => (i ? (g.lbl ? `<option disabled>── ${g.lbl} ──</option>` : '<option disabled>──────────</option>') : "") + g.map(opt).join("")).join("");
@@ -7550,14 +7558,14 @@ function wireExtras() {
       post("/api/test", { what: "bday", d: b.d, m: b.m, k: b.k ? 1 : 0, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n, sig: xSgRead() }).catch(() => {});   // [V82] + sound / vibration on screen
     }
   });
-  const bdayBody = () => ({ on: $("#xBdayOn").checked ? 1 : 0, every: Number($("#xBdayEvery").value), from: Number($("#xBdFrom").value), to: Number($("#xBdTo").value), cd: { on: $("#xCdOn").checked ? 1 : 0, within: Number($("#xCdWithin").value), every: Number($("#xCdEvery").value), from: Number($("#xCdFrom").value), to: Number($("#xCdTo").value) }, multi: { mode: Number($("#xMultiMode").value), pause: Number($("#xMultiPause").value) }, sig: xSgRead(), list: X.list.filter(b => b.n).map(b => ({ ...b, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n })) });   // [FIX] cd = countdown
+  const bdayBody = () => ({ on: $("#xBdayOn").checked ? 1 : 0, at: { on: $("#xBdAtOn").checked ? 1 : 0, t: (([a, b]) => a * 60 + b)(($("#xBdAt").value || "09:00").split(":").map(Number)) }, every: Number($("#xBdayEvery").value), from: Number($("#xBdFrom").value), to: Number($("#xBdTo").value), cd: { on: $("#xCdOn").checked ? 1 : 0, within: Number($("#xCdWithin").value), every: Number($("#xCdEvery").value), from: Number($("#xCdFrom").value), to: Number($("#xCdTo").value) }, multi: { mode: Number($("#xMultiMode").value), pause: Number($("#xMultiPause").value) }, sig: xSgRead(), list: X.list.filter(b => b.n).map(b => ({ ...b, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n })) });   // [FIX] cd = countdown
   // [V9] The clock answers with the list it really stored; the page shows exactly that (and warns if something was dropped)
   async function bdaySave(quiet) {
     const sent = bdayBody(), blank = X.list.filter(b => !b.n).length;
     const r = await xPost({ bday: sent }, true);
     if (!r) return false;
-    if (Array.isArray(r.bday)) { X.list = r.bday.map(b => ({ ...b })); X.d.bday = r.bday; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; X.d.bdayMulti = sent.multi; X.d.bdaySig = sent.sig; xRenderList(); }
-    else { X.d.bday = sent.list; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; X.d.bdayMulti = sent.multi; X.d.bdaySig = sent.sig; }   // [V42] no xLoad() here: it would drop the unsaved changes of the other sections
+    if (Array.isArray(r.bday)) { X.list = r.bday.map(b => ({ ...b })); X.d.bday = r.bday; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; X.d.bdayMulti = sent.multi; X.d.bdaySig = sent.sig; X.d.bdayAt = sent.at; xRenderList(); }
+    else { X.d.bday = sent.list; X.d.bdayOn = sent.on; X.d.bdayEvery = sent.every; X.d.bdayFrom = sent.from; X.d.bdayTo = sent.to; X.d.bdayCd = sent.cd; X.d.bdayMulti = sent.multi; X.d.bdaySig = sent.sig; X.d.bdayAt = sent.at; }   // [V42] no xLoad() here: it would drop the unsaved changes of the other sections
     xTakeSec("bday");
     let msg = null;
     if (typeof r.n === "number" && r.n < sent.list.length) msg = t("bdayMismatch", { n: r.n });
@@ -8355,8 +8363,9 @@ const Hang = Object.assign({}, xBase, {
   reset() { hg.last = 0; },   // [V202] opening the hangman does NOT wipe the game of the clock: the next poll loads it
   draw() {
     cl();
+    if (!hg.len) { titleDraw(); return; }
     const ox = (W - 11) >> 1, oy = (H - 10) >> 1, put = (x, y, c) => { F[(y + oy) * W + x + ox] = c; };
-    const col = hgWon() ? COL.GRN : hgLost() ? (Date.now() % 800 < 400 ? COL.RED : 0) : Date.now() < hg.flash ? COL.GRN : COL.WHT;
+    const col = hgWon() ? (Date.now() % 800 < 400 ? COL.GRN : 0) : hgLost() ? (Date.now() % 800 < 400 ? COL.RED : 0) : Date.now() < hg.flash ? COL.GRN : COL.WHT;
     HG_STAGES.slice(0, hg.err + HG_FREE).forEach(st => st.p.forEach(([x, y]) => put(x, y, st.b ? col : COL[st.c])));
     const n = Math.min(hg.len, W), x0 = (W - n) >> 1;
     // [V198] the word = ONE line of its own on the very LAST row of the clock (one lit LED per letter: blue = to find, green = found, red = missed when lost)
@@ -8513,7 +8522,7 @@ async function xClick(e) {
   const b = e.target.closest("[data-x]"); if (!b) return;
   const a = b.dataset.x, c = b.dataset.c, id = play.id;
   if (a === "spress") { Simon.press(+c); return; }   // [V205] Simon: no redraw of the keys at every press
-  if (a === "sstart") { Simon.reset(); play.state = "run"; play.acc = 0; playInfo(); return; }
+  if (a === "sstart") { Simon.reset(); play.state = "run"; titleCut(); playInfo(); return; }
   const done = hg.st !== 0;
   if (a === "go") {
     const w = $("#xWord").value.normalize("NFD").toUpperCase().replace(/[^A-Z]/g, "").slice(0, Math.min(W, 16)); if (!w) return;
@@ -8629,6 +8638,45 @@ const Memory = {
     });
   }
 };
+const Mastermind = {   // [V227] Mastermind: code of 4 colours out of 6 (repeats allowed), 8 tries. 1 LED per peg, 1 row per try; feedback on the right: white = right colour + right place, pulsing white = right colour, wrong place
+  FADE: [0x00, 0x49, 0x92, 0xB6, 0xDB, 0xFF], PAL: [COL.RED, COL.GRN, COL.BLU, COL.YEL, COL.MAG, COL.CYN], NA: 8,
+  reset() { this.sec = [0, 0, 0, 0].map(() => rnd(6)); this.rows = []; this.fb = []; this.g = [-1, -1, -1, -1]; this.cur = 0; this.end = 0; this.score = 0; this.over = false; },
+  interval() { return 150; },
+  key(k) {
+    if (this.end) return;
+    const g = this.g;
+    if (k === "left") this.cur = (this.cur + 3) % 4; else if (k === "right") this.cur = (this.cur + 1) % 4;
+    else if (k === "up") g[this.cur] = (g[this.cur] + 1) % 6;
+    else if (k === "down") g[this.cur] = g[this.cur] <= 0 ? 5 : g[this.cur] - 1;
+    else if (k === "b") { this.g = [-1, -1, -1, -1]; this.cur = 0; }
+    else if (k === "a") {
+      if (g.includes(-1)) { this.cur = g.indexOf(-1); return; }   // incomplete row: A jumps to the first empty peg
+      const s = this.sec.slice(), q = g.slice(); let ex = 0, mi = 0;
+      for (let i = 0; i < 4; i++) if (q[i] === s[i]) { ex++; s[i] = q[i] = -2 - i; }
+      for (let i = 0; i < 4; i++) if (q[i] >= 0) { const j = s.indexOf(q[i]); if (j >= 0) { mi++; s[j] = -9; } }
+      this.rows.push(g.slice()); this.fb.push([ex, mi]); gSfx("good");
+      if (ex === 4) { this.score = (this.NA + 1 - this.rows.length) * 10; this.end = 14; }   // 80 points at the 1st try .. 10 at the 8th
+      else if (this.rows.length >= this.NA) this.end = 26;   // lost: the code stays visible for about 4 s
+    }
+  },
+  step() { if (this.end && --this.end === 0) this.over = true; },
+  draw() {
+    cl();
+    const dx = W >= 14 ? 2 : 1, pw = 3 * dx + 1, tw = pw + dx + 4, ox = Math.max(1, Math.floor((W - tw) / 2)), oy = Math.max(0, Math.floor((H - 10) / 2)), rev = this.end > 0 || this.over, blink = Math.floor(performance.now() / 300) % 2;
+    const ph = (performance.now() % 1600) / 800, pulse = this.FADE[Math.round((ph < 1 ? ph : 2 - ph) * (this.FADE.length - 1))];   // wrong place: white fades in/out (1.6 s)
+    for (let i = 0; i < 4; i++) px(ox + i * dx, oy, rev ? this.PAL[this.sec[i]] : COL.DGRY);   // the secret code (hidden until the end)
+    for (let r = 0; r < this.NA; r++) {
+      const y = oy + 2 + r;
+      if (r < this.rows.length) {
+        this.rows[r].forEach((c, i) => px(ox + i * dx, y, this.PAL[c]));
+        const [ex, mi] = this.fb[r]; for (let j = 0; j < 4; j++) if (j < ex + mi) px(ox + pw + dx + j, y, j < ex ? COL.WHT : pulse);
+      } else if (r === this.rows.length && !this.end) {
+        px(ox - 1, y, COL.DGRY);
+        this.g.forEach((c, i) => px(ox + i * dx, y, i === this.cur && blink ? COL.WHT : c < 0 ? COL.DGRY : this.PAL[c]));
+      }
+    }
+  }
+};
 const Game2048 = {
   reset() { this.g = Array(16).fill(0); this.score = 0; this.over = false; this.add(); this.add(); },
   interval() { return 200; },
@@ -8722,6 +8770,7 @@ const Connect4Net = Object.assign({}, xBase, {
     else if (c4.me && c4.me === c4.t) px(ox + c4.cur, oy - 2, cc(c4.me));
     else if (blink) px(ox + 3, oy - 2, cc(c4.t));   // the other one plays
     if (c4.me && oy >= 3) px(ox, oy - 3, cc(c4.me));   // my colour
+    netFlash(this, c4.w, c4.me);
   }
 });
 const pg = { id: Math.random().toString(36).slice(2, 10), me: 0, n: 0, st: "", y2: 4, g: null, last: 0, busy: false };
@@ -8770,6 +8819,7 @@ const Pong2 = Object.assign({}, xBase, {
     for (let i = 0; i < v.s2; i++) px(W - 2 - i, 0, COL.CYN);
     for (let i = 0; i < 3; i++) { if (v.w !== 1 || blink) px(0, v.p1 + i, COL.RED); if (v.w !== 2 || blink) px(W - 1, v.p2 + i, COL.CYN); }
     px(v.bx, v.by, COL.WHT);
+    netFlash(this, v.w, pg.me);
   }
 });
 const SC_OFF = ["dice", "hang", "draw", "connect4", "connect4x2", "pong2"], scTop = {}, scMine = {};   // [FORK] scores kept in the clock (RAM + LittleFS, top 5 per game, shared by the phones); scMine = row of the score just entered (blinks)
@@ -8850,9 +8900,10 @@ const NEWG = {
   g2048: { n: { de: "2048", en: "2048", fr: "2048" }, h: { de: "Pfeile: alle Kacheln schieben. Gleiche Farben verschmelzen zur nächsten. Ziel: Weiß.", en: "Arrows: slide all the tiles. Two tiles of the same colour merge into the next one. Aim for white.", fr: "Flèches : faire glisser toutes les tuiles.\nDeux tuiles de même couleur fusionnent en la suivante. Objectif : le blanc." } },
   peg: { n: { de: "Solitär", en: "Peg solitaire", fr: "Solitaire" }, h: { de: "33 Felder, 32 Steine, nur die Mitte ist leer. Pfeile: Cursor, A: Stein nehmen (gelb, mögliche Sprünge cyan), dann Pfeil: über den Nachbarstein springen und ihn entfernen. A oder B: abbrechen. B ohne Stein: letzten Zug zurück. Ziel: nur ein Stein bleibt übrig.", en: "33 holes, 32 pegs, only the centre is empty. Arrows: cursor, A: pick up a peg (yellow, possible jumps in cyan), then an arrow: jump over the next peg and remove it. A or B: cancel. B with no peg picked: undo the last move. Goal: leave a single peg.", fr: "33 trous, 32 pions, seul le centre est vide.\nFlèches : curseur, A : prendre un pion (il devient jaune, les sauts possibles sont en cyan), puis une flèche : sauter par-dessus le pion voisin et le retirer.\nA ou B : annuler. B sans pion pris : annuler le dernier coup.\nObjectif : n'en laisser qu'un. Score : pions retirés." } },
   pong2: { n: { de: "Pong (2 Handys)", en: "Pong (2 phones)", fr: "Pong (2 tél.)" }, h: { de: "Zwei Handys: der erste spielt links (rot) und führt das Spiel, der zweite rechts (cyan). ▲ ▼: Schläger. Wer zuerst 5 hat, gewinnt. B: neue Partie (nur links).", en: "Two phones: the first plays on the left (red) and runs the game, the second on the right (cyan). ▲ ▼: paddle. First to 5 wins. B: new game (left player only).", fr: "Deux téléphones : le premier joue à gauche (rouge) et fait tourner la partie, le second à droite (cyan).\n▲ ▼ : raquette. Premier à 5 points gagne. B : nouvelle partie (joueur de gauche seulement)." } },
+  mastermind: { n: { de: "Mastermind", en: "Mastermind", fr: "Mastermind" }, h: { de: "Finde den Code aus 4 Farben (6 Farben, Wiederholungen möglich) in 8 Versuchen. ◀ ▶: Stein wählen, ▲ ▼: Farbe ändern, A: Reihe prüfen (leerer Stein: A springt dorthin), B: Reihe leeren. Rechts: weiß = richtige Farbe am richtigen Platz, pulsierendes Weiß = richtige Farbe am falschen Platz. Punkte: 80 beim 1. Versuch, 10 beim 8.", en: "Find the code of 4 colours (6 colours, repeats allowed) in 8 tries. ◀ ▶: pick a peg, ▲ ▼: change its colour, A: check the row (with an empty peg, A jumps to it), B: clear the row. On the right: white = right colour in the right place, pulsing white = right colour in the wrong place. Score: 80 at the 1st try, down to 10 at the 8th.", fr: "Trouve le code de 4 couleurs (6 couleurs, répétitions possibles) en 8 essais.\n◀ ▶ : choisir le pion, ▲ ▼ : changer sa couleur, A : valider la ligne (si un pion est vide, A y va), B : effacer la ligne.\nÀ droite : blanc = bonne couleur bien placée, blanc qui pulse = bonne couleur mal placée.\nScore : 80 au 1er essai, jusqu'à 10 au 8e." } },
   memory: { n: { de: "Memory", en: "Memory", fr: "Memory" }, h: { de: "Pfeile: Karte wählen, A: aufdecken. Finde die 6 Farbpaare. Punkte: 20 pro Paar, -5 pro Fehlversuch.", en: "Arrows: pick a card, A: flip it. Find the 6 colour pairs. Score: 20 per pair, -5 per miss.", fr: "Flèches : choisir une carte, A : la retourner.\nTrouve les 6 paires de couleurs. Score : 20 par paire, -5 par erreur." } }
 };
-const GAMES = { snake: Snake, tetris: Tetris, breakout: Breakout, pong: Pong, pong2: Pong2, flappy: Flappy, invaders: Invaders, runner: Runner, simon: Simon, connect4: Connect4, connect4x2: Connect4Net, memory: Memory, g2048: Game2048, peg: Peg, hang: Hang, dice: Dice, draw: Draw };
+const GAMES = { snake: Snake, tetris: Tetris, breakout: Breakout, pong: Pong, pong2: Pong2, flappy: Flappy, invaders: Invaders, runner: Runner, simon: Simon, connect4: Connect4, connect4x2: Connect4Net, memory: Memory, mastermind: Mastermind, g2048: Game2048, peg: Peg, hang: Hang, dice: Dice, draw: Draw };
 const GAME_NAMES = { snake: "Snake", tetris: "Tetris", breakout: "Breakout", pong: "Pong", flappy: "Flappy", invaders: "Invaders", dice: "Dice" };
 const gameName = id => (NEWG[id] ? NEWG[id].n[L] || NEWG[id].n.en : id === "hang" || id === "draw" || id === "simon" ? xt(id) : id === "dice" ? t("gn_dice") : GAME_NAMES[id]);
 const play = { id: "snake", game: Snake, state: "ready", acc: 0, last: 0, flash: 0, timer: null, keep: null, sendOn: true, busy: false, pending: null, lastHex: "", lastSent: 0, ok: null, held: null };
@@ -8866,7 +8917,7 @@ function playInfo() {
   $("#pBest").textContent = Math.max(getBest(play.id), play.game.score || 0, ((scTop[play.id] || [])[0] || {}).s || 0);
   { if (play.state !== "over") { const pn = $("#pName"); if (pn) pn.hidden = true; } scTopRender(); }   // [FORK] arcade HIGH SCORES table
   $("#pState").textContent = t({ ready: "stReady", run: "stRun", pause: "stPause", over: "stOver" }[play.state]);
-  $("#playStart").textContent = t(play.state === "run" ? (play.game.rollOnStart ? "diceRoll" : "playPause") : play.state === "pause" ? "playResume" : play.state === "over" ? "playAgain" : "playStart");
+  $("#playStart").textContent = t(play.state === "run" && play.title && titleOn() ? "playStart" : play.state === "run" ? (play.game.rollOnStart ? "diceRoll" : "playPause") : play.state === "pause" ? "playResume" : play.state === "over" ? "playAgain" : "playStart");
   $("#pBest").parentElement.hidden = !!play.game.noBest; $("#pState").hidden = !!play.game.rollOnStart;   // [V47] dice: total instead of score, no record, no state
   $("#pScoreLbl").textContent = t(play.game.sumLabel ? "diceTotal" : "score");
   const gl = $("label[for=g-dice]"); if (gl) gl.textContent = t("gn_dice");
@@ -8883,12 +8934,69 @@ function playInfo() {
   if (play.id === "dice") { dicePanel(); diceTiles(); }
 }
 
+// Scrolling name of the game while it is not started (all games except dice and drawing), in the colour mode of the clock
+const inkCtx = document.createElement("canvas").getContext("2d");
+function ink332(css) {   // css colour -> the 256 colours of /api/play (RGB332)
+  inkCtx.fillStyle = css;
+  const n = parseInt(inkCtx.fillStyle.slice(1), 16);
+  return (Math.round((n >> 16 & 255) * 7 / 255) << 5) | (Math.round((n >> 8 & 255) * 7 / 255) << 2) | Math.round((n & 255) * 3 / 255);
+}
+function titleOn() {
+  if (!cfg || !st) return false;   // pas encore de données de l'horloge : pas de titre défilant
+  if (play.id === "dice" || play.id === "draw" || play.id === "hang") return false;   // hangman: handled by Hang.draw() (until a secret word is entered)
+  if (play.state === "ready") return true;
+  if (!play.title || play.state !== "run") return false;
+  if (play.id === "pong2" && pg.n >= 2) return false;           // the second player has joined
+  if (play.id === "connect4x2" && /[^0]/.test(c4.b)) return false;   // the other player has played
+  return true;
+}
+function titleDraw() {
+  const cells = pvToCells(gameName(TWO_OF[play.id] || play.id)), ctx = pvCtx(), un = pvTextUnits(cells, pvPerLetter());
+  const span = cells.length * 6 + W, speed = cfg.cusSpeed || 80;
+  const x0 = W - 1 - Math.floor((Date.now() - (play.t0 || 0)) / speed) % span, oy = Math.max(0, (H - 10) >> 1);
+  cells.map(pvCellRows).forEach((r, i) => {
+    if (!r) return;
+    const col = ink332(pvUnitColor(un[i], ctx));
+    r.forEach((line, y) => [...line].forEach((c, dx) => {
+      const x = x0 + i * 6 + dx;
+      if (c === "X" && x >= 0 && x < W && y + oy < H) F[(y + oy) * W + x] = col;
+    }));
+  });
+}
+// coupe le titre, le jeu part 1 s après (pas d'attente à deux téléphones : la liaison doit continuer)
+function titleCut() { play.title = false; play.go = TWO_OF[play.id] ? 0 : Date.now() + 1000; play.acc = 0; }
+const goWait = () => Date.now() < (play.go || 0);
+function titleSkip() {   // games that run at once: the first key / tap / Start only removes the title
+  if (!play.title || !titleOn() || play.state !== "run") return false;
+  titleCut(); gSfx("start"); playInfo(); playRender(); return true;
+}
+
+// partie gagnée ? (les jeux sans fin, comme Tetris, se terminent toujours en rouge)
+function gameWon() {
+  const g = play.game;
+  if (play.id === "mastermind") return g.score > 0;
+  if (play.id === "connect4") return g.two ? g.win > 0 : g.win === 1;
+  if (play.id === "memory") return g.pairs === 6;
+  if (play.id === "peg") return g.score === 31;               // une seule bille restante
+  if (play.id === "g2048") return g.g.some(v => v >= 11);     // tuile 2048 atteinte
+  if (play.id === "snake") return !g.food;                    // grille remplie
+  return false;
+}
+// jeux à deux téléphones : une seconde de clignotement, vert pour le gagnant, rouge pour le perdant
+function netFlash(game, w, me) {
+  if ((w !== 1 && w !== 2) || !me) { game.endT = 0; return; }
+  if (!game.endT) game.endT = Date.now();
+  const d = Date.now() - game.endT;
+  if (d < 1000 && Math.floor(d / 160) % 2) F.fill(w === me ? COL.GRN : COL.RED, 0, W * H);
+}
+
 function playRender() {
   if (play.state === "over") {
-    if (play.flash < 1000 && Math.floor(play.flash / 160) % 2) { F.fill(COL.RED, 0, W * H); F.fill(0, W * H); }
+    if (play.flash < 1000 && Math.floor(play.flash / 160) % 2) { F.fill(gameWon() ? COL.GRN : COL.RED, 0, W * H); F.fill(0, W * H); }   // gagné : vert, perdu : rouge
     else if (play.flash < 1000) play.game.draw();
     else { cl(); if (scArcOn()) scArcDrawLed(); else drawNumber(play.game.score || 0, COL.YEL); }   // [FORK]
-  } else play.game.draw();
+  } else if (titleOn()) { cl(); titleDraw(); }
+  else play.game.draw();
   drawLeds($("#playCv"), (x, y) => { const v = F[y * W + x]; return v ? C332[v] : null; }, W === 14 ? 22 : 26, n => (F[n] ? C332[F[n]] : null));
   { const xb = $("#xBox"), cw = $("#playCv").clientWidth;   // [V200] hangman: the word and the keyboard are exactly as wide as the clock picture
     const w = (play.id === "hang" || play.id === "simon") && cw ? cw + "px" : ""; if (xb.style.width !== w) xb.style.width = w; }
@@ -8900,7 +9008,8 @@ function playLoop() {
   const now = performance.now(), dt = Math.min(200, now - play.last); play.last = now;
   if (play.id === "hang" && Date.now() - hg.last > 1500) hgPoll();
   if (play.id === "connect4x2" && Date.now() - c4.last > 1000) c4Poll("join");   // [FORK]   // [V202]
-  if (play.state === "run") {
+  if (play.state === "run" && (goWait() || (!TWO_OF[play.id] && titleOn()))) play.acc = 0;
+  else if (play.state === "run") {
     play.acc += dt; let guard = 0;
     while (play.acc >= play.game.interval() && guard++ < 6) {
       play.acc -= play.game.interval(); play.game.step();
@@ -8930,7 +9039,7 @@ function playEnd() {
 }
 
 function playSelect(id) {
-  gMusicOff(); xSig = ""; play.id = id; play.game = GAMES[id]; play.game.reset(); play.state = play.game.autoStart ? "run" : "ready"; play.acc = 0; scCall(id); { const pn = $("#pName"); if (pn) pn.hidden = true; }   // [FORK] top 5 of the clock
+  gMusicOff(); xSig = ""; play.id = id; play.title = true; play.go = 0; play.t0 = Date.now(); play.game = GAMES[id]; play.game.reset(); play.state = play.game.autoStart ? "run" : "ready"; play.acc = 0; scCall(id); { const pn = $("#pName"); if (pn) pn.hidden = true; }   // [FORK] top 5 of the clock
   $("#diceGroup").hidden = $("#diceBar").hidden = id !== "dice"; $("#pad").classList.toggle("dicepad", id === "dice");   // [V47]
   if (id === "dice") dicePanel(true);
   play.pS = play.game.score || 0; play.pL = play.game.lives; gSoundUi();   // [V207]
@@ -8938,8 +9047,9 @@ function playSelect(id) {
 }
 
 function playStartPause() {
+  if (titleSkip()) return;
   const fresh = play.state === "ready" || play.state === "over";   // [V208] the Tetris music: only at the start of a game, not when resuming
-  if (play.state === "ready" || play.state === "over") { play.game.reset(); play.state = "run"; play.acc = 0; play.pS = 0; play.pL = play.game.lives; }
+  if (play.state === "ready" || play.state === "over") { play.game.reset(); play.state = "run"; play.acc = 0; play.pS = 0; play.pL = play.game.lives; if (!play.game.rollOnStart) titleCut(); }
   else if (play.state === "run") { if (play.game.rollOnStart) play.game.key("a"); else play.state = "pause"; }   // [V47] dice: the button rolls again
   else if (play.state === "pause") play.state = "run";
   if (play.state === "run") {   // [V207] sounds: start / resume
@@ -8953,6 +9063,7 @@ function playKey(k) {
   if (k === "start") { playStartPause(); return; }
   if (play.state === "ready" || play.state === "over") { if (k === "a") playStartPause(); return; }
   if (play.state !== "run") return;
+  if (titleSkip() || goWait()) return;
   play.game.key(k); playRender();
 }
 
@@ -9059,7 +9170,7 @@ function wirePlay() {
   cv.addEventListener("pointerup", e => {
     if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
     if (play.game.tap) {   // [V47] dice: a tap on a die keeps / releases it
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { const r = cv.getBoundingClientRect(), cell = W === 14 ? 22 : 26, m = Math.round(cell * 0.85), k = r.width / (W * cell + 2 * m); play.game.tap(Math.floor(((e.clientX - r.left) / k - m) / cell), Math.floor(((e.clientY - r.top) / k - m) / cell)); playRender(); }
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { if (titleSkip()) return; const r = cv.getBoundingClientRect(), cell = W === 14 ? 22 : 26, m = Math.round(cell * 0.85), k = r.width / (W * cell + 2 * m); play.game.tap(Math.floor(((e.clientX - r.left) / k - m) / cell), Math.floor(((e.clientY - r.top) / k - m) / cell)); playRender(); }
       return;
     }
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { playKey("a"); return; }
