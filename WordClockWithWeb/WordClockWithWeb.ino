@@ -10,6 +10,8 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V227] V6.4.1.227 (night mode part): NIGHT MODE "only the alarms make noise" (web page Night mode, default off; both night modes): during the night times, no sound and no vibration for reminders, greetings, birthdays, countdowns, notifications, timer, hourly flash and games. Alarms unchanged, display unchanged; the test buttons of the web page stay audible. Own record behind ALL others (nqRec / NQ_OFFSET), JSON nightQuiet of /api/config. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Web page only: NEW GAME MASTERMIND (Games tab, 4 colours out of 6, 8 tries, score 80..10, top 5 of the clock).
+// # [FORK] [V227] V6.4.1.227: NEW SOUND 86 = short Happy Birthday (first 6 notes, 2.4 s). NEW OPTION of the birthdays / special dates: sound + vibration ONCE a day at a chosen time (the repetitions of the message stay silent; countdown unchanged). Own record bdAtRec (BDAT_OFFSET, behind hsRec), JSON bdayAt / bday.at {on, t = minutes after midnight}. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] SUNRISE / SUNSET OFFSETS (night mode "follow sunrise and sunset"): the range is -360..360 minutes (6 h) instead of -120..120, stored value (int16_t) unchanged, so no saved setting moves. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] V6.4.1.226: SOUND + VIBRATION OF THE HOURLY FLASH (web page Display > Effects > Flash on the hour): sound, vibration, volume, strength and test buttons, like the end of the timer. One signal at the start of the REAL flash (option on, display on, first 10 s of the hour), once per hour, ONE cycle of the sound and ONE of the vibration (not repeated); silent by default; not at 00:00 of 25.12. / 01.01. / 31.10. (greeting) and not during the test of the flash. Own record behind ALL others (hsRec / HS_OFFSET, after skRec), JSON key "hsig" of /api/extras (hsTick(), hsWrite()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR in settings.h to raise to 226 by hand.
 // # [FORK] [V225 update] [SKY] NEW TEXT "Conditions" (web key sky {on, int, speed, style, words, what}, record skRec behind wsRec, no saved setting moves): the sky of the weather as a text of its own, with its own switch, interval, speed and words of the plate. Style 0 = scrolling: icon and / or word (what bits 1 / 2); style 2 = compact: the icon alone. "Show now": {"what":"sky"} (manual: code, n). Also the 10th information of the push button (after the wind, only if switched on). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -800,7 +802,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.226"
+#define WC_VERSION_STR "V6.4.1.227"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -1389,6 +1391,24 @@ struct hsRec {
 #define HS_MAGIC 0x53485357UL  // "WSHS"
 void hsWrite();                // defined behind HS_OFFSET
 void hsTick();                 // defined behind sigStop()
+// [V227] Sound / vibration of the birthdays ONCE a day at a chosen time. Own record behind ALL other records (BDAT_OFFSET), so no saved setting moves.
+struct bdAtRec {
+  uint32_t magic;
+  uint16_t min;  // time of the notification, minutes after midnight
+  uint8_t on;    // 1 = ring once a day at this time, 0 = ring with every repetition (as before)
+  uint8_t pad;
+} bdAtCfg;
+#define BDAT_MAGIC 0x57434241UL  // "WCBA"
+// [V227] Night mode: only the alarms make noise. Own record behind ALL other records (NQ_OFFSET), so no saved setting moves.
+struct nqRec {
+  uint32_t magic;
+  uint8_t on;      // 1 = during the night times no sound / vibration except the alarms
+  uint8_t pad[3];
+} nqCfg;
+#define NQ_MAGIC 0x57434E51UL  // "WCNQ"
+unsigned long nqTestUntil = 0;  // millis(): a test of the web page stays audible until then
+inline void nqAllowTest() { nqTestUntil = (millis() + 90000UL) | 1UL; }
+static long bdAtDone = -1;       // day number on which the notification has already been given
 // [V225] Weather from the internet (Open-Meteo): outside temperature + weather as a scrolling text. Own record behind ALL other records (WX_OFFSET, after tsRec), so no saved setting moves.
 // The LOCATION is not stored here: it is the one of the night mode (sunRec: sun.lat / sun.lon), edited on the web page tab Weather.
 struct wxRec {
@@ -1549,7 +1569,8 @@ static bool vibRenum = false;  // [V93] true at the start if the vibrator record
 #define AL_SND_FWR 81          // [V95] FIREWORKS: 81 rocket, 82 explosion, 83 crackle, 84 the whole show (New Year); own unit FW_UNIT_MS = 20 ms
 #define AL_SND_FWC 84          // [V95] 84 = the CYCLE (3 s: rocket, explosion, crackle, random explosion): as the sound of the New Year greeting it starts again with EVERY firework animation. 85 = the whole show (51 s)
 #define AL_SND_FWS 85
-#define AL_SND_MAX 85          // [V93] 75..78 = Jingle Bells, Halloween, Addams Family, Toccata. [V84] 25..27 = Nokia style sounds, 15..24 = ten short notification sounds. [V82] 14 = Happy Birthday melody. [V56] sounds of an entry: 0..3 (old), 4 = silent, 5..12 (new), [V57] 13 = SOS in Morse code
+#define AL_SND_HB6 86          // [V227] short Happy Birthday (first 6 notes)
+#define AL_SND_MAX 86          // [V93] 75..78 = Jingle Bells, Halloween, Addams Family, Toccata. [V84] 25..27 = Nokia style sounds, 15..24 = ten short notification sounds. [V82] 14 = Happy Birthday melody. [V56] sounds of an entry: 0..3 (old), 4 = silent, 5..12 (new), [V57] 13 = SOS in Morse code
 inline bool alSndOk(int v) { return v >= 0 && v <= AL_SND_MAX && v != 4; }  // a real sound (not "silent")
 void vbWrite();                // defined behind VB_OFFSET
 // [FIX] COUNTDOWN of the birthdays / special dates (web page Alarms > Birthdays: "Compte à rebours"). Own record behind ALL other records (CD_OFFSET, after vbRec), so no saved setting moves.
@@ -1945,7 +1966,9 @@ struct tempRec {
 #define WS_OFFSET (((XO_OFFSET + sizeof(xoRec) + 3) / 4) * 4)
 #define SK_OFFSET (((WS_OFFSET + sizeof(wsRec) + 3) / 4) * 4)  // [SKY]
 #define HS_OFFSET (((SK_OFFSET + sizeof(skRec) + 3) / 4) * 4)  // [V226] behind the sky record
-#define EEPROM_SIZE (HS_OFFSET + sizeof(hsRec))
+#define BDAT_OFFSET (((HS_OFFSET + sizeof(hsRec) + 3) / 4) * 4)  // [V227] behind the hourly flash record
+#define NQ_OFFSET (((BDAT_OFFSET + sizeof(bdAtRec) + 3) / 4) * 4)  // [V227] behind the birthday time record
+#define EEPROM_SIZE (NQ_OFFSET + sizeof(nqRec))
 static_assert(EEPROM_SIZE <= 4096, "EEPROM records no longer fit into 4096 bytes");
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
@@ -3612,6 +3635,14 @@ void readEEPROM() {
   if (hsCfg.magic != HS_MAGIC || hsCfg.snd > AL_SND_MAX || hsCfg.vib > VB_NPAT || hsCfg.vol < 5 || hsCfg.vol > 100 || hsCfg.pow < 10 || hsCfg.pow > 100) {
     hsCfg = { HS_MAGIC, 4, VB_NPAT, 100, 100 };
   }
+
+  // [V227] birthday notification at a fixed time (off, 09:00 if nothing is stored yet):
+  EEPROM.get(BDAT_OFFSET, bdAtCfg);
+  if (bdAtCfg.magic != BDAT_MAGIC || bdAtCfg.min > 1439 || bdAtCfg.on > 1) bdAtCfg = { BDAT_MAGIC, 540, 0, 0 };
+
+  // [V227] night mode, only the alarms make noise (off if nothing is stored yet):
+  EEPROM.get(NQ_OFFSET, nqCfg);
+  if (nqCfg.magic != NQ_MAGIC || nqCfg.on > 1) nqCfg = { NQ_MAGIC, 0, { 0, 0, 0 } };
 
   // [V225] weather from the internet (off; text every hour with the temperature + the weather word, words, refresh every 30 minutes if nothing is stored yet):
   EEPROM.get(WX_OFFSET, wxCfg);
@@ -9733,9 +9764,9 @@ void bdayShowTxt(int kind, const String& name, bool snd, bool vib) {  // [V58] s
   }
   sigStop();  // [V82]
 }
-void bdayShow(int i) {
+void bdayShow(int i, bool ring) {  // [V227] ring = false: text without sound / vibration
   if (i < 0 || i >= 16 || !xt.bday[i].used) return;
-  bdayShowTxt(xt.bday[i].kind, bdayGetName(i), !(sgCfg.offMask & (1U << i)), !(sgCfg.vOffMask & (1U << i)));  // [V82] sound of the entry, [V83] vibration of the entry
+  bdayShowTxt(xt.bday[i].kind, bdayGetName(i), ring && !(sgCfg.offMask & (1U << i)), ring && !(sgCfg.vOffMask & (1U << i)));  // [V82] sound of the entry, [V83] vibration of the entry
 }
 
 // [FIX] Countdown: days from today until the next occurrence of day d / month m (0 = today, -1 = none found). Leap day: waits for the next leap year.
@@ -9826,16 +9857,17 @@ static long cdLastSlot = -1, bdLastSlot = -1;
 static bool bdSlotsPrimed = false;
 // [MULTI] Queue of the texts due in the current interval. The texts are NOT shown in one blocking loop any more: bdayTick() takes one entry out of the queue, shows it, then waits
 // cdCfg.pauseS seconds (the clock is displayed normally during the pause) before the next one. Pause 0 = back to back, as before.
-struct BdQEntry { int8_t idx; int16_t days; };  // days < 0: message of the day, otherwise countdown
+struct BdQEntry { int8_t idx; int16_t days; bool ring; };  // days < 0: message of the day, otherwise countdown
 static BdQEntry bdQ[32];
 static uint8_t bdQLen = 0, bdQPos = 0;
 static unsigned long bdQNext = 0;
 static int cdRotLast = -1, bdRotLast = -1;  // [MULTI] rotation: the entry shown last
-static void bdQAdd(int idx, int days) {
+static void bdQAdd(int idx, int days, bool ring) {
   if (bdQLen >= 32) return;
-  for (uint8_t k = bdQPos; k < bdQLen; k++) if (bdQ[k].idx == idx && (bdQ[k].days < 0) == (days < 0)) return;  // already waiting
+  for (uint8_t k = bdQPos; k < bdQLen; k++) if (bdQ[k].idx == idx && (bdQ[k].days < 0) == (days < 0)) { bdQ[k].ring = bdQ[k].ring || ring; return; }  // already waiting
   bdQ[bdQLen].idx = (int8_t)idx;
   bdQ[bdQLen].days = (int16_t)days;
+  bdQ[bdQLen].ring = ring;
   bdQLen++;
 }
 static int rotNext(uint16_t mask, int last) {  // next entry of the mask after "last" (wraps around), -1 = none
@@ -9850,7 +9882,7 @@ static void bdQPump() {  // called by every bdayTick()
   while (bdQPos < bdQLen) {
     if ((long)(millis() - bdQNext) < 0) return;  // pause between two texts
     const BdQEntry q = bdQ[bdQPos++];
-    if (q.days < 0) bdayShow(q.idx); else cdShow(q.idx, q.days);
+    if (q.days < 0) bdayShow(q.idx, q.ring); else cdShow(q.idx, q.days);
     bdQNext = millis() + bdPauseMs();
     if (bdPauseMs()) return;  // the clock shows the time during the pause
   }
@@ -9871,9 +9903,9 @@ void cdTick() {  // every cdCfg.every minutes: the entries with a countdown. [V6
   if (!m) return;
   if (cdCfg.multi == 1) {  // [MULTI] rotation: ONE entry per interval
     const int i = rotNext(m, cdRotLast);
-    if (i >= 0) { cdRotLast = i; bdQAdd(i, dArr[i]); }
+    if (i >= 0) { cdRotLast = i; bdQAdd(i, dArr[i], true); }
   } else {  // one after the other
-    for (int i = 0; i < 16; i++) if (m & (1U << i)) bdQAdd(i, dArr[i]);
+    for (int i = 0; i < 16; i++) if (m & (1U << i)) bdQAdd(i, dArr[i], true);
   }
 }
 
@@ -9906,15 +9938,27 @@ void bdayTick() {
     // [V63] test: an entry with a countdown shows ONLY the countdown text (special date: also on the day itself; birthday on the day itself: the normal birthday message); everything else shows the message of the day
     if (i >= 0 && i < 16 && xt.bday[i].used && (cdCfg.mask & (1U << i))) {
       const int dd = cdDaysUntil(xt.bday[i].d, xt.bday[i].m);
-      if (dd >= (xt.bday[i].kind == 1 ? 0 : 1)) cdShow(i, dd); else bdayShow(i);
-    } else bdayShow(i);
+      if (dd >= (xt.bday[i].kind == 1 ? 0 : 1)) cdShow(i, dd); else bdayShow(i, true);
+    } else bdayShow(i, true);
   }
   if (!bdSlotsPrimed && timeValid) {  // [PIN-FIX] first pass after the start: remember the current slots without showing anything (even outside the time windows, so the first slot of the next window is shown)
     bdSlotsPrimed = true;
     cdLastSlot = winSlot(cdCfg.cFrom, cdCfg.every);
     bdLastSlot = winSlot(cdCfg.dFrom, max((int)xt.bdayEvery, 1) * 15);
+    if (iHour * 60 + iMinute > (int)bdAtCfg.min) bdAtDone = cdDayNumber(iYear, iMonth, iDay);  // [V227] time already over at the start: not today
   }
   { int bs; uint8_t br, bg, bb; if (hourBlinkNow(bs, br, bg, bb)) return; }  // [V80] (real blink or its test)  [V58] the hourly blink (first 10 s of the hour) is never hidden by a text: the due texts start right after it
+  if (bdAtCfg.on && xt.bdayOn && timeValid) {  // [V227] the ONE notification of the day (also outside the time window); up to 30 min late if the clock was busy
+    const long dn = cdDayNumber(iYear, iMonth, iDay);
+    const int late = iHour * 60 + iMinute - (int)bdAtCfg.min;
+    if (late >= 0 && late < 30 && bdAtDone != dn) {
+      bdAtDone = dn;
+      bool any = false;
+      for (int i = 0; i < 16; i++)
+        if (xt.bday[i].used && xt.bday[i].d == iDay && xt.bday[i].m == iMonth && !cdOwnsToday(i)) { bdQAdd(i, -1, true); any = true; }
+      if (any) bdLastSlot = winSlot(cdCfg.dFrom, max((int)xt.bdayEvery, 1) * 15);  // not shown a 2nd time by the repetition of the same minute
+    }
+  }
   bdQPump();  // [MULTI] next waiting text (pause between two texts)
   if (hourInWin(cdCfg.cFrom, cdCfg.cTo)) cdTick();  // [FIX] countdown, independent of the switch of the message on the day. [V58] only inside its time window (a due text waits for the window)
   if (!xt.bdayOn) return;
@@ -9929,9 +9973,9 @@ void bdayTick() {
   if (!dm) return;
   if (cdCfg.multi == 1) {  // rotation: ONE entry per interval
     const int i = rotNext(dm, bdRotLast);
-    if (i >= 0) { bdRotLast = i; bdQAdd(i, -1); }
+    if (i >= 0) { bdRotLast = i; bdQAdd(i, -1, !bdAtCfg.on); }
   } else {
-    for (int i = 0; i < 16; i++) if (dm & (1U << i)) bdQAdd(i, -1);
+    for (int i = 0; i < 16; i++) if (dm & (1U << i)) bdQAdd(i, -1, !bdAtCfg.on);
   }
 }
 
@@ -10260,6 +10304,8 @@ void handleApiExtrasGet() {
   d["amb"] = xt.ambMode;
   d["bdayOn"] = xt.bdayOn;
   d["bdayEvery"] = xt.bdayEvery * 15;
+  d["bdayAt"]["on"] = bdAtCfg.on;  // [V227]
+  d["bdayAt"]["t"] = bdAtCfg.min;
   d["bdayFrom"] = cdCfg.dFrom;  // [V58] time window of the message of the day
   d["bdayTo"] = cdCfg.dTo;
   d["bdayCd"]["on"] = cdCfg.on;  // [FIX] countdown
@@ -10554,6 +10600,15 @@ void handleApiExtrasPost() {
     xt.bdayOn = (b["on"] | 0) ? 1 : 0;
     int ev = b["every"] | 30;
     xt.bdayEvery = constrain(ev / 15, 1, 24);  // [V58] up to 6 h (was 4 h)
+    if (!b["at"].isNull()) {  // [V227]
+      const uint8_t on = (b["at"]["on"] | 0) ? 1 : 0;
+      const uint16_t at = (uint16_t)constrain((int)(b["at"]["t"] | (int)bdAtCfg.min), 0, 1439);
+      if (on != bdAtCfg.on || at != bdAtCfg.min) {
+        bdAtCfg = { BDAT_MAGIC, at, on, 0 };
+        bdAtDone = (timeValid && iHour * 60 + iMinute > (int)at) ? cdDayNumber(iYear, iMonth, iDay) : -1;
+        EEPROM.put(BDAT_OFFSET, bdAtCfg);  // committed by writeXtConfig() below
+      }
+    }
     JsonArray a = b["list"];
     memset(xt.bday, 0, sizeof(xt.bday));
     uint16_t cdMask = 0;  // [FIX] countdown: bit n = entry n
@@ -10795,6 +10850,7 @@ void cancelRunningTest(bool endTimedTests = true) {  // endTimedTests = false: t
 
 // Test buttons of the web page: {"what":"bday","i":0..15} / {"what":"time","min":0..1439|-1}
 void handleApiTest() {
+  nqAllowTest();  // [V227]
   if (!guardOk()) return;
   JsonDocument d;
   if (deserializeJson(d, server.arg("plain"))) return sendError(400, "invalid JSON");
@@ -11188,6 +11244,14 @@ bool nightTimeNow() {
   int dayStart, dayEnd;
   nightTimesToday(dayStart, dayEnd);
   return !isDayTime(dayStart, dayEnd);
+}
+
+// [V227] true = only the alarms may make noise now
+bool quietNow() {
+  if (!nqCfg.on) return false;
+  if (nqTestUntil && (long)(nqTestUntil - millis()) > 0) return false;  // test of the web page
+  nqTestUntil = 0;
+  return nightTimeNow();
 }
 
 // Brightness the clock uses right now: day brightness; during the night times of the night mode the night brightness,
@@ -11947,8 +12011,9 @@ static const HbNote AL_HB[] = {
   { 698, 1, 1 }, { 698, 1, 1 }, { 659, 2, 1 }, { 523, 2, 1 }, { 587, 2, 1 }, { 523, 6, 6 }
 };
 static int alHbLen() { int n = 0; for (size_t i = 0; i < sizeof(AL_HB) / sizeof(AL_HB[0]); i++) n += AL_HB[i].on + AL_HB[i].off; return n; }
-static uint16_t alHbNote(int step) {
-  const int n = alHbLen();
+#define AL_HB6_NOTES 6  // [V227] short version = the first 6 notes of AL_HB
+static int alHb6Len() { int n = 0; for (int i = 0; i < AL_HB6_NOTES; i++) n += AL_HB[i].on + AL_HB[i].off; return n; }
+static uint16_t alHbNote(int step, int n) {  // n = length in steps (whole tune or short version)
   if (step < 0 || step >= n) step = ((step % n) + n) % n;
   for (size_t i = 0; i < sizeof(AL_HB) / sizeof(AL_HB[0]); i++) {
     if (step < AL_HB[i].on) return alBzToneOn ? AL_HB[i].hz : (uint16_t)1;
@@ -12155,9 +12220,10 @@ inline unsigned long alSndUnit(int mel) {  // [V93] one unit per RTTTL sound (wa
   if (mel >= AL_SND_NK1 && mel <= AL_SND_NK3) return NK_UNIT_MS;
   return 125UL;
 }
-inline int alSndLen(int mel) { return mel == AL_SND_SOS ? (int)(sizeof(AL_SOS) - 1) : (mel >= AL_SND_RT0 && mel <= AL_SND_RT1) ? alRtLen(mel) : mel == AL_SND_HB ? alHbLen() : (mel >= AL_SND_NK1 && mel <= AL_SND_NK3) ? alSeqLen(mel) : 16; }  // [V57] steps of 125 ms of one cycle of the sound
+inline int alSndLen(int mel) { return mel == AL_SND_SOS ? (int)(sizeof(AL_SOS) - 1) : (mel >= AL_SND_RT0 && mel <= AL_SND_RT1) ? alRtLen(mel) : mel == AL_SND_HB ? alHbLen() : mel == AL_SND_HB6 ? alHb6Len() : (mel >= AL_SND_NK1 && mel <= AL_SND_NK3) ? alSeqLen(mel) : 16; }  // [V57] steps of 125 ms of one cycle of the sound
 inline uint16_t alSndNote(int mel, int step16) {  // [V56] note of the sound at step 0..15 (125 ms); the old sounds have 8 steps of 250 ms. [V57] SOS: step 0..33
-  if (mel == AL_SND_HB) return alHbNote(step16);  // [V82]
+  if (mel == AL_SND_HB) return alHbNote(step16, alHbLen());  // [V82]
+  if (mel == AL_SND_HB6) return alHbNote(step16, alHb6Len());  // [V227]
   if (mel >= AL_SND_RT0 && mel <= AL_SND_RT1) return alRtNote(mel, step16);  // [V84d] Nokia 3310
   if (mel >= AL_SND_NK1 && mel <= AL_SND_NK3) return alSeqNote(mel, step16);  // [V84] Nokia style
   if (mel == AL_SND_SOS) {
@@ -12410,6 +12476,7 @@ uint16_t alBzLastF = 0xFFFF;  // [V56] last note that was sent to the buzzer (th
 void alBzTick() {  // called from serviceDelay(): sound of the entry (rhythm / melody) + vibration while an alarm rings / a reminder shows its pictures
   if (alBzIdx < 0) return;
   if (alBzPin < 0 && vbPin < 0) return;
+  if (alBzIdx != AL_SIG_IDX && alCfg.e[alBzIdx].kind && quietNow()) return;  // [V227] reminder at night: silent
   const unsigned long el = millis() - alRingT0;  // [V57] buzzer and vibrator each have their own unit (125 ms, SOS: 90 ms) and cycle length (16 steps, SOS: 34)
   const uint8_t mel = alMelOf(alBzIdx);
   const long elSndL = (long)el - (alBzIdx == AL_SIG_IDX ? (long)sigSndDelay : 0L);  // [V94] the sound of the countdown may start later than its vibration
@@ -12474,6 +12541,7 @@ void sigStart(uint8_t mel, uint8_t vib) {  // [V82] sound + vibration of a birth
   sigVibLoop = false;  // [V92] default: one cycle (birthdays, greetings); only the New Year countdown sets it after sigStart()
   sigVibT0 = millis();
   if (mel == 4 && vib >= VB_NPAT) return;  // nothing chosen
+  if (quietNow()) return;  // [V227] night: only the alarms make noise
   if (alRing >= 0 || (alBzIdx >= 0 && alBzIdx != AL_SIG_IDX)) return;  // an alarm / reminder rings: never disturb it
   const uint8_t oB = al2.bzOn, oV = vbCfg.on;
   if (mel != 4) al2.bzOn = 1;          // only what is needed for this signal
@@ -13024,6 +13092,7 @@ void handleApiAlarm() {
   if (cmd == "test" || cmd == "on" || cmd == "off") {
     if (i < 0 || i >= alCfg.n) return sendError(400, "i");
     if (cmd == "test") {
+      nqAllowTest();  // [V227]
       alTestIdx = i;
     } else {
       alCfg.e[i].on = (cmd == "on") ? 1 : 0;
@@ -14740,6 +14809,7 @@ void handleApiState() {
   c["brightNight"] = intensityNight;
   c["psu"] = powersupply != 0;
   c["night"] = nightModeValue();
+  c["nightQuiet"] = nqCfg.on != 0;  // [V227]
   JsonArray nd = c["nightDays"].to<JsonArray>();
   for (int d = 0; d < 7; d++) {
     JsonArray day = nd.add<JsonArray>();
@@ -15162,6 +15232,8 @@ void handleApiConfig() {
   int brightNight = constrain((int)(c["brightNight"] | intensityNight), 1, maxIntensity);
   int night = constrain((int)(c["night"] | nightModeValue()), 0, 2);
 
+  const bool quietNew = c["nightQuiet"] | (nqCfg.on != 0);  // [V227]
+
   int offFrom[7], onAfter[7];
   for (int d = 0; d < 7; d++) {
     offFrom[d] = *nightOffFrom[d];
@@ -15540,6 +15612,11 @@ void handleApiConfig() {
   displayoff = night ? -1 : 0;
   useNightLEDs = (night == 2) ? -1 : 0;
   if (night != 2) NightModeActive = false;
+  if (quietNew != (nqCfg.on != 0)) {  // [V227] only write the flash memory when it changed
+    nqCfg = { NQ_MAGIC, (uint8_t)(quietNew ? 1 : 0), { 0, 0, 0 } };
+    EEPROM.put(NQ_OFFSET, nqCfg);
+    EEPROM.commit();
+  }
   for (int d = 0; d < 7; d++) {
     *nightOffFrom[d] = offFrom[d];
     *nightOnAfter[d] = onAfter[d];
@@ -15817,6 +15894,7 @@ String cleanText(const char* in, int maxLen) {  // [V16 CHANGE 4] same, with a m
 }
 
 void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"sun"}
+  nqAllowTest();  // [V227]
   JsonDocument doc;
   if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
   {  // manual test of weather / wind
@@ -16266,7 +16344,7 @@ void gmToneTick() {
   gmVbTick();  // [V211]
   if (gmMel >= 0) {  // [V207] game music: the notes of an alarm sound, again and again; it stops by itself when the game picture is no longer sent, an alarm rings or the buzzer is switched off
     const int len = alSndLen(gmMel);
-    if (!playActive || alBzIdx >= 0 || alBzPin < 0 || !al2.bzOn || len <= 0) {
+    if (!playActive || alBzIdx >= 0 || alBzPin < 0 || !al2.bzOn || len <= 0 || quietNow()) {  // [V227]
       gmMel = -1;
       gmToneOn = false;
       gmVol = 0;
@@ -16292,9 +16370,10 @@ void gmToneTick() {
   }
 }
 void handleApiTone() {
-  const bool ok = al2.bzOn && alBzPin >= 0;
+  const bool quiet = quietNow();  // [V227]
+  const bool ok = al2.bzOn && alBzPin >= 0 && !quiet;
   unsigned long dur = 0;  // [V208] length of the music that was just started (ms), the page needs it to know when the music is over
-  const bool vbOk = vbCfg.on && vbCfg.pin >= 0 && vbPinOk(vbCfg.pin);  // [V211] vibrator switched on and usable
+  const bool vbOk = !quiet && vbCfg.on && vbCfg.pin >= 0 && vbPinOk(vbCfg.pin);  // [V211] vibrator switched on and usable
   if (server.hasArg("vib")) {  // [V211] game vibration only: the buzzer and the music are not touched
     const long ms = server.arg("vib").toInt();
     if (vbOk && alBzIdx < 0 && ms > 0) {
