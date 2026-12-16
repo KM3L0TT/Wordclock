@@ -1618,6 +1618,17 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <button type="button" class="btn sm danger solid" data-do="wifireset" data-t="wresetDo"></button>
             </div>
           </div>
+          <div class="group" data-lock>
+            <div class="actionrow">
+              <span class="rt"><b data-t="gFactory"></b><small data-t="factorySub"></small></span>
+              <button type="button" class="btn danger" data-ask="factory" data-t="gFactory"></button>
+            </div>
+            <div class="confirm" id="ask-factory" hidden>
+              <p data-t="factoryQ"></p>
+              <button type="button" class="btn sm" data-cancel="factory" data-t="cancel"></button>
+              <button type="button" class="btn sm danger solid" data-do="factory" data-t="factoryDo"></button>
+            </div>
+          </div>
           <div class="group">
             <div class="actionrow">
               <span class="rt"><b data-t="gRestart">Neustart</b><small data-t="restartSub"></small></span>
@@ -2511,7 +2522,7 @@ const T = {
     pinBtn: "Taste",
     pinBtnErr: "Tasten-Pin: -1 (keine) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Vibrator.",
     pinBtnHint: "Kurzer Tastendruck: beendet die laufende Animation, den Lauftext, die Glückwünsche oder den Ton. Die wartenden Benachrichtigungen werden dabei verworfen. Bei einem Alarm oder einer Erinnerung gilt wie bisher: kurz = Schlummern, 1 s halten = Stopp. Sehr langes Halten setzt das WLAN zurück.",
-    gRestart: "Neustart", restartSub: "Startet die Uhr neu. Einstellungen bleiben erhalten.", restartBtn: "Neu starten",
+    gFactory: "Werkseinstellungen", factorySub: "Löscht alle Einstellungen, WLAN-Daten, Verlauf und Spielstände.", factoryQ: "Wirklich ALLES löschen? Dies kann nicht rückgängig gemacht werden.", factoryDo: "Alles löschen", factoryDone: "Zurücksetzen läuft. Bitte mit dem Hotspot „WordClock“ verbinden.", gRestart: "Neustart", restartSub: "Startet die Uhr neu. Einstellungen bleiben erhalten.", restartBtn: "Neu starten",
     restartQ: "Uhr jetzt neu starten?", cancel: "Abbrechen", restartDone: "Neustart läuft, die Seite ist in etwa 15 Sekunden wieder da.",
     gWreset: "WLAN zurücksetzen", wresetSub: "Löscht die gespeicherten WLAN-Daten. Danach öffnet die Uhr den Hotspot „WordClock“ zur Einrichtung.",
     wresetQ: "WLAN-Daten wirklich löschen?", wresetDo: "Löschen und neu starten", wresetDone: "WLAN-Daten gelöscht. Verbinde dich mit dem Hotspot „WordClock“.",
@@ -3088,7 +3099,7 @@ const T = {
     pinBtn: "Button",
     pinBtnErr: "Button pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and vibrator.",
     pinBtnHint: "Short press: stops the animation, scrolling text, greeting or sound that is running. The notifications that still wait are dropped too. During an alarm or a reminder nothing changes: short = snooze, hold 1 s = stop. A very long hold resets the WiFi.",
-    gRestart: "Restart", restartSub: "Restarts the clock. Settings are kept.", restartBtn: "Restart",
+    gFactory: "Factory reset", factorySub: "Erases all settings, Wi-Fi, history and scores.", factoryQ: "Really erase EVERYTHING? This cannot be undone.", factoryDo: "Erase all", factoryDone: "Resetting. Connect to the “WordClock” hotspot.", gRestart: "Restart", restartSub: "Restarts the clock. Settings are kept.", restartBtn: "Restart",
     restartQ: "Restart the clock now?", cancel: "Cancel", restartDone: "Restarting. The page will be back in about 15 seconds.",
     gWreset: "Reset Wi-Fi", wresetSub: "Deletes the stored Wi-Fi credentials. The clock then opens the “WordClock” hotspot for setup.",
     wresetQ: "Really delete the Wi-Fi credentials?", wresetDo: "Delete and restart", wresetDone: "Wi-Fi credentials deleted. Connect to the “WordClock” hotspot.",
@@ -3245,7 +3256,7 @@ const T = {
     pinBtn: "Bouton",
     pinBtnErr: "Broche du bouton : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et vibreur.",
     pinBtnHint: "Appui court : arrête l'animation, le texte, les vœux ou le son en cours. Les notifications qui attendent encore sont aussi supprimées. Pendant une alarme ou un rappel rien ne change : appui court = répétition, 1 s = arrêt. Un appui très long réinitialise le WiFi.",
-    gRestart: "Redémarrage", restartSub: "Redémarre l'horloge. Les paramètres sont conservés.", restartBtn: "Redémarrer",
+    gFactory: "Réinitialisation d'usine", factorySub: "Efface tous les réglages, le Wi-Fi, l'historique et les scores.", factoryQ: "Vraiment TOUT effacer ? Cette action est irréversible.", factoryDo: "Tout effacer", factoryDone: "Réinitialisation en cours. Connectez-vous au point d’accès « WordClock ».", gRestart: "Redémarrage", restartSub: "Redémarre l'horloge. Les paramètres sont conservés.", restartBtn: "Redémarrer",
     restartQ: "Redémarrer l'horloge maintenant ?", cancel: "Annuler", restartDone: "Redémarrage en cours.\nLa page sera de nouveau disponible dans environ 15 secondes.",
     gWreset: "Réinitialiser le Wi-Fi", wresetSub: "Supprime les identifiants Wi-Fi enregistrés. L'horloge ouvre ensuite le point d'accès « WordClock » pour la configuration.",
     wresetQ: "Voulez-vous vraiment supprimer les identifiants Wi-Fi ?", wresetDo: "Supprimer et redémarrer", wresetDone: "Identifiants Wi-Fi supprimés. Connectez-vous au point d'accès « WordClock ».",
@@ -7775,7 +7786,7 @@ function wire() {
       const name = doIt.dataset.do;
       try { await api.action(name); } catch (err) { toast(t("actionErr")); return; }
       $("#ask-" + name).hidden = true; $(`[data-ask="${name}"]`).hidden = false;
-      toast(t(name === "restart" ? "restartDone" : "wresetDone"));
+      toast(t(name === "restart" ? "restartDone" : name === "factory" ? "factoryDone" : "wresetDone"));
       if (name === "restart" && !MOCK) setTimeout(() => location.reload(), 15000);
       return;
     }
