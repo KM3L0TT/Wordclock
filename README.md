@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.226
+### Version actuelle : V6.4.1.227
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -131,6 +131,7 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 - Couleur des LED statique, ou mode arc-en-ciel aléatoire (changement chaque minute), éventuellement un mot par couleur.
 - Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
+- Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
 - Mode lampe : allume toutes les LED dans la couleur et la luminosité réglées (aussi depuis Home Assistant).
 - Modes d'ambiance (feu, aurore, respiration, soleil, océan, bougie, vague arc-en-ciel, scintillement, coucher de soleil).
 
@@ -150,7 +151,7 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 
 ### Fêtes et dates spéciales
 
-- Anniversaires et dates spéciales avec son et vibration.
+- Anniversaires et dates spéciales avec son et vibration, au choix une seule fois par jour à l'heure voulue.
 - Noël, Halloween et Nouvel An : vœux, feux d'artifice, décompte, animations.
 
 ### Capteurs
@@ -171,7 +172,7 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ### Jeux
 
-- Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, dés, dessin, avec sons, vibreur et meilleurs scores conservés.
+- Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, Mastermind, dés, dessin, avec sons, vibreur et meilleurs scores conservés.
 
 ### Intégrations
 
@@ -334,7 +335,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.226), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -350,6 +351,7 @@ Les points marquants du fork :
 | 222 à 224 | Bouton pendant un snooze, historique enregistré avant chaque redémarrage, affichage sur téléphone en paysage |
 | 225 | Météo par Internet (Open-Meteo), bulletin météo, matrice V8 de la plaque 16x16 (évolutive dans cette version), espagnol retiré |
 | 226 | Son et vibration du flash de l'heure (pas quand l'affichage est éteint la nuit), décalages du lever / coucher du soleil jusqu'à ±6 h, correctif de la météo la nuit |
+| 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -401,7 +403,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.226`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.227`).
   La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
 

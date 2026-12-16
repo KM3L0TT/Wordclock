@@ -1,6 +1,13 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.226, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.227, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Mode nuit silencieux, anniversaires, Mastermind (227)
+
+- **227 – Mode nuit, « Silence la nuit » :** nouvelle option (désactivée par défaut), valable avec « Affichage éteint » comme avec « Luminosité réduite ». Pendant les heures de nuit, **seules les alarmes sonnent et vibrent**. Rappels, vœux, anniversaires, comptes à rebours, notifications, minuteur, signal des heures et jeux restent muets. Les alarmes et l'affichage ne changent pas ; les boutons de test de la page restent audibles.
+- **227 – Anniversaires et dates spéciales, « Sonner une seule fois par jour » :** nouvelle option (désactivée par défaut) avec le choix de l'heure de la notification (09:00 par défaut). Le son et la vibration ne se déclenchent qu'une fois dans la journée, les répétitions du message restent silencieuses. La notification peut avoir jusqu'à 30 min de retard si l'horloge est occupée ; si l'heure est déjà passée au démarrage, elle n'est pas rejouée ce jour-là. Le compte à rebours ne change pas.
+- **227 – Nouveau son « Happy Birthday (court) » :** les 6 premières notes de la mélodie (2,4 s).
+- **227 – Nouveau jeu Mastermind :** dans l'onglet Jeux, trouvez un code de 4 couleurs parmi 6 (répétitions possibles) en 8 essais. Un point blanc fixe indique une bonne couleur bien placée, un point blanc pulsant une bonne couleur mal placée. Score de 80 (trouvé au 1er essai) à 10 (au 8e), avec les 5 meilleurs scores conservés sur l'horloge.
 
 ## Flash de l'heure, décalages du soleil (226)
 
