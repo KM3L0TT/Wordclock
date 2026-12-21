@@ -64,6 +64,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # ESP8266: frozen at V6.4.1.227 (branch esp8266-227), attached to every release so that older clocks reach this last version
+          - chip: ESP8266
+            ref: esp8266-227
+            core: esp8266:esp8266@3.1.2
+            index: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+            fqbn: esp8266:esp8266:nodemcuv2
           - chip: ESP32
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -84,6 +90,8 @@ jobs:
       ARDUINO_LIBRARY_ENABLE_UNSAFE_INSTALL: "true"   # allows installing ESPping from GitHub
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}   # empty = the released code
 
       - name: Rebuild webpage.h from web/index.html (the firmware always contains the current page)
         run: python3 tools/build_webpage.py
