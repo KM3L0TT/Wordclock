@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V228] END OF THE ESP8266 (NodeMCU, D1 mini): V6.4.1.227 is the last release for it. From V228 the firmware no longer fits into its program memory; ESP32 only (build.yml no longer compiles it).
+// # [FORK] [V228] END OF THE ESP8266 (NodeMCU, D1 mini): V6.4.1.227 is the last release for it. From V228 the firmware no longer fits into its program memory; ESP32 only. The releases still carry the frozen 227 ESP8266 file (branch esp8266-227), which never updates further.
 // # [FORK] [V228 update] SCROLLING TEXTS: web / MQTT requests served once per column, at the start of the wait (scrollDelay()), to reduce the jerks while the web page is open. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V228 update] BIRTHDAYS, per card: text of the day = wishes or reminder ("Anniversaire de <name>"), optional year of birth, "show the age" (day message + countdown). Own record byRec behind ALL others (BY_OFFSET), JSON y / a / r of the list entries. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V228] V6.4.1.228: TREND SYMBOLS + / - / = (16 x 16, compact and compact + bar: temperatures, humidities, barometer) at 35 % brightness, steady, breathing or blinking. Sunrise / sunset arrows unchanged. Files changed: WordClockWithWeb.ino, index.html (preview -> rebuild webpage.h).
