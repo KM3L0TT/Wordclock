@@ -1,5 +1,9 @@
 # V6.4.1.228 : âge sur les anniversaires, symboles de tendance plus discrets, défilement plus régulier
 
+## Important : fin de l’ESP8266
+
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Cette release ne contient aucun fichier ESP8266. Sur ces horloges, ne lancez pas la mise à jour vers la 228 et désactivez la mise à jour automatique (Système → Mise à jour).
+
 ## Nouveauté
 
 - **Anniversaires, texte du jour J au choix** (sur chaque fiche d'anniversaire) : **Vœux** (« Joyeux anniversaire Léa », par défaut) ou **Rappel** (« Anniversaire de Léa »).

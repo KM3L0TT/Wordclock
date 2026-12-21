@@ -4,6 +4,7 @@ De l'origine du fork à la version 6.4.1.228, la plus récente en premier. À pa
 
 ## Âge sur les anniversaires, tendances plus discrètes (228)
 
+- **228 – Fin des mises à jour pour ESP8266 :** le firmware ne tient plus dans sa mémoire. La 227 est la dernière version pour NodeMCU et D1 mini ; la release 228 ne contient que des fichiers ESP32.
 - **228 – Anniversaires, texte du jour J au choix :** sur chaque fiche d'anniversaire, **Vœux** (« Joyeux anniversaire Léa », par défaut) ou **Rappel** (« Anniversaire de Léa », « d'Alice »). Le gâteau, le son et la vibration sont les mêmes dans les deux cas. Les dates spéciales ne changent pas.
 - **228 – Anniversaires, âge :** année de naissance facultative et case « Afficher l'âge ». L'âge s'ajoute au message du jour J et au compte à rebours (l'âge que la personne va avoir), par exemple « (12 ans) ». Sans année ou case décochée, rien ne change. Les fiches existantes gardent leurs réglages. Un texte d'aide explique ces options sur la page (français, allemand, anglais).
 - **228 – Symboles de tendance + / − / = :** sur la plaque 16x16, en compact et compact + barre (températures, hygrométries, baromètre), ils sont affichés à **35 % de luminosité**, fixes, en « respiration » ou clignotants. Les flèches du lever / coucher du soleil ne changent pas. L'aperçu de la page suit. En mode ambiance, ces symboles gardent une couleur fixe.

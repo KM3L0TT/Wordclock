@@ -10,6 +10,8 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ### Version actuelle : V6.4.1.228
 
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32.
+
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 ---
@@ -44,7 +46,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 ## Matériel nécessaire
 
-- Une carte ESP8266 (NodeMCU V3 ou D1 mini) ou une carte ESP32 (ESP32, ESP32-S3, ESP32-C3, ESP32-C6, par ex. Waveshare ESP32-S3-Zero)
+- Une carte ESP32 (ESP32, ESP32-S3, ESP32-C3, ESP32-C6, par ex. Waveshare ESP32-S3-Zero)
 - Un module RTC (DS3231 ou PCF8563, seuls ou ensemble) : facultatif mais recommandé, l'horloge affiche alors l'heure même sans Wi-Fi
 - Des LED WS2812B : 114 (plaque 11x11) ou une matrice 16x16
 - Une alimentation 5 V / ≥ 3 A
@@ -56,7 +58,7 @@ Musique : musique libre de droits d'Apple iMovie.
 ## Configurer l'IDE Arduino
 
 - Suivez ce tutoriel : https://randomnerdtutorials.com/how-to-install-esp8266-board-arduino-ide/
-- ESP8266 : carte « NodeMCU 1.0 (ESP-12E Module) » ou « LOLIN(WEMOS) D1 R2 & mini », cœur ESP8266 3.1.x
+- ESP8266 (jusqu’à la 227 seulement) : carte « NodeMCU 1.0 (ESP-12E Module) » ou « LOLIN(WEMOS) D1 R2 & mini », cœur ESP8266 3.1.x
 - ESP32 : cœur ESP32 3.x d'Espressif (URL du gestionnaire de cartes : https://espressif.github.io/arduino-esp32/package_esp32_index.json).
   Choisissez la carte de votre puce (« ESP32 Dev Module », « ESP32S3 Dev Module » ou « ESP32C3 Dev Module ») et réglez :
   - Partition Scheme : « Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS) » (nécessaire pour la mise à jour automatique)
@@ -67,7 +69,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 | Puce | Données LED | RTC SDA | RTC SCL |
 |------|-------------|---------|---------|
-| ESP8266 (NodeMCU, D1 mini) | 12 (D6) | 4 (D2) | 5 (D1) |
+| ESP8266 (NodeMCU, D1 mini), jusqu’à la 227 | 12 (D6) | 4 (D2) | 5 (D1) |
 | ESP32 | 16 | 21 | 22 |
 | ESP32 avec PSRAM (WROVER) | 18 | 21 | 22 |
 | ESP32-S3 | 2 | 8 | 9 |
@@ -414,7 +416,7 @@ Les points marquants du fork :
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
 - Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.228`).
-  La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
+  La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
 
 ---
