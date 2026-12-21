@@ -2125,6 +2125,8 @@ const T = {
     gBday: "Geburtstage & Termine",
     bdayHint: "Am angegebenen Tag läuft der Name über die Uhr. Nur Buchstaben A–Z, a–z und Buchstaben mit Akzent (é, ñ, ü …), max. 32 Byte (ein Akzentbuchstabe zählt 2), max. 16 Einträge.",
     bdayOn: "Aktivieren",
+    bdSty0: "Gl\u00fcckwunsch", bdSty1: "Erinnerung", bdYear: "Geburtsjahr", bdAge: "Alter anzeigen",
+    bdHint: "Text am Tag selbst: Gl\u00fcckwunsch (\"Alles Gute\") oder Erinnerung (\"Geburtstag von ...\"). Geburtsjahr ist freiwillig; mit \"Alter anzeigen\" steht das Alter im Text und im Countdown.",
     cdSecMulti: "Mehrere Texte gleichzeitig", multiMode: "Wenn mehrere Einträge gleichzeitig fällig sind", multiSeq: "Nacheinander", multiRot: "Rotation (ein Eintrag pro Intervall)", multiPause: "Pause zwischen zwei Texten", multiSub: "Nacheinander: alle Texte laufen hintereinander, mit Pause. Rotation: pro Intervall nur ein Eintrag, beim nächsten Mal der nächste.",
     cdSecDay: "Meldung am Tag selbst", cdSecCd: "Countdown",
     cdOn: "Aktivieren", cdOnSub: "Zeigt die verbleibenden Tage bis zum Datum, für die markierten Termine und Geburtstage. Bei Terminen kommt auch der Tag selbst („Ereignis heute“); am Geburtstag selbst läuft die normale Geburtstagsmeldung.", cdWithin: "Anzeigen ab (Tage vorher)", cdEvery: "Countdown wiederholen alle", bdWin: "Anzeige von … bis …", bdWinSub: "Außerhalb dieser Zeitspanne läuft kein Text; er wartet bis zur Öffnung. 00:00 – 24:00 = ganzer Tag.", bdayCd: "Countdown",
@@ -2703,6 +2705,8 @@ const T = {
     gBday: "Birthdays & special dates",
     bdayHint: "On the given day the name scrolls across the clock. Letters A–Z, a–z and accented letters (é, ñ, ü …), max. 32 bytes (an accented letter counts 2), max. 16 entries.",
     bdayOn: "Enable",
+    bdSty0: "Wishes", bdSty1: "Reminder", bdYear: "Year of birth", bdAge: "Show the age",
+    bdHint: "Text on the day: wishes (\"Happy birthday\") or reminder (\"...'s birthday\"). The year of birth is optional; with \"Show the age\" the age appears in the message and in the countdown.",
     cdSecMulti: "Several texts at once", multiMode: "When several entries are due at the same time", multiSeq: "One after the other", multiRot: "Rotation (one entry per interval)", multiPause: "Pause between two texts", multiSub: "One after the other: all the texts run in a row, with a pause. Rotation: only one entry per interval, the next one the next time.",
     cdSecDay: "Message on the day", cdSecCd: "Countdown",
     cdOn: "Enable", cdOnSub: "Shows the days left before the date, for the ticked special dates and birthdays. Special dates also get a text on the day itself (“Event today”); on a birthday the normal birthday message is shown.", cdWithin: "Show from (days before)", cdEvery: "Repeat the countdown every", bdWin: "Show from … to …", bdWinSub: "Outside this time range nothing scrolls; a due text waits until it opens. 00:00 – 24:00 = all day.", bdayCd: "Countdown",
@@ -3410,6 +3414,8 @@ const T = {
     gBday: "Anniversaires et dates spéciales",
     bdayHint: "Le jour indiqué, le nom défile sur l'horloge.\nLettres A–Z, a–z et lettres accentuées (é, ñ, ü …),\n32 octets max. (une lettre accentuée compte 2), 16 entrées max.",
     bdayOn: "Activer",
+    bdSty0: "V\u0153ux", bdSty1: "Rappel", bdYear: "Ann\u00e9e de naissance", bdAge: "Afficher l\u2019\u00e2ge",
+    bdHint: "Texte du jour J : v\u0153ux (\u00ab Joyeux anniversaire \u00bb) ou rappel (\u00ab Anniversaire de ... \u00bb). L\u2019ann\u00e9e de naissance est facultative ; avec \u00ab Afficher l\u2019\u00e2ge \u00bb, l\u2019\u00e2ge appara\u00eet dans le message et le compte \u00e0 rebours.",
     cdSecMulti: "Plusieurs textes en même temps", multiMode: "Quand plusieurs entrées tombent en même temps", multiSeq: "À la suite", multiRot: "Rotation (une entrée par intervalle)", multiPause: "Pause entre deux textes", multiSub: "À la suite : tous les textes défilent l'un après l'autre, avec une pause. Rotation : une seule entrée par intervalle, la suivante la fois d'après.",
     cdSecDay: "Message le jour J", cdSecCd: "Compte à rebours",
     cdOn: "Activer", cdOnSub: "Affiche le nombre de jours restants avant la date, pour les dates spéciales et les anniversaires cochés. Les dates spéciales ont aussi un texte le jour J (« Événement aujourd'hui ») ; le jour d'un anniversaire, c'est le message anniversaire normal.", cdWithin: "Afficher à partir de (jours avant)", cdEvery: "Répéter le compte à rebours toutes les", bdWin: "Afficher de … à …", bdWinSub: "En dehors de cette plage rien ne défile : le texte attend l'ouverture. 00:00 – 24:00 = toute la journée.", bdayCd: "Compte à rebours",
@@ -5260,7 +5266,7 @@ function pvPaint(b) {
     const v = lit.get(i);
     el.classList.toggle("on", !!v);
     const breathe = b.pulse !== undefined && (i === 238 || i === 177 || i === 193 || i === 209);   // [FEELPULSE] R + EXT (C02 L12-L14)
-    el.style.opacity = breathe ? String(b.pulse) : symSet.has(i) ? String(b.symBri) : "";   // [V114] fading symbol of the barometer
+    el.style.opacity = breathe ? String(b.pulse) : symSet.has(i) ? String(b.symArrow ? b.symBri : b.symBri * 0.35) : "";   // [V114] fading symbol of the barometer
     el.classList.toggle("keep", typeof v === "string");   // the thermometer keeps its colours in the ambient mode (ambKeep in the firmware)
     if (v) el.style.setProperty("--c", typeof v === "string" ? v : pvUnitColor(typeof v === "number" && v >= 2 ? v - 2 : 0, ctx));
   });
@@ -7241,7 +7247,9 @@ function xRenderList() {   // [V45] one card per entry
       <input type="text" data-f="n" class="mono" maxlength="32" value="${esc(b.n)}" autocapitalize="none" spellcheck="false">
       <span class="acts"><button type="button" class="btn sm" data-bt="${i}">${t("bdayTest")}</button><button type="button" class="btn sm tstop">${t("testStop")}</button><button type="button" class="btn sm danger" data-bd="${i}" aria-label="✕">✕</button></span>
     </div>
-    <div class="alrow"><label class="bcd"><input type="checkbox" class="sw" data-f="c"${b.c ? " checked" : ""}><span>${t("bdayCd")}</span></label><label class="bcd bsnd"${xSgHw().bz ? "" : " hidden"}><input type="checkbox" class="sw" data-f="s"${b.s === 0 ? "" : " checked"}><span>${t("bdaySnd")}</span></label><label class="bcd bvib"${xSgHw().vb ? "" : " hidden"}><input type="checkbox" class="sw" data-f="v"${b.v === 0 ? "" : " checked"}><span>${t("bdayVib")}</span></label></div></div>`).join("");   // [V82] + sound / vibration of this event   // [V63] countdown: special dates and birthdays
+    <div class="alrow"><label class="bcd"><input type="checkbox" class="sw" data-f="c"${b.c ? " checked" : ""}><span>${t("bdayCd")}</span></label><label class="bcd bsnd"${xSgHw().bz ? "" : " hidden"}><input type="checkbox" class="sw" data-f="s"${b.s === 0 ? "" : " checked"}><span>${t("bdaySnd")}</span></label><label class="bcd bvib"${xSgHw().vb ? "" : " hidden"}><input type="checkbox" class="sw" data-f="v"${b.v === 0 ? "" : " checked"}><span>${t("bdayVib")}</span></label></div>${b.k ? "" : `
+    <div class="alrow"><select data-f="r"><option value="0">${t("bdSty0")}</option><option value="1"${b.r ? " selected" : ""}>${t("bdSty1")}</option></select><input type="number" data-f="y" min="1900" max="2199" value="${b.y || ""}" placeholder="${t("bdYear")}" aria-label="${t("bdYear")}" style="width:11em"><label class="bcd"><input type="checkbox" class="sw" data-f="a"${b.a ? " checked" : ""}><span>${t("bdAge")}</span></label></div>
+    <small class="muted">${t("bdHint")}</small>`}</div>`).join("");   // [V82] + sound / vibration of this event   // [V63] countdown: special dates and birthdays
   $("#xBdayCount").textContent = X.list.length + " / 16";
   $("#xBdayAdd").disabled = X.list.length >= 16;
   $("#xBdayEmpty").hidden = X.list.length > 0;
@@ -7557,6 +7565,7 @@ function wireExtras() {
     else if (f === "s") b.s = e.target.checked ? 1 : 0;   // [V82] sound of this event (the sound itself is the same for all)
     else if (f === "v") b.v = e.target.checked ? 1 : 0;   // [V82] vibration of this event (separate from the sound)
     else if (f === "c") { b.c = e.target.checked ? 1 : 0; const ic = row.querySelector(".cdico"); if (ic) ic.hidden = !b.c; }   // [FIX] countdown checkbox, [V63] icon of the card follows
+    else if (f === "a") b.a = e.target.checked ? 1 : 0;   // [V228] show the age
     else b[f] = Number(e.target.value);
     if (f === "k") xRenderList();   // [V63] the countdown is kept when the type changes   // [V45] the colour bar of the card follows the type
   });
@@ -7566,7 +7575,7 @@ function wireExtras() {
     if (bt) {  // [V58] test WITHOUT saving: the values of the card are sent with the command
       const b = X.list[Number(bt.dataset.bt)];
       if (!b || !b.n) return toast(t("bdayBlank"));
-      post("/api/test", { what: "bday", d: b.d, m: b.m, k: b.k ? 1 : 0, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n, sig: xSgRead() }).catch(() => {});   // [V82] + sound / vibration on screen
+      post("/api/test", { what: "bday", d: b.d, m: b.m, k: b.k ? 1 : 0, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n, y: b.y || 0, a: b.a ? 1 : 0, r: b.r ? 1 : 0, sig: xSgRead() }).catch(() => {});   // [V82] + sound / vibration on screen
     }
   });
   const bdayBody = () => ({ on: $("#xBdayOn").checked ? 1 : 0, at: { on: $("#xBdAtOn").checked ? 1 : 0, t: (([a, b]) => a * 60 + b)(($("#xBdAt").value || "09:00").split(":").map(Number)) }, every: Number($("#xBdayEvery").value), from: Number($("#xBdFrom").value), to: Number($("#xBdTo").value), cd: { on: $("#xCdOn").checked ? 1 : 0, within: Number($("#xCdWithin").value), every: Number($("#xCdEvery").value), from: Number($("#xCdFrom").value), to: Number($("#xCdTo").value) }, multi: { mode: Number($("#xMultiMode").value), pause: Number($("#xMultiPause").value) }, sig: xSgRead(), list: X.list.filter(b => b.n).map(b => ({ ...b, c: b.c ? 1 : 0, s: b.s === 0 ? 0 : 1, v: b.v === 0 ? 0 : 1, n: b.n })) });   // [FIX] cd = countdown
