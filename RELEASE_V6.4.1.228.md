@@ -2,7 +2,7 @@
 
 ## Important : fin de l’ESP8266
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Cette release ne contient aucun fichier ESP8266. Sur ces horloges, ne lancez pas la mise à jour vers la 228 et désactivez la mise à jour automatique (Système → Mise à jour).
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Le fichier ESP8266 joint à cette release est une dernière 227 : après la mise à jour, l'horloge reste en 227 et ne propose plus de nouvelle version.
 
 ## Nouveauté
 
