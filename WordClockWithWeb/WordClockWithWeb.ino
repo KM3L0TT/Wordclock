@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V227 final ESP8266] Last firmware for the ESP8266: no update is offered or installed any more (readhttpfile()).
 // # [FORK] [V227] V6.4.1.227 (night mode part): NIGHT MODE "only the alarms make noise" (web page Night mode, default off; both night modes): during the night times, no sound and no vibration for reminders, greetings, birthdays, countdowns, notifications, timer, hourly flash and games. Alarms unchanged, display unchanged; the test buttons of the web page stay audible. Own record behind ALL others (nqRec / NQ_OFFSET), JSON nightQuiet of /api/config. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Web page only: NEW GAME MASTERMIND (Games tab, 4 colours out of 6, 8 tries, score 80..10, top 5 of the clock).
 // # [FORK] [V227] V6.4.1.227: NEW SOUND 86 = short Happy Birthday (first 6 notes, 2.4 s). NEW OPTION of the birthdays / special dates: sound + vibration ONCE a day at a chosen time (the repetitions of the message stay silent; countdown unchanged). Own record bdAtRec (BDAT_OFFSET, behind hsRec), JSON bdayAt / bday.at {on, t = minutes after midnight}. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] SUNRISE / SUNSET OFFSETS (night mode "follow sunrise and sunset"): the range is -360..360 minutes (6 h) instead of -120..120, stored value (int16_t) unchanged, so no saved setting moves. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -16792,6 +16793,9 @@ bool readhttpfile(String& errorMessage) {
   if (version.length() == 0) return false;
   AvailableVersion = version;
   UpdateAvailable = compareVersions(AvailableVersion, WORD_CLOCK_VERSION) > 0;
+#if !defined(ESP32)
+  UpdateAvailable = false;  // [V227 final ESP8266] last version for the ESP8266: newer releases are never installed
+#endif
   Serial.println("AUTOMATIC UPDATE: newest version on GitHub: " + AvailableVersion);
   errorMessage = "";
   return true;
