@@ -736,6 +736,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
                 <input type="radio" name="rbSub" id="rbs0" value="0" data-k="rbSub"><label for="rbs0" data-t="rbs0"></label>
                 <input type="radio" name="rbSub" id="rbs1" value="1" data-k="rbSub"><label for="rbs1" data-t="rbs1"></label>
               </div>
+              <div class="rows" style="margin-top:1.2em"><label class="row" for="rbExt"><span class="rt"><b data-t="rbExt"></b><small data-t="rbExtSub"></small></span><input type="checkbox" class="sw" id="rbExt" data-k="rbExt"></label></div>
             </div>
             <div id="optRandom" hidden>
               <div class="rows"><div class="row"><span class="rt"><b data-t="gRnd"></b></span><select id="rndEvery" data-k="rndEvery" data-type="num"><option value="0" data-t="rnd0"></option><option value="1" data-t="rnd1"></option><option value="2" data-t="rnd2"></option><option value="3" data-t="rnd3"></option></select></div></div>
@@ -1930,7 +1931,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 const mock = {
   cfg: {
-    color: "#00ff00", rainbow: 0, amb: 0, rbSub: 0, rndEvery: 0, bright: 42, brightNight: 21, psu: false,
+    color: "#00ff00", rainbow: 0, amb: 0, rbSub: 0, rbExt: false, rndEvery: 0, bright: 42, brightNight: 21, psu: false,
     lum: { on: false, min: 6, max: 120, invert: false, pin: 34, curve: 2, delay: 0 },
     dht: { on: true, pin: 4, off: 0 },
     night: 0, nightQuiet: false, nightDays: [[22,6],[22,6],[22,6],[22,6],[23,6],[23,7],[22,6]],
@@ -2428,7 +2429,7 @@ const T = {
     faceOff: "LEDs ausgeschaltet", faceNightOff: "Nachtmodus: Display aus", faceNightDim: "Nachtmodus: gedimmt",
     lamp: "Lampenmodus", lampSub: "Alle LEDs leuchten in der eingestellten Farbe und Helligkeit.", faceLampNight: "Lampenmodus: Nacht-Helligkeit",
     gColor: "Farbe", gColorHint: "Gilt im Farbmodus „Einfarbig“ und im Lampenmodus.",
-    gMode: "Farbmodus", rb0: "Einfarbig", rb1: "Regenbogen", rb2: "Zufällig", rb3: "Ambiente", rbs0: "Pro Wort", rbs1: "Pro Buchstabe", gRnd: "Farbwechsel", rnd0: "Jede Minute", rnd1: "Alle 5 Minuten", rnd2: "Jede Stunde", rnd3: "Nur beim Einschalten", gAmbSel: "Effekt", rbHint1b: "Jeder Buchstabe leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.", rbHint2x: "Die Uhr wählt eine Zufallsfarbe und wechselt sie im unten eingestellten Rhythmus.", rbHint3: "Der Effekt läuft direkt auf den LEDs. Die Vorschau zeigt ihn nachgebaut.", gColorHintAmb: "Grundfarbe dieses Effekts.", cusTitle: "Eigener Text", cusSub: "Läuft im eingestellten Intervall als Lauftext über die Uhr.", cusText: "Text",
+    gMode: "Farbmodus", rbExt: "Erweiterte Farben", rbExtSub: "Mehr Farbtöne, von kräftig bis pastell.", rb0: "Einfarbig", rb1: "Regenbogen", rb2: "Zufällig", rb3: "Ambiente", rbs0: "Pro Wort", rbs1: "Pro Buchstabe", gRnd: "Farbwechsel", rnd0: "Jede Minute", rnd1: "Alle 5 Minuten", rnd2: "Jede Stunde", rnd3: "Nur beim Einschalten", gAmbSel: "Effekt", rbHint1b: "Jeder Buchstabe leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.", rbHint2x: "Die Uhr wählt eine Zufallsfarbe und wechselt sie im unten eingestellten Rhythmus.", rbHint3: "Der Effekt läuft direkt auf den LEDs. Die Vorschau zeigt ihn nachgebaut.", gColorHintAmb: "Grundfarbe dieses Effekts.", cusTitle: "Eigener Text", cusSub: "Läuft im eingestellten Intervall als Lauftext über die Uhr.", cusText: "Text",
     rbHint0: "Alle Wörter leuchten in der gewählten Farbe.",
     rbHint1: "Jedes Wort leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.",
     rbHint2: "Jede Minute wählt die Uhr eine neue Zufallsfarbe.",
@@ -3012,7 +3013,7 @@ const T = {
     faceOff: "LEDs switched off", faceNightOff: "Night mode: display off", faceNightDim: "Night mode: dimmed",
     lamp: "Lamp mode", lampSub: "All LEDs light up in the set color and brightness.", faceLampNight: "Lamp mode: night brightness",
     gColor: "Color", gColorHint: "Used in the color mode “Single color” and in lamp mode.",
-    gMode: "Color mode", rb0: "Single color", rb1: "Rainbow", rb2: "Random", rb3: "Ambient", rbs0: "Per word", rbs1: "Per letter", gRnd: "Color change", rnd0: "Every minute", rnd1: "Every 5 minutes", rnd2: "Every hour", rnd3: "Only at startup", gAmbSel: "Effect", rbHint1b: "Every letter lights in its own random color, new every minute.", rbHint2x: "The clock picks a random color and changes it at the rhythm set below.", rbHint3: "The effect runs directly on the LEDs. The preview shows a recreation.", gColorHintAmb: "Base color of this effect.", cusTitle: "Custom text", cusSub: "Scrolls across the clock at the set interval.", cusText: "Text",
+    gMode: "Color mode", rbExt: "Extended colors", rbExtSub: "More shades, from vivid to pastel.", rb0: "Single color", rb1: "Rainbow", rb2: "Random", rb3: "Ambient", rbs0: "Per word", rbs1: "Per letter", gRnd: "Color change", rnd0: "Every minute", rnd1: "Every 5 minutes", rnd2: "Every hour", rnd3: "Only at startup", gAmbSel: "Effect", rbHint1b: "Every letter lights in its own random color, new every minute.", rbHint2x: "The clock picks a random color and changes it at the rhythm set below.", rbHint3: "The effect runs directly on the LEDs. The preview shows a recreation.", gColorHintAmb: "Base color of this effect.", cusTitle: "Custom text", cusSub: "Scrolls across the clock at the set interval.", cusText: "Text",
     rbHint0: "All words light up in the selected color.",
     rbHint1: "Every word lights up in its own random color, new every minute.",
     rbHint2: "The clock picks a new random color every minute.",
@@ -3190,7 +3191,7 @@ const T = {
     faceOff: "LED éteintes", faceNightOff: "Mode nuit : affichage éteint", faceNightDim: "Mode nuit : luminosité réduite",
     lamp: "Mode lampe", lampSub: "Toutes les LED s'allument dans la couleur et la luminosité définies.", faceLampNight: "Mode lampe : luminosité de nuit",
     gColor: "Couleur", gColorHint: "Utilisée dans le mode de couleur « Couleur unique » et en mode lampe.",
-    gMode: "Mode de couleur", rb0: "Couleur unique", rb1: "Arc-en-ciel", rb2: "Aléatoire",
+    gMode: "Mode de couleur", rbExt: "Couleurs étendues", rbExtSub: "Plus de nuances, des tons vifs aux pastels.", rb0: "Couleur unique", rb1: "Arc-en-ciel", rb2: "Aléatoire",
     rbHint0: "Tous les mots s'allument dans la couleur sélectionnée.",
     rbHint1: "Chaque mot s'allume dans sa propre couleur aléatoire, renouvelée chaque minute.",
     rbHint2: "L'horloge choisit une nouvelle couleur aléatoire chaque minute.",
@@ -4074,6 +4075,12 @@ function rbRandom(seed, n) {
   h = (h ^ (h >>> 13)) >>> 0; h = Math.imul(h, 0xC2B2AE35) >>> 0;
   return (h ^ (h >>> 16)) >>> 0;
 }
+// Rainbow colour of a hue 0..65535: same as rbHSV() of the firmware (rbExt = extended: 4 saturation levels)
+function pvRb(hue) {
+  hue &= 0xFFFF;
+  const sat = cfg.rbExt ? [255, 205, 155, 105][Math.imul(hue, 2654435761) >>> 30] : 255;
+  return `hsl(${Math.round(hue * 360 / 65536)} 100% ${55 + Math.round((255 - sat) * 30 / 255)}%)`;
+}
 function rbHues(seed, count) {
   const hues = [];
   for (let w = 0; w < count; w++) {
@@ -4086,7 +4093,7 @@ function rbHues(seed, count) {
     }
     hues.push(best);
   }
-  return hues.map(hue => `hsl(${Math.round(hue * 360 / 65536)} 100% 55%)`);
+  return hues.map(pvRb);
 }
 
 // [V37] 16 x 16 plate: the A (bottom left, L15 C2) is lit when an alarm is armed, the R (V45: bottom right, L15 C15; before: the R of RAPPEL, L3 C2) when a reminder is armed (W_ALARM_A / W_RAPPEL_R of the firmware).
@@ -4094,18 +4101,24 @@ function rbHues(seed, count) {
 // [V46] clockColor(i) = colour that the firmware gives the cell i in "colour of the clock" (alOvlWord(): the letter is drawn outside the time, so in the rainbow modes it has the
 // colour of the text units in the rainbow modes (see renderFace()), in the random mode the current random colour); before the preview always showed cfg.color (green by default).
 function alIndCells(clockColor) {
-  if (!plate16() || typeof AL === "undefined" || !AL.list) return [];
-  const showArmed = !$("#xAOn") || $("#xAOn").checked;   // switch "show the A / R" (JSON a.off = inverse)
+  const al = alSaved();   // [V232] what the clock has stored, not the unsaved form
+  if (!plate16() || !al) return [];
+  const ai = al.a || {};
+  const showArmed = !ai.off;   // switch "show the A / R" (JSON a.off = inverse)
   const snz = Number(st && st.alSnz) || 0;   // snoozed: bit 1 = alarm (A), bit 2 = reminder (R); the blinking stays even with the switch off
   if (!showArmed && !snz) return [];
-  const armed = AL.list.filter(a => a.on && alValid(a));
-  const own = Number($("#xAUse").value) === 1 && /^#[0-9a-f]{6}$/i.test($("#xACol").value) ? $("#xACol").value : null;
+  const armed = (al.list || []).filter(a => a.on && alValid(a));
+  const own = alOwnCol(ai);
   const col = i => own || (clockColor ? clockColor(i) : cfg.color);
   const out = [];
   if ((showArmed && armed.some(a => !a.k)) || (snz & 1)) out.push([14 * 16 + 1, col(14 * 16 + 1)]);
   if ((showArmed && armed.some(a => a.k)) || (snz & 2)) out.push([14 * 16 + 14, col(14 * 16 + 14)]);   // [V45] the reminder R is the r at the bottom right (L15 C15, was the R of RAPPEL)
   return out;
 }
+
+// [V232] the preview shows the alarm settings of the CLOCK (X.d, taken at load / save): a change appears only once it is saved
+function alSaved() { return (typeof X !== "undefined" && X.d && X.d.alarm) || null; }
+function alOwnCol(ai) { return Number(ai.use) === 1 && /^#[0-9a-f]{6}$/i.test(ai.col || "") ? ai.col : null; }
 
 // A / R intensity in the preview: fixed = "max" %, fade = breathing between "min" and "max" % (own intensity, independent of the clock brightness)
 let alIndEls = [], alIndTimer = null;
@@ -4115,7 +4128,7 @@ function alIndTick() {
   // fixed 100 %, fade 30 % <-> 100 % (period 4 s, same curve as alAFactor() of the firmware), snoozed: 0 / 100 % every 500 ms; the min / max settings are not used in the preview
   const now = performance.now(), snz = Number(st && st.alSnz) || 0;
   let lv = 1;
-  if (Number($("#xAMode").value) === 1) {
+  if (Number(((alSaved() || {}).a || {}).mode) === 1) {
     const ph = (now % 4000) / 4000, tri0 = ph < 0.5 ? ph * 2 : (1 - ph) * 2, tri = tri0 * tri0 * (3 - 2 * tri0);
     const lo = Math.pow(0.3, 1 / 2.2);
     lv = Math.pow(lo + (1 - lo) * tri, 2.2);
@@ -4157,7 +4170,7 @@ function renderFace() {
     if (!show) return;
     let c = cfg.color;
     if (lamp) { el.style.setProperty("--c", c); return; }
-    if (cfg.rainbow === 1 && word.has(i)) c = cfg.rbSub === 1 ? `hsl(${Math.round(((lBase + i * 40503) & 0xFFFF) * 360 / 65536)} 100% 55%)` : wordColors[word.get(i)];
+    if (cfg.rainbow === 1 && word.has(i)) c = cfg.rbSub === 1 ? pvRb(lBase + i * 40503) : wordColors[word.get(i)];
     if (cfg.rainbow === 2) c = randomColor;
     if (xmasOn) {   // same days as the firmware: fixed colour, like the greeting, or random; every letter or every word its own colour
       const xi = cfg.fx.xmasUnit === 1 && word.has(i) ? word.get(i) : i;
@@ -4170,15 +4183,16 @@ function renderFace() {
   // [V46] A / R in "colour of the clock": rainbow = own colour like the words of a text (unit 20 = A, 21 = R; hue = random start of the minute (555 per letter, 999 per word) + unit * 40503), random = current colour
   const alUnit = i => i === 14 * 16 + 1 ? 20 : 21;   // unit 20 = A, 21 = R (as in the firmware)
   const alXmas = i => { const xi = cfg.fx.xmasUnit === 1 ? alUnit(i) : i; return cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[xi % 3] : xmasPal4[(xmasSeed + xi) % 4]; };
-  const alClockColor = i => halOn ? HAL_PAL[(cfg.fx.halUnit === 1 ? alUnit(i) : i) % 3] : xmasOn ? alXmas(i) : cfg.rainbow === 1 ? `hsl(${Math.round(((rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) & 0xFFFF) * 360 / 65536)} 100% 55%)` : cfg.rainbow === 2 ? randomColor : cfg.color;
+  const alClockColor = i => halOn ? HAL_PAL[(cfg.fx.halUnit === 1 ? alUnit(i) : i) % 3] : xmasOn ? alXmas(i) : cfg.rainbow === 1 && cfg.rbSub !== 1 ? rbHues(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), (word.size ? Math.max(...word.values()) + 1 : 0) + 2).slice(-2)[i === 14 * 16 + 1 ? 0 : 1] : cfg.rainbow === 1 ? pvRb(rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) : cfg.rainbow === 2 ? randomColor : cfg.color;
   alIndEls.forEach(o => o.el.style.removeProperty("--lvl")); alIndEls = [];
   if (!dark && !lamp) alIndCells(alClockColor).forEach(([i, c]) => { const el = cells[i]; if (!el) return; el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", c); alIndEls.push({ el, bit: i === 14 * 16 + 1 ? 1 : 2 }); });   // [V37] A / R of the alarms
   // [V187] night mode "display off" with the option "A at night": only the A, dim. [V220] blinking while snoozed, no fade
-  if (dark && st.ledsOn && !lamp && plate16() && $("#xANight").checked && typeof AL !== "undefined") {
+  const alS = alSaved(), alA = (alS && alS.a) || {};
+  if (dark && st.ledsOn && !lamp && plate16() && alA.night) {
     [[14 * 16 + 1, 1, false]].forEach(([i, bit, rem]) => {
       const el = cells[i];
-      if (!el || !(AL.list.some(a => a.on && !!a.k === rem && alValid(a)) || (Number(st.alSnz) & bit))) return;
-      el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", Number($("#xAUse").value) === 1 ? $("#xACol").value : alClockColor(i)); alIndEls.push({ el, bit, night: true });
+      if (!el || !((alS.list || []).some(a => a.on && !!a.k === rem && alValid(a)) || (Number(st.alSnz) & bit))) return;
+      el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", alOwnCol(alA) || alClockColor(i)); alIndEls.push({ el, bit, night: true });
     });
   }
   alIndTick();
@@ -4216,7 +4230,7 @@ function renderFace() {
   if (simMin === null) { $("#simTime").value = total; }
   $("#simOut").textContent = hmL(h, m);
   $("#simNow").hidden = simMin === null;
-  ambPrepare(); ambTick();  // [V14 CHANGE 3] ambient effect on top of the picture
+  ambPrepare(); ambTick(true);  // [V14 CHANGE 3] ambient effect on top of the picture; [V232] at once, else the base colour showed until the next tick = white flash
 }
 
 
@@ -4332,12 +4346,12 @@ function pvCtx() {
   };
 }
 // per letter or per word (txtPerLetter() of the firmware: the Christmas setting while the Christmas colour is on, else the rainbow setting)
-const pvPerLetter = () => pvCtx().halOn ? !(cfg.fx.halUnit === 1) : pvCtx().xmasOn ? !(cfg.fx.xmasUnit === 1) : (cfg.rainbow === 1 && cfg.rbSub === 1);
+const pvPerLetter = () => pvCtx().halOn ? !(cfg.fx.halUnit === 1) : pvCtx().xmasOn ? !(cfg.fx.xmasUnit === 1) : (cfg.rainbow >= 1 && cfg.rbSub === 1);
 // colour of the colour unit u (setLED() of the firmware: rainbow = (random start of the minute + u * 40503), 555 per letter / 999 per word)
 function pvUnitColor(u, ctx) {
   if (ctx.halOn) return HAL_PAL[u % 3];   // [V174]
   if (ctx.xmasOn) return cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? ["#ff0000", "#00c800", "#ffffff"][u % 3] : ["#ff0000", "#00c800", "#ffffff", "#ffaa00"][(ctx.xmasSeed + u) % 4];
-  if (cfg.rainbow === 1) return `hsl(${Math.round(((rbRandom(ctx.seed, cfg.rbSub === 1 ? 555 : 999) + u * 40503) & 0xFFFF) * 360 / 65536)} 100% 55%)`;
+  if (cfg.rainbow === 1) return pvRb(rbRandom(ctx.seed, cfg.rbSub === 1 ? 555 : 999) + u * 40503);
   if (cfg.rainbow === 2) return ctx.random;
   return cfg.color;
 }
@@ -7227,7 +7241,7 @@ function updateDirty() {
   const xs = xAll(), bzT = (xs.alarm || []).includes("v.buz.type"), xnA = (xs.alarm || []).length - (bzT ? 1 : 0) + (xs.bday || []).length, xnE = xn - xnA - (bzT ? 1 : 0);   // buzzer type lives in System > Hardware: its dot goes on the System tab   // [V48] dot of the Alarms tab / of the Extras tab
   $("#savebar").hidden = n === 0;
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
-  const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
+  const tabOf = { led: ["color","rainbow","amb","rbSub","rbExt","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
     const waTab = { txt: ["ton", "txt", "spd", "words", "blink", "from", "to", "every"], sys: ["bat", "off", "toff"] }[b.dataset.tab];
     const has = (waTab && waTab.some(k => ch.includes("warn." + k))) || (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
@@ -7931,7 +7945,7 @@ function wireExtras() {
     list: AL.list.filter(alValid).map(a => ({ ...a })) } });
   XS.alBody = alBody;
   // [V42] no own Save button any more (the bar at the bottom saves it). quiet = no toast; skipLoad = keep the unsaved changes of the other sections (tests)
-  async function alSave(quiet, skipLoad) { const r = await xPost(alBody(), true); if (!r) return false; xTakeSec("alarm"); if (!skipLoad) await xLoad(); if (!quiet) toast(t("xSaved")); return true; }  // the clock keeps only valid entries; xLoad() shows exactly what it stored
+  async function alSave(quiet, skipLoad) { const body = alBody(), r = await xPost(body, true); if (!r) return false; if (X.d) X.d.alarm = clone(body.alarm); xTakeSec("alarm"); renderFace(); if (!skipLoad) await xLoad(); if (!quiet) toast(t("xSaved")); return true; }  // the clock keeps only valid entries; xLoad() shows exactly what it stored
   XS.alarmSave = alSave;
   $("#xAlList").addEventListener("click", async e => {
     const ad = e.target.closest("[data-ad]"), at = e.target.closest("[data-at]");
