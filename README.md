@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.228
+### Version actuelle : V6.4.1.229
 
 **ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32.
 
@@ -24,7 +24,7 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 <img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
 
-*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3» sot 19h43 (aperçu de l'interface web).*
+*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3 », soit 19h43 (aperçu de l'interface web).*
 
 <img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
 
@@ -170,6 +170,18 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 - Température et humidité (DHT22, AHT20), pression (BMP280 / BME280) avec baromètre, tendance et prévision, thermomètre.
 - Détection des capteurs en panne.
 
+### Capteur extérieur sans fil et alertes
+
+- `CapteurExt/CapteurExt.ino` : ESP8266 (D1 mini), ESP32-C3 ou ESP32-S3 avec BMP280, BME280 et / ou AHT20 (bibliothèque : `Wire` seulement). Il envoie ses mesures à l'horloge par ESP-NOW.
+- Flasher d'abord avec `TEST_MODE 1` (mesure toutes les 10 s), puis `TEST_MODE 0` pour la veille. Sur D1 mini, relier **D0 à RST** pour le réveil.
+- Batterie (facultatif, `BAT_PIN -1` par défaut) :
+  - D1 mini : BAT+ → 100 kΩ → A0.
+  - C3 / S3 : deux résistances égales en pont entre BAT+ et GND (200 kΩ, ou 1 MΩ avec 100 nF sur la broche).
+  - Piles ou accus AA / AAA : convertisseur boost 3,3 V, mesure côté piles. Ne jamais les brancher sur le connecteur d'un chargeur Li-ion.
+- Alertes (batterie faible, capteur extérieur muet, capteur en panne, capteur de lumière incohérent, pile RTC, NTP) : une tuile sur le mini tableau de bord les affiche toutes ; le texte défilant « Texte d'alerte » (onglet Textes défilants) a son interrupteur, son intervalle, sa vitesse, ses heures, le choix des alertes et les mots de la plaque (INFO, MESSAGE, ALARME, clignotant au choix), avec aperçu et test. Son et vibration au choix, avec volume (buzzer passif), puissance et test ; muets par défaut. Un seul cycle au début de la série d'alertes. Sans alerte active, « Afficher maintenant » ne fait rien défiler.
+- Corrections (Système → Correction des capteurs) : température des capteurs de l'horloge ; température, type de batterie et tension du capteur extérieur.
+- Un capteur retiré volontairement s'efface avec le bouton « Retirer », dans la liste des capteurs (onglet Système).
+
 ### Météo par Internet
 
 - Température extérieure, ressentie, hygrométrie, vent, ciel et min / max du jour, récupérés sur [Open-Meteo](https://open-meteo.com) (gratuit, sans clé, données CC BY 4.0) toutes les 10 à 180 minutes. La position se règle dans l'onglet Météo (elle sert aussi au mode nuit et au lever / coucher du soleil).
@@ -217,7 +229,7 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 <img src="./Images/captures/minidash.png" alt="Mini Tableau de bord"><br>**Mini Tableau de bord** : jauges, capteurs<br><br>
 <img src="./Images/captures/capteur-luminosité-courbe.png" alt="Mini Dash" width="100%"><br>**LED** : Capteur de luminosité, graphique et courbe<br><br>
 <img src="./Images/captures/onglet-alarmes.png" alt="Alarmes et rappels" width="100%"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous<br><br>
-<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="3100%80"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
+<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
 <img src="./Images/captures/onglet-textes.png" alt="Textes" width="100%"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre...<br><br>
 <img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="100%"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés...<br><br>
 <img src="./Images/captures/onglet-materiel.png" alt="Matériel" width="100%"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton<br><br>
@@ -346,7 +358,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.228), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.229), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -364,6 +376,7 @@ Les points marquants du fork :
 | 226 | Son et vibration du flash de l'heure (pas quand l'affichage est éteint la nuit), décalages du lever / coucher du soleil jusqu'à ±6 h, correctif de la météo la nuit |
 | 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind, réinitialisation d'usine par le bouton |
 | 228 | Anniversaires : vœux ou rappel, âge ; symboles de tendance moins lumineux ; textes défilants moins saccadés quand la page web est consultée |
+| 229 | Capteur extérieur sans fil (ESP-NOW) avec batterie, alertes (tuile et texte défilant), prévisions min / max d'hygrométrie et de pression |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>

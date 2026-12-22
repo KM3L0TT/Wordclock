@@ -1,6 +1,15 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.228, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.229, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Capteur extérieur sans fil et alertes (229)
+
+- **229 – Capteur extérieur (ESP-NOW, horloge ESP32) :** nouveau programme `CapteurExt.ino` (ESP8266, ESP32-C3, ESP32-S3 ; BMP280, BME280, AHT20). Ses valeurs remplacent celles d'Open-Meteo tant qu'il est reçu (16 min). Veille profonde de 5 min avec `TEST_MODE 0`. Heure du dernier envoi sur la page.
+- **229 – Batterie du capteur :** mesure facultative (pont de résistances), tension sur la page, correction de la tension et de la température du capteur (Système → Correction des capteurs), seuils Li-ion / LiPo (3,5 V), NiMH (2,2 V), alcalines (2,3 V).
+- **229 – Alertes :** une tuile sur le mini tableau de bord affiche toutes les anomalies. « Texte d'alerte » défilant avec interrupteur, intervalle, vitesse, plage horaire, choix des anomalies, mots de la plaque (INFO, MESSAGE, ALARME, ce dernier clignotant au choix), aperçu et test manuel. Bouton « Retirer » pour le capteur extérieur dans la liste des capteurs. Son et vibration au choix, avec volume (buzzer passif), puissance et test ; muets par défaut. Un seul cycle au début de la série d'alertes. Sans alerte active, « Afficher maintenant » ne fait rien défiler.
+- **229 – Baromètre sans capteur sur l'horloge :** pression du capteur extérieur, sinon d'Open-Meteo.
+- **229 – Météo :** prévisions min / max d'hygrométrie et de pression dans les tuiles, note sur les textes min / max.
+- **229 – Réinitialisation d'usine :** efface aussi les réglages d'alerte.
 
 ## Âge sur les anniversaires, tendances plus discrètes (228)
 
