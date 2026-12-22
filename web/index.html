@@ -344,6 +344,7 @@ dl.kv dd{text-align:right;overflow-wrap:anywhere}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{flex:1 1 auto;text-align:center;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:550;color:var(--muted);white-space:nowrap}
 .seg input:checked+label{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 1px 2px rgb(0 0 0 / .08)}
+.seg input:disabled+label{opacity:.5;cursor:default}
 .seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
 .pwf{display:contents}
 input[type=text],input[type=password],input[type=number],select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;min-width:0}
@@ -681,6 +682,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           </div>
         </div>
       </section>
+      <section class="statuscard" id="waCard" hidden></section>
       <section class="statuscard"><dl class="kv" id="statusList"></dl></section>
       <section class="statuscard fwcard"><div class="pills" id="statusPills"></div><dl class="kv" id="statusFw"></dl></section>
     </aside>
@@ -848,6 +850,8 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <div class="inline"><button type="button" class="btn sm" id="sunLocate" data-t="sunLocate"></button><span class="hint" id="sunLocHint"></span></div>
           </div>
           <div class="group" id="wxOld" data-lock hidden><p class="hint" data-t="wxOld"></p></div>
+          <div class="group" id="useGroup" hidden><h3 data-t="gUse"></h3><dl class="kv" id="useLive"></dl></div>
+          <div class="group" id="extGroup" hidden><h3 data-t="gExt"></h3><dl class="kv" id="extLive"></dl></div>
           <div id="wxGroups">
             <div class="group" data-lock>
               <h3 data-t="gWx"></h3>
@@ -1064,6 +1068,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <input type="radio" name="pvKind" id="pvK5" value="press"><label for="pvK5" data-t="gTxtPress"></label>
               <input type="radio" name="pvKind" id="pvK3" value="sun"><label for="pvK3" data-t="pvSun"></label>
               <input type="radio" name="pvKind" id="pvK4" value="cus"><label for="pvK4" data-t="gTxtCus"></label>
+              <input type="radio" name="pvKind" id="pvK11" value="alert"><label for="pvK11" data-t="pvAlert"></label>
             </div>
             <div class="face pface" id="pface" role="img"><div class="grid" id="pgrid"></div><span class="corner c112" hidden></span><span class="corner c113" hidden></span><span class="corner c110" hidden></span><span class="corner c111" hidden></span></div>
             <div class="seg sm" id="pvCusRow" role="radiogroup" hidden>
@@ -1074,11 +1079,13 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <input type="radio" name="pvCus" id="pvCus4" value="4"><label for="pvCus4">5</label>
             </div>
             <div class="seg sm" id="pvSrcRow" role="radiogroup" hidden>
-              <input type="radio" name="pvSrc" id="pvSrc0" value="sensor" checked><label for="pvSrc0"><span data-t="pvSrcSensor"></span> <span id="pvSrcVals"></span></label>
+              <input type="radio" name="pvSrc" id="pvSrc0" value="sensor" checked><label for="pvSrc0"><span data-t="pvSrcSensor"></span></label>
               <input type="radio" name="pvSrc" id="pvSrc1" value="manual"><label for="pvSrc1" data-t="pvSrcManual"></label>
             </div>
+            <dl class="kv" id="pvSrcInfo" hidden></dl>
             <div class="inline">
               <span class="inline" id="pvManual">
+                <label class="inline" for="pvAlIn" hidden style="grid-column:1/-1"><span data-t="pvAlert"></span><select class="ivsel" id="pvAlIn"></select></label>
                 <label class="inline" for="pvTempIn"><span data-t="pvTempVal"></span><input type="number" id="pvTempIn" value="21.5" step="0.1" min="-40" max="99" style="width:6em"></label>
                 <label class="inline" for="pvFeelIn" hidden><span><span data-t="wxFeels"></span> (°C)</span><input type="number" id="pvFeelIn" step="0.1" min="-60" max="99" style="width:6em"></label>
                 <label class="inline" for="pvHumIn"><span data-t="pvHumVal"></span><input type="number" id="pvHumIn" value="65" step="1" min="0" max="100" style="width:5em"></label>
@@ -1089,8 +1096,12 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
                 <label class="inline" for="pvMinIn" hidden><span data-t="pvMin"></span><input type="number" id="pvMinIn" style="width:5em"></label>
                 <label class="inline" for="pvMaxIn" hidden><span data-t="pvMax"></span><input type="number" id="pvMaxIn" style="width:5em"></label>
                 <label class="inline" for="pvXHIn" hidden><span><span data-t="wxHum"></span> (%)</span><input type="number" id="pvXHIn" step="1" min="0" max="100" style="width:6em"></label>
+                <label class="inline" for="pvHMin" hidden><span data-t="pvHMin"></span><input type="number" id="pvHMin" min="0" max="100" style="width:6em"></label>
+                <label class="inline" for="pvHMax" hidden><span data-t="pvHMax"></span><input type="number" id="pvHMax" min="0" max="100" style="width:6em"></label>
                 <label class="inline" for="pvWindIn" hidden><span data-t="wxWindL"></span><input type="number" id="pvWindIn" style="width:5em"></label>
                 <label class="inline" for="pvPressIn"><span data-t="pvPressVal"></span><input type="number" id="pvPressIn" value="1013" step="1" min="900" max="1100" style="width:5.5em"></label>
+                <label class="inline" for="pvPMin" hidden><span data-t="pvPMin"></span><input type="number" id="pvPMin" min="900" max="1100" style="width:6em"></label>
+                <label class="inline" for="pvPMax" hidden><span data-t="pvPMax"></span><input type="number" id="pvPMax" min="900" max="1100" style="width:6em"></label>
               </span>
               <button type="button" class="btn sm" id="pvReplay" data-t="pvReplay"></button>
               <button type="button" class="btn sm primary" id="pvTestNow" data-t="gTest"></button>
@@ -1183,7 +1194,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <label class="row" for="xtempTrend"><span class="rt"><b data-t="trendOn"></b><small data-t="tTrendSub"></small></span><input type="checkbox" class="sw" id="xtempTrend" data-k="txt.xtempTrend"></label><!-- [V146] -->
               <label class="row" for="xtempCmf"><span class="rt"><b data-t="cmfOn"></b><small data-t="tCmfSub"></small><small class="wbn" data-t="cmfBar" hidden></small></span><input type="checkbox" class="sw" id="xtempCmf" data-k="txt.xtempCmf"></label>
               <label class="row" for="wxB4"><span class="rt"><b data-t="wxW4"></b><small data-t="xfeelSub"></small></span><input type="checkbox" class="sw" id="wxB4" data-wxbit="4"></label><!-- [V149] -->
-                <label class="row" for="wxB32"><span class="rt"><b data-t="wxW32"></b></span><input type="checkbox" class="sw" id="wxB32" data-wxbit="32"></label>
+                <label class="row" for="wxB32"><span class="rt"><b data-t="wxW32"></b><small data-t="mmOmSub"></small></span><input type="checkbox" class="sw" id="wxB32" data-wxbit="32"></label>
                 <label class="row" for="wxX8"><span class="rt"><b data-t="wxMmW"></b><small data-t="wxMmWSub"></small><small class="wbn" data-t="cmfBar" hidden></small></span><input type="checkbox" class="sw" id="wxX8" data-wxx="8"></label>
             </div>
             <div class="rows info16" data-opt="xtemp"><div class="row"><span class="rt"><b data-t="wordsTitle"></b><small data-t="wordsSub"></small><small class="wbn" data-t="wordsBar" hidden></small></span><span class="inline"><select class="ivsel" id="wordsXTemp" data-k="txt.wordsXTemp" data-type="num"><option value="0" data-t="wordsNone"></option><option value="1">INFO</option><option value="2">MESSAGE</option><option value="3">MESSAGE + INFO</option><option value="4">METEO</option><option value="5">METEO + INFO</option><option value="6">METEO + MESSAGE</option><option value="7">METEO + MESSAGE + INFO</option></select></span></div></div>
@@ -1228,7 +1239,8 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <div data-opt="xhum" class="rows">
               <label class="row" for="xhumUnit"><span class="rt"><b data-t="pressUnitOn"></b><small data-t="hUnitSub"></small></span><input type="checkbox" class="sw" id="xhumUnit" data-k="txt.xhumUnit"></label>
               <label class="row" for="xhumTrend"><span class="rt"><b data-t="trendOn"></b><small data-t="hTrendSub"></small></span><input type="checkbox" class="sw" id="xhumTrend" data-k="txt.xhumTrend"></label><!-- [V146] -->
-              <label class="row" for="xhumCmf"><span class="rt"><b data-t="cmfOn"></b><small data-t="hCmfSub"></small><small class="wbn" data-t="cmfBar" hidden></small></span><input type="checkbox" class="sw" id="xhumCmf" data-k="txt.xhumCmf"></label><!-- [V149] -->
+              <label class="row" for="xhumCmf"><span class="rt"><b data-t="cmfOn"></b><small data-t="hCmfSub"></small><small class="wbn" data-t="cmfBar" hidden></small></span><input type="checkbox" class="sw" id="xhumCmf" data-k="txt.xhumCmf"></label>
+              <label class="row" for="wxB64"><span class="rt"><b data-t="wxW32"></b><small data-t="mmOmSub"></small></span><input type="checkbox" class="sw" id="wxB64" data-wxbit="64"></label><!-- [V149] -->
             </div>
             <div class="rows info16" data-opt="xhum"><div class="row"><span class="rt"><b data-t="wordsTitle"></b><small data-t="wordsSub"></small><small class="wbn" data-t="wordsBar" hidden></small></span><span class="inline"><select class="ivsel" id="wordsXHum" data-k="txt.wordsXHum" data-type="num"><option value="0" data-t="wordsNone"></option><option value="1">INFO</option><option value="2">MESSAGE</option><option value="3">MESSAGE + INFO</option><option value="4">METEO</option><option value="5">METEO + INFO</option><option value="6">METEO + MESSAGE</option><option value="7">METEO + MESSAGE + INFO</option></select></span></div></div>
           </div>
@@ -1252,6 +1264,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <label class="row" for="pressUnitOn" data-dep="press"><span class="rt"><b data-t="pressUnitOn"></b><small data-t="pressUnitOnSub"></small></span><input type="checkbox" class="sw" id="pressUnitOn" data-k="press.unitOn"></label>
               <label class="row" for="pressTrend" data-dep="press"><span class="rt"><b data-t="trendOn"></b><small data-t="pressTrendSub"></small></span><input type="checkbox" class="sw" id="pressTrend" data-k="press.trend"></label><!-- [V149] -->
               <label class="row" for="pressWx" data-dep="press"><span class="rt"><b data-t="pressWx"></b><small data-t="pressWxSub"></small><small class="wbn" data-t="cmfBar" hidden></small></span><input type="checkbox" class="sw" id="pressWx" data-k="press.wx"></label>
+              <label class="row" for="wxB128" data-dep="press"><span class="rt"><b data-t="wxW32"></b><small data-t="pMmSub"></small></span><input type="checkbox" class="sw" id="wxB128" data-wxbit="128"></label>
               <div data-dep="press" class="row"><span class="rt"><b data-t="pressAlt"></b><small data-t="pressAltSub"></small></span><input type="number" id="pressAlt" data-k="press.alt" data-type="num" min="-400" max="8000" step="1" inputmode="numeric" style="width:6.5em"></div>
             </div>
             <div class="rows info16" data-dep="press"><div class="row"><span class="rt"><b data-t="wordsTitle"></b><small data-t="wordsSub"></small><small class="wbn" data-t="wordsBar" hidden></small></span><span class="inline"><select class="ivsel" id="wordsPress" data-k="txt.wordsPress" data-type="num"><option value="0" data-t="wordsNone"></option><option value="1">INFO</option><option value="2">MESSAGE</option><option value="3">MESSAGE + INFO</option></select></span></div></div>
@@ -1357,6 +1370,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             </div>
             <div class="rows info16" data-dep="cus"><div class="row"><span class="rt"><b data-t="wordsTitle"></b><small data-t="wordsSub"></small></span><span class="inline"><select class="ivsel" id="wordsCus" data-k="txt.wordsCus" data-type="num"><option value="0" data-t="wordsNone"></option><option value="1">INFO</option><option value="2">MESSAGE</option><option value="3">MESSAGE + INFO</option></select></span></div></div>
           </div>
+          <div class="group" id="waTxtGroup" data-lock hidden></div>
         </section>
 
         <!-- Time -->
@@ -1545,6 +1559,19 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <dl class="kv" id="fwList"></dl>
           </div>
           <div class="group" data-lock>
+            <h3 data-t="gCorr"></h3>
+            <h4 style="margin:0 0 8px" data-t="corrClock"></h4>
+            <div class="field"><label for="tempOff" data-t="tOffLabel">Temperature correction</label><input type="number" id="tempOff" min="-10" max="10" step="0.1" data-k="dht.off" data-type="num"></div>
+            <p class="hint" id="tempOffHint"></p>
+            <div id="extCorr" hidden>
+              <h4 style="margin:18px 0 8px" data-t="corrExt"></h4>
+              <div class="field"><label for="extTOff" data-t="xtOffLabel"></label><input type="number" id="extTOff" data-wa="toff" min="-10" max="10" step="0.1"></div>
+              <div class="field" style="margin-top:10px"><label for="waBat" data-t="waBatLabel"></label><select id="waBat" data-wa="bat"><option value="0">Li-ion / LiPo</option><option value="1">2 × AAA / AA NiMH</option><option value="2" data-t="waAlk"></option></select></div>
+              <div class="field" style="margin-top:10px"><label for="waOff" data-t="waOffLabel"></label><input type="number" id="waOff" data-wa="off" min="-0.5" max="0.5" step="0.01"></div>
+              <p class="hint" id="waVbatHint"></p>
+            </div>
+          </div>
+          <div class="group" data-lock>
             <h3 data-t="gUpd">Update</h3>
             <div class="seg" role="radiogroup">
               <input type="radio" name="update" id="up0" value="0" data-k="update"><label for="up0" data-t="u0"></label>
@@ -1591,8 +1618,6 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <p class="hint" id="pinHint"></p>
             <p class="hint" data-t="pinBtnHint"></p>
             <p class="hint" id="pinBootHint" hidden></p>
-            <div class="field" style="margin-top:10px"><label for="tempOff" data-t="tOffLabel">Temperature correction</label><input type="number" id="tempOff" min="-10" max="10" step="0.1" data-k="dht.off" data-type="num"></div>
-            <p class="hint" id="tempOffHint"></p>
             <h3 data-t="gWiring" style="margin-top:26px">Anschlussplan</h3>
             <dl class="kv" id="wiringList"></dl>
             <p class="hint" id="wiringHint" style="white-space:pre-line"></p>
@@ -1917,20 +1942,23 @@ const mock = {
     ledTest: true, setWlan: true, showIp: true, verOn: false, verTxt: "",
     ntp: "de.pool.ntp.org", tz: "CET-1CEST,M3.5.0/02,M10.5.0/03",
     hostNum: 0, ping: { on: false, ips: ["192.168.178.56","0.0.0.0","0.0.0.0"], tries: 10, debug: false },
-    rest: true, update: 1, pins: { led: 12, sda: 4, scl: 5, buz: -1, vib: -1, btn: 14 },
+    rest: true, update: 1, pins: { led: 32, sda: 21, scl: 22, buz: -1, vib: -1, btn: 14 },
     fx: { emoji: true, emojiInt: 600, emojiMode: 0, mask: 4095, greet: true, festAll: false, xmasOn: false, xmasStyle: 0, xmasUnit: 0, xmasAll: false, xmasColor: "#ff0000", halOn: false, halUnit: 0, fgSOn: false, fgVOn: false, fgVol: 100, fgPow: 100, fgMid: true, fgCd: false, fgCdSv: true, fgS3: 74, fgV3: 14, fgS0: 55, fgS1: 56, fgS2: 77, fgV0: 0, fgV1: 0, fgV2: 13 },
     layout: 0, rowMirror: false, maxMA: 0,
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
   },
   status: {
-    version: "V6.4.1.1", chip: "ESP8266", ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
+    version: "V6.4.1.229", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
     now: (() => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(), timeSrc: "ntp",
     rtcNow: (() => { const d = new Date(Date.now() - 3000), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(),   // [V190] demo: the RTC is 3 s behind the clock
-    wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
-    uptime: 3*86400 + 5*3600 + 12*60, heap: 36120, resetReason: "poweron", resetCode: 1, boots: 1, ledsOn: true, lamp: false, restPort: 55555, mqtt: "off", mqttRc: 0, mqttTopic: "wordclock/3b7e01", mqttUpdate: false, curColor: "#00ff00", rainbowSeed: 123456789,
-    pinDefaults: { led: 12, sda: 4, scl: 5 },
+    wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, hmin: 62, hmax: 94, pmin: 1009.4, pmax: 1018.1, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
+    uptime: 3*86400 + 5*3600 + 12*60, heap: 182400, resetReason: "poweron", resetCode: 1, boots: 1, ledsOn: true, lamp: false, restPort: 55555, mqtt: "off", mqttRc: 0, mqttTopic: "wordclock/3b7e01", mqttUpdate: false, curColor: "#00ff00", rainbowSeed: 123456789,
+    pinDefaults: { led: 32, sda: 21, scl: 22 },
     lumRaw: 512, lumNow: 54, lumLo: 120, lumHi: 900, lumLearned: true,
-    dhtFound: true, dhtTemp: 21.5, dhtHum: 48, sns: { seen: 15, ok: 15 }
+    dhtFound: true, dhtTemp: 21.5, dhtHum: 48, sns: { seen: 15, ok: 15 },
+    // demo: outside sensor with a low battery, so that the alert tile and its settings are shown
+    ext: { heard: true, live: true, t: 12.1, h: 79, p: 1008.6, vbat: 3420, age: 95, mac: "A4:CF:12:00:00:01" },
+    warn: { on: 1, ton: true, txt: 3, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
   },
   custom: ["", "", "", ""]
 };
@@ -1959,19 +1987,23 @@ const api = {
     return d;
   },
   async save(cfg) {
+    const { warn, ...rest } = cfg;   // the alerts have their own request
+    const warnDirty = warn && JSON.stringify(warn) !== JSON.stringify(saved.warn);
     if (MOCK) {
       await sleep(450);
       const restart = JSON.stringify(cfg.pins) !== JSON.stringify(mock.cfg.pins);
       mock.cfg = clone(cfg);
+      if (warnDirty) Object.assign(mock.status.warn, warn);
       if (cfg.mqtt) { mock.status.mqtt = cfg.mqtt.on ? "connected" : "off"; mock.status.mqttRc = 0; }
       return { ok: true, restart };
     }
-    return post("/api/config", cfg);
+    if (warnDirty) await post("/api/alerts", warn);
+    return post("/api/config", rest);
   },
   async action(name, body) {
     if (MOCK) {
       await sleep(name === "updatecheck" ? 1200 : 300);
-      if (name === "updatecheck") return { ok: true, latest: "V6.1.1", available: true };
+      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.230", available: true };
       return { ok: true };
     }
     return post("/api/" + name, body);
@@ -1994,6 +2026,7 @@ const T = {
     wxLocLine: "Standort: {la}, {lo}.", wxLocNone: "Noch kein Standort eingetragen.", wxLocGo: "Ändern (Reiter Wetter)",
     gWx: "Wetter aus dem Internet", wxEn: "Wetter aus dem Internet abrufen",
     wxEnSub: "Die Uhr fragt den kostenlosen Dienst Open-Meteo (ohne Schlüssel) nach Außentemperatur und Wetter für den Standort oben. Dafür braucht sie Internet.",
+    wxPress: "Luftdruck (Meereshöhe)", srcClock: "Sensor der Uhr", srcOm: "Open-Meteo", gExt: "Außensensor", extNone: "Seit dem Start nichts empfangen", wxMinMaxH: "Feuchte heute min / max", wxDayH: "Vorhersage Feuchte min / max", wxDayP: "Vorhersage Luftdruck min / max", wxMinMaxP: "Luftdruck heute min / max", pvSrcMix: "Außensensor + Open-Meteo", gUse: "Verwendete Quelle", useBaro: "Luftdruck", extState: "Status", extSensor: "Außensensor", extSeen: "Letzte Sendung", extLost: "Stumm", extPress: "Luftdruck (gemessen)",
     wxTemp: "Außentemperatur", wxFeels: "Gefühlt", pvDayNight: "Tag / Nacht", pvDay: "Tag", pvNight: "Nacht", wxSky: "Wetter", wxHum: "Luftfeuchte", wxWindL: "Wind", wxMinMax: "Heute min / max", wxAge: "Letzte Aktualisierung",
     wxAgoS: "vor {n} s", wxAgoM: "vor {n} min", wxWait: "Warte auf die erste Antwort des Servers …", wxSave: "Speichern, damit die Uhr das Wetter abruft.",
     wxFail: "Letzte Anfrage fehlgeschlagen ({e}). Die Uhr versucht es erneut.",
@@ -2002,7 +2035,7 @@ const T = {
     wxCredit: "Wetterdaten von Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Wetter-Bulletin", wxTxtOn: "Wetter als Lauftext anzeigen",
     wxTxtOnSub: "Läuft im eingestellten Intervall über die Uhr.",
-    wxWhat: "Inhalt", wxW1: "Außentemperatur", wxW2: "Wetter (Wort)", wxW2Sub: "Lauftext oder mit Pausen: Symbol + Text. Kompakt oder Balken: nur das Symbol.", wxW4: "Gefühlte Temperatur", wxW8: "Außenluftfeuchte", wxWCmf: "Empfinden in Worten", wxWCmfSub: "Wort in Klammern hinter der Temperatur.", wxWTr: "Trend anzeigen", wxWTrSub: "Außentemperatur und Luftfeuchte, Trend über 1 h.", wxW16: "Wind", wxW32: "Min / Max des Tages", wxMmW: "Min / Max mit Wörtern", wxMmWSub: "Aus: Symbol − (Min) und + (Max) auf der 16 x 16 Platte, Pfeil nach unten / oben auf den anderen Platten. An: „Min : 4°C, Max : 12°C“.",
+    wxWhat: "Inhalt", wxW1: "Außentemperatur", wxW2: "Wetter (Wort)", wxW2Sub: "Lauftext oder mit Pausen: Symbol + Text. Kompakt oder Balken: nur das Symbol.", wxW4: "Gefühlte Temperatur", wxW8: "Außenluftfeuchte", wxWCmf: "Empfinden in Worten", wxWCmfSub: "Wort in Klammern hinter der Temperatur.", wxWTr: "Trend anzeigen", wxWTrSub: "Außentemperatur und Luftfeuchte, Trend über 1 h.", wxW16: "Wind", wxW32: "Min / Max des Tages", mmOmSub: "Open-Meteo, Wetter muss aktiviert sein.", wxMmW: "Min / Max mit Wörtern", wxMmWSub: "Aus: Symbol − (Min) und + (Max) auf der 16 x 16 Platte, Pfeil nach unten / oben auf den anderen Platten. An: „Min : 4°C, Max : 12°C“.",
     txtOpts: "Optionen",
     gSky: "Wetterlage", skSub: "Das Wetter am Himmel (Symbol und / oder Wort) als eigener Text.", skOn: "Wetterlage anzeigen", skSty0: "Lauftext", skSty2: "Kompakt", skIcon: "Symbol", skWord: "Wort (z. B. Bewölkt)", skHint0: "Symbol und / oder Wort laufen nacheinander.", skHint2: "Nur das Symbol, ohne Lauftext.", wxUniHint: "Das Bulletin zeigt die gewählten Texte nacheinander: Wetterlage, Außentemperatur, Außenfeuchte, Wind, Sonnenauf- / -untergang. Jeder nutzt seine eigenen Einstellungen, auch wenn er einzeln ausgeschaltet ist.", wxUniOwn: "Diese Einstellungen gelten auch, wenn der Wert Teil des Wettertextes ist (auch bei ausgeschaltetem eigenem Text).", wxFmt: "Darstellung", wxFmt0: "Mit Wörtern", wxFmt1: "Nur Werte", wxFmtSub: "Mit Wörtern: „Außen : 12°C, Gefühlt : 10°C, Wind : 18 km/h“. Nur Werte: „12°C 10°C 18 km/h“.",
     wxNoData: "Noch keine Wetterdaten. Bitte einige Sekunden warten und erneut versuchen.",
@@ -2310,7 +2343,7 @@ const T = {
     pvXTemp: "Temp. außen",
     pvHum: "Feuchte innen",
     pvXHum: "Feuchte außen",
-    xtemp: "Außentemperatur anzeigen", xtempSub: "Außentemperatur aus dem Wetter (Open-Meteo), als Lauftext.", xhum: "Außenfeuchte anzeigen", xhumSub: "Außenluftfeuchte aus dem Wetter (Open-Meteo), als Lauftext.",
+    xtemp: "Außentemperatur anzeigen", xtempSub: "Außentemperatur (Außensensor, sonst Open-Meteo), als Lauftext.", xhum: "Außenfeuchte anzeigen", xhumSub: "Außenluftfeuchte (Außensensor, sonst Open-Meteo), als Lauftext.",
     pvSun: "Sonne",
     pvMsg: "Testnachricht",
     pvTempVal: "Temperatur (°C)",
@@ -2318,8 +2351,9 @@ const T = {
     pvPressVal: "Barometer (hPa)",
     pvReplay: "Neu starten",
     pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Wind anzeigen", pvSrcWx: "Open-Meteo-Daten", xfeelSub: "Folgt auf die Außentemperatur, mit eigener Pause.",
-    pvSrcSensor: "Sensor (aktuell)",
-    pvSrcManual: "Manuell",
+    pvSrcSensor: "Sensor der Uhr",
+    pvSrcManual: "Manuell", pvTempMm: "Temperatur min / max", pvHumMm: "Feuchte min / max", pvHMin: "Min (%)", pvHMax: "Max (%)", pvPMin: "Min (hPa)", pvPMax: "Max (hPa)", pMmSub: "Open-Meteo (Meereshöhe), Wetter muss aktiviert sein.", pvNow: "Aktueller Wert", pvDayMm: "Heute min / max (Open-Meteo)", dSrc: "Quelle",
+    pvNoSensor: "kein Sensor erkannt", pvNoData: "keine Daten",
     cusMode: "Reihenfolge",
     cusModeSeq: "Der Reihe nach",
     cusModeRnd: "Zufällig",
@@ -2512,7 +2546,9 @@ const T = {
     wRtcVcc: "RTC: VCC / „+“", wRtcSda: "RTC: SDA / „D“", wRtcScl: "RTC: SCL / „C“", wRtcGnd: "RTC: GND / „−“",
     w33: "3,3\u00a0V", wGnd: "GND", wFree: "frei lassen",
     wDhtData: "DHT22 / AM2302: DATA", wDhtVcc: "DHT22 / AM2302: VCC / „+“", wDhtGnd: "DHT22 / AM2302: GND / „−“",
-    tOffLabel: "Temperatur-Korrektur (°C)", tOffHint: "Wird zur Messung addiert, z.\u00a0B. −2,0, wenn der Sensor 2\u00a0°C zu viel anzeigt. Gilt für DHT22 und GY-21. Aktuell angezeigt: {v}",
+    xtOffLabel: "Temperatur (°C)", waBatLabel: "Batterietyp", waAlk: "2 × AAA / AA Alkaline", waOffLabel: "Spannungskorrektur (V)", waVbatNone: "Außensensor: noch keine Batteriespannung empfangen.", waVbatVal: "Batterie: {v} V (gemessen {m} V).",
+    gCorr: "Korrektur der Sensoren", corrClock: "Sensoren der Uhr", corrExt: "Außensensor", pvAlert: "Warnung", pvSrcAl: "Aktuelle Warnungen", pvAlNone: "Zurzeit keine Warnung",
+    tOffLabel: "Temperatur (°C)", tOffHint: "Wird zur Messung addiert, z.\u00a0B. −2,0, wenn der Sensor 2\u00a0°C zu viel anzeigt. Gilt für die Sensoren der Uhr (DHT22, GY-21, AHT20). Aktuell angezeigt: {v}",
     wLumSig: "Lichtsensor: Signal (ADC)", wLumVcc: "Lichtsensor: VCC / „+“", wLumGnd: "Lichtsensor: GND / „−“",
     wLumHint: "Lichtsensor (automatische Helligkeit), zwei Möglichkeiten. LDR (Fotowiderstand mit 2 Beinen, ohne Polung): ein Bein an 3,3\u00a0V, das andere Bein an den ADC-Pin; dazu einen 10\u00a0kΩ-Widerstand zwischen ADC-Pin und GND (Pull-down). TEMT6000-Modul (3 Pins): VCC → 3,3\u00a0V, GND → GND, Signal → ADC-Pin. Wird es im Hellen dunkler: „Sensor invertieren“.",
     wiringHint: "Die RTC-Module sind unterschiedlich beschriftet: SDA heißt manchmal „D“, SCL „C“, VCC „+“ und GND „−“. Die RTC an 3,3\u00a0V anschließen, nicht an 5\u00a0V – sonst liegen 5\u00a0V an den Datenleitungen des {chip}. GND von Netzteil, LED-Streifen, RTC und Board müssen verbunden sein.",
@@ -2545,6 +2581,7 @@ const T = {
     wxLocLine: "Location: {la}, {lo}.", wxLocNone: "No location entered yet.", wxLocGo: "Change (Weather tab)",
     gWx: "Weather from the internet", wxEn: "Get the weather from the internet",
     wxEnSub: "The clock asks the free service Open-Meteo (no key) for the outside temperature and the weather at the location above. It needs internet.",
+    wxPress: "Pressure (sea level)", srcClock: "Clock sensor", srcOm: "Open-Meteo", gExt: "Outside sensor", extNone: "Nothing received since the start", wxMinMaxH: "Today humidity min / max", wxDayH: "Forecast humidity min / max", wxDayP: "Forecast pressure min / max", wxMinMaxP: "Today pressure min / max", pvSrcMix: "Outside sensor + Open-Meteo", gUse: "Source used", useBaro: "Pressure", extState: "Status", extSensor: "Outside sensor", extSeen: "Last transmission", extLost: "Silent", extPress: "Pressure (measured)",
     wxTemp: "Outside temperature", wxFeels: "Feels like", pvDayNight: "Day / night", pvDay: "Day", pvNight: "Night", wxSky: "Sky", wxHum: "Humidity", wxWindL: "Wind", wxMinMax: "Today min / max", wxAge: "Last update",
     wxAgoS: "{n} s ago", wxAgoM: "{n} min ago", wxWait: "Waiting for the first answer of the server …", wxSave: "Save so that the clock fetches the weather.",
     wxFail: "The last request failed ({e}). The clock tries again.",
@@ -2553,7 +2590,7 @@ const T = {
     wxCredit: "Weather data by Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Weather bulletin", wxTxtOn: "Show the weather as scrolling text",
     wxTxtOnSub: "Scrolls across the clock at the set interval.",
-    wxWhat: "Content", wxW1: "Outside temperature", wxW2: "Sky (word)", wxW2Sub: "Scrolling or with stops: icon + text. Compact or bar: icon only.", wxW4: "Feels-like temperature", wxW8: "Outside humidity", wxWCmf: "Feels in words", wxWCmfSub: "Word between parentheses behind the temperature.", wxWTr: "Show the trend", wxWTrSub: "Outside temperature and humidity, trend over 1 h.", wxW16: "Wind", wxW32: "Min / max of the day", wxMmW: "Min / max with words", wxMmWSub: "Off: symbol − (min) and + (max) on the 16 x 16 plate, arrow down / up on the other plates. On: \"Min: 4°C, Max: 12°C\".",
+    wxWhat: "Content", wxW1: "Outside temperature", wxW2: "Sky (word)", wxW2Sub: "Scrolling or with stops: icon + text. Compact or bar: icon only.", wxW4: "Feels-like temperature", wxW8: "Outside humidity", wxWCmf: "Feels in words", wxWCmfSub: "Word between parentheses behind the temperature.", wxWTr: "Show the trend", wxWTrSub: "Outside temperature and humidity, trend over 1 h.", wxW16: "Wind", wxW32: "Min / max of the day", mmOmSub: "Open-Meteo, the weather must be switched on.", wxMmW: "Min / max with words", wxMmWSub: "Off: symbol − (min) and + (max) on the 16 x 16 plate, arrow down / up on the other plates. On: \"Min: 4°C, Max: 12°C\".",
     txtOpts: "Options",
     gSky: "Conditions", skSub: "The sky of the weather (icon and / or word) as a text of its own.", skOn: "Show the conditions", skSty0: "Scrolling", skSty2: "Compact", skIcon: "Icon", skWord: "Word (e.g. Cloudy)", skHint0: "Icon and / or word one after the other.", skHint2: "The icon only, no scrolling text.", wxUniHint: "The bulletin shows the chosen texts one after the other: conditions, outside temperature, outside humidity, wind, sunrise / sunset. Each one uses its own settings, even when it is switched off on its own.", wxUniOwn: "These settings also apply when the value is part of the weather text (even with this text switched off).", wxFmt: "Presentation", wxFmt0: "With words", wxFmt1: "Values only", wxFmtSub: "With words: \"Outside: 12°C, Feels like: 10°C, Wind: 18 km/h\". Values only: \"12°C 10°C 18 km/h\".",
     wxNoData: "No weather data yet. Please wait a few seconds and try again.",
@@ -2890,7 +2927,7 @@ const T = {
     pvXTemp: "Temp. out",
     pvHum: "Humidity in",
     pvXHum: "Humidity out",
-    xtemp: "Show the outside temperature", xtempSub: "Outside temperature from the weather (Open-Meteo), as scrolling text.", xhum: "Show the outside humidity", xhumSub: "Outside humidity from the weather (Open-Meteo), as scrolling text.",
+    xtemp: "Show the outside temperature", xtempSub: "Outside temperature (outside sensor, else Open-Meteo), as scrolling text.", xhum: "Show the outside humidity", xhumSub: "Outside humidity (outside sensor, else Open-Meteo), as scrolling text.",
     pvSun: "Sun",
     pvMsg: "Test message",
     pvTempVal: "Temperature (°C)",
@@ -2898,8 +2935,9 @@ const T = {
     pvPressVal: "Barometer (hPa)",
     pvReplay: "Restart",
     pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Show the wind", pvSrcWx: "Open-Meteo data", xfeelSub: "Follows the outside temperature, with its own pause.",
-    pvSrcSensor: "Sensor (current)",
-    pvSrcManual: "Manual",
+    pvSrcSensor: "Clock sensor",
+    pvSrcManual: "Manual", pvTempMm: "Temperature min / max", pvHumMm: "Humidity min / max", pvHMin: "Min (%)", pvHMax: "Max (%)", pvPMin: "Min (hPa)", pvPMax: "Max (hPa)", pMmSub: "Open-Meteo (sea level), the weather must be switched on.", pvNow: "Current value", pvDayMm: "Today min / max (Open-Meteo)", dSrc: "Source",
+    pvNoSensor: "no sensor detected", pvNoData: "no data",
     cusMode: "Display order",
     cusModeSeq: "In order",
     cusModeRnd: "Random",
@@ -3091,7 +3129,9 @@ const T = {
     wRtcVcc: "RTC: VCC / \"+\"", wRtcSda: "RTC: SDA / \"D\"", wRtcScl: "RTC: SCL / \"C\"", wRtcGnd: "RTC: GND / \"−\"",
     w33: "3.3\u00a0V", wGnd: "GND", wFree: "leave unconnected",
     wDhtData: "DHT22 / AM2302: DATA", wDhtVcc: "DHT22 / AM2302: VCC / \"+\"", wDhtGnd: "DHT22 / AM2302: GND / \"−\"",
-    tOffLabel: "Temperature correction (°C)", tOffHint: "Added to the reading, e.g. −2.0 if the sensor shows 2\u00a0°C too much. Applies to the DHT22 and the GY-21. Currently shown: {v}",
+    xtOffLabel: "Temperature (°C)", waBatLabel: "Battery type", waAlk: "2 × AAA / AA alkaline", waOffLabel: "Battery voltage correction (V)", waVbatNone: "Outside sensor: no battery voltage received yet.", waVbatVal: "Battery: {v} V (measured {m} V).",
+    gCorr: "Sensor corrections", corrClock: "Sensors of the clock", corrExt: "Outside sensor", pvAlert: "Alert", pvSrcAl: "Current alerts", pvAlNone: "No alert right now",
+    tOffLabel: "Temperature (°C)", tOffHint: "Added to the reading, e.g. −2.0 if the sensor shows 2\u00a0°C too much. Applies to the sensors of the clock (DHT22, GY-21, AHT20). Currently shown: {v}",
     wLumSig: "Light sensor: signal (ADC)", wLumVcc: "Light sensor: VCC / \"+\"", wLumGnd: "Light sensor: GND / \"−\"",
     wLumHint: "Light sensor (auto brightness), two options. LDR (photoresistor with 2 legs, no polarity): one leg to 3.3\u00a0V, the other leg to the ADC pin; add a 10\u00a0kΩ resistor between the ADC pin and GND (pull-down). TEMT6000 module (3 pins): VCC → 3.3\u00a0V, GND → GND, signal → ADC pin. If it gets darker in the light: \"Invert sensor\".",
     wiringHint: "RTC modules are labeled differently: SDA is sometimes \"D\", SCL \"C\", VCC \"+\" and GND \"−\". Connect the RTC to 3.3\u00a0V, not 5\u00a0V – otherwise the data lines of the {chip} get 5\u00a0V. GND of the power supply, LED strip, RTC and board must be connected.",
@@ -3124,6 +3164,7 @@ const T = {
     wxLocLine: "Localisation : {la}, {lo}.", wxLocNone: "Aucune localisation saisie.", wxLocGo: "Modifier (onglet Météo)",
     gWx: "Météo", wxEn: "Récupérer la météo sur Internet",
     wxEnSub: "L'horloge interroge le service gratuit Open-Meteo (sans clé) pour la température extérieure et la météo à l'endroit indiqué ci-dessus. Elle a besoin d'Internet.",
+    wxPress: "Pression (niveau de la mer)", srcClock: "Capteur horloge", srcOm: "Open-Meteo", gExt: "Capteur extérieur", extNone: "Rien reçu depuis le démarrage", wxMinMaxH: "Hygrométrie min / max du jour", wxDayH: "Prévision hygrométrie min / max", wxDayP: "Prévision pression min / max", wxMinMaxP: "Pression min / max du jour", pvSrcMix: "Capteur extérieur + Open-Meteo", gUse: "Source des données", useBaro: "Pression", extState: "État", extSensor: "Capteur extérieur", extSeen: "Dernier envoi", extLost: "Muet", extPress: "Pression (mesurée)",
     wxTemp: "Température extérieure", wxFeels: "Ressenti", pvDayNight: "Jour / nuit", pvDay: "Jour", pvNight: "Nuit", wxSky: "Ciel", wxHum: "Humidité", wxWindL: "Vent", wxMinMax: "Min / max du jour", wxAge: "Dernière mise à jour",
     wxAgoS: "il y a {n} s", wxAgoM: "il y a {n} min", wxWait: "En attente de la première réponse du serveur…", wxSave: "Enregistrez pour que l'horloge récupère la météo.",
     wxFail: "La dernière requête a échoué ({e}). L'horloge réessaie.",
@@ -3132,7 +3173,7 @@ const T = {
     wxCredit: "Données météo : Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Bulletin météo", wxTxtOn: "Afficher le bulletin météo",
     wxTxtOnSub: "Défile sur l'horloge à l'intervalle réglé.",
-    wxWhat: "Contenu", wxW1: "Température extérieure", wxW2: "Ciel (mot)", wxW2Sub: "En texte défilant ou avec pauses : icône + texte. En compact ou barre : icône seulement.", wxW4: "Température ressentie", wxW8: "Hygrométrie extérieure", wxWCmf: "Ressenti en mot", wxWCmfSub: "(Froid), (Frais), (Confortable)… derrière la température.", wxWTr: "Afficher la tendance", wxWTrSub: "Température extérieure et hygrométrie, tendance sur 1 h.", wxW16: "Vent", wxW32: "Min / max du jour", wxMmW: "Min / max avec les mots", wxMmWSub: "Désactivé : symbole − (min) et + (max) sur la plaque 16 x 16, flèche vers le bas / le haut sur les autres plaques. Activé : « Mini : 4°C, Maxi : 12°C ».",
+    wxWhat: "Contenu", wxW1: "Température extérieure", wxW2: "Ciel (mot)", wxW2Sub: "En texte défilant ou avec pauses : icône + texte. En compact ou barre : icône seulement.", wxW4: "Température ressentie", wxW8: "Hygrométrie extérieure", wxWCmf: "Ressenti en mot", wxWCmfSub: "(Froid), (Frais), (Confortable)… derrière la température.", wxWTr: "Afficher la tendance", wxWTrSub: "Température extérieure et hygrométrie, tendance sur 1 h.", wxW16: "Vent", wxW32: "Min / max du jour", mmOmSub: "Open-Meteo, météo à activer.", wxMmW: "Min / max avec les mots", wxMmWSub: "Désactivé : symbole − (min) et + (max) sur la plaque 16 x 16, flèche vers le bas / le haut sur les autres plaques. Activé : « Mini : 4°C, Maxi : 12°C ».",
     txtOpts: "Options",
     gSky: "Conditions", skSub: "Le ciel de la météo (icône et / ou mot) comme texte à part.", skOn: "Afficher les conditions", skSty0: "Défilant", skSty2: "Compact", skIcon: "Icône", skWord: "Mot (ex. Nuageux)", skHint0: "L'icône et / ou le mot l'un après l'autre.", skHint2: "L'icône seule, sans texte défilant.", wxUniHint: "Le bulletin affiche à la suite les textes cochés : conditions, température extérieure, humidité extérieure, vent, lever / coucher du soleil. Chacun garde ses propres réglages, même s’il est désactivé individuellement.", wxUniOwn: "Ces réglages s'appliquent aussi quand la valeur fait partie du texte météo (même si ce texte est désactivé).", wxFmt: "Présentation", wxFmt0: "Avec des mots", wxFmt1: "Valeurs seules", wxFmtSub: "Avec des mots : « Température extérieure : 12°C, Ressentie : 10°C, Hygrométrie : 65 %, Vent : 18 Km/h ». Valeurs seules : « 12°C 10°C 18 km/h ».",
     wxNoData: "Pas encore de données météo. Patientez quelques secondes puis réessayez.",
@@ -3248,7 +3289,9 @@ const T = {
     wRtcVcc: "RTC : VCC / « + »", wRtcSda: "RTC : SDA / « D »", wRtcScl: "RTC : SCL / « C »", wRtcGnd: "RTC : GND / « − »",
     w33: "3,3\u00a0V", wGnd: "GND", wFree: "laisser non connecté",
     wDhtData: "DHT22 / AM2302 : DATA", wDhtVcc: "DHT22 / AM2302 : VCC / « + »", wDhtGnd: "DHT22 / AM2302 : GND / « − »",
-    tOffLabel: "Correction de la température (°C)", tOffHint: "Valeur ajoutée à la mesure, par exemple −2,0 si le capteur indique 2\u00a0°C de trop.\nS'applique au DHT22 et au GY-21. Valeur affichée actuellement : {v}",
+    xtOffLabel: "Température (°C)", waBatLabel: "Type de batterie", waAlk: "2 × AAA / AA alcalines", waOffLabel: "Correction tension batterie (V)", waVbatNone: "Capteur extérieur : aucune tension de batterie reçue pour l'instant.", waVbatVal: "Batterie : {v} V (mesurée {m} V).",
+    gCorr: "Correction des capteurs", corrClock: "Capteurs de l'horloge", corrExt: "Capteur extérieur", pvAlert: "Alerte", pvSrcAl: "Alertes actuelles", pvAlNone: "Aucune alerte en ce moment",
+    tOffLabel: "Température (°C)", tOffHint: "Valeur ajoutée à la mesure, par exemple −2,0 si le capteur indique 2\u00a0°C de trop.\nS'applique aux capteurs de l'horloge (DHT22, GY-21, AHT20). Valeur affichée actuellement : {v}",
     wLumSig: "Capteur de lumière : signal (ADC)", wLumVcc: "Capteur de lumière : VCC / « + »", wLumGnd: "Capteur de lumière : GND / « − »",
     wLumHint: "Capteur de lumière (luminosité auto), deux possibilités.\nLDR (photorésistance à 2 PIN, sans sens) : un PIN au 3,3\u00a0V, l'autre au PIN ADC ; ajouter une résistance de 10\u00a0kΩ entre le PIN ADC et GND (pull-down).\nModule TEMT6000 (3 PIN) : VCC → 3,3\u00a0V, GND → GND, signal → PIN ADC. Si l'horloge s'assombrit en pleine lumière : « Inverser le capteur ».",
     wiringHint: "Les modules RTC ont des marquages différents : SDA est parfois noté « D », SCL « C », VCC « + » et GND « − ».\nConnectez le module RTC au 3,3\u00a0V et non au 5\u00a0V, sinon les lignes de données de la carte {chip} recevront du 5\u00a0V.\nLes masses (GND) de l'alimentation, de la bande LED, du module RTC et de la carte doivent être reliées.",
@@ -3599,7 +3642,7 @@ const T = {
     pvXTemp: "Temp. ext.",
     pvHum: "Hygro int.",
     pvXHum: "Hygro ext.",
-    xtemp: "Afficher la température extérieure", xtempSub: "Température extérieure de la météo (Open-Meteo), sous forme de texte défilant.", xhum: "Afficher l'hygrométrie extérieure", xhumSub: "Humidité extérieure de la météo (Open-Meteo), sous forme de texte défilant.",
+    xtemp: "Afficher la température extérieure", xtempSub: "Température extérieure (capteur extérieur, sinon Open-Meteo), sous forme de texte défilant.", xhum: "Afficher l'hygrométrie extérieure", xhumSub: "Humidité extérieure (capteur extérieur, sinon Open-Meteo), sous forme de texte défilant.",
     pvSun: "Soleil",
     pvMsg: "Message test",
     pvTempVal: "Température (°C)",
@@ -3607,8 +3650,9 @@ const T = {
     pvPressVal: "Baromètre (hPa)",
     pvReplay: "Relancer",
     pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Afficher le vent", pvSrcWx: "Données Open-Meteo", xfeelSub: "S’enchaîne après la température extérieure, avec sa propre pause.",
-    pvSrcSensor: "Capteur (actuel)",
-    pvSrcManual: "Manuel",
+    pvSrcSensor: "Capteur horloge",
+    pvSrcManual: "Manuel", pvTempMm: "Température mini / maxi", pvHumMm: "Hygrométrie mini / maxi", pvHMin: "Mini (%)", pvHMax: "Maxi (%)", pvPMin: "Mini (hPa)", pvPMax: "Maxi (hPa)", pMmSub: "Open-Meteo (niveau de la mer), météo à activer.", pvNow: "Valeur actuelle", pvDayMm: "Mini / maxi du jour (Open-Meteo)", dSrc: "Source",
+    pvNoSensor: "aucun capteur détecté", pvNoData: "aucune donnée",
     cusMode: "Ordre d'affichage",
     cusModeSeq: "Dans l'ordre",
     cusModeRnd: "Aléatoire",
@@ -4694,10 +4738,12 @@ function sunAsText(d, lg, fmt, what, tf) {
   if (what !== 1) out += (words ? SS_SET[lg][w] + " " : "") + hm(r && r.set);
   return out;
 }
+// [V229] a barometer exists: sensor on the clock (st.bmp), outside sensor or Open-Meteo (st.pressSrc 2 / 3)
+const hasPress = () => !!(st && (st.bmp || st.pressSrc > 0));
 function pressLock() {   // [V99] the pressure text cannot be switched ON without a pressure sensor (no wrong value on the clock); it can always be switched OFF
   const el = $("#pressOn");
   if (!el || !st || !cfg || !cfg.press) return;
-  const none = st.bmp === false;   // older firmware without this information: no lock
+  const none = st.bmp === false && !(st.pressSrc > 0);   // [V229] older firmware without this information: no lock
   el.disabled = none && !cfg.press.on;
   const h = $("#pressNoSensor"); if (h) h.hidden = !none;
 }
@@ -4739,7 +4785,7 @@ const pUnit = () => [{ n: "hPa", k: 1, d: 0, dd: 1 }, { n: "mmHg", k: 0.750062, 
 const pFmt = (hpa, dec) => { const u = pUnit(); return Number(hpa * u.k).toLocaleString(t("locale"), { minimumFractionDigits: dec === undefined ? u.d : dec, maximumFractionDigits: dec === undefined ? u.d : dec }); };
 const baroFmt = hpa => { const u = pUnit(); return Number(hpa * u.k).toLocaleString(t("locale"), { minimumFractionDigits: u.dd, maximumFractionDigits: u.dd, signDisplay: "always" }).replace("-", "−"); };
 function baroStatusParts(pvv) {   // [V114] trend + forecast go INTO the pressure row (value line), the graph under its gauge: one block, no separator
-  if (!st.bmp || !st.baro) return { val: "", extra: "" };
+  if (!hasPress() || !st.baro) return { val: "", extra: "" };
   const b = st.baro, bi = baroInfo();
   let trend;
   if (bi.ok) trend = `<span class="baro-arrow">${arrowSvg(BARO_ARROW[bi.lvl + 2])}</span> <span class="mono">${baroFmt(bi.d)} ${pUnit().n}/3h</span>` + (bi.full ? "" : ` <span class="muted">(${t("baroPartial", { m: (bi.n - 1) * bi.step })})</span>`);
@@ -5011,12 +5057,45 @@ function pvMinMax(out, x, [mn, mx]) {
     pvStops(out, [[a1, 0, 1], [a2, u2, 1]], sp, x.hold);
   }
 }
+// alert text: same texts as waTick() (wcalerts.h), orange, words of the plate chosen in the alert tile
+const AL_SCROLL = {
+  de: ["Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler"],
+  en: ["Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure"],
+  fr: ["Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP"]
+};
+function pvAlertList() {
+  const w = { on: (st && st.warn && st.warn.on) | 0, txt: cfg.warn ? cfg.warn.txt : 3 };
+  if (!$("#pvManual").hidden) return [Number($("#pvAlIn").value) || 0];
+  let m = w.on & w.txt;
+  return [0, 1, 2, 3, 4, 5].filter(i => m >> i & 1);
+}
+function pvAlertWords(bits) {   // INFO (L14), MESSAGE (L14), ALARME (L03), like scrollMsg()
+  if (!plate16()) return [];
+  const out = [], pl = pvPerLetter(); let u = 20;
+  [[1, 13, 11, 14], [2, 13, 2, 8], [4, 2, 8, 13]].forEach(([bit, r, c0, c1]) => {
+    if (!(bits & bit)) return;
+    for (let c = c0; c <= c1; c++) out.push([r * 16 + c, pl ? u + c - c0 : u]);
+    u += pl ? c1 - c0 + 1 : 1;
+  });
+  return out;
+}
 function pvBuild() {
   pv.decorN = null;   // [V225 update] colour units of the words restart at 20 like txtDecorN = -1 of the firmware (a stale value from the previous preview changed the colours of INFO / MESSAGE / EXT ...)
   pv.fb = false;   // [V106] true when a compact style does not fit and scrolls: then the unit is text, no lit unit letters
   pv.thLvl = undefined;   // [V145] trend level of the temperature / humidity shown (16 x 16 compact), undefined = none
   const x = pvTx(), out = [], rnd = v => Math.sign(v) * Math.round(Math.abs(v)), bt0 = baroCur();   // [V114] bt0 = trend of the barometer (the local variable st of the pressure branch hides the status)
-  if (pv.kind === "date") {
+  if (pv.kind === "alert") {
+    let ms0 = 0;   // time of the frame, for the blinking ALARME
+    const w = cfg.warn || {}, texts = AL_SCROLL[["de", "en", "en", "fr"][cfg.lang | 0]] || AL_SCROLL.en;
+    if (!pvAlertList().length) pvScrollText(out, " ", w.spd || 80);   // no alert: empty plate
+    pvAlertList().forEach(i => {
+      const f = [];
+      pvScrollText(f, i === 0 && batCheck() && $("#pvManual").hidden ? BAT_CHECK[["de", "en", "en", "fr"][cfg.lang | 0]] || BAT_CHECK.en : texts[i], w.spd || 80);
+      f.forEach(([b]) => { b.forEach(r => r.forEach((v, c) => { if (v) r[c] = "#ff6e00"; })); b.alWords = (w.words | 0) & (w.blink && Math.floor(ms0 / 250) % 2 ? ~4 : ~0); ms0 += w.spd || 80; });
+      f[f.length - 1][0].alWords = 0;
+      out.push(...f);
+    });
+  } else if (pv.kind === "date") {
     const d = clockNow(), dd = pad(d.getDate()), mm = pad(d.getMonth() + 1), yy = dateYrJs(d);
     const fmt = (x.dateFmt | 0) >= 5 ? (x.dateFmt | 0) - 5 : (x.dateFmt | 0), lg = cfg.lang | 0;   // [V164] 5..8 = formats 0..3 with the year on 2 digits
     if (fmt >= 1 && fmt <= 3 && x.dateStyle === 1) {   // [V163] text date, scroll with stops: weekday (text) - DAY (stops) - month (text) - YEAR (stops twice), like dateShowTextStops() of the firmware
@@ -5063,6 +5142,7 @@ function pvBuild() {
         if (dn !== undefined) pv.decorN = dn;
       }
     }
+    if (cfg.wx && (cfg.wx.what & 128)) pvPressMinMax(out, x.hold);
   } else if (pv.kind === "wind") {
     const ws = cfg.ws || {}, v = Math.round(pvMan("#pvWindIn", (wxOut() || {}).wind, 18)), s = ws.style | 0;
     if (s >= 2) {
@@ -5166,15 +5246,52 @@ function pvBuild() {
     }
     if (pv.out && cfg.wx && (cfg.wx.what & 32)) {
       const xo = wxOut() || {};
-      pvMinMax(out, x, inWx ? pv.wxMm : [xo.tmin != null ? xo.tmin : 4, xo.tmax != null ? xo.tmax : 12]);
+      pvMinMax(out, x, inWx ? pv.wxMm : [pvMm("#pvMinIn", xo.tmin, 4), pvMm("#pvMaxIn", xo.tmax, 12)]);
     }
   } else {
     const n = String(Math.min(100, Math.max(0, Math.round(pv.hum))));
     pv.decorN = pvPerLetter() ? n.length : 1;   // [V171] the humidity has NO decimal (the clock never shows one); the temperature switch "decimal" does not apply to it
     { const tr = x.humTrend ? trend1h(pv.out ? "oh" : "h", pv.hum, pv.src === "manual" && pvSensor() ? pvSensor().h : undefined) : null; pv.thLvl = tr ? tr.lvl : undefined; }   // [V145] [V146] only with the switch, every style
     pvValue(out, x.humStyle, x.humSpeed, x.hold, n, n, "%", Number(n), undefined, pv.thLvl, x.humCmf ? hCmfWord(pv.hum).replace(" ", "\u0010") : "");   // [V149]
+    if (pv.out && cfg.wx && (cfg.wx.what & 64)) pvHumMinMax(out, x);
   }
   return out;
+}
+// min / max of the preview: the typed value only while its field is visible, else Open-Meteo, else an example
+const pvMm = (id, live, d) => $(id).closest("label").hidden ? Number(live != null ? live : d) : pvMan(id, live, d);
+// Humidity min / max of the day (wx.what bit 64), same as thShowHumMinMax() of the firmware
+function pvHumMinMax(out, x) {
+  const xo = wxOut() || {}, lg = cfg.lang | 0, words = !!((cfg.wx.x | 0) & 8), unit = x.humUnit !== false;
+  const v = [pvMm("#pvHMin", xo.hmin, 40), pvMm("#pvHMax", xo.hmax, 80)].map(n => String(Math.round(Number(n))));
+  if (!words && (plate16() || (x.humStyle | 0) >= 2)) {
+    v.forEach((n, i) => {
+      const n0 = out.length;
+      pv.decorN = pvPerLetter() ? n.length : 1;
+      pvValue(out, x.humStyle, x.humSpeed, x.hold, n, n, "%", Number(n), undefined, undefined, "");
+      if (plate16()) for (let j = n0; j < out.length; j++) { out[j][0].mmW = i ? 1 : -1; out[j][0].ext = true; }
+    });
+    return;
+  }
+  const colon = lg === 3 ? " :" : ":", u = unit ? " %" : "";
+  const text = words ? `${["Min", "Min", "Min", "Mini"][lg]}${colon}\u0010${v[0]}${u},\u0010${["Max", "Max", "Max", "Maxi"][lg]}${colon}\u0010${v[1]}${u}`
+    : `\u0015\u0010${v[0]}${u}\u0010\u0011\u0010${v[1]}${u}`;
+  pv.decorN = pvScrollText(out, text, x.humSpeed || 150);
+}
+// Today's min / max of the barometer (wx.what bit 128), same as pressShowMinMax() of the firmware
+function pvPressMinMax(out, hold) {
+  const xo = wxOut() || {}, pr = cfg.press || {}, st = pr.style | 0, u = pr.unit | 0, sp = pr.speed || 150, lg = cfg.lang | 0, words = !!((cfg.wx.x | 0) & 8);
+  const ps = [pvMm("#pvPMin", xo.pmin, 1009), pvMm("#pvPMax", xo.pmax, 1018)];
+  const v = ps.map(p => pr.unitOn === false ? pressAsText(p, u).split(" ")[0] : pressAsText(p, u));
+  if (plate16() && !words) {
+    ps.forEach((p, i) => {
+      const n0 = out.length, dig = String(Math.round(p * [1, 0.750062, 2.953][u])), k = Math.max(0, dig.length - 2);
+      if (!(st >= 2 && pvPressCompact(out, dig.slice(0, k), dig.slice(k), st === 3, p, hold, u === 2, undefined))) pv.decorN = pvScrollText(out, v[i], sp);
+      for (let j = n0; j < out.length; j++) { out[j][0].mmW = i ? 1 : -1; out[j][0].ext = false; }
+    });
+    return;
+  }
+  const colon = lg === 3 ? " :" : ":";
+  pv.decorN = pvScrollText(out, words ? `${["Min", "Min", "Min", "Mini"][lg]}${colon} ${v[0]}, ${["Max", "Max", "Max", "Maxi"][lg]}${colon} ${v[1]}` : `\u0015 ${v[0]} \u0011 ${v[1]}`, sp);
 }
 function pvGrid() {
   const g = $("#pgrid"); g.textContent = ""; pvCells.length = 0;
@@ -5260,7 +5377,7 @@ function pvPaint(b) {
   const lit = new Map();
   for (let r = 0; r < b.length; r++) for (let x = 0; x < PW(); x++) if (b[r][x]) lit.set((r + rOff) * cols + x + cOff, b[r][x]);
   const symSet = new Set();
-  (b.noDecor ? [] : pvDecor(b)).forEach(([i, u, sy, top]) => { if (!lit.has(i) || b.icon || top) { lit.set(i, 2 + u); if (sy) symSet.add(i); } });
+  (b.alWords !== undefined ? pvAlertWords(b.alWords) : b.noDecor || pv.kind === "alert" ? [] : pvDecor(b)).forEach(([i, u, sy, top]) => { if (!lit.has(i) || b.icon || top) { lit.set(i, 2 + u); if (sy) symSet.add(i); } });
   const ctx = pvCtx();   // [V47] colour mode of the clock: single colour / rainbow (per word, per letter) / random / Christmas; a string = own colour (thermometer)
   pvCells.forEach((el, i) => {
     const v = lit.get(i);
@@ -5301,15 +5418,27 @@ function pvSensor() {
 }
 function pvSync() {
   const s = pvSensor(), pp = st && st.pressVal != null && isFinite(Number(st.pressVal)) ? Number(st.pressVal) : null;
-  const isP = pv.kind === "press", isW = pv.kind === "wind" || pv.kind === "wx" || pv.kind === "sky", th = pv.kind === "temp" || pv.kind === "hum" || isP || isW;   // selector + manual fields on the Temperature / Humidity / Pressure / Wind / Weather previews
-  const xw = wxOut(), has = isP ? pp != null : isW ? !!xw : !!s, live = has && pv.src !== "manual";
-  $("#pvSrcRow").hidden = !has || !th;
+  const isP = pv.kind === "press", isW = pv.kind === "wind" || pv.kind === "wx" || pv.kind === "sky", th = pv.kind === "temp" || pv.kind === "hum" || pv.kind === "alert" || isP || isW;   // selector + manual fields on the Temperature / Humidity / Pressure / Wind / Weather previews
+  const xw = wxOut(), has = pv.kind === "alert" ? true : isP ? pp != null : isW ? !!xw : !!s, live = has && pv.src !== "manual";
+  $("#pvSrcRow").hidden = !th;   // source row always shown, also without a reading
+  $("#pvSrc0").disabled = !has;
   $("#pvManual").hidden = live || !th;
   $("#pvTempIn").closest("label").hidden = pv.kind !== "temp";
   $("#pvHumIn").closest("label").hidden = pv.kind !== "hum";
   { const fe = $("#pvFeelIn"), xo = wxOut() || {}; fe.closest("label").hidden = !(pv.out && pv.kind === "temp"); fe.placeholder = xo.fl != null ? String(xo.fl) : ""; fe.oninput = () => $("#pvReplay").click(); }
   $("#pvPressIn").closest("label").hidden = !isP;
-  $("#pvSrc0").labels[0].querySelector("[data-t]").textContent = t(pv.out || isW ? "pvSrcWx" : "pvSrcSensor");
+  { const al = $("#pvAlIn"); al.closest("label").hidden = pv.kind !== "alert";
+    if (al.dataset.l !== L) { al.dataset.l = L; const cur = al.value; al.innerHTML = (WA_T[L] || WA_T.en).slice(1, 7).map((n, i) => `<option value="${i}">${n}</option>`).join(""); al.value = cur || "0"; }
+    al.onchange = () => $("#pvReplay").click(); }
+  {   // [V229] name of the source really used for the "live" preview
+    const e = st && st.ext, live = !!(e && e.live);
+    let k = pv.out || isW ? "pvSrcWx" : "pvSrcSensor";
+    if (isP) k = ["pvSrcSensor", "pvSrcSensor", "extSensor", "pvSrcWx"][(st && st.pressSrc) | 0];
+    else if (live && pv.out && (pv.kind === "temp" || e.h != null)) k = "extSensor";
+    else if (live && pv.kind === "wx") k = "pvSrcMix";
+    if (pv.kind === "alert") k = "pvSrcAl";
+    $("#pvSrc0").labels[0].querySelector("[data-t]").textContent = t(k);
+  }
   const sky = $("#pvSkyIn"), lw = WX_WORDS[["de", "en", "de", "fr"][cfg.lang | 0]] || WX_WORDS.en;
   if (sky.dataset.l !== String(cfg.lang)) { sky.dataset.l = String(cfg.lang); const cur = sky.value; sky.innerHTML = `<option value="">Open-Meteo</option>` + lw.map((w, i) => `<option value="${i}">${w}</option>`).join(""); sky.value = cur; }
   sky.onchange = () => $("#pvReplay").click();
@@ -5318,6 +5447,14 @@ function pvSync() {
     const el = $(id), wxs = (cfg.wx || {}).x | 0;   // [WXMAN] the fields follow what is selected in the weather text
     el.closest("label").hidden = id === "#pvWindIn" ? !(pv.kind === "wind" || (pv.kind === "wx" && (wxs & 4))) : (id === "#pvSkyIn" ? pv.kind !== "wx" && pv.kind !== "sky" : pv.kind !== k) || (/M(in|ax)In/.test(id) && !(((cfg.wx || {}).what & 32) && (wxs & 1))); el.oninput = () => $("#pvReplay").click(); });
   [["#pvXTIn", 1], ["#pvXFlIn", 1, 4], ["#pvXHIn", 16]].forEach(([id, bit, what]) => { const el = $(id); el.closest("label").hidden = !(pv.kind === "wx" && ((cfg.wx || {}).x | 0) & bit && (!what || (cfg.wx.what | 0) & what)); el.oninput = () => $("#pvReplay").click(); });   // [WXMAN] outside temperature / feels like of the weather text
+  {   // manual min / max: outside temperature, outside humidity, barometer (empty = Open-Meteo value, shown greyed)
+    const w = (cfg.wx || {}).what | 0, x = wxOut() || {};
+    const show = { t: pv.out && pv.kind === "temp" && !!(w & 32), h: pv.out && pv.kind === "hum" && !!(w & 64), p: pv.kind === "press" && !!(w & 128) };
+    if (show.t) $("#pvMinIn").closest("label").hidden = $("#pvMaxIn").closest("label").hidden = false;
+    [["#pvMinIn", x.tmin], ["#pvMaxIn", x.tmax], ["#pvHMin", x.hmin, "h"], ["#pvHMax", x.hmax, "h"], ["#pvPMin", x.pmin, "p"], ["#pvPMax", x.pmax, "p"]].forEach(([id, v, k]) => {
+      const el = $(id); if (k) el.closest("label").hidden = !show[k];
+      el.placeholder = v != null ? String(Math.round(v * 10) / 10) : ""; el.oninput = () => $("#pvReplay").click(); });
+  }
   if (isW && !live) {   // manual: start from the current values
     const x = xw || {}, set = (id, v) => { const el = $(id); if (el.value === "" && v != null) el.value = String(v); };
     set("#pvSkyIn", x.wid != null && x.wid >= 0 ? x.wid : 3); set("#pvWindIn", x.wind != null ? x.wind : 15);
@@ -5325,7 +5462,32 @@ function pvSync() {
     set("#pvXHIn", x.h != null ? x.h : 60); set("#pvXTIn", x.t != null ? x.t : 15); set("#pvXFlIn", x.fl != null ? x.fl : 15);   // [WXMAN]
   }
   $("#pvSrc0").checked = live; $("#pvSrc1").checked = !live;
-  $("#pvSrcVals").textContent = isW ? (xw ? `(${pv.kind === "wind" ? xw.wind + " " + WIND_N[windId()] : lw[xw.wid] || "–"})` : "") : isP ? (pp != null ? `(${Math.round(pp)} hPa)` : "") : s ? `(${fmtTemp(s.t)} °C${s.h != null ? " · " + Math.round(s.h) + " %" : ""})` : "";
+  {   // [V229] data of the source, one per line under the selector: current value, then today's Open-Meteo min / max
+    const now = isW ? (xw ? (pv.kind === "wind" ? `${xw.wind} ${WIND_N[windId()]}` : lw[xw.wid] || "–") : "")
+      : isP ? (pp != null ? `${pFmt(pp)} ${pUnit().n}` : "")
+      : s ? [pv.kind === "hum" ? "" : `${fmtTemp(s.t)} °C`, pv.kind === "temp" || s.h == null ? "" : `${Math.round(s.h)} %`].filter(Boolean).join("") : "";
+    const mm = (a, b, f, u) => a != null && b != null ? `${f(Number(a))} / ${f(Number(b))} ${u}` : "";
+    let day = "";
+    if (xw && isP) day = mm(xw.pmin, xw.pmax, pFmt, pUnit().n);
+    else if (xw && pv.out && pv.kind === "temp") day = mm(xw.tmin, xw.tmax, fmtTemp, "°C");
+    else if (xw && pv.out && pv.kind === "hum") day = mm(xw.hmin, xw.hmax, Math.round, "%");
+    const line = (k, v) => `<dt>${t(k)}</dt><dd>${v}</dd>`;
+    const none = t(!pv.out && (pv.kind === "temp" || pv.kind === "hum") ? "pvNoSensor" : "pvNoData");
+    $("#pvSrcInfo").hidden = !th;
+    $("#pvSrcInfo").innerHTML = line("pvNow", has ? now || "–" : none) + (day ? line("pvDayMm", day) : "");
+    if (pv.kind === "alert") {
+      const on = ((st && st.warn && st.warn.on) & (cfg.warn && cfg.warn.txt)) | 0, x = WA_T[L] || WA_T.en;
+      $("#pvSrcInfo").innerHTML = line("pvSrcAl", on ? [0, 1, 2, 3, 4, 5].filter(i => on >> i & 1).map(i => i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]).join(", ") : t("pvAlNone"));
+    }
+    if (pv.kind === "wx" && xw) {   // weather text: every value received, not only the sky
+      const one = (k, v, f, u) => v != null ? line(k, `${f(Number(v))} ${u}`) : "";
+      const two = (k, a, b, f, u) => a != null && b != null ? line(k, mm(a, b, f, u)) : "";
+      $("#pvSrcInfo").innerHTML = line("wxSky", lw[xw.wid] || "–") +
+        one("wxTempOut", xw.t, fmtTemp, "°C") + one("wxFeels", xw.fl, fmtTemp, "°C") + two("pvTempMm", xw.tmin, xw.tmax, fmtTemp, "°C") +
+        one("pvXHum", xw.h, Math.round, "%") + two("pvHumMm", xw.hmin, xw.hmax, Math.round, "%") +
+        one("wxWindL", xw.wind, Math.round, WIND_N[windId()]);
+    }
+  }
   const cl = cusList().length; if (pv.cusIdx >= cl) pv.cusIdx = 0;
   $("#pvCusRow").hidden = !(pv.kind === "cus" && cl > 1);
   for (let i = 0; i < 5; i++) { $("#pvCus" + i).hidden = $("#pvCus" + i).labels[0].hidden = i >= cl; $("#pvCus" + i).checked = i === pv.cusIdx; }
@@ -5337,7 +5499,7 @@ function pvReadRadios() {   // [V225 update] after a refresh the browser restore
   const k = document.querySelector("[name=pvKind]:checked");
   if (k) { pv.out = k.value[0] === "x"; pv.kind = pv.out ? k.value.slice(1) : k.value; }
   const c = document.querySelector("[name=pvCus]:checked"); if (c) pv.cusIdx = Number(c.value);
-  const r = document.querySelector("[name=pvSrc]:checked"); if (r) pv.src = r.value;
+  const r = document.querySelector("[name=pvSrc]:checked"); if (r && !$("#pvSrc0").disabled) pv.src = r.value;
 }
 function pvPlay() {
   pvReadRadios(); pvStop(); pvSync();
@@ -5443,14 +5605,85 @@ function renderWx() {
   else if (!x.ok) h = `<dt></dt><dd class="muted">${t("wxWait")}</dd>` + (x.err ? `<dt></dt><dd>${t("wxFail", { e: String(x.err).replace(/[<>&]/g, "") })}</dd>` : "");
   else {
     const words = WX_WORDS[L] || WX_WORDS.en, wu = ["km/h", "m/s", "mph", "kn"][x.wu | 0] || "km/h";
-    h += row(t("wxTemp"), num(x.t) + " °C");
+    h += row(t("wxTemp"), num(x.omT ?? x.t) + " °C");
     if (x.wid >= 0 && words[x.wid]) h += row(t("wxSky"), words[x.wid]);
-    h += row(t("wxFeels"), num(x.fl) + " °C") + row(t("wxHum"), x.h + " %") + row(t("wxWindL"), x.wind + " " + wu);
+    h += row(t("wxFeels"), num(x.fl) + " °C") + row(t("wxHum"), (x.omH ?? x.h) + " %") + row(t("wxWindL"), x.wind + " " + wu);
+    if (x.p != null) h += row(t("wxPress"), pFmt(Number(x.p)) + " " + pUnit().n);   // [V229]
     if (x.tmin != null && x.tmax != null) h += row(t("wxMinMax"), num(x.tmin) + " / " + num(x.tmax) + " °C");
+    if (x.hmin != null) h += row(t("wxMinMaxH"), x.hmin + " / " + x.hmax + " %");   // [V229]
+    if (x.pmin != null) h += row(t("wxMinMaxP"), pFmt(Number(x.pmin)) + " / " + pFmt(Number(x.pmax)) + " " + pUnit().n);
     h += row(t("wxAge"), x.age < 90 ? t("wxAgoS", { n: x.age }) : t("wxAgoM", { n: Math.round(x.age / 60) }));
     if (x.err) h += `<dt></dt><dd>${t("wxFail", { e: String(x.err).replace(/[<>&]/g, "") })}</dd>`;
   }
   $("#wxLive").innerHTML = h;
+  // [V229] outside sensor (ESP-NOW): only sent by ESP32 clocks
+  const e = st && st.ext;
+  $("#extGroup").hidden = !e;
+  $("#useGroup").hidden = !st;
+  if (!st) return;
+  // which source the clock uses for each value; clock sensor: its type in ()
+  const om = x.en && x.ok ? "Open-Meteo" : "–";
+  const own = n => t("srcClock") + (n ? ` (${n})` : "");
+  const tType = st.dhtFound ? "DHT22" : st.htu ? "GY-21 / HTU21D" : st.aht ? "AHT20" : "";   // same priority as the clock
+  const tIn = tType ? own(tType) : "–";
+  const pSrc = ["–", own("BMP280"), t("extSensor"), "Open-Meteo"][st.pressSrc | (st.pressSrc == null && st.bmp ? 1 : 0)];
+  $("#useLive").innerHTML = row(t("wxTempIn"), tIn) + row(t("wxHumIn"), tIn) +
+    row(t("wxTemp"), !x.en ? "–" : e && e.live ? t("extSensor") : om) +
+    row(t("pvXHum"), !x.en ? "–" : e && e.live && e.h != null ? t("extSensor") : om) + row(t("useBaro"), pSrc);
+  if (!e) return;
+  let s = "";
+  if (!e.heard) s = `<dt></dt><dd class="muted">${t("extNone")}</dd>`;
+  else {
+    s = row(t("extState"), t(e.live ? "snsOk" : "extLost")) + row(t("wxTemp"), num(e.t) + " °C");
+    if (e.h != null) s += row(t("wxHum"), e.h + " %");
+    if (e.p != null) s += row(t("extPress"), num(e.p) + " hPa");
+    if (e.vbat) s += row((WA_T[L] || WA_T.en)[14], batBar(e.vbat, ((cfg && cfg.warn) || st.warn || {}).bat | 0) + " · " + (e.vbat / 1000).toFixed(2) + " V") + row(...batLow(((cfg && cfg.warn) || st.warn || {}).bat | 0));
+    if (e.vbatBad) s += row((WA_T[L] || WA_T.en)[14], batBad(e.vbatBad), "warn");
+    s += row(t("extSeen"), extSeen(e)) + row("MAC", String(e.mac).replace(/[<>&]/g, ""));
+  }
+  $("#extLive").innerHTML = s;
+}
+// battery level of the outside sensor: estimate from the voltage, one curve per battery type ([mV, %] points)
+const BAT_CURVE = [
+  [[3300, 0], [3500, 8], [3700, 25], [3800, 50], [3950, 75], [4200, 100]],   // Li-ion / LiPo
+  [[2000, 0], [2200, 10], [2400, 40], [2500, 70], [2600, 90], [2800, 100]],  // 2 x NiMH
+  [[2000, 0], [2300, 20], [2500, 40], [2700, 60], [2900, 80], [3100, 100]]   // 2 x alkaline
+];
+// alert threshold of each battery type, same values as waActive() (wcalerts.h); the alert ends 0.1 V above
+const BAT_LOW = [3500, 2200, 2300];
+const BAT_LOW_TXT = { fr: ["Seuil d'alerte", "sous {a} V (fin à partir de {b} V)"], en: ["Alert threshold", "below {a} V (ends above {b} V)"], de: ["Warnschwelle", "unter {a} V (endet über {b} V)"] };
+function batLow(type) {
+  const [label, txt] = BAT_LOW_TXT[L] || BAT_LOW_TXT.en, mv = BAT_LOW[type] || BAT_LOW[0];
+  return [label, txt.replace("{a}", (mv / 1000).toFixed(1)).replace("{b}", ((mv + 100) / 1000).toFixed(1))];
+}
+// a voltage was received but cannot be right (wiring of the divider, wrong pin ...)
+const BAT_BAD_TXT = { fr: "Mesure de batterie improbable ({v} V) : vérifier le capteur extérieur.", en: "Implausible battery reading ({v} V): check the outside sensor.", de: "Unplausibler Batteriewert ({v} V): Außensensor prüfen." };
+const batBad = mv => (BAT_BAD_TXT[L] || BAT_BAD_TXT.en).replace("{v}", (mv / 1000).toFixed(2));
+// alert name / scrolling text of bit 0 when the reading is implausible (same text as wcalerts.h)
+const BAT_CHECK = { fr: "Vérifier capteur ext. : mesure batterie", en: "Check outside sensor: battery reading", de: "Aussensensor pruefen: Batteriemessung" };
+const batCheck = () => !!(st && st.ext && st.ext.vbatBad);
+function batPct(mv, type) {
+  const c = BAT_CURVE[type] || BAT_CURVE[0];
+  let p = mv <= c[0][0] ? 0 : 100;
+  for (let i = 1; i < c.length; i++)
+    if (mv > c[i - 1][0] && mv <= c[i][0]) { p = Math.round(c[i - 1][1] + (c[i][1] - c[i - 1][1]) * (mv - c[i - 1][0]) / (c[i][0] - c[i - 1][0])); break; }
+  return p;
+}
+function batBar(mv, type) {
+  const p = batPct(mv, type);
+  const col = mv < BAT_LOW[type | 0] ? "var(--bad)" : p < 35 ? "var(--warn)" : "var(--ok)";   // red = same threshold as the alert
+  return `<span role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" style="display:inline-block;width:70px;height:10px;margin-right:6px;border:1px solid var(--line);border-radius:5px;overflow:hidden;vertical-align:middle"><span style="display:block;width:${p}%;height:100%;background:${col}"></span></span>≈ ${p} %`;
+}
+// battery gauge of the dashboard and mini dashboard: marker = level, dashed cursor = alert threshold
+function batRow() {
+  const e = st && st.ext;
+  if (e && e.heard && e.vbatBad) return barRow((WA_T[L] || WA_T.en)[14] + " · " + t("gExt"), `<span class="mono">?</span>`, `<small style="color:var(--warn)">${batBad(e.vbatBad)}</small>`, "var(--warn)");
+  if (!e || !e.heard || !e.vbat) return "";
+  const type = ((cfg && cfg.warn) || st.warn || {}).bat | 0, p = batPct(e.vbat, type), low = batPct(BAT_LOW[type] || BAT_LOW[0], type);
+  const col = e.vbat < BAT_LOW[type] ? "var(--bad)" : p < 35 ? "var(--warn)" : "var(--ok)";
+  const gauge = `<div class="lumgauge grad" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span class="gr" style="background:linear-gradient(90deg,var(--bad) ${low}%,var(--warn) ${low}% 35%,var(--ok) 35%)"></span><u class="fl" style="left:${low}%" title="${batLow(type).join(" : ")}"></u><u style="left:${p}%"></u></div>` +
+    `<small class="muted" style="display:block;margin-top:8px">┆ ${batLow(type).join(" : ")}${e.live ? "" : " · " + t("extLost")}</small>`;
+  return barRow((WA_T[L] || WA_T.en)[14] + " · " + t("gExt"), `<span class="mono">${(e.vbat / 1000).toFixed(2)} V · ${p} %</span>`, gauge, col);
 }
 async function wxCitySearch() {   // place search (geocoding of Open-Meteo, called from the browser, nothing goes through the clock)
   const q = $("#wxCity").value.trim(), box = $("#wxCityList"), msg = $("#wxCityMsg");
@@ -5805,13 +6038,16 @@ function tempStatusRows(row, o) {   // o.full = graphs + trend (Dashboard tab), 
   const pvv = st.pressVal != null ? Number(st.pressVal) : null;   // [V99] air pressure (BMP280): same kind of coloured gauge
   const pp = pvv != null && isFinite(pvv) ? clampPct(pvv, P_MIN, P_MAX) : 0;
   const bp = baroStatusParts(pvv);   // [V114] trend, forecast and graph in the SAME block as the pressure
-  const bi = st.bmp ? baroInfo() : { ok: false };   // [V142] trend arrow of the mini dashboard
+  const bi = hasPress() ? baroInfo() : { ok: false };   // [V142] trend arrow of the mini dashboard
   const pHead = pvv != null && isFinite(pvv)
     ? barRow(o.full || !bp.word ? t("gTxtPress") : `${t("gTxtPress")} <span class="bmode in">(${bp.word})</span>`, `${o.full || !bi.ok ? "" : trendHead({ arrow: BARO_ARROW[bi.lvl + 2], txt: baroFmt(bi.d) + " " + pUnit().n + "/3h" })}<span class="mono">${pFmt(pvv)} ${pUnit().n}</span>`, zoneGauge(PRESS_STOPS, pp, `${pFmt(P_MIN)} ${pUnit().n}`, `${pFmt(P_MAX)} ${pUnit().n}`), stopColor(PRESS_STOPS, pp))
     : o.full ? barRow(t("gTxtPress"), `<span class="mono">–</span>`, zoneGauge(PRESS_STOPS, null, `${pFmt(P_MIN)} ${pUnit().n}`, `${pFmt(P_MAX)} ${pUnit().n}`)) : row(t("gTxtPress"), "–");
   const mmP = () => mmRows(nb, histMM("p", pvv), pFmt, pUnit().n);   // [V124]
-  const pr = !st.bmp ? "" : pHead + (!o.full ? "" : mmP() +   // [V120b] trend and forecast rows are always there
+  const pr = !hasPress() ? "" : pHead + (!o.full ? "" : `<dd class="sbr"><span class="muted">${t("dSrc")} :</span> ` + ["–", t("srcClock"), t("extSensor"), "Open-Meteo"][st.pressSrc | (st.pressSrc == null && st.bmp ? 1 : 0)] + `</dd>` + mmP() +   // [V120b] trend and forecast rows are always there
     nb(t("baroTrend"), bp.val || `<span class="muted">–</span>`) + nb(t("baroForecast"), bp.word ? `<b>${bp.word}</b>` : `<span class="muted">–</span>`) + nb("&nbsp;", "&nbsp;", "ph") );   // [V141] 3rd row (placeholder) = the 3 tiles line up with the humidity tile homeNotes.p = o.full && st.bmp ? perNote(histMM("p", pvv)) : "";
+  // Dashboard tiles: one "Source" row under each gauge
+  const src = v => o.full ? `<dd class="sbr"><span class="muted">${t("dSrc")} :</span> ${v}</dd>` : "";
+  const ext = st.ext && st.ext.live;
   const hasT = st.htu || st.aht || st.dhtFound;   // no sensor: the sensors block says it, no empty "–" rows
   const mm = (k, f, u, cur) => mmRows(nb, histMM(k, cur), f, u);   // [V124] min and max of the last 24 h on one row each, with date / time, + period row
   const mT = o.full ? mm("t", fmtTemp, "°C", tv) : "", mH = o.full ? mm("h", x => Math.round(x), "%", hv) : "";
@@ -5829,7 +6065,7 @@ function tempStatusRows(row, o) {   // o.full = graphs + trend (Dashboard tab), 
     const oTr = trend1h("ot", xo.t), ohTr = xhOk ? trend1h("oh", xh) : null;
     xT = barRow(t("wxTempOut"), `${o.full ? "" : trendHead(oTr)}${mono(fmtTemp(xo.t) + " °C")}`, tGauge, xcol);
     if (o.full) {
-      xT += mmRows(nb, histMM("ot", xo.t), fmtTemp, "°C") + nb(t("trend1h"), trendCell(oTr)) +
+      xT += src(ext ? t("extSensor") : "Open-Meteo") + mmRows(nb, histMM("ot", xo.t), fmtTemp, "°C") + nb(t("trend1h"), trendCell(oTr)) +
         nb(t("wxFeels"), flOk ? `${mono(fmtTemp(xo.fl) + " °C")} · <b>${xCmfWord(Number(xo.fl))}</b>` : na) +
         nb(t("wxDiffOut"), tin != null ? mono(wxDiffTxt(Number(xo.t) - tin, "°C", true)) : na);
       homeNotes.ot = perNote(histMM("ot", xo.t));
@@ -5840,7 +6076,7 @@ function tempStatusRows(row, o) {   // o.full = graphs + trend (Dashboard tab), 
       xH = barRow(t("wxHumOut"), `${o.full ? "" : trendHead(ohTr)}${mono(Math.round(xh) + " %")}`, zoneGauge(HUM_STOPS, p, "0 %", "100 %"), stopColor(HUM_STOPS, p));
       if (o.full) {
         const xdp = dewPoint(Number(xo.t), xh);
-        xH += mmRows(nb, histMM("oh", xh), x => Math.round(x), "%") + nb(t("trend1h"), trendCell(ohTr)) + nb(t("cmf"), `<b>${hCmfWord(xh)}</b>`) +
+        xH += src(ext && st.ext.h != null ? t("extSensor") : "Open-Meteo") + mmRows(nb, histMM("oh", xh), x => Math.round(x), "%") + nb(t("trend1h"), trendCell(ohTr)) + nb(t("cmf"), `<b>${hCmfWord(xh)}</b>`) +
           nb(t("wxDiffOut"), hin != null ? mono(wxDiffTxt(xh - hin, "%", false)) : na) + nb(t("dewPt"), xdp != null ? mono(fmtTemp(xdp) + " °C") : na);
         homeNotes.oh = perNote(histMM("oh", xh));
         if (hin != null) dH = nb(t("wxDiff"), mono(wxDiffTxt(hin - xh, "%", false)));
@@ -5851,8 +6087,8 @@ function tempStatusRows(row, o) {   // o.full = graphs + trend (Dashboard tab), 
   if (o.only === "ot") return xT;
   if (o.only === "oh") return xH;
   const hasIn = hasT || tv != null, hasInH = hasT || hv != null;
-  const T = hasIn ? tr + mT + tPh.replace(/<dt class="nb ph">.*$/, "") + (dT || nb("&nbsp;", "&nbsp;", "ph")) + (xo && o.full ? nb("&nbsp;", "&nbsp;", "ph") : "") : "";
-  const H = hasInH ? hr + mH + hSp + dH + hDp : "";
+  const T = hasIn ? tr + src(hasT ? t("srcClock") : "–") + mT + tPh.replace(/<dt class="nb ph">.*$/, "") + (dT || nb("&nbsp;", "&nbsp;", "ph")) + (xo && o.full ? nb("&nbsp;", "&nbsp;", "ph") : "") : "";
+  const H = hasInH ? hr + src(hasT ? t("srcClock") : "–") + mH + hSp + dH + hDp : "";
   const PP = pr ? pr + dP : "";
   if (o.only) return o.only === "t" ? T : o.only === "h" ? H : PP;
   // mini dashboard without weather: room gauges as before
@@ -5866,6 +6102,7 @@ function tempStatusRows(row, o) {   // o.full = graphs + trend (Dashboard tab), 
   let m = `<dt class="hb">${t("gWxOut")}</dt><dd class="hb wxl">${wxIcon(xo)} ${wxSkyWord(xo)}</dd>`;
   if (xo.wind != null) m += nb(t("wxWindL"), `<span class="mono">${xo.wind} ${WIND_N[windId()]}</span>`);
   if (xo.tmin != null && xo.tmax != null) m += nb(t("wxDay"), `<span class="mono nw">${fmtTemp(xo.tmin)} / ${fmtTemp(xo.tmax)} °C</span>`);
+  m += wxDayHP(nb, xo);
   const vals = [tin, xt, fl].filter(v => v != null);   // dynamic scale: tens around the values, at least 3 degrees of room on each side
   const lo = Math.floor((Math.min(...vals) - 3) / 10) * 10, hi = Math.ceil((Math.max(...vals) + 3) / 10) * 10;
   m += block(t("stTemp"),
@@ -5890,6 +6127,12 @@ const WX_ICON = ["☀️", "🌤️", "⛅", "☁️", "🌫️", "🌦️", "�
 const wxMoonCloud = k => `<svg viewBox="0 0 24 24" width="1.2em" height="1.2em" style="vertical-align:-.2em" aria-hidden="true"><path fill="#f5c542" d="M11 2a8 8 0 1 0 9 11.500A7 7 0 0 1 11 2z"/><path fill="#aab6c8" transform="${k === 1 ? "translate(9.5 10.5) scale(.6)" : "translate(2 5) scale(.95)"}" d="M6 19a5 5 0 0 1-.5-10A6.500 6.500 0 0 1 18 10.500a4.300 4.300 0 0 1-.5 8.500z"/></svg>`;
 const wxIcon = x => x.night && x.wid === 0 ? "🌙" : x.night && (x.wid === 1 || x.wid === 2) ? wxMoonCloud(x.wid) : WX_ICON[x.wid] || "";
 // [V225] Dashboard tile "Weather": sky, wind, max wind of 24 h, age of the data (temperature and humidity have their own tiles)
+// today's Open-Meteo forecast: humidity and sea level pressure min / max (Dashboard tile + mini dashboard)
+function wxDayHP(nb, x) {
+  const v = s => `<span class="mono nw">${s}</span>`;
+  return (x.hmin != null && x.hmax != null ? nb(t("wxDayH"), v(`${x.hmin} / ${x.hmax} %`)) : "") +
+    (x.pmin != null && x.pmax != null ? nb(t("wxDayP"), v(`${pFmt(Number(x.pmin))} / ${pFmt(Number(x.pmax))} ${pUnit().n}`)) : "");
+}
 function wxTile() {
   const x = wxOut(); if (!x) return "";
   const nb = (k, v) => `<dt class="nb">${k}</dt><dd class="nb">${v}</dd>`, sky = wxSkyWord(x), wu = WIND_N[windId()];
@@ -5900,6 +6143,7 @@ function wxTile() {
     if (m) b += nb(t("wxWindMax"), `<span class="mono">${m.hi} ${wu}</span><small class="hts">${histStamp(m.hiK)}</small>`);
   }
   if (x.tmin != null && x.tmax != null) b += nb(t("wxDay"), `<span class="mono nw">${fmtTemp(x.tmin)} / ${fmtTemp(x.tmax)} °C</span>`);
+  b += wxDayHP(nb, x);
   const age = Number(x.age) || 0;
   return b + nb("&nbsp;", "&nbsp;") + nb(t("wxAge"), age < 90 ? t("wxAgoS", { n: age }) : t("wxAgoM", { n: Math.round(age / 60) }));   // blank line before the last update
 }
@@ -5915,7 +6159,7 @@ function renderHome() {
   g.classList.toggle("wx", wx);
   g.style.setProperty("--n", cols.length || 1);
   setHTML(g, tiles.map(x => `<div class="group" style="--c:${cols.indexOf(x.c) + 1};--r:${x.r}"><dl class="kv">${x.b}</dl>${x.k === "w" ? `<div class="hper"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>` : homeNotes[x.k] || ""}</div>`).join(""));
-  setHTML($("#homeLum"), lumStatusRow() + lumSensorRow());
+  setHTML($("#homeLum"), lumStatusRow() + lumSensorRow() + batRow());
   copyLumGraph();
   renderHomeCombo();
 }
@@ -5999,7 +6243,7 @@ function renderHomeCombo() {
   const tv = st.tempVal ?? (st.dhtFound ? st.dhtTemp : null), hv = st.humVal ?? (st.dhtFound ? st.dhtHum : null);
   const pvv = st.pressVal != null ? Number(st.pressVal) : null;
   const trim = a => { let i = 0; while (i < a.length && a[i] == null) i++; return a.slice(i); };   // every curve starts with its first value, all of them end on "now" (right)
-  const tA = trim(histSeries("t")), hA = trim(histSeries("h")), pA = st.bmp ? trim(histSeries("p")) : [];
+  const tA = trim(histSeries("t")), hA = trim(histSeries("h")), pA = hasPress() ? trim(histSeries("p")) : [];
   const nv = a => a.reduce((c, x) => c + (x != null ? 1 : 0), 0);
   const hasT = st.htu || st.aht || st.dhtFound;
   const S = [];
@@ -6010,7 +6254,7 @@ function renderHomeCombo() {
   if (xo || otA.length) S.push({ k: "ot", g: "t", out: true, name: t("stTemp") + side("outS"), a: otA, span: 2, conv: 1, f: fmtTemp, u: "°C", cur: () => xo ? fmtTemp(xo.t) + " °C" : "–" });
   if (hasT || hv != null || hA.length) S.push({ k: "h", name: t("stHum") + side("inS"), a: hA, span: 10, conv: 1, f: x => Math.round(x), u: "%", cur: () => hv != null && isFinite(Number(hv)) ? hv + " %" : "–" });
   if (xo || ohA.length) S.push({ k: "oh", g: "h", out: true, name: t("stHum") + side("outS"), a: ohA, span: 10, conv: 1, f: x => Math.round(x), u: "%", cur: () => xo && xo.h != null ? Math.round(xo.h) + " %" : "–" });
-  if (st.bmp) S.push({ k: "p", name: t("gTxtPress"), a: pA, span: 2, conv: pUnit().k, f: pFmt, u: pUnit().n, cur: () => pvv != null && isFinite(pvv) ? pFmt(pvv) + " " + pUnit().n : "–" });
+  if (hasPress()) S.push({ k: "p", name: t("gTxtPress"), a: pA, span: 2, conv: pUnit().k, f: pFmt, u: pUnit().n, cur: () => pvv != null && isFinite(pvv) ? pFmt(pvv) + " " + pUnit().n : "–" });
   if (xo || wA.length) S.push({ k: "w", name: t("wxWindL"), a: wA, span: 10, conv: 1, f: x => Math.round(x), u: WIND_N[windId()], cur: () => xo && xo.wind != null ? xo.wind + " " + WIND_N[windId()] : "–" });
   const outOn = S.some(s => s.out);
   box.classList.toggle("two", outOn);   // the cursor line may need 2 lines
@@ -6019,7 +6263,7 @@ function renderHomeCombo() {
   // [V143] trend arrow before the live value of each legend: temperature / humidity = trend over 1 h, barometer = trend over 3 h (same arrows as the tiles)
   S.forEach(s => {
     s.tr = () => {
-      if (s.k === "p") { const bi = st.bmp ? baroInfo() : { ok: false }; return bi.ok ? { arrow: BARO_ARROW[bi.lvl + 2], txt: baroFmt(bi.d) + " " + pUnit().n + "/3h" } : null; }
+      if (s.k === "p") { const bi = hasPress() ? baroInfo() : { ok: false }; return bi.ok ? { arrow: BARO_ARROW[bi.lvl + 2], txt: baroFmt(bi.d) + " " + pUnit().n + "/3h" } : null; }
       if (s.k === "w") return null;
       const v = s.k === "t" ? tv : s.k === "h" ? hv : xo ? (s.k === "ot" ? xo.t : xo.h) : null;
       return v != null && isFinite(Number(v)) ? trend1h(s.k, v) : null;
@@ -6168,6 +6412,91 @@ function rtcBlock() {
   }
   return `<dt class="snsh">${t("stRtc")}</dt><dd class="snsh"></dd><dd class="sbr"><ul class="sns">${out}</ul></dd>`;
 }
+// time of the last packet of the outside sensor: "14:32:05 (2 min ago)"; without a known clock time, the age only
+function extSeen(e) {
+  const age = Number(e.age) || 0, ago = age < 90 ? t("wxAgoS", { n: age }) : t("wxAgoM", { n: Math.round(age / 60) });
+  return clockKnown ? `${hms(new Date(clockNow().getTime() - age * 1000))} (${ago})` : ago;
+}
+// alerts: tile of the mini dashboard, scrolling text (Texts tab), corrections of the outside sensor (Hardware). Bits in the same order as wcalerts.h
+const WA_T = {
+  fr: ["Alertes", "Batterie du capteur ext. faible", "Capteur ext. muet", "Capteur de l'horloge en panne", "Capteur de lumière incohérent", "Pile RTC / heure invalide", "Échec NTP", "Texte d'alerte", "Afficher les alertes", "Alertes à afficher", "De (h)", "À (h)", "Mots allumés sur la plaque pendant ce texte : INFO, MESSAGE, ALARME, seuls ou ensemble.", "Faire clignoter ALARME"],
+  en: ["Alerts", "Outside sensor battery low", "Outside sensor silent", "Sensor of the clock failed", "Light sensor implausible", "RTC battery / invalid time", "NTP failure", "Alert text", "Show the alerts", "Alerts to show", "From (h)", "To (h)", "Words lit on the plate during this text: INFO, MESSAGE, ALARME, alone or together.", "Blink ALARME"],
+  de: ["Warnungen", "Batterie des Außensensors schwach", "Außensensor stumm", "Sensor der Uhr ausgefallen", "Lichtsensor unplausibel", "RTC-Batterie / Zeit ungültig", "NTP-Fehler", "Warntext", "Warnungen anzeigen", "Angezeigte Warnungen", "Von (h)", "Bis (h)", "Wörter auf der Platte während dieses Texts: INFO, MESSAGE, ALARME, einzeln oder zusammen.", "ALARME blinken lassen"]
+};
+const WA_TAB = ["sys", "sys", "sys", "sys", "time", "net"];
+const WA_EVERY = [[1, "1 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [240, "4 h"], [360, "6 h"], [720, "12 h"], [1440, "24 h"]];
+const WA_WORDS = ["", "INFO", "MESSAGE", "MESSAGE + INFO", "ALARME", "ALARME + INFO", "ALARME + MESSAGE", "ALARME + MESSAGE + INFO"];
+// The settings live in cfg.warn: saved with "Save" / undone with "Discard" like all the others.
+const WA_KEYS = ["ton", "txt", "spd", "words", "blink", "from", "to", "every", "bat", "off", "toff", "snd", "vib", "vol", "pow"];
+const waCfgOf = w => Object.fromEntries(WA_KEYS.map(k => [k, k === "toff" ? Number(w[k]) || 0 : w[k]]));
+function waSet(el) {   // one changed control
+  const w = cfg.warn, k = el.dataset.wa;
+  if (k === "txt") w.txt = el.checked ? w.txt | 1 << el.dataset.bit : w.txt & ~(1 << el.dataset.bit);
+  else if (k === "ton" || k === "blink") w[k] = el.checked;
+  else if (k === "off") w.off = Math.max(-500, Math.min(500, Math.round(Number(el.value) * 1000)));
+  else if (k === "toff") w.toff = Math.max(-10, Math.min(10, Math.round(Number(el.value) * 10) / 10));
+  else w[k] = Number(el.value);
+  updateDirty();
+}
+function waRender() {
+  const w = st && st.warn, card = $("#waCard"), txt = $("#waTxtGroup"), corr = $("#extCorr"), x = WA_T[L] || WA_T.en;
+  const c = cfg && cfg.warn;
+  txt.hidden = corr.hidden = !w || !c;
+  $("#pvK11").hidden = $("#pvK11").labels[0].hidden = !w;
+  const on = w ? w.on : 0;   // every anomaly is shown on the tile
+  card.hidden = !on;
+  if (!w || !c) return;
+  const age = st.ext && st.ext.heard ? extSeen(st.ext) : "";
+  setHTML(card, `<dl class="kv">` + [0, 1, 2, 3, 4, 5].filter(i => on >> i & 1).map(i =>
+    `<dt><a href="#" data-watab="${WA_TAB[i]}" style="color:inherit"><span class="dot ${i === 1 || i === 2 ? "bad" : "warn"}"></span>${i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]}</a>${i === 1 && age ? `<br><small class="muted">${age}</small>` : ""}</dt><dd></dd>`).join("") + `</dl>`);
+  card.onclick = e => { const a = e.target.closest("[data-watab]"); if (!a) return; e.preventDefault(); const b = $("#t-" + a.dataset.watab); if (b) b.click(); };
+
+  // corrections of the outside sensor (System > Hardware)
+  const mv = st.ext && st.ext.vbat;
+  [["#extTOff", c.toff.toFixed(1)], ["#waBat", c.bat], ["#waOff", (c.off / 1000).toFixed(2)]].forEach(([id, v]) => { const e = $(id); if (document.activeElement !== e) e.value = v; });
+  $("#waVbatHint").textContent = mv ? t("waVbatVal", { v: ((mv - w.off + c.off) / 1000).toFixed(2), m: ((mv - w.off) / 1000).toFixed(2) }) : st.ext && st.ext.vbatBad ? batBad(st.ext.vbatBad) : t("waVbatNone");
+  $("#waVbatHint").textContent += " " + batLow(c.bat).join(" : ") + ".";
+  corr.onchange = e => { if (!e.target.dataset.wa) return; waSet(e.target); e.target.blur(); waRender(); };
+
+  // scrolling text (Texts tab), same presentation as the other texts
+  if (txt.contains(document.activeElement) && document.activeElement.matches("input[type=number],input[type=range],select")) return;   // being edited
+  const sw = (label, k, checked, bit) => `<label class="row"><span class="rt"><b>${label}</b></span><input type="checkbox" class="sw" data-wa="${k}"${bit === undefined ? "" : ` data-bit="${bit}"`}${checked ? " checked" : ""}></label>`;
+  const row = (label, ctl, sub) => `<div class="row"><span class="rt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</span><span class="inline">${ctl}</span></div>`;
+  const sel = (k, opts, v) => `<select class="ivsel" data-wa="${k}">` + opts.map(([val, n]) => `<option value="${val}"${val == v ? " selected" : ""}>${n}</option>`).join("") + `</select>`;
+  const hour = (k, v) => sel(k, Array.from({ length: 25 }, (_, h) => [h, h + " h"]), v);
+  const every = WA_EVERY.some(e => e[0] == c.every) ? WA_EVERY : [...WA_EVERY, [c.every, c.every + " min"]];
+  // sound / vibration: only what is declared in System > Hardware
+  const { bz, vb } = xSgHw(), passive = Number(($("#xBzType") || {}).value) === 1;
+  const test = k => `<button type="button" class="btn sm" data-watest="${k}">${t("sgTestBtn")}</button>`;
+  const range = (k, label, min, v) => row(label, `<input type="range" data-wa="${k}" min="${min}" max="100" step="5" value="${v}"><output>${v}</output>`);
+  const sig = (!bz ? "" : row(t("sgSndOn"), `<select class="ivsel" data-wa="snd">${alMelOpts(c.snd, true, "sd").replace(/<option value="84"[^<]*<\/option>/, "")}</select>` + test("snd")) + (passive ? range("vol", t("tsVol"), 5, c.vol) : "")) +
+    (!vb ? "" : row(t("sgVibOn"), `<select class="ivsel" data-wa="vib">${alVbOpts(c.vib)}</select>` + test("vib")) + range("pow", t("tsPow"), 10, c.pow));
+  const fold = txt.querySelector("details.fold"), open = fold && fold.open ? " open" : "";
+  setHTML(txt, `<h3>${x[7]}</h3><div class="rows">${sw(x[8], "ton", c.ton)}</div>` + (!c.ton ? "" : `<details class="fold"${open}><summary>${t("txtOpts")}</summary><div class="fbody">` +
+    `<div class="rows">${row(t("interval"), sel("every", every, c.every) + `<button type="button" class="btn sm" data-wanow>${t("showNow")}</button>`)}</div>` +
+    `<div class="slider w"><label for="waSpd">${t("speed")}</label><input type="range" id="waSpd" data-wa="spd" min="40" max="400" step="10" value="${c.spd}"><output for="waSpd">${c.spd} ms</output></div>` +
+    (sig ? `<div class="rows">${sig}</div>` : "") +
+    `<div class="rows">${row(x[9], "")}${[0, 1, 2, 3, 4, 5].map(i => sw(x[i + 1], "txt", c.txt >> i & 1, i)).join("")}${row(x[10], hour("from", c.from))}${row(x[11], hour("to", c.to))}</div>` +
+    (plate16() ? `<div class="rows">${row(t("wordsTitle"), sel("words", WA_WORDS.map((n, i) => [i, i ? n : t("wordsNone")]), c.words), x[12])}${c.words & 4 ? sw(x[13], "blink", c.blink) : ""}</div>` : "") + `</div></details>`));
+  txt.oninput = e => { const k = e.target.dataset.wa; if (k === "spd" || k === "vol" || k === "pow") e.target.nextElementSibling.textContent = e.target.value + (k === "spd" ? " ms" : ""); };
+  txt.onchange = e => { if (!e.target.dataset.wa) return; waSet(e.target); e.target.blur(); waRender(); if (pv.kind === "alert") pvPlay(); };
+  txt.onclick = async e => {
+    const test = e.target.closest("[data-watest]");
+    if (test) {   // test with the values on screen, nothing saved
+      const w = cfg.warn, url = "/api/alarm?" + (X.d ? "key=" + X.d.token : "");
+      const body = test.dataset.watest === "snd"
+        ? w.snd !== 4 && { cmd: "buzz", type: Number(($("#xBzType") || {}).value) || 0, mel: w.snd, vol: w.vol }
+        : w.vib < VB_PATS && { cmd: "vib", pat: w.vib, pow: w.pow };
+      if (body) post(url, body).catch(() => toast(t("xErr")));
+      return;
+    }
+    const b = e.target.closest("[data-wanow]"); if (!b) return;
+    if (!(((st && st.warn && st.warn.on) | 0) & cfg.warn.txt)) { toast(t("pvAlNone")); return; }
+    b.disabled = true;
+    try { await api.action("shownow", { what: "alert" }); } catch (err) { toast(t("actionErr")); }
+    setTimeout(() => { b.disabled = false; }, 1500);
+  };
+}
 function sensorBlock() {
   // ALL sensors are listed, also the ones that are not there. Three different states:
   //  ok  = detected and answering (green)
@@ -6182,6 +6511,10 @@ function sensorBlock() {
     if (found) out += li("ok", name, sub, t("snsOk"), "");
     else if (known) out += li("bad", name, sub, t("snsFail"), k);
     else out += li("off", name, sub, t("snsAbsent"), "");
+  }
+  if (st.ext) {   // [V229] outside sensor (ESP-NOW, ESP32): ok = heard, bad = silent for 16 min (or known and not heard since the start), off = never heard
+    const e = st.ext, cls = e.live ? "ok" : e.heard || (st.warn && st.warn.had) ? "bad" : "off";
+    out += li(cls, t("gExt"), "ESP-NOW" + (e.heard ? ` · ${t("extSeen")} : ${extSeen(e)}` : ""), t(cls === "ok" ? "snsOk" : cls === "bad" ? "snsFail" : "snsAbsent"), cls === "bad" ? "ext" : "");
   }
   const lum = lumSensorState();   // light sensor: "off" = switched off in the settings
   out += lum === "off" ? li("off", t("stLumBlock"), snsBus("lum"), t("snsOff"), "") : li(lum, t("stLumBlock"), snsBus("lum"), t(lum === "ok" ? "snsOk" : "stLumBad"), "");
@@ -6512,7 +6845,16 @@ function updErrKey(c) {  // error code of the last failed update -> text
 document.addEventListener("click", async e => {   // "Remove" of a failed sensor
   const b = e.target.closest("[data-forget]");
   if (!b) return;
-  const k = b.dataset.forget, bit = SNS.find(x => x[0] === k)[3];
+  const k = b.dataset.forget;
+  if (k === "ext") {   // outside sensor: forgotten, it comes back by itself if it sends again
+    if (MOCK) { delete mock.status.ext; if (mock.status.warn) { mock.status.warn.on &= ~3; mock.status.warn.had = false; } }
+    else { try { await post("/api/alerts", { forget: 1 }); } catch (err) { toast(t("actionErr")); return; } }
+    if (st.warn) { st.warn.on &= ~3; st.warn.had = false; }
+    st.ext = { heard: false, live: false };
+    renderStatus();
+    return;
+  }
+  const bit = SNS.find(x => x[0] === k)[3];
   try { await api.action("sensorforget", { k }); } catch (err) { toast(t("actionErr")); return; }
   if (st.sns) st.sns.seen &= ~bit;
   renderStatus();
@@ -6556,16 +6898,18 @@ function statusPills() {
   const rssi = Number(st.rssi), hasR = st.rssi != null && isFinite(rssi);
   const si = hasR ? sigInfo(rssi) : { w: "", c: "" }, sig = si.w, sigCls = si.c;
   const rtcBad = st.rtcOk === false || st.rtcStart === "invalid", rtcBatt = !!st.rtc && st.rtcStart === "lostpower";
+  const e = st.ext;   // outside sensor (ESP-NOW), only sent by ESP32 clocks
   setHTML(box,
     pill(hasR ? t("sigPill") : "Wi-Fi", hasR ? sigCls : "", hasR ? `${st.ssid || ""} · ${wifiQ(rssi)} %, ${rssi} dBm, ${sig}` : "Wi-Fi", hasR ? wifiQ(rssi) + "\u00a0%" : "") +
     pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail")) +
-    pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun")));
+    pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun")) +
+    (e && e.heard ? pill("EXT", e.live ? "ok" : "warn", `${t("gExt")} : ${t(e.live ? "snsOk" : "extLost")}`) : ""));   // never heard = no pill
 }
 function renderLeft() {
   if (!st) return;
   const row = (k, v, cls) => `<dt>${k}</dt><dd>${cls ? `<span class="dot ${cls}"></span>` : ""}${v}</dd>`;
   const ledTab = !!$("#p-led") && !$("#p-led").hidden;   // [V136] LED tab open: brightness + light sensor are already on the tab, not repeated in the mini dashboard
-  setHTML($("#statusList"), tempStatusRows(row) + (ledTab ? "" : lumStatusRow() + lumSensorRow()));   // [Dashboard] gauges only, details in the Dashboard tab
+  setHTML($("#statusList"), tempStatusRows(row) + (ledTab ? "" : lumStatusRow() + lumSensorRow()) + batRow());   // [Dashboard] gauges only, details in the Dashboard tab
   statusPills();   // [V140]
   setHTML($("#statusFw"), row(t("stFw"), `<span class="mono">${st.version}</span> · ${chipLabel()}`));
 }
@@ -6576,6 +6920,7 @@ function renderStatus() {
   // [V118] dashboard (left column): Temperature, Humidity, Barometer, Brightness, Light sensor, firmware.
   // Time, RTC and Sensors moved to the System tab (last rows of #fwList); the WiFi is in the Network tab (#wifiList).
   renderLeft();
+  try { waRender(); } catch (e) { console.error(e); }
   renderHome();
   try { renderWx(); } catch (e) { console.error(e); }   // [V225]
   const stateRows =
@@ -6632,6 +6977,7 @@ function fillForm() {
       el.value = v;
     }
   });
+  { const e = $("#tempOff"), one = () => { if (e.value !== "") e.value = Number(e.value).toFixed(1); }; one(); e.onchange = one; }   // same "0.0" as the outside sensor
   if (!$("#hostNum").options.length) $("#hostNum").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i}">${i}</option>`).join("");
   $("#hostNum").value = cfg.hostNum;
   refreshPinLocks();
@@ -6829,7 +7175,8 @@ function updateDirty() {
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
   const tabOf = { led: ["color","rainbow","amb","rbSub","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
-    const has = (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
+    const waTab = { txt: ["ton", "txt", "spd", "words", "blink", "from", "to", "every"], sys: ["bat", "off", "toff"] }[b.dataset.tab];
+    const has = (waTab && waTab.some(k => ch.includes("warn." + k))) || (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
     let d = b.querySelector(".tdot");
     if (has && !d) { d = document.createElement("span"); d.className = "tdot"; d.setAttribute("aria-hidden", "true"); b.appendChild(d); }
     if (!has && d) d.remove();
@@ -7738,7 +8085,8 @@ function wire() {
       const man = (pv.kind === "temp" || pv.kind === "hum" || pv.kind === "press") && !$("#pvManual").hidden;   // [V80] manual source: the clock shows the value typed here, not the sensor
       const num = id => $(id).value !== "" ? Number($(id).value) : undefined, sk = num("#pvSkyIn");
       const wxm = $("#pvManual").hidden ? null : pv.kind === "wind" ? { v: num("#pvWindIn") } : (pv.kind === "wx" || pv.kind === "sky") ? { code: sk === undefined ? undefined : [0, 1, 2, 3, 45, 51, 61, 66, 71, 80, 85, 95, 96][sk], lo: num("#pvMinIn"), hi: num("#pvMaxIn"), t: num("#pvXTIn"), fl: num("#pvXFlIn"), h: num("#pvXHIn"), w: num("#pvWindIn"), n: $("#pvDayIn").value === "" ? undefined : Number($("#pvDayIn").value) } : null;
-      await api.action("shownow", wxm && Object.values(wxm).some(v => v !== undefined) ? Object.assign({ what: pv.kind, manual: true }, wxm) : man ? { what: (pv.out ? "x" : "") + pv.kind, manual: true, fl: pvFeelMan() === null ? undefined : pvFeelMan(), t: pv.temp, h: pv.hum, p: pv.press, rt: pvSensor() ? pvSensor().t : undefined, rh: pvSensor() ? pvSensor().h : undefined, rp: st && st.pressVal != null && isFinite(Number(st.pressVal)) ? Number(st.pressVal) : undefined } : { what: pv.kind === "cus" ? "msg" : (pv.out ? "x" : "") + pv.kind });
+      if (pv.kind === "alert") await api.action("shownow", $("#pvManual").hidden ? { what: "alert" } : { what: "alert", manual: true, i: Number($("#pvAlIn").value) || 0 });
+      else await api.action("shownow", wxm && Object.values(wxm).some(v => v !== undefined) ? Object.assign({ what: pv.kind, manual: true }, wxm) : man ? { what: (pv.out ? "x" : "") + pv.kind, manual: true, fl: pvFeelMan() === null ? undefined : pvFeelMan(), ...(([a, b]) => ({ lo: num(a), hi: num(b) }))(pv.kind === "press" ? ["#pvPMin", "#pvPMax"] : pv.kind === "hum" ? ["#pvHMin", "#pvHMax"] : ["#pvMinIn", "#pvMaxIn"]), t: pv.temp, h: pv.hum, p: pv.press, rt: pvSensor() ? pvSensor().t : undefined, rh: pvSensor() ? pvSensor().h : undefined, rp: st && st.pressVal != null && isFinite(Number(st.pressVal)) ? Number(st.pressVal) : undefined } : { what: pv.kind === "cus" ? "msg" : (pv.out ? "x" : "") + pv.kind });
     }
     catch (err) { const m = String(err.message); toast(t(m.includes("sensor") ? "htuErr" : m.includes("press") ? "pressErr" : m.includes("sun") ? "ssNoLoc" : m.includes("wx") ? "wxNoData" : "actionErr")); }
     setTimeout(() => { b.disabled = false; }, 1500);
@@ -7815,7 +8163,7 @@ function wire() {
 
   $("#discard").addEventListener("click", () => {
     cfg = clone(saved); $$(".invalid").forEach(el => el.classList.remove("invalid")); $$(".err").forEach(el => el.hidden = true);
-    buildWeek(); fillForm(); after();
+    buildWeek(); fillForm(); after(); waRender();
     if (xChanged().length) xLoad().catch(() => {});   // [V42] the Extras sections go back to what the clock has
   });
   $("#save").addEventListener("click", save);
@@ -9272,6 +9620,7 @@ async function init() {
     if (cfg.cusText === undefined) cfg.cusText = cfg.boot2 || "";  // [V16] firmware before 6.2.0.8
     if (!cfg.sky) cfg.sky = { on: false, int: 3600, speed: 150, style: 0, words: 0, what: 3 };   // [SKY] firmware without the Conditions text
     if (cfg.mqtt && cfg.mqtt.pass == null) cfg.mqtt.pass = "";  // The clock never sends the password
+    if (st.warn) cfg.warn = waCfgOf(st.warn); else delete cfg.warn;   // alerts + corrections of the outside sensor (/api/alerts)
     saved = clone(cfg);
   } catch (e) { $$("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); }); toast(t("loadErr")); return; }   // [FIX] the page keeps its texts when the clock does not answer
   L = LANG_KEY[cfg.lang] || "de";
@@ -9324,7 +9673,7 @@ async function init() {
         if ("tempVal" in r || "humVal" in r || "pressVal" in r) homeLight = true;
         renderLumGraph();   // also refreshes the copy of the graph of the dashboard
         if (homeLight) renderHome();
-        else if (cfg && cfg.lum && cfg.lum.on) setHTML($("#homeLum"), lumStatusRow() + lumSensorRow());
+        else if (cfg && cfg.lum && cfg.lum.on) setHTML($("#homeLum"), lumStatusRow() + lumSensorRow() + batRow());
       }
     } catch (e) {} finally { homeBusy = false; }
   }, 100);   // [V121] 100 ms (was 500 ms): homeBusy = never two requests at once, the rate follows the answer time of the clock
