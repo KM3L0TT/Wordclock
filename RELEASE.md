@@ -1,6 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.231, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.232, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Couleurs étendues et page web plus légère (232)
+
+- **232 – Couleurs étendues :** Dans le mode « Arc-en-ciel », un nouvel interrupteur ajoute des nuances, des tons vifs aux pastels, par mot comme par lettre. Désactivé (réglage par défaut), les couleurs sont les mêmes qu'avant.
+- **232 – Indicateurs A et R :** En arc-en-ciel « par mot », l'alarme (A) et le rappel (R) font partie du même cercle de couleurs que les mots et les points des minutes.
+- **232 – Modes d'ambiance :** Plus de flash blanc à chaque redessin, sur l'horloge et dans l'aperçu.
+- **232 – Aperçu web :** Mêmes couleurs que l'horloge ; A et R suivent les réglages d'alarme une fois ceux-ci enregistrés.
+- **232 – Page web plus légère :** Les commentaires sont retirés de la copie embarquée avant compression, ce qui préserve de la mémoire flash. `web/index.html` reste inchangé par cette étape.
 
 ## Batterie, alertes et signal du capteur extérieur (231)
 
