@@ -6,7 +6,10 @@
   - Tant que l'horloge le reçoit, sa température et son hygrométrie remplacent celles d'Open-Meteo. Après 16 minutes de silence, retour à Open-Meteo.
   - Veille profonde entre deux mesures (5 minutes), avec `TEST_MODE 0`.
   - Heure du dernier envoi dans les onglets Système et Météo.
+  - Version du firmware du capteur (1.0.0) affichée sur la page et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
 - **Batterie du capteur** (facultatif, pont de résistances à ajouter) : tension affichée, correction de la tension réglable, seuil selon le type (Li-ion / LiPo, 2 accus NiMH, 2 piles alcalines).
+  - Niveau de la batterie sur les tableaux de bord et le mini tableau de bord : tension, pourcentage estimé, jauge et repère du seuil d'alerte.
+  - Mesure de batterie improbable (sous 1,5 V en Li-ion / LiPo, sous 0,5 V en NiMH / alcalines, ou au-dessus de 5 V) : alerte « Vérifier capteur ext. : mesure batterie ».
 - **Alertes** : batterie faible, capteur extérieur muet, capteur de l'horloge en panne, capteur de lumière incohérent, pile RTC / heure invalide, échec NTP.
   - Tuile sur le mini tableau de bord : toutes les anomalies y sont affichées.
   - « Texte d'alerte » (onglet Textes défilants) : interrupteur, puis sous « Options » l'intervalle (1 min à 24 h), la vitesse, le choix des alertes, la plage horaire et les mots de la plaque (INFO, MESSAGE, ALARME), avec en option ALARME clignotant. Bouton « Afficher maintenant ».
@@ -31,4 +34,4 @@ Les réglages existants sont conservés. La réinitialisation d'usine efface aus
 
 ## Fichiers
 
-`WordClockWithWeb.ino.<PUCE>.bin` (mise à jour) et `WordClockWithWeb.ino.<PUCE>.factory.bin` (première installation ESP32). Le capteur se flashe depuis les sources (`CapteurExt/CapteurExt.ino`). Journal complet : [RELEASE.md](./RELEASE.md).
+`WordClockWithWeb.ino.<PUCE>.bin` (mise à jour) et `WordClockWithWeb.ino.<PUCE>.factory.bin` (première installation ESP32). Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Il peut aussi être compilé depuis les sources (`CapteurExt/CapteurExt.ino`, `BAT_PIN -1` par défaut). Journal complet : [RELEASE.md](./RELEASE.md).
