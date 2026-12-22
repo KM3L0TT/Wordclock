@@ -5639,6 +5639,7 @@ function renderWx() {
     if (e.p != null) s += row(t("extPress"), num(e.p) + " hPa");
     if (e.vbat) s += row((WA_T[L] || WA_T.en)[14], batBar(e.vbat, ((cfg && cfg.warn) || st.warn || {}).bat | 0) + " · " + (e.vbat / 1000).toFixed(2) + " V") + row(...batLow(((cfg && cfg.warn) || st.warn || {}).bat | 0));
     if (e.vbatBad) s += row((WA_T[L] || WA_T.en)[14], batBad(e.vbatBad), "warn");
+    s += row({ fr: "Version du capteur", en: "Sensor version", de: "Sensorversion" }[L] || "Sensor version", e.fw ? String(e.fw).replace(/[<>&]/g, "") : "–");
     s += row(t("extSeen"), extSeen(e)) + row("MAC", String(e.mac).replace(/[<>&]/g, ""));
   }
   $("#extLive").innerHTML = s;
