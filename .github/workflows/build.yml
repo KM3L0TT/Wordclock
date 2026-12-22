@@ -10,7 +10,7 @@ name: Build firmware
 # When a release is published, the binaries are attached to it:
 #   WordClockWithWeb.ino.<CHIP>.bin          update file the clocks download for the automatic update
 #   WordClockWithWeb.ino.<CHIP>.factory.bin  complete image for the first installation of an ESP32 (flash at 0x0)
-#   CapteurExt.<CHIP>[.BAT].bin              outside sensor, flash at 0x0 (.BAT = with battery measurement)
+#   CapteurExt.<CHIP>.V<x.y.z>[.BAT].bin     outside sensor, flash at 0x0 (.BAT = with battery measurement)
 
 on:
   push:
@@ -160,13 +160,16 @@ jobs:
 
       - name: Compile for ${{ matrix.chip }} (battery mode, without and with battery measurement)
         run: |
+          # version of the sensor firmware (FW_MAJOR / FW_MINOR / FW_PATCH of CapteurExt.ino), put in the file names
+          fw() { grep -oP "^#define FW_$1\s+\K[0-9]+" CapteurExt/CapteurExt.ino; }
+          VERSION="V$(fw MAJOR).$(fw MINOR).$(fw PATCH)"
           for VARIANT in "" ".BAT"; do
             if [ -z "$VARIANT" ]; then PIN=-1; else PIN=A0; fi
             OUT="build$VARIANT"
             arduino-cli compile --clean --fqbn "${{ matrix.fqbn }}" --output-dir "$OUT" --warnings default \
               --build-property "compiler.cpp.extra_flags=-MMD -c -DTEST_MODE=0 -DBAT_PIN=$PIN" CapteurExt
             if [ -f "$OUT/CapteurExt.ino.merged.bin" ]; then BIN="$OUT/CapteurExt.ino.merged.bin"; else BIN="$OUT/CapteurExt.ino.bin"; fi
-            cp "$BIN" "CapteurExt.${{ matrix.chip }}$VARIANT.bin"
+            cp "$BIN" "CapteurExt.${{ matrix.chip }}.$VERSION$VARIANT.bin"
           done
 
       - uses: actions/upload-artifact@v4
