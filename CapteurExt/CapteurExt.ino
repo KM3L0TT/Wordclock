@@ -8,7 +8,7 @@
 // version of this firmware, sent to the clock and shown on its web page: raise it at every change
 #define FW_MAJOR 1
 #define FW_MINOR 0
-#define FW_PATCH 1
+#define FW_PATCH 2
 
 #if defined(ESP8266)
   #include <ESP8266WiFi.h>
@@ -58,7 +58,22 @@ struct __attribute__((packed)) ExtPacket {   // the clock will use the same stru
   uint16_t press;       // 0.1 hPa, measured pressure (not reduced to sea level), 0 = no pressure sensor
   uint16_t vbat;        // mV, 0 = not measured
   uint8_t  fw[3];       // version of the sensor firmware: major, minor, patch
+  uint8_t  chip;        // 1 = ESP8266, 2 = ESP32-C3, 3 = ESP32-S3, 4 = other ESP32
+  uint16_t rev;         // chip revision (ESP32), 0 = unknown
 };
+#if defined(ESP8266)
+  #define CHIP_ID 1
+  #define CHIP_REV 0
+#else
+  #if CONFIG_IDF_TARGET_ESP32C3
+    #define CHIP_ID 2
+  #elif CONFIG_IDF_TARGET_ESP32S3
+    #define CHIP_ID 3
+  #else
+    #define CHIP_ID 4
+  #endif
+  #define CHIP_REV ((uint16_t)ESP.getChipRevision())
+#endif
 
 uint8_t BROADCAST[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
@@ -297,7 +312,7 @@ void measureAndSend() {
   ExtPacket pk = { 0x53584357UL, 1, (int16_t)lroundf(t * 100),
                    isnan(h) ? (uint16_t)HUM_NONE : (uint16_t)lroundf(h * 100),
                    isnan(p) ? (uint16_t)0 : (uint16_t)lroundf(p * 10), batRead(),
-                   { FW_MAJOR, FW_MINOR, FW_PATCH } };
+                   { FW_MAJOR, FW_MINOR, FW_PATCH }, CHIP_ID, CHIP_REV };
   Serial.printf("T = %.2f C", t);
   if (!isnan(h)) Serial.printf("   H = %.1f %%", h);
   if (!isnan(p)) Serial.printf("   P = %.1f hPa", p);
