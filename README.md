@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.229
+### Version actuelle : V6.4.1.230
 
 **ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32.
 
@@ -175,7 +175,7 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 - `CapteurExt/CapteurExt.ino` : ESP8266 (D1 mini), ESP32-C3 ou ESP32-S3 avec BMP280, BME280 et / ou AHT20 (bibliothèque : `Wire` seulement). Il envoie ses mesures à l'horloge par ESP-NOW.
 - Flasher d'abord avec `TEST_MODE 1` (mesure toutes les 10 s), puis `TEST_MODE 0` pour la veille. Sur D1 mini, relier **D0 à RST** pour le réveil.
 - Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Le D1 mini demande toujours le fil D0 → RST.
-- Version du firmware du capteur (1.0.0) affichée sur la page et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
+- Version du firmware du capteur (1.0.0) affichée sur la page (dont l'onglet Système) et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
 - Batterie (facultatif, `BAT_PIN -1` par défaut) :
   - D1 mini : BAT+ → 100 kΩ → A0.
   - C3 / S3 : deux résistances égales en pont entre BAT+ et GND (200 kΩ, ou 1 MΩ avec 100 nF sur la broche).
@@ -362,7 +362,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.229), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.230), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -381,6 +381,7 @@ Les points marquants du fork :
 | 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind, réinitialisation d'usine par le bouton |
 | 228 | Anniversaires : vœux ou rappel, âge ; symboles de tendance moins lumineux ; textes défilants moins saccadés quand la page web est consultée |
 | 229 | Capteur extérieur sans fil (ESP-NOW) avec batterie, alertes (tuile et texte défilant), prévisions min / max d'hygrométrie et de pression |
+| 230 | Version du capteur dans l'onglet Système, corrections du mini tableau de bord, du libellé de batterie et de la compilation du capteur |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -432,7 +433,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.228`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.230`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
   Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.bin` et `CapteurExt.<PUCE>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).

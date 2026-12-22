@@ -1,6 +1,13 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.229, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.230, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Version du capteur et corrections (230)
+
+- **230 – Version du capteur dans l'onglet Système :** La version du firmware du capteur extérieur (1.0.0) est aussi affichée dans l'onglet Système, dès que l'horloge a reçu le capteur.
+- **230 – Mini tableau de bord :** Ses jauges et les informations système sont de nouveau masquées quand l'onglet Tableau de bord est ouvert ; la tuile des alertes reste affichée s'il y a une alerte.
+- **230 – Batterie du capteur :** Le libellé de la jauge affiche « Batterie » au lieu de « undefined ».
+- **230 – Compilation du capteur :** Correction pour l'ESP32-S3 (noms T1 à T3 déjà pris par les broches tactiles) et pour les options de compilation sur ESP32 (GitHub Actions). Le fonctionnement du capteur ne change pas.
 
 ## Capteur extérieur sans fil et alertes (229)
 
