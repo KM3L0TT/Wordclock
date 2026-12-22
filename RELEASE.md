@@ -1,6 +1,16 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.230, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.231, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Batterie, alertes et signal du capteur extérieur (231)
+
+- **231 – Capteur extérieur 1.0.2 :** Le capteur envoie aussi le type de sa carte (ESP8266, ESP32-C3, ESP32-S3) et, sur ESP32, la révision de la puce. Ils sont affichés dans l'onglet Système. Mettre à jour l'horloge avant le capteur.
+- **231 – Onglet Système :** Dans la liste des capteurs de l'horloge, le capteur extérieur est placé après le capteur de lumière. Dans la section « Capteur extérieur » (onglets Système et Météo), au-dessus de « Dernier envoi », une ligne « État » avec une pastille indique s'il est actif (vert) ou non actif (rouge).
+- **231 – Jauge de batterie :** Dans la section « Capteur extérieur » des onglets Météo et Système, la jauge avec la tension, le pourcentage estimé et le seuil d'alerte est placée à la fin de la section. Elle n'apparaît que si le capteur envoie une mesure de batterie.
+- **231 – Explication des alertes :** Une phrase sous chaque alerte de la tuile indique le problème ou quoi vérifier ; pour un capteur extérieur muet, la durée sans signal est indiquée.
+- **231 – Signal du capteur :** Nouvel indicateur « EXT » sur le mini tableau de bord, avec la couleur et le pourcentage du signal, comme pour le Wi-Fi. La pastille du Wi-Fi s'appelle maintenant « Wi-Fi » au lieu de « Signal Wi-Fi ».
+- **231 – Onglet Réseau :** Signal et adresse MAC du capteur extérieur, dès que l'horloge l'a reçu.
+- **231 – Présentation :** Marge harmonisée avant les séparateurs du mini tableau de bord.
 
 ## Version du capteur et corrections (230)
 

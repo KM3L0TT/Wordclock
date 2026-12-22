@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.230
+### Version actuelle : V6.4.1.231
 
 **ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32.
 
@@ -175,13 +175,14 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 - `CapteurExt/CapteurExt.ino` : ESP8266 (D1 mini), ESP32-C3 ou ESP32-S3 avec BMP280, BME280 et / ou AHT20 (bibliothèque : `Wire` seulement). Il envoie ses mesures à l'horloge par ESP-NOW.
 - Flasher d'abord avec `TEST_MODE 1` (mesure toutes les 10 s), puis `TEST_MODE 0` pour la veille. Sur D1 mini, relier **D0 à RST** pour le réveil.
 - Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.V<x.y.z>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Le D1 mini demande toujours le fil D0 → RST.
-- Version du firmware du capteur (1.0.1) affichée sur la page (dont l'onglet Système) et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
+- Version du firmware du capteur (1.0.2) affichée sur la page (dont l'onglet Système) et dans le moniteur série. Depuis la 1.0.2, le capteur envoie aussi le type de sa carte (ESP8266, ESP32-C3, ESP32-S3) et, sur ESP32, la révision de la puce. Mettre à jour l'horloge avant le capteur.
 - Batterie (facultatif, `BAT_PIN -1` par défaut) :
   - D1 mini : BAT+ → 100 kΩ → A0.
   - C3 / S3 : deux résistances égales en pont entre BAT+ et GND (200 kΩ, ou 1 MΩ avec 100 nF sur la broche).
   - Piles ou accus AA / AAA : convertisseur boost 3,3 V, mesure côté piles. Ne jamais les brancher sur le connecteur d'un chargeur Li-ion.
 - Alertes (batterie faible, capteur extérieur muet, capteur en panne, capteur de lumière incohérent, pile RTC, NTP) : une tuile sur le mini tableau de bord les affiche toutes ; le texte défilant « Texte d'alerte » (onglet Textes défilants) a son interrupteur, son intervalle, sa vitesse, ses heures, le choix des alertes et les mots de la plaque (INFO, MESSAGE, ALARME, clignotant au choix), avec aperçu et test. Son et vibration au choix, avec volume (buzzer passif), puissance et test ; muets par défaut. Un seul cycle au début de la série d'alertes. Sans alerte active, « Afficher maintenant » ne fait rien défiler.
-- Niveau de la batterie sur les tableaux de bord et le mini tableau de bord : tension, pourcentage estimé, jauge et repère du seuil d'alerte.
+- Niveau de la batterie sur les tableaux de bord et le mini tableau de bord : tension, pourcentage estimé, jauge et repère du seuil d'alerte. La même jauge figure dans la section « Capteur extérieur » des onglets Météo et Système.
+- Signal du capteur : indicateur « EXT » sur le mini tableau de bord ; signal et adresse MAC dans l'onglet Réseau.
 - Mesure de batterie improbable (sous 1,5 V en Li-ion / LiPo, sous 0,5 V en NiMH / alcalines, ou au-dessus de 5 V) : alerte « Vérifier capteur ext. : mesure batterie ».
 - Corrections (Système → Correction des capteurs) : température des capteurs de l'horloge ; température, type de batterie et tension du capteur extérieur.
 - Un capteur retiré volontairement s'efface avec le bouton « Retirer », dans la liste des capteurs (onglet Système).
@@ -362,7 +363,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.230), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.231), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -382,6 +383,7 @@ Les points marquants du fork :
 | 228 | Anniversaires : vœux ou rappel, âge ; symboles de tendance moins lumineux ; textes défilants moins saccadés quand la page web est consultée |
 | 229 | Capteur extérieur sans fil (ESP-NOW) avec batterie, alertes (tuile et texte défilant), prévisions min / max d'hygrométrie et de pression |
 | 230 | Version du capteur dans l'onglet Système, corrections du mini tableau de bord, du libellé de batterie et de la compilation du capteur |
+| 231 | Jauge de batterie dans les onglets Météo et Système, explication des alertes, signal du capteur extérieur, capteur 1.0.2 (type de carte et révision) |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -433,7 +435,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.230`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.231`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
   Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.V<x.y.z>.bin` et `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
