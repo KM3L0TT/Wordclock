@@ -10,6 +10,9 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V229 update] ALERTS: scrolling text with its own switch, interval, speed, words (INFO / MESSAGE / ALARME) and "Show now"; the dashboard tile shows every alert; "Remove" of the outside sensor is in the sensor list; temperature correction of the outside sensor. Files changed: WordClockWithWeb.ino, wcalerts.h, extsensor.h, index.html (-> rebuild webpage.h).
+// # [FORK] [V229] V6.4.1.229: OUTSIDE SENSOR by ESP-NOW (CapteurExt.ino), ESP32 only. While it is heard, its temperature / humidity replace those of Open-Meteo (texts, weather text, history, web page); silent for 16 min = Open-Meteo again. BAROMETER without a sensor on the clock: pressure of the outside sensor, else of Open-Meteo (shown in the Weather tab). Files changed: WordClockWithWeb.ino, extsensor.h (new), index.html.
+// # [FORK] [V229] ALERTS (wcalerts.h): tile of the mini dashboard + scrolling text (low battery / silent outside sensor, failed sensor, RTC, NTP), battery voltage of the outside sensor, forecast min / max of humidity and pressure in the weather tiles, last transmission of the sensor. Factory reset clears the alert settings. Files changed: WordClockWithWeb.ino, wcalerts.h (new), CapteurExt.ino, index.html.
 // # [FORK] [V228] END OF THE ESP8266 (NodeMCU, D1 mini): V6.4.1.227 is the last release for it. From V228 the firmware no longer fits into its program memory; ESP32 only. The releases still carry the frozen 227 ESP8266 file (branch esp8266-227), which never updates further.
 // # [FORK] [V228 update] SCROLLING TEXTS: web / MQTT requests served once per column, at the start of the wait (scrollDelay()), to reduce the jerks while the web page is open. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V228 update] BIRTHDAYS, per card: text of the day = wishes or reminder ("Anniversaire de <name>"), optional year of birth, "show the age" (day message + countdown). Own record byRec behind ALL others (BY_OFFSET), JSON y / a / r of the list entries. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -492,6 +495,9 @@ struct ThSet {
 #endif
 #define FACTORY_WARN_MS 7000UL   // red warning while the button is still held
 #define FACTORY_HOLD_MS 10000UL  // factory reset
+#if defined(ESP32)
+#include "extsensor.h"              // [V229] outside sensor (ESP-NOW)
+#endif
 #include "webpage.h"                  // Configuration page (gzipped), generated from web/index.html by tools/build_webpage.py  [V3 CHANGE 5] name reverted from webpage_V2.h (GitHub fork)
 
 // [V84c] FIX 'HbNote does not name a type': the Arduino IDE generates the function prototypes at the top of the file; the type must be declared before them (was declared at the Happy Birthday table, further down).
@@ -808,7 +814,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.228"
+#define WC_VERSION_STR "V6.4.1.229"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -1429,7 +1435,7 @@ struct wxRec {
   uint32_t magic;
   uint8_t en;         // 1 = the clock fetches the weather from the internet (needs a location)
   uint8_t on;         // 1 = the weather bulletin is shown every interval seconds (only with en = 1)
-  uint8_t what;       // bits: 2 bulletin = conditions, 4 feels-like (outside temperature), 32 min / max (outside temperature); 1 = neutral
+  uint8_t what;       // bits: 2 bulletin = conditions, 4 feels-like (outside temperature), 32 min / max (outside temperature), 64 min / max (outside humidity), 128 min / max (barometer); 1 = neutral
   uint8_t spare1;     // free
   uint16_t interval;  // seconds, 30..86400
   uint16_t spare2;    // free
@@ -1456,8 +1462,10 @@ struct WxData {                // last answer of the server
   unsigned long at;            // millis() of the answer
   uint8_t wu;                  // unit of 'wind' (wxCfg.wind at the time of the request)
   bool night;                  // is_day = 0 (icon of the web page)
+  float pmsl, psurf;           // [V229] pressure at sea level / at the ground, hPa (NAN = none)
+  float hmin, hmax, pmin, pmax;  // [V229] today: humidity (%) and sea level pressure (hPa), NAN = none
 };
-WxData wxData = { false, 0, 0, 0, 0, NAN, NAN, 0, 0, 0, false };
+WxData wxData = { false, 0, 0, 0, 0, NAN, NAN, 0, 0, 0, false, NAN, NAN, NAN, NAN, NAN, NAN };
 unsigned long wxNextFetch = 0;  // millis() of the next request (0 = as soon as possible)
 uint8_t wxFails = 0;            // requests failed in a row
 char wxErr[16] = "";            // short reason of the last failure (web page)
@@ -3290,6 +3298,9 @@ void wxTick();          // [V225] also called from loop() while the display is o
 void gmToneTick();       // [V205] declared here: loop() is compiled before its definition (game Simon, /api/tone)
 void handleApiTone();    // [V205]
 void loop() {
+#if defined(ESP32)
+  extLog();  // [V229]
+#endif
   if (animBtnAbort) {  // [BTNSTOP] the animation stopped by the button is over: forget the stop request (otherwise it would end the next animation at once)
     animBtnAbort = false;
     animAbortReq = false;
@@ -3668,7 +3679,7 @@ void readEEPROM() {
 
   // [V225] weather from the internet (off; text every hour with the temperature + the weather word, words, refresh every 30 minutes if nothing is stored yet):
   EEPROM.get(WX_OFFSET, wxCfg);
-  if (wxCfg.magic != WX_MAGIC || wxCfg.en > 1 || wxCfg.on > 1 || wxCfg.wind > 3 || wxCfg.what < 1 || wxCfg.what > 63 ||
+  if (wxCfg.magic != WX_MAGIC || wxCfg.en > 1 || wxCfg.on > 1 || wxCfg.wind > 3 || wxCfg.what < 1 ||
       wxCfg.interval < 30 || wxCfg.interval > 86400 || wxCfg.refresh < 10 || wxCfg.refresh > 180) {
     memset(&wxCfg, 0, sizeof(wxCfg));
     wxCfg.magic = WX_MAGIC;
@@ -6236,6 +6247,22 @@ bool wxHaveData() {
   return (millis() - wxData.at) < ((unsigned long)wxCfg.refresh * 3UL + 5UL) * 60000UL;
 }
 
+// [V229] OUTSIDE temperature / humidity: the outside sensor while it is heard, else Open-Meteo. NAN = no recent value.
+float outT() {
+#if defined(ESP32)
+  ExtData d;
+  if (extGet(d)) return d.pk.temp / 100.0f;
+#endif
+  return wxHaveData() ? wxData.t : NAN;
+}
+float outH() {
+#if defined(ESP32)
+  ExtData d;
+  if (extGet(d) && d.pk.hum != EXT_HUM_NONE) return d.pk.hum / 100.0f;
+#endif
+  return wxHaveData() ? wxData.hum : NAN;
+}
+
 // One request to the server. Blocks for about 1 s (up to 6 s without answer), like the update check. Returns true when the data are new.
 bool wxFetch() {
   wxErr[0] = 0;
@@ -6246,11 +6273,11 @@ bool wxFetch() {
   if (ESP.getMaxFreeBlockSize() < 16000) { strlcpy(wxErr, "memory", sizeof(wxErr)); return false; }
 #endif
   static const char* const WU[4] = { "kmh", "ms", "mph", "kn" };
-  char url[420];
+  char url[560];
   snprintf(url, sizeof(url),
            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day"
-           "&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=%s&timezone=auto&forecast_days=1",
+           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,pressure_msl,surface_pressure"
+           "&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_max,relative_humidity_2m_min,pressure_msl_max,pressure_msl_min&wind_speed_unit=%s&timezone=auto&forecast_days=1",
            (double)sun.lat, (double)sun.lon, WU[wxCfg.wind > 3 ? 0 : wxCfg.wind]);
   String body;
   {
@@ -6285,6 +6312,12 @@ bool wxFetch() {
   wxData.night = (cur["is_day"] | 1) == 0;
   wxData.tmax = doc["daily"]["temperature_2m_max"][0] | NAN;
   wxData.tmin = doc["daily"]["temperature_2m_min"][0] | NAN;
+  wxData.pmsl = cur["pressure_msl"] | NAN;
+  wxData.psurf = cur["surface_pressure"] | NAN;
+  wxData.hmax = doc["daily"]["relative_humidity_2m_max"][0] | NAN;
+  wxData.hmin = doc["daily"]["relative_humidity_2m_min"][0] | NAN;
+  wxData.pmax = doc["daily"]["pressure_msl_max"][0] | NAN;
+  wxData.pmin = doc["daily"]["pressure_msl_min"][0] | NAN;
   wxData.at = millis();
   wxData.ok = true;
   Serial.printf("Weather: %.1f C, feels %.1f, %d %%, wind %.0f, code %d\n", wxData.t, wxData.feels, (int)(wxData.hum + 0.5f), wxData.wind, wxData.code);
@@ -6672,6 +6705,48 @@ static void thShowOutExtras(float feelOv) {
   if ((wxCfg.what & 32) && wxHaveData() && !animAbortReq) thShowMinMax();
 }
 
+// Humidity min / max of the day (wx.what bit 64): after the outside humidity, settings of "Outside humidity".
+// "with words" (wx.x bit 8) and the - / + symbols follow the temperature min / max.
+static void thShowHumMinMax() {
+  if (animAbortReq || !(wxCfg.what & 64) || !wxHaveData() || isnan(wxData.hmin) || isnan(wxData.hmax)) return;
+  const bool words = wxCfg.ext & WXX_MMWORDS;
+  if (!words && (plate16() || xoCfg.h.style >= 2)) {  // the value itself, - / + lit on the 16 x 16 plate
+    ThSet v = xoCfg.h;
+    v.trend = v.cmf = 0;
+    for (int k = 0; k < 2 && !animAbortReq; k++) {
+      txtDecorSym = plate16() ? (k ? 1 : -1) : 99;
+      thShowHum(v, k ? wxData.hmax : wxData.hmin, NAN, true);
+    }
+    txtDecorSym = 99;
+    return;
+  }
+  AmbTextScope ambScope;
+  DigitsScope digitsScope;
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const char* colon = (l == 3) ? " :" : ":";
+  const char* unit = xoCfg.h.unit ? " %" : "";
+  char lmin[12], lmax[14], vmin[12], vmax[12];
+  if (words) {
+    snprintf(lmin, sizeof(lmin), "%s%s", WX_LBL_MIN[l], colon);
+    snprintf(lmax, sizeof(lmax), ",\020%s%s", WX_LBL_MAX[l], colon);
+  } else {  // other plates: arrow down / up
+    snprintf(lmin, sizeof(lmin), "%c", '\x15');
+    snprintf(lmax, sizeof(lmax), "%c", '\x11');
+  }
+  snprintf(vmin, sizeof(vmin), "%d%s", (int)lroundf(wxData.hmin), unit);
+  snprintf(vmax, sizeof(vmax), "%d%s", (int)lroundf(wxData.hmax), unit);
+  const bool pl = txtPerLetter();
+  const int u1 = txtTextUnits(lmin), u2 = u1 + (pl ? (int)strlen(vmin) : 1), u3 = u2 + txtTextUnits(lmax);
+  const txtSeg sg[4] = { { lmin, 0, TXT_SEG_TEXT }, { vmin, u1, TXT_SEG_THRU }, { lmax, u2, TXT_SEG_TEXT }, { vmax, u3, TXT_SEG_THRU } };
+  txtDecor = WX_DECOR(xoCfg.h.words);
+  txtDecorN = u3 + (pl ? (int)strlen(vmax) : 1);
+  txtShowStops(sg, 4, xoCfg.h.speed);
+  txtUnitBase = 0;
+  txtDecor = 0;
+  txtDecorN = -1;
+  txtBlank();
+}
+
 // Weather bulletin: chains the individual texts, each with its OWN settings, also when its own switch is off.
 // Order: conditions, outside temperature (+ feels-like, min / max), outside humidity, wind, sunrise / sunset.
 bool showCurrentSky();
@@ -6679,13 +6754,14 @@ bool showCurrentWx() {
   if (!wxHaveData()) return false;
   bool shown = false;
   if ((wxCfg.what & 2) && !animAbortReq) shown |= showCurrentSky();
-  if ((wxCfg.ext & WXX_TEMP) && !isnan(wxData.t) && !animAbortReq) {
-    thShowTemp(xoCfg.t, wxData.t, NAN, true, nullptr);
+  if ((wxCfg.ext & WXX_TEMP) && !isnan(outT()) && !animAbortReq) {
+    thShowTemp(xoCfg.t, outT(), NAN, true, nullptr);
     thShowOutExtras(NAN);
     shown = true;
   }
-  if ((wxCfg.ext & WXX_HUM) && !isnan(wxData.hum) && !animAbortReq) {
-    thShowHum(xoCfg.h, wxData.hum, NAN, true);
+  if ((wxCfg.ext & WXX_HUM) && !isnan(outH()) && !animAbortReq) {
+    thShowHum(xoCfg.h, outH(), NAN, true);
+    thShowHumMinMax();
     shown = true;
   }
   if ((wxCfg.ext & WXX_WIND) && !isnan(wxData.wind) && !animAbortReq) shown |= showCurrentWind();
@@ -6920,9 +6996,30 @@ static bool bmpRead(float& hpa) {  // pressure as measured (hPa)
   return true;
 }
 // Pressure shown / reported: converted to sea level when an altitude is set (like the weather report), else as measured.
+// [V229] Source of the barometer: 1 = sensor on the clock, 2 = outside sensor, 3 = Open-Meteo, 0 = none.
+uint8_t pressSource() {
+  if (checkBMP() != 0) return 1;
+#if defined(ESP32)
+  ExtData d;
+  if (extGet(d) && d.pk.press) return 2;
+#endif
+  return (wxHaveData() && !isnan(wxData.pmsl)) ? 3 : 0;
+}
 bool readPressure(float& hpa) {
-  float p;
-  if (!bmpRead(p)) return false;
+  float p = NAN;
+  const uint8_t src = pressSource();
+  if (src == 1) {
+    if (!bmpRead(p)) return false;
+  } else if (src == 2) {
+#if defined(ESP32)
+    ExtData d;
+    extGet(d);
+    p = d.pk.press / 10.0f;
+#endif
+  } else if (src == 3) {
+    if (prCfg.alt != 0 || isnan(wxData.psurf)) { hpa = wxData.pmsl; return true; }  // already at sea level
+    p = wxData.psurf;
+  } else return false;
   if (prCfg.alt != 0) {
     const float k = 1.0f - (float)prCfg.alt / 44330.0f;
     if (k > 0.05f) p = p / powf(k, 5.255f);
@@ -6931,11 +7028,11 @@ bool readPressure(float& hpa) {
   return true;
 }
 bool pressureAvailable() {
-  return checkBMP() != 0;
+  return pressSource() != 0;
 }
 bool pressureProbeNow() {  // [V99] looks for the sensor right now (saving the settings with the pressure text switched on)
   bmpLastTry = 0;
-  return checkBMP() != 0;
+  return pressSource() != 0;
 }
 
 // [V116] Health of the sensors: the drivers only SEARCH a sensor, so each one is probed here every 10 s (independently of the one in use).
@@ -7088,12 +7185,12 @@ static void histXNone(int i) {
 static void histXClear() {
   for (int i = 0; i < HIST_N; i++) histXNone(i);
 }
-static void histXSet(int i) {            // current weather into slot i ("no value" if there is no fresh answer)
-  if (!wxHaveData()) { histXNone(i); return; }
+static void histXSet(int i) {            // current outside values into slot i ("no value" if there is none)
+  const float t = wxCfg.en ? outT() : NAN, h = wxCfg.en ? outH() : NAN;  // [V229]
   static const float TO_KMH[4] = { 1.0f, 3.6f, 1.609344f, 1.852f };
-  hiX->t[i] = (int16_t)lroundf(wxData.t * 10.0f);
-  hiX->h[i] = (uint8_t)constrain((int)lroundf(wxData.hum), 0, 100);
-  hiX->w[i] = (uint8_t)constrain((int)lroundf(wxData.wind * TO_KMH[wxData.wu & 3]), 0, 254);
+  hiX->t[i] = isnan(t) ? HIST_NA_T : (int16_t)lroundf(t * 10.0f);
+  hiX->h[i] = isnan(h) ? (uint8_t)HIST_NA_H : (uint8_t)constrain((int)lroundf(h), 0, 100);
+  hiX->w[i] = wxHaveData() ? (uint8_t)constrain((int)lroundf(wxData.wind * TO_KMH[wxData.wu & 3]), 0, 254) : (uint8_t)HIST_NA_H;
 }
 // [V209] The history is saved in LittleFS (/hist.bin = version 1 byte + hiCnt + hiHead + hiLastEpoch + the 3 arrays = 2889 bytes) every HIST_SAVE_EVERY samples (30 min, a few
 // flash writes per hour only) and when the altitude changes. At the start it is read back, then the hole of the restart is filled with "no value" slots.
@@ -7191,7 +7288,7 @@ static void histTick() {                 // called from loop(): one sample every
   }
   if (hiX && !hiDue && !hiGapPending && hiCnt > 0) {   // [V225] the answer arrived after the sample (start-up): complete the newest slot
     const int last = (hiHead + HIST_N - 1) % HIST_N;
-    if (hiX->t[last] == HIST_NA_T && wxHaveData()) { histXSet(last); histSeq++; }
+    if (hiX->t[last] == HIST_NA_T && wxCfg.en && !isnan(outT())) { histXSet(last); histSeq++; }
   }
   if (!hiDue && (long)(millis() - hiNextMs) < 0) return;
   if (!hiLoaded) { hiLoaded = true; hiLoadMs = millis(); histLoad(); }   // [V209] saved history
@@ -7202,8 +7299,15 @@ static void histTick() {                 // called from loop(): one sample every
   }
   float t = NAN, h = NAN, p = NAN;
   const bool okTH = readTempHum(t, h);
-  const bool okP = readPressure(p);
-  if (!okTH && !okP && !(hiX && wxHaveData()) && hiCnt == 0) {      // no sensor, no weather (yet): nothing to record, look again in 30 s
+  const uint8_t pSrc = pressSource();  // [V229]
+  // just after the start, the outside sensor may not have been heard yet: no Open-Meteo sample for 6 minutes
+  const bool okP = !(pSrc == 3 && millis() < 360000UL) && readPressure(p);
+  static uint8_t pSrcLast = 0;
+  if (okP) {  // another source = another offset: the old samples would give a false trend
+    if (pSrcLast && pSrc != pSrcLast) histBaroReset();
+    pSrcLast = pSrc;
+  }
+  if (!okTH && !okP && !(hiX && wxCfg.en && !isnan(outT())) && hiCnt == 0) {      // no sensor, no weather (yet): nothing to record, look again in 30 s
     hiDue = false;
     hiNextMs = millis() + 30000UL;
     return;
@@ -7435,6 +7539,19 @@ static void thShowFeels(float feels) {
   txtFeelPulse = false;
 }
 
+// Min / max typed in the test panel of the web page (keys lo / hi): replace the Open-Meteo values for this one display.
+float testMmLo = NAN, testMmHi = NAN;
+struct MmOverride {
+  float &lo, &hi;
+  const float oldLo, oldHi;
+  MmOverride(float &l, float &h) : lo(l), hi(h), oldLo(l), oldHi(h) {
+    if (!isnan(testMmLo)) lo = testMmLo;
+    if (!isnan(testMmHi)) hi = testMmHi;
+    testMmLo = testMmHi = NAN;
+  }
+  ~MmOverride() { lo = oldLo; hi = oldHi; }
+};
+
 bool showCurrentOutTemp() {
   float t, refT = NAN;
   const float feelOv = testXFeelOv;  // taken at once: a new test sent while this text runs must keep its own value
@@ -7442,12 +7559,13 @@ bool showCurrentOutTemp() {
   if (!isnan(testXTempOv)) {  // manual test value of the web page
     t = testXTempOv;
     testXTempOv = NAN;
-    if (wxHaveData()) refT = wxData.t;
+    if (wxCfg.en) refT = outT();
     if (!isnan(testXTempRef)) refT = testXTempRef;
     testXTempRef = NAN;
-  } else if (wxHaveData()) t = wxData.t;
+  } else if (wxCfg.en && !isnan(outT())) t = outT();
   else return false;
   thShowTemp(xoCfg.t, t, refT, true, nullptr);
+  MmOverride mm(wxData.tmin, wxData.tmax);
   thShowOutExtras(feelOv);  // feels-like and min / max of the day
   return true;
 }
@@ -7457,12 +7575,14 @@ bool showCurrentOutHumidity() {
   if (!isnan(testXHumOv)) {
     h = testXHumOv;
     testXHumOv = NAN;
-    if (wxHaveData()) refH = wxData.hum;
+    if (wxCfg.en) refH = outH();
     if (!isnan(testXHumRef)) refH = testXHumRef;
     testXHumRef = NAN;
-  } else if (wxHaveData()) h = wxData.hum;
+  } else if (wxCfg.en && !isnan(outH())) h = outH();
   else return false;
   thShowHum(xoCfg.h, h, refH, true);
+  MmOverride mm(wxData.hmin, wxData.hmax);
+  thShowHumMinMax();
   return true;
 }
 
@@ -7477,6 +7597,72 @@ void pressTextBuild(float hpa, char* out, size_t cap) {
     snprintf(out, cap, "%d.%02d inHg", c / 100, c % 100);
   } else snprintf(out, cap, "%d hPa", (int)lroundf(hpa));
 }
+// Today's min / max of the air pressure (wx.what bit 128, Open-Meteo, sea level), after the barometer: unit, style, speed and words of the barometer.
+static void pressShowMinMax() {
+  if (animAbortReq || !(wxCfg.what & 128) || !wxHaveData() || isnan(wxData.pmin) || isnan(wxData.pmax)) return;
+  AmbTextScope ambScope;
+  const bool words = wxCfg.ext & WXX_MMWORDS;
+  const int l = (switchLangWeb >= 0 && switchLangWeb <= 3) ? switchLangWeb : 0;
+  const char* colon = (l == 3) ? " :" : ":";
+  char v[2][20];
+  for (int k = 0; k < 2; k++) {
+    pressTextBuild(k ? wxData.pmax : wxData.pmin, v[k], sizeof(v[k]));
+    char* sp = strchr(v[k], ' ');
+    if (sp && prCfg.noUnit) *sp = 0;
+  }
+  const uint8_t decor = TXT_DECOR(0, TXT_W_PRESS);
+  if (plate16() && !words) {  // one value after the other, - / + lit
+    for (int k = 0; k < 2 && !animAbortReq; k++) {
+      const float p = k ? wxData.pmax : wxData.pmin;
+      txtDecorSym = k ? 1 : -1;
+      bool done = false;
+      if (prCfg.style >= 2) {  // compact: the number on 2 lines, like the barometer
+        DigitsScope ds;
+        char dig[12], l1[12], l2[4];
+        const float f = prCfg.unit == 1 ? 0.750062f : prCfg.unit == 2 ? 2.95300f : 1.0f;
+        snprintf(dig, sizeof(dig), "%d", (int)lroundf(p * f));
+        const int n = (int)strlen(dig), cut = n > 2 ? n - 2 : 0;
+        memcpy(l1, dig, cut);
+        l1[cut] = 0;
+        strcpy(l2, dig + cut);
+        txtDecor = TXT_DECOR(prCfg.noUnit ? 0 : 32, TXT_W_PRESS);
+        if (prCfg.style == 3) txtDecor &= (uint8_t)~2;
+        txtDecorN = txtPerLetter() ? (int)max(strlen(l1), strlen(l2)) : 1;
+        txtBarPress = true;
+        txtBarSym = true;
+        done = txtShowPressCompact(l1, l2, prCfg.style == 3, p, prCfg.unit == 2, BARO_NONE, prCfg.style != 3);
+        txtBarPress = false;
+        txtBarSym = false;
+      }
+      if (!done) {
+        const txtSeg sg[1] = { { v[k], 0, TXT_SEG_THRU } };
+        txtDecor = decor;
+        txtDecorN = txtTextUnits(v[k]);
+        txtShowStops(sg, 1, prCfg.speed);
+      }
+    }
+    txtDecorSym = 99;
+  } else {  // one text: "Min : ..., Max : ..." or arrow down / up
+    char a[40], b[40];
+    if (words) {
+      snprintf(a, sizeof(a), "%s%s %s", WX_LBL_MIN[l], colon, v[0]);
+      snprintf(b, sizeof(b), ", %s%s %s", WX_LBL_MAX[l], colon, v[1]);
+    } else {
+      snprintf(a, sizeof(a), "%c %s", '\x15', v[0]);
+      snprintf(b, sizeof(b), " %c %s", '\x11', v[1]);
+    }
+    const int ua = txtTextUnits(a);
+    const txtSeg sg[2] = { { a, 0, TXT_SEG_TEXT }, { b, ua, TXT_SEG_TEXT } };
+    txtDecor = decor;
+    txtDecorN = ua + txtTextUnits(b);
+    txtShowStops(sg, 2, prCfg.speed);
+  }
+  txtUnitBase = 0;
+  txtDecor = 0;
+  txtDecorN = -1;
+  txtBlank();
+}
+
 bool showCurrentPressure() {
   float p, refP = NAN;  // [V162] refP = current real pressure, only for a manual test value (forced trend)
   if (!isnan(testPressOv)) {  // [V99] manual test value of the web page
@@ -7587,6 +7773,10 @@ bool showCurrentPressure() {
   txtDecor = 0;
   txtDecorN = -1;
   txtBlank();
+  {
+    MmOverride mm(wxData.pmin, wxData.pmax);
+    pressShowMinMax();
+  }
   return true;
 }
 
@@ -9386,6 +9576,7 @@ void paintIcon(const char* p, int c0, int c1) {
 
 // Scrolls a text (letters only) from right to left. rainbow = every letter another colour, otherwise colour "col".
 bool scrMsgOne = false;  // [V38] set by the caller (end of a timer): in rainbow "per word" the whole text has ONE colour. Birthdays / notifications keep their palette.
+uint8_t scrMsgWords = 0;  // words of the 16 x 16 plate kept lit while this text scrolls (alert text): 1 INFO, 2 MESSAGE, 4 ALARME; 8 = ALARME blinks
 void scrollMsg(const char* s, bool rainbow, uint32_t col, int speedMs) {
   uint8_t cells[96];  // [V30] one cell per letter (UTF-8 accented letters = 1 cell)
   int n = toCells(s, cells, 96);
@@ -9398,6 +9589,12 @@ void scrollMsg(const char* s, bool rainbow, uint32_t col, int speedMs) {
   XmasTextScope xmasScope(xmTxt);
   for (int x = txtCols(); x > -(n * 6 + 1); x--) {
     dunkel();
+    if (scrMsgWords && plate16()) {
+      int u = 20;
+      if (scrMsgWords & 1) u = frWordUnits(frW(W_INFO), u);
+      if (scrMsgWords & 2) u = frWordUnits(frW(W_MESSAGE), u);
+      if ((scrMsgWords & 4) && (!(scrMsgWords & 8) || (millis() / 250UL) % 2UL == 0)) frWordUnits(frW(W_ALARME), u);  // blink: 2 Hz, like a ringing alarm
+    }
     for (int i = 0; i < n; i++) {
       int px = x + i * 6;
       if (px >= txtCols() || px < -5) continue;
@@ -9998,6 +10195,10 @@ static bool hourInWin(int f, int t) {
   if (f < t) return m >= f * 60 && m < t * 60;
   return m >= f * 60 || m < t * 60;
 }
+
+#if defined(ESP32)
+#include "wcalerts.h"  // alerts: web tile + scrolling text
+#endif
 
 void bdayTick() {
   if (bdayLiveReq) {  // [V58] live test (values of the web page, not saved)
@@ -11003,8 +11204,8 @@ void btnInfoShow() {
       if (k == 3 && !pressureAvailable()) continue;
       if (k == 4 && !sunLocationSet()) continue;
       if (k == 5 && (!wxCfg.on || !wxHaveData())) continue;  // [V225] [BTNINFO2] only if the weather text is switched on
-      if (k == 6 && !(xoCfg.t.on && wxCfg.en && wxHaveData())) continue;  // [BTNINFO2] outside temperature: only if its text is on
-      if (k == 7 && !(xoCfg.h.on && wxCfg.en && wxHaveData())) continue;  // [BTNINFO2] outside humidity
+      if (k == 6 && !(xoCfg.t.on && wxCfg.en && !isnan(outT()))) continue;  // [BTNINFO2] outside temperature: only if its text is on
+      if (k == 7 && !(xoCfg.h.on && wxCfg.en && !isnan(outH()))) continue;  // [BTNINFO2] outside humidity
       if (k == 8 && !(wsCfg.on && wxCfg.en && wxHaveData())) continue;  // [BTNINFO2] wind
       if (k == 9 && !(skCfg.on && wxCfg.en && wxHaveData())) continue;  // [SKY]
       btnInfoNext = (uint8_t)(((btnInfoNext + n) % BTN_INFO_N + 1) % BTN_INFO_N);
@@ -11226,6 +11427,9 @@ void ShowTheTime() {
   hsTick();  // [V226] sound + vibration of the hourly flash
   if (!hbk) greetTick();  // slot based: starts right after the blink
   bdayTick();  // [V7] birthdays / special dates
+#if defined(ESP32)
+  if (!hbk) waTick();  // alert text
+#endif
   // [DESACTIVE] rtcTrimTick();
 
   showCurrentTime();
@@ -13228,6 +13432,9 @@ void ClockFactoryReset() {
   }
   const uint8_t utc = hw.rtcUtc;  // the RTC keeps its time: remember whether it holds UTC
   for (int i = 0; i < (int)EEPROM_SIZE; i++) EEPROM.write(i, 0xFF);  // like a new ESP32
+#if defined(ESP32)
+  waClear();  // alert settings and remembered outside sensor (not in the EEPROM)
+#endif
   EEPROM.commit();
   hw.magic = HW_MAGIC;
   hw.ledPin = PIN;
@@ -13750,6 +13957,8 @@ void WIFI_check() {
     wifiUpSince = millis() | 1;
 #if defined(ESP32)
     WiFi.setSleep(false);  // [V67] ESP32: the WiFi modem sleep (default of the core) adds 100+ ms of latency per request -> slow web page; off at every (re)connection
+    waLoad();    // correction of the outside sensor
+    extBegin();  // [V229] outside sensor (needs the radio always awake, see above)
 #endif
     configNTPTime();
     if (!servicesStarted) startNetworkServices();
@@ -14739,6 +14948,9 @@ void setupWebServer() {
   server.on("/api/cornertest", HTTP_POST, GUARD(handleApiCornerTest));
   server.on("/api/lumreset", HTTP_POST, GUARD(handleApiLumReset));  // [V17] reset the learned light sensor range
   server.on("/api/sensorforget", HTTP_POST, GUARD(handleApiSensorForget));  // [V116]
+#if defined(ESP32)
+  server.on("/api/alerts", HTTP_POST, GUARD(handleApiAlerts));
+#endif
   server.on("/api/lamp", HTTP_POST, GUARD(handleApiLamp));  // [V17] lamp mode (N1cls V6.3.0)
   server.on("/api/time", HTTP_POST, GUARD(handleApiTime));
   server.on("/api/updatecheck", HTTP_POST, GUARD(handleApiUpdateCheck));
@@ -15191,7 +15403,8 @@ void handleApiState() {
     float pv;
     const bool pvOk = readPressure(pv);
     if (pvOk) s["pressVal"] = serialized(String(pv, 1));
-    if (checkBMP()) {  // [V114] barometer: history of the last 3 h (tenths of hPa), trend, weather word number (0..6, see BARO_WORD)
+    s["pressSrc"] = pressSource();  // [V229]
+    if (pressSource()) {  // [V114] barometer: history of the last 3 h (tenths of hPa), trend, weather word number (0..6, see BARO_WORD)
       const BaroTrend bt = baroTrend();
       JsonObject b = s["baro"].to<JsonObject>();
       b["n"] = bt.n;
@@ -15223,6 +15436,9 @@ void handleApiState() {
       w["fl"] = serialized(String(wxData.feels, 1));
       w["h"] = (int)(wxData.hum + 0.5f);
       w["wind"] = (int)(wxData.wind + 0.5f);
+      if (!isnan(wxData.pmsl)) w["p"] = serialized(String(wxData.pmsl, 1));  // [V229]
+      if (!isnan(wxData.hmin) && !isnan(wxData.hmax)) { w["hmin"] = (int)(wxData.hmin + 0.5f); w["hmax"] = (int)(wxData.hmax + 0.5f); }
+      if (!isnan(wxData.pmin) && !isnan(wxData.pmax)) { w["pmin"] = serialized(String(wxData.pmin, 1)); w["pmax"] = serialized(String(wxData.pmax, 1)); }
       if (!isnan(wxData.tmax)) w["tmax"] = serialized(String(wxData.tmax, 1));
       if (!isnan(wxData.tmin)) w["tmin"] = serialized(String(wxData.tmin, 1));
       w["wid"] = wxWordId(wxData.code);
@@ -15230,6 +15446,52 @@ void handleApiState() {
       w["age"] = (millis() - wxData.at) / 1000UL;
     }
     if (wxErr[0]) w["err"] = wxErr;
+#if defined(ESP32)
+    {  // [V229] outside sensor: "ext" for the web page; its values replace t / h of the weather while it is heard
+      ExtData d;
+      const bool live = extGet(d);
+      JsonObject e = s["ext"].to<JsonObject>();
+      e["heard"] = d.heard;
+      e["live"] = live;
+      {
+        JsonObject a = s["warn"].to<JsonObject>();
+        a["on"] = waActive();
+        a["had"] = waHadExt;
+        a["ton"] = waTxtOn;
+        a["spd"] = waSpeed;
+        a["words"] = waWords;
+        a["blink"] = waBlink;
+        a["snd"] = waSnd;
+        a["vib"] = waVib;
+        a["vol"] = waVol;
+        a["pow"] = waPow;
+        a["toff"] = serialized(String(extTOff / 100.0f, 1));
+        a["txt"] = waCfg.txt;
+        a["bat"] = waCfg.bat;
+        a["from"] = waCfg.from;
+        a["to"] = waCfg.to;
+        a["every"] = waCfg.every;
+        a["off"] = waCfg.off;
+      }
+      if (waVbat(d)) e["vbat"] = waVbat(d);
+      else if (d.heard && d.pk.vbat) e["vbatBad"] = d.pk.vbat;  // received but implausible
+      if (d.heard) {
+        e["t"] = serialized(String(d.pk.temp / 100.0f, 1));
+        if (d.pk.hum != EXT_HUM_NONE) e["h"] = (d.pk.hum + 50) / 100;
+        if (d.pk.press) e["p"] = serialized(String(d.pk.press / 10.0f, 1));
+        e["age"] = (millis() - d.at) / 1000UL;
+        char mac[18];
+        snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X", d.mac[0], d.mac[1], d.mac[2], d.mac[3], d.mac[4], d.mac[5]);
+        e["mac"] = mac;
+      }
+      if (live && wxData.ok) {
+        w["omT"] = serialized(String(wxData.t, 1));  // Open-Meteo's own values, for the Weather tab
+        w["omH"] = (int)(wxData.hum + 0.5f);
+        w["t"] = serialized(String(outT(), 1));
+        w["h"] = (int)(outH() + 0.5f);
+      }
+    }
+#endif
   }
   s["rtcOk"] = rtcTimeValid;
   static const char* const rtcReadNames[] = { "none", "ok", "lostpower", "invalid", "missing" };
@@ -15446,7 +15708,7 @@ void handleApiConfig() {
     newWx.en = (wxc["en"] | (wxCfg.en != 0)) ? 1 : 0;
     newWx.on = (wxc["on"] | (wxCfg.on != 0)) ? 1 : 0;
     newWx.interval = (uint16_t)constrain((int)(wxc["int"] | (int)wxCfg.interval), 30, 86400);
-    newWx.what = (uint8_t)constrain((int)(wxc["what"] | (int)wxCfg.what), 1, 63) & (uint8_t)~16;  // [WXNOWIND]
+    newWx.what = (uint8_t)constrain((int)(wxc["what"] | (int)wxCfg.what), 1, 255) & (uint8_t)~16;  // [WXNOWIND]
     if (!newWx.what) newWx.what = 2;
     newWx.refresh = (uint8_t)constrain((int)(wxc["refresh"] | (int)wxCfg.refresh), 10, 180);
     newWx.ext = (uint8_t)((int)(wxc["x"] | (int)wxCfg.ext) & (WXX_TEMP | WXX_WIND | WXX_MMWORDS | WXX_HUM | WXX_SUN));
@@ -16039,6 +16301,11 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
     }
   }
   String what = doc["what"] | "";
+  {  // manual min / max of the test panel (outside temperature, outside humidity, barometer)
+    const bool man = doc["manual"] | false;
+    testMmLo = man ? (doc["lo"] | NAN) : NAN;
+    testMmHi = man ? (doc["hi"] | NAN) : NAN;
+  }
   if (what == "stop") {  // [V91] STOP button next to the test buttons: ends whatever test runs (text, animation, greeting, countdown, sound / vibration, 30 s tests)
     cancelRunningTest();   // animAbortReq: fxWait() / textDelay() return false -> texts, animations, buzzer and vibrator melodies end at once
     alBzTestReq = false;   // sound / vibration tests still waiting for alTick()
@@ -16064,7 +16331,7 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
     }
   } else if (what == "xtemp" || what == "xhum") {  // [V225] outside temperature / humidity
     const bool manual = doc["manual"] | false;  // same fields as "temp" / "hum": t, h, rt, rh
-    if (!manual && !wxHaveData()) { wxNextFetch = 0; return sendError(503, "wx"); }
+    if (!manual && !(wxCfg.en && !isnan(what == "xtemp" ? outT() : outH()))) { wxNextFetch = 0; return sendError(503, "wx"); }
     cancelRunningTest();
     if (what == "xtemp") {
       if (manual) { testXTempOv = doc["t"] | 20.0f; testXTempRef = doc["rt"] | NAN; }
@@ -16094,6 +16361,12 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
     if (!wxHaveData()) { wxNextFetch = 0; return sendError(503, "wx"); }  // no data yet (or switched off): ask the server at the next occasion
     cancelRunningTest();
     triggerShowWxNow = true;
+#if defined(ESP32)
+  } else if (what == "alert") {  // alert text
+    cancelRunningTest();
+    waNow = true;
+    waNowSel = (doc["manual"] | false) ? (int8_t)(doc["i"] | -1) : -1;
+#endif
   } else if (what == "cus") {  // [V14 CHANGE 1] interval text
     cancelRunningTest();  // [V37]
     triggerShowCusNow = true;
@@ -16623,6 +16896,32 @@ void handleApiLamp() {
   res["lamp"] = lampMode;
   sendJson(200, res);
 }
+
+#if defined(ESP32)
+void handleApiAlerts() {
+  JsonDocument doc;
+  if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
+  waLoad();
+  if (doc["forget"] | 0) waForgetExt();
+  waTxtOn = doc["ton"] | waTxtOn;
+  waSpeed = constrain(doc["spd"] | (int)waSpeed, 40, 400);
+  waWords = (doc["words"] | (int)waWords) & 7;
+  waBlink = doc["blink"] | waBlink;
+  waSnd = constrain(doc["snd"] | (int)waSnd, 0, AL_SND_MAX);
+  waVib = constrain(doc["vib"] | (int)waVib, 0, VB_NPAT);
+  waVol = constrain(doc["vol"] | (int)waVol, 5, 100);
+  waPow = constrain(doc["pow"] | (int)waPow, 10, 100);
+  if (!doc["toff"].isNull()) extTOff = (int16_t)lroundf(constrain(doc["toff"].as<float>(), -10.0f, 10.0f) * 100.0f);
+  waCfg.txt = (doc["txt"] | (int)waCfg.txt) & 0x3F;
+  waCfg.bat = constrain(doc["bat"] | (int)waCfg.bat, 0, 2);
+  waCfg.from = constrain(doc["from"] | (int)waCfg.from, 0, 24);
+  waCfg.to = constrain(doc["to"] | (int)waCfg.to, 0, 24);
+  waCfg.every = constrain(doc["every"] | (int)waCfg.every, 1, 1440);
+  waCfg.off = constrain(doc["off"] | (int)waCfg.off, -500, 500);
+  waSave();
+  sendOk();
+}
+#endif
 
 void handleApiTime() {
   JsonDocument doc;
