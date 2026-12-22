@@ -32,14 +32,18 @@
   #endif
 #endif
 
+#ifndef TEST_MODE        // the released binaries are built with 0
 #define TEST_MODE 1      // 1 = a measure every 10 s, no deep sleep (serial monitor); 0 = battery
+#endif
 #define SLEEP_S   300    // battery: a measure every 5 minutes
 
 // Battery measurement. -1 = none (no alert on the clock). Change it ONLY once the resistors are soldered:
 //   ESP8266 D1 mini: BAT+ -> 100 k -> A0                        => BAT_PIN A0
 //   ESP32-C3 / S3:   BAT+ -> R -> pin -> R -> GND (R = 200 k, or 1 M with 100 nF between pin and GND)
 //                    XIAO C3: A0 (= GPIO2); other C3: GPIO0..4; S3: a free pin of GPIO1..10
-#define BAT_PIN     A0
+#ifndef BAT_PIN          // the released binaries set it: -1, or A0 for the files ".BAT"
+#define BAT_PIN     -1
+#endif
 #define BAT_RATIO   2.0f   // ESP32: divider with two equal resistors
 #define BAT_FULL_MV 4200   // ESP8266: battery voltage when A0 reads 1023
 
