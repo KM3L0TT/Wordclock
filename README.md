@@ -174,8 +174,8 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 
 - `CapteurExt/CapteurExt.ino` : ESP8266 (D1 mini), ESP32-C3 ou ESP32-S3 avec BMP280, BME280 et / ou AHT20 (bibliothèque : `Wire` seulement). Il envoie ses mesures à l'horloge par ESP-NOW.
 - Flasher d'abord avec `TEST_MODE 1` (mesure toutes les 10 s), puis `TEST_MODE 0` pour la veille. Sur D1 mini, relier **D0 à RST** pour le réveil.
-- Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Le D1 mini demande toujours le fil D0 → RST.
-- Version du firmware du capteur (1.0.0) affichée sur la page (dont l'onglet Système) et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
+- Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.V<x.y.z>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Le D1 mini demande toujours le fil D0 → RST.
+- Version du firmware du capteur (1.0.1) affichée sur la page (dont l'onglet Système) et dans le moniteur série. Mettre à jour l'horloge avant le capteur.
 - Batterie (facultatif, `BAT_PIN -1` par défaut) :
   - D1 mini : BAT+ → 100 kΩ → A0.
   - C3 / S3 : deux résistances égales en pont entre BAT+ et GND (200 kΩ, ou 1 MΩ avec 100 nF sur la broche).
@@ -435,7 +435,7 @@ Les points marquants du fork :
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
 - Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.230`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
-  Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.bin` et `CapteurExt.<PUCE>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
+  Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.V<x.y.z>.bin` et `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
 
 ---
