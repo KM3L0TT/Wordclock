@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V227 update ESP8266] Back-port from V232: A / R in the rainbow colour wheel, no white flash in the ambient modes; extended rainbow colours (switch). Rebuild webpage.h.
 // # [FORK] [V227 final ESP8266] Last firmware for the ESP8266: no update is offered or installed any more (readhttpfile()).
 // # [FORK] [V227] V6.4.1.227 (night mode part): NIGHT MODE "only the alarms make noise" (web page Night mode, default off; both night modes): during the night times, no sound and no vibration for reminders, greetings, birthdays, countdowns, notifications, timer, hourly flash and games. Alarms unchanged, display unchanged; the test buttons of the web page stay audible. Own record behind ALL others (nqRec / NQ_OFFSET), JSON nightQuiet of /api/config. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Web page only: NEW GAME MASTERMIND (Games tab, 4 colours out of 6, 8 tries, score 80..10, top 5 of the clock).
 // # [FORK] [V227] V6.4.1.227: NEW SOUND 86 = short Happy Birthday (first 6 notes, 2.4 s). NEW OPTION of the birthdays / special dates: sound + vibration ONCE a day at a chosen time (the repetitions of the message stay silent; countdown unchanged). Own record bdAtRec (BDAT_OFFSET, behind hsRec), JSON bdayAt / bday.at {on, t = minutes after midnight}. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -1103,6 +1104,8 @@ int lastColorMinute = -1;                                                       
 uint32_t rainbowSeed = 0;                                                            // RainBow variant 1: random colors of the words, new every minute
 int simClockMin = -1;               // [V25] "Try a time" of the web page: minutes after midnight shown on the clock, -1 = real time
 unsigned long simClockUntil = 0;    // [V25] the test ends by itself 5 minutes after the last slider move
+uint16_t rainbowHue(int ledNr);  // [AR-COLOR] declared here: it is used before its definition
+int rainbowWordCount = 0;  // [AR-COLOR] number of words of the time in the last picture (their hues stay in rainbowWordHues)
 int rainbowWordNr = -1;                                                              // RainBow variant 1: number of the word set by showCurrentTime(), -1 = not in showCurrentTime()
 uint16_t rainbowWordHues[16];                                                        // RainBow variant 1: colors of the words set before in this minute
 int PING_ATTEMPTSIP1 = PING_TIMEOUTNUM;                                              // 1st IP-addres attempts of missed PING requests
@@ -1311,7 +1314,12 @@ struct xtRec {
 
 // [V38] RAINBOW colouring of the texts: "per word" = every WORD of the phrase (separated by spaces) has its own colour, "per letter" = every LETTER (character) has its own
 // colour (the pixels of one letter always share the colour). The unit number (word / letter) goes into txtUnit, setLED() turns it into a colour.
-inline bool rbPerLetter() { return switchRainBow == 1 && xt.rbSub == 1; }
+inline bool rbPerLetter() { return switchRainBow == 1 && (xt.rbSub & 1); }
+// Rainbow colour of a hue. xt.rbSub bit 1 = EXTENDED colours (bit 0 = per letter): 4 saturation levels (vivid -> pastel) chosen from the hue. Same calculation in pvRb() of the web page.
+inline uint32_t rbHSV(uint16_t hue) {
+  static const uint8_t SAT[4] = { 255, 205, 155, 105 };
+  return Adafruit_NeoPixel::ColorHSV(hue, (xt.rbSub & 2) ? SAT[(uint32_t)(hue * 2654435761UL) >> 30] : 255, 255);
+}
 inline bool txtPerLetter();  // [FORK] per letter or per word: Christmas setting while a text is drawn in the Christmas colour, else the rainbow setting
 inline int rbUnitOfCell(const uint8_t* cells, int i) {  // unit of the character i of a text (cells): the letter number, or the number of the word
   if (txtPerLetter()) return i;
@@ -3547,7 +3555,7 @@ void readEEPROM() {
     writeXtConfig();
   }
   // [V14] old record: garbage behind ntfOk -> defaults (interval text off, rainbow per word, random every minute, speed 80 ms like the old boot text)
-  if (xt.v14Ok != V14_OK || xt.cusOn > 1 || xt.rbSub > 1 || xt.rndEvery > 3 || xt.cusInt < 30 || xt.cusInt > 86400 || xt.cusSpeed < 20 || xt.cusSpeed > 500) {
+  if (xt.v14Ok != V14_OK || xt.cusOn > 1 || xt.rbSub > 3 || xt.rndEvery > 3 || xt.cusInt < 30 || xt.cusInt > 86400 || xt.cusSpeed < 20 || xt.cusSpeed > 500) {
     xt.v14Ok = V14_OK; xt.cusOn = 0; xt.rbSub = 0; xt.rndEvery = 0; xt.cusInt = 300; xt.cusSpeed = 80;
     writeXtConfig();
   }
@@ -4440,7 +4448,7 @@ void printAt(int ziffer, int x, int y) {
 uint32_t cornerColor(int idx) {
   if (switchRainBow != 1) return pixels.Color(redVal, greenVal, blueVal);  // [V19] random colour (mode 2): the minute LEDs have the colour of the words
   uint16_t hue = (uint16_t)((rainbowRandom(777) & 0xFFFF) + idx * 16384);
-  return pixels.gamma32(pixels.ColorHSV(hue));
+  return pixels.gamma32(rbHSV(hue));
 }
 
 void showMinutes(int minutes) {
@@ -4457,7 +4465,7 @@ void showMinutes(int minutes) {
     else if (xmasTimeOn())  // [FORK] Christmas colour: the minute LEDs get it too
       setPx(ledNr, xmasColorFor(ledNr));
     else if (switchRainBow == 1)  // RainBow variant 1: every minute LED gets its own random color, like the words (they are counted after the words)
-      setPx(ledNr, pixels.gamma32(pixels.ColorHSV(rainbowHue(ledNr))));
+      setPx(ledNr, pixels.gamma32(rbHSV(rainbowHue(ledNr))));
     else
       setPx(ledNr, cornerColor(i - 1));
   }
@@ -7799,6 +7807,7 @@ void showCurrentTime() {
         break;
       }
   }
+  rainbowWordCount = constrain(rainbowWordNr, 0, 16);  // [AR-COLOR]
   rainbowWordNr = -1;
 }
 
@@ -7910,7 +7919,7 @@ static const float BF_TWO_PI = 6.2831853f;
 static void bfCfgNow(uint8_t& mode, bool& rb, bool& perLetter) {
   const long left = (long)(blinkTestUntil - millis());
   if (blinkTestUntil && left > 0 && left <= BF_MS) { mode = blinkTestMode; rb = blinkTestRb; perLetter = blinkTestSub; }
-  else { mode = bfCfg.mode; rb = bfCfg.rb == 1; perLetter = (xt.rbSub == 1); }
+  else { mode = bfCfg.mode; rb = bfCfg.rb == 1; perLetter = ((xt.rbSub & 1)); }
 }
 
 // Milliseconds since the effect started (0 .. 10000). Test: from its start. Real blink: from the first second of the hour (iSecond * 1000 before the first pass that sees it).
@@ -9351,7 +9360,7 @@ void scrollMsg(const char* s, bool rainbow, uint32_t col, int speedMs) {
   // [V38] text of an alarm / reminder in "colour of the clock" (alScrollWord >= 0 = such a text scrolls): follows the rainbow mode like the other texts
   const bool alClk = !rainbow && alScrollWord >= 0 && al2.xMode == 6 && switchRainBow == 1;
   const bool rbTxt = (alClk || (rainbow && scrMsgOne)) && switchRainBow == 1;  // every word / every letter its own colour (hue = random start of the minute + unit * golden angle)
-  const uint32_t rbBase = rbTxt ? (rainbowRandom(xt.rbSub == 1 ? 555 : 999) & 0xFFFF) : 0;
+  const uint32_t rbBase = rbTxt ? (rainbowRandom((xt.rbSub & 1) ? 555 : 999) & 0xFFFF) : 0;
   // [FORK] Christmas colour of the time: text of an alarm / reminder in "colour of the clock" and end text of a timer
   const bool xmTxt = xmasTimeOn() && ((!rainbow && alScrollWord >= 0 && al2.xMode == 6) || (rainbow && scrMsgOne));
   XmasTextScope xmasScope(xmTxt);
@@ -9360,7 +9369,7 @@ void scrollMsg(const char* s, bool rainbow, uint32_t col, int speedMs) {
     for (int i = 0; i < n; i++) {
       int px = x + i * 6;
       if (px >= txtCols() || px < -5) continue;
-      greetLetter(cells[i], px, xmTxt ? xmasColorFor(rbUnitOfCell(cells, i)) : rbTxt ? pixels.gamma32(pixels.ColorHSV((uint16_t)(rbBase + (uint32_t)rbUnitOfCell(cells, i) * 40503UL))) : rainbow ? greetColor(2, i) : col);
+      greetLetter(cells[i], px, xmTxt ? xmasColorFor(rbUnitOfCell(cells, i)) : rbTxt ? pixels.gamma32(rbHSV((uint16_t)(rbBase + (uint32_t)rbUnitOfCell(cells, i) * 40503UL))) : rainbow ? greetColor(2, i) : col);
     }
     if (alScrollWord >= 0 && plate16() && ((millis() / 250UL) % 2UL) == 0) {
       // [V46] rainbow: every word its own colour, "per letter": every letter its own colour (same logic as INFO / MESSAGE)
@@ -9529,7 +9538,7 @@ const char* tmrWord(int w) {  // 0 = done, 1 = work, 2 = break
 
 // [V38] Rainbow "per word": colour of a unit (digit, word TIMER) of the timer, same hue logic as the clock (new colours every minute)
 uint32_t tmrRbColor(int unit) {
-  return pixels.gamma32(pixels.ColorHSV((uint16_t)((rainbowRandom(999) + (uint32_t)unit * 40503UL) & 0xFFFF)));
+  return pixels.gamma32(rbHSV((uint16_t)((rainbowRandom(999) + (uint32_t)unit * 40503UL) & 0xFFFF)));
 }
 
 // [FORK] Colour of a unit of the timer / stopwatch / alarm digits: Christmas colour of the time if it is active, else the rainbow colour
@@ -11144,6 +11153,7 @@ void ShowTheTime() {
   alIndicator();  // [V34] 16 x 16: the A (bottom left) = alarm armed, [V35] the R (bottom right since [V45]) = reminder armed, snooze: RAPPEL + ALARME
   if (xt.ambMode) ambSnapshot();  // [V7] ambient modes work on a copy of this picture
   festiveBegin();  // [V33] Christmas / New Year: snow / sparkles on the clock in the first 15 minutes
+  if (xt.ambMode) ambRender();  // [V232] the effect goes on the new picture AT ONCE: before, a show() (auto brightness ...) could send the base colours first = white flash at every redraw
 }
 
 
@@ -11813,6 +11823,17 @@ float alAFactor(bool blink = true) {  // brightness 0..1 of the A / R / words. [
   return mx;
 }
 
+// [AR-COLOR] Rainbow "per word": the A and the R are part of the same colour wheel as the words and the minute dots: they are the next two "words" after them
+// (A first, then R, even if the A is not shown), so their colour is new every minute and differs from the others like the words differ. The web page does the same.
+uint32_t alRainbowColor(bool isR) {
+  const int keep = rainbowWordNr;
+  rainbowWordNr = rainbowWordCount;
+  uint16_t hue = rainbowHue(0);
+  if (isR) hue = rainbowHue(0);
+  rainbowWordNr = keep;
+  return pixels.gamma32(rbHSV(hue));
+}
+
 void alOvlWord(const FrWord& w, float f, float peak = 0.0f) {  // lights a word / letter as overlay LEDs with the factor f (0..1). [V187] peak > 0: f is ignored, the strongest channel gets this value (0..255)
   uint32_t c;
   if (al2.aUse) {
@@ -11833,8 +11854,12 @@ void alOvlWord(const FrWord& w, float f, float peak = 0.0f) {  // lights a word 
         if (cc[i].key == 0) { slot = i; cc[i].key = key; cc[i].mod = 0; break; }
     if (slot < 0) slot = 0;
     if (cc[slot].mod != mod) {  // new minute: draw the word as usual, then read its colour back
-      frWordUnits(w, (w.c0 < 8) ? 20 : 21);  // [V46] rainbow: the A and the R have their OWN colour like the other words (per word / per letter), new every minute; was: colour by position
-      cc[slot].c = pixels.getPixelColor(physLED(legacyLedIdx(FR_LED(w.row, w.c0))));
+      if (switchRainBow == 1 && !(xt.rbSub & 1) && !xmasTimeOn()) {  // [AR-COLOR] rainbow per word: never the colour of a word of the time
+        cc[slot].c = alRainbowColor(w.c0 >= 8);
+      } else {
+        frWordUnits(w, (w.c0 < 8) ? 20 : 21);  // [V46] rainbow: the A and the R have their OWN colour like the other words (per word / per letter), new every minute; was: colour by position
+        cc[slot].c = pixels.getPixelColor(physLED(legacyLedIdx(FR_LED(w.row, w.c0))));
+      }
       cc[slot].mod = mod;
     }
     c = cc[slot].c;
@@ -13393,23 +13418,23 @@ void setLED(int ledNrFrom, int ledNrTo, int switchOn) {
       if (ledNrFrom > ledNrTo) {
         setLED(ledNrTo, ledNrFrom, switchOn);
       } else {
-        if ((ambText || txtUnit >= 0) && rainbowWordNr < 0 && (xt.rbSub == 0 || txtUnit >= 0)) {
+        if ((ambText || txtUnit >= 0) && rainbowWordNr < 0 && (!(xt.rbSub & 1) || txtUnit >= 0)) {
           // [V38] Scrolling texts, temperature / humidity digits + unit (all drawn pixel by pixel while ambText is set) in rainbow "per word":
           // ONE colour for the whole text (same colour all the minute, new one every minute like the words) instead of a hue per LED position.
           // txtUnit >= 0: every unit (digit, IP character, INFO ...) its own colour.
-          uint32_t color = pixels.gamma32(pixels.ColorHSV((uint16_t)((rainbowRandom(xt.rbSub == 1 ? 555 : 999) + (uint32_t)(txtUnit < 0 ? 0 : txtUnit) * 40503UL) & 0xFFFF)));
+          uint32_t color = pixels.gamma32(rbHSV((uint16_t)((rainbowRandom((xt.rbSub & 1) ? 555 : 999) + (uint32_t)(txtUnit < 0 ? 0 : txtUnit) * 40503UL) & 0xFFFF)));
           for (int i = ledNrFrom; i <= ledNrTo; i++) {
             if ((i >= 0) && (i < NUMPIXELS)) setPx(legacyLedIdx(i), color);
           }
-        } else if (xt.rbSub == 1 && rainbowWordNr >= 0) {
+        } else if ((xt.rbSub & 1) && rainbowWordNr >= 0) {
           // [V14 CHANGE 2] every LETTER its own colour: hue = random start of the minute + LED number * golden angle (neighbours always differ).
           // The web page calculates the same (rbRandom(seed, 555) + i * 40503), so the preview shows the same colours.
           uint32_t base = rainbowRandom(555) & 0xFFFF;
           for (int i = ledNrFrom; i <= ledNrTo; i++) {
-            if ((i >= 0) && (i < NUMPIXELS)) setPx(legacyLedIdx(i), pixels.gamma32(pixels.ColorHSV((uint16_t)(base + (uint32_t)i * 40503UL))));
+            if ((i >= 0) && (i < NUMPIXELS)) setPx(legacyLedIdx(i), pixels.gamma32(rbHSV((uint16_t)(base + (uint32_t)i * 40503UL))));
           }
         } else {
-          uint32_t color = pixels.gamma32(pixels.ColorHSV(rainbowHue(ledNrFrom)));
+          uint32_t color = pixels.gamma32(rbHSV(rainbowHue(ledNrFrom)));
           for (int i = ledNrFrom; i <= ledNrTo; i++) {
             if ((i >= 0) && (i < NUMPIXELS)) setPx(legacyLedIdx(i), color);
           }
@@ -15000,7 +15025,8 @@ void handleApiState() {
   c["cusOn"] = xt.cusOn != 0;  // [V14]
   c["cusInt"] = xt.cusInt;
   c["cusSpeed"] = xt.cusSpeed;
-  c["rbSub"] = xt.rbSub;
+  c["rbSub"] = xt.rbSub & 1;
+  c["rbExt"] = (xt.rbSub & 2) != 0;
   c["rndEvery"] = xt.rndEvery;
   c["amb"] = xt.ambMode;  // ambient effect (0 = off) - chosen together with the colour mode
   c["minMode"] = minModeValue();
@@ -15250,7 +15276,7 @@ void handleApiConfig() {
   int cusSpeed = constrain((int)(c["cusSpeed"] | (int)xt.cusSpeed), 20, 500);  // [V71] 20..500 ms, step 5
   cusSpeed = ((cusSpeed + 2) / 5) * 5;
   bool cusOn = c["cusOn"] | (xt.cusOn != 0);
-  int rbSub = constrain((int)(c["rbSub"] | (int)xt.rbSub), 0, 1);  // [V14 CHANGE 2]
+  int rbSub = constrain((int)(c["rbSub"] | (xt.rbSub & 1)), 0, 1) | ((c["rbExt"] | ((xt.rbSub & 2) != 0)) ? 2 : 0);  // [V14 CHANGE 2]
   int rndEvery = constrain((int)(c["rndEvery"] | (int)xt.rndEvery), 0, 3);  // [V14 CHANGE 3]
   String cusText = c["cusText"].is<const char*>() ? cleanText(c["cusText"].as<const char*>(), 80) : String(xt.cusText);  // [V16 CHANGE 4]
   static const char* const cusKeys[4] = { "cusText2", "cusText3", "cusText4", "cusText5" };  // [V79h] absent = unchanged
@@ -16043,7 +16069,7 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
     blinkTestR = tr; blinkTestG = tg; blinkTestB = tb;
     blinkTestMode = (uint8_t)constrain((int)(doc["mode"] | (int)bfCfg.mode), 0, 2);  // [V81] effect shown on the page (nothing saved)
     { const int rbv = (int)(doc["rb"] | (int)bfCfg.rb); blinkTestRb = (rbv == 1); blinkTestRnd = (rbv == 2); }  // [V92] 2 = random colour
-    blinkTestSub = (int)(doc["sub"] | (int)xt.rbSub) == 1;
+    blinkTestSub = (int)(doc["sub"] | (xt.rbSub & 1)) == 1;
     blinkTestUntil = millis() + 10000UL;
   } else if (what == "saveok") {  // [V80] test of the confirmation when saving: CONFIG + OK, even if the option is switched off
     cancelRunningTest();
