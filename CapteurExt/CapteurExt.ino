@@ -8,7 +8,7 @@
 // version of this firmware, sent to the clock and shown on its web page: raise it at every change
 #define FW_MAJOR 1
 #define FW_MINOR 0
-#define FW_PATCH 0
+#define FW_PATCH 1
 
 #if defined(ESP8266)
   #include <ESP8266WiFi.h>
@@ -81,8 +81,8 @@ static bool i2cReadRegs(uint8_t addr, uint8_t reg, uint8_t* buf, uint8_t n) {
 // ---------------------------------------------------------------- BMP280 / BME280
 static uint8_t bmpAddr = 0;      // 0 = not found
 static bool bmeHum = false;      // true = BME280 (has humidity)
-static uint16_t T1, P1;
-static int16_t T2, T3, P2, P3, P4, P5, P6, P7, P8, P9;
+static uint16_t bmpT1, P1;
+static int16_t bmpT2, bmpT3, P2, P3, P4, P5, P6, P7, P8, P9;
 static uint8_t H1, H3;
 static int16_t H2, H4, H5;
 static int8_t H6;
@@ -93,9 +93,9 @@ static void bmpBegin() {
     if (!i2cReadRegs(a, 0xD0, &id, 1)) continue;
     if (id != 0x58 && id != 0x60 && id != 0x56 && id != 0x57) continue;
     if (!i2cReadRegs(a, 0x88, c, 24)) continue;
-    T1 = (uint16_t)(c[0] | (c[1] << 8));
-    T2 = (int16_t)(c[2] | (c[3] << 8));
-    T3 = (int16_t)(c[4] | (c[5] << 8));
+    bmpT1 = (uint16_t)(c[0] | (c[1] << 8));
+    bmpT2 = (int16_t)(c[2] | (c[3] << 8));
+    bmpT3 = (int16_t)(c[4] | (c[5] << 8));
     P1 = (uint16_t)(c[6] | (c[7] << 8));
     P2 = (int16_t)(c[8] | (c[9] << 8));
     P3 = (int16_t)(c[10] | (c[11] << 8));
@@ -137,9 +137,9 @@ static bool bmpRead(float& t, float& p, float& h) {
   const int32_t adcP = ((int32_t)d[0] << 12) | ((int32_t)d[1] << 4) | (d[2] >> 4);
   const int32_t adcT = ((int32_t)d[3] << 12) | ((int32_t)d[4] << 4) | (d[5] >> 4);
   if (adcP == 0x80000 || adcT == 0x80000) return false;
-  double v1 = (((double)adcT) / 16384.0 - ((double)T1) / 1024.0) * (double)T2;
-  double v2 = (((double)adcT) / 131072.0 - ((double)T1) / 8192.0);
-  v2 = v2 * v2 * (double)T3;
+  double v1 = (((double)adcT) / 16384.0 - ((double)bmpT1) / 1024.0) * (double)bmpT2;
+  double v2 = (((double)adcT) / 131072.0 - ((double)bmpT1) / 8192.0);
+  v2 = v2 * v2 * (double)bmpT3;
   const double tFine = v1 + v2;
   t = (float)(tFine / 5120.0);
   v1 = tFine / 2.0 - 64000.0;
