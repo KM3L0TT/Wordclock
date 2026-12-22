@@ -7368,7 +7368,7 @@ function selectTab(id, toTop) {  // toTop = the user changed the tab: back to th
   });
   tabArrows();
   $$(".panel").forEach(p => { p.hidden = p.id !== "p-" + id; });
-  $(".statuscard").hidden = id === "home";   // [Dashboard] the left gauges only on the other tabs
+  $$(".statuscard:not(#waCard)").forEach(c => { c.hidden = id === "home"; });   // [Dashboard] the left gauges only on the other tabs
   renderLeft();   // [V136] brightness + light sensor rows only on the tabs other than LED
   try { localStorage.setItem("wc-tab", id); } catch (e) {}
   maybeCheckUpdate();
