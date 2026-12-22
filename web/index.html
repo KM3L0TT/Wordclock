@@ -6420,9 +6420,9 @@ function extSeen(e) {
 }
 // alerts: tile of the mini dashboard, scrolling text (Texts tab), corrections of the outside sensor (Hardware). Bits in the same order as wcalerts.h
 const WA_T = {
-  fr: ["Alertes", "Batterie du capteur ext. faible", "Capteur ext. muet", "Capteur de l'horloge en panne", "Capteur de lumière incohérent", "Pile RTC / heure invalide", "Échec NTP", "Texte d'alerte", "Afficher les alertes", "Alertes à afficher", "De (h)", "À (h)", "Mots allumés sur la plaque pendant ce texte : INFO, MESSAGE, ALARME, seuls ou ensemble.", "Faire clignoter ALARME"],
-  en: ["Alerts", "Outside sensor battery low", "Outside sensor silent", "Sensor of the clock failed", "Light sensor implausible", "RTC battery / invalid time", "NTP failure", "Alert text", "Show the alerts", "Alerts to show", "From (h)", "To (h)", "Words lit on the plate during this text: INFO, MESSAGE, ALARME, alone or together.", "Blink ALARME"],
-  de: ["Warnungen", "Batterie des Außensensors schwach", "Außensensor stumm", "Sensor der Uhr ausgefallen", "Lichtsensor unplausibel", "RTC-Batterie / Zeit ungültig", "NTP-Fehler", "Warntext", "Warnungen anzeigen", "Angezeigte Warnungen", "Von (h)", "Bis (h)", "Wörter auf der Platte während dieses Texts: INFO, MESSAGE, ALARME, einzeln oder zusammen.", "ALARME blinken lassen"]
+  fr: ["Alertes", "Batterie du capteur ext. faible", "Capteur ext. muet", "Capteur de l'horloge en panne", "Capteur de lumière incohérent", "Pile RTC / heure invalide", "Échec NTP", "Texte d'alerte", "Afficher les alertes", "Alertes à afficher", "De (h)", "À (h)", "Mots allumés sur la plaque pendant ce texte : INFO, MESSAGE, ALARME, seuls ou ensemble.", "Faire clignoter ALARME", "Batterie"],
+  en: ["Alerts", "Outside sensor battery low", "Outside sensor silent", "Sensor of the clock failed", "Light sensor implausible", "RTC battery / invalid time", "NTP failure", "Alert text", "Show the alerts", "Alerts to show", "From (h)", "To (h)", "Words lit on the plate during this text: INFO, MESSAGE, ALARME, alone or together.", "Blink ALARME", "Battery"],
+  de: ["Warnungen", "Batterie des Außensensors schwach", "Außensensor stumm", "Sensor der Uhr ausgefallen", "Lichtsensor unplausibel", "RTC-Batterie / Zeit ungültig", "NTP-Fehler", "Warntext", "Warnungen anzeigen", "Angezeigte Warnungen", "Von (h)", "Bis (h)", "Wörter auf der Platte während dieses Texts: INFO, MESSAGE, ALARME, einzeln oder zusammen.", "ALARME blinken lassen", "Batterie"]
 };
 const WA_TAB = ["sys", "sys", "sys", "sys", "time", "net"];
 const WA_EVERY = [[1, "1 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [240, "4 h"], [360, "6 h"], [720, "12 h"], [1440, "24 h"]];
@@ -6947,6 +6947,7 @@ function renderStatus() {
   const up = st.uptime;
   $("#fwList").innerHTML =
     row(t("fVer"), `<span class="mono">${st.version}</span>`) + row(t("fChip"), chipLabel()) +
+    (st.ext && st.ext.heard && st.ext.fw ? row({ fr: "Version du capteur ext.", en: "Outside sensor version", de: "Version Außensensor" }[L] || "Outside sensor version", `<span class="mono">${String(st.ext.fw).replace(/[<>&]/g, "")}</span>`) : "") +
     row(t("fUp"), t("upFmt", { d: Math.floor(up / 86400), h: Math.floor(up % 86400 / 3600), m: Math.floor(up % 3600 / 60) })) +
     row(t("fHeap"), `<span class="mono">${(st.heap / 1024).toLocaleString(t("locale"), { maximumFractionDigits: 1 })} KB</span>`) +
     (st.resetReason ? row(t("fReset"), t("rst_" + st.resetReason, { n: st.resetCode }), ["crash", "watchdog", "brownout"].includes(st.resetReason) ? "bad" : "") : "") +
