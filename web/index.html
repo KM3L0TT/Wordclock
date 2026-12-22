@@ -167,6 +167,7 @@ dl.kv dd.sbr .sscale{margin-top:11px}dl.kv dd.sbr .sscale+.sscale{margin-top:3px
 .baro-arrow{font-size:1.15em;font-weight:700}
 .baro-arrow{display:inline-flex;align-items:center;vertical-align:-.2em}.barr{width:1.1em;height:1.1em;flex:none}
 dl.kv dt.nb,dl.kv dd.nb{border-top:0;padding-block:3px}
+#statusList dd.nb:has(+dt.hb){padding-bottom:9px}   /* [V231] same margin before the separator as after a gauge */
 .row.cmflock .rt b,.row.cmflock .rt small:not(.wbn){opacity:.55}.row.cmflock .wbn{font-weight:600}.wbn{color:var(--muted)}.wlock select{opacity:.8}.wlock option:disabled{color:var(--muted)}   /* [V114] compact + bar: MESSAGE greyed out */
 .lumgauge.grad{background:var(--sunken);border:1px solid var(--line);overflow:visible}
 .lumgauge.grad .gr{position:absolute;inset:0;border-radius:6px;opacity:.9}
@@ -282,8 +283,10 @@ dl.kv dd.sbr .flrow+.sscale{margin-top:1px}
 .ringbox .btn{min-height:48px;justify-content:center}
 .nextevt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* [V140] [V142] pills Wi-Fi / NTP / RTC: centred at the top of the firmware tile */
-.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pills{display:flex;justify-content:center;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
 .pills:empty{display:none}
+.pills .pill{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;min-height:42px;box-sizing:border-box;padding:4px 0;border-radius:10px;font-size:12.5px;line-height:1.3}
+.pills .pill small{grid-column:1/-1;text-align:center;white-space:normal;margin:0;font-size:10.5px;letter-spacing:-.01em}.pills .pill small b{font-weight:600;font-size:11px;color:var(--fg)}   /* 4 identical tiles: name, label, value */
 .pill{display:inline-flex;align-items:baseline;font-size:12.5px;font-weight:600;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--sunken);white-space:nowrap}
 .pill .dot{margin-right:6px;align-self:center}
 .pill small{font-weight:400;color:var(--muted);margin-left:5px;font-size:11.5px}
@@ -1957,7 +1960,7 @@ const mock = {
     lumRaw: 512, lumNow: 54, lumLo: 120, lumHi: 900, lumLearned: true,
     dhtFound: true, dhtTemp: 21.5, dhtHum: 48, sns: { seen: 15, ok: 15 },
     // demo: outside sensor with a low battery, so that the alert tile and its settings are shown
-    ext: { heard: true, live: true, t: 12.1, h: 79, p: 1008.6, vbat: 3420, age: 95, mac: "A4:CF:12:00:00:01" },
+    ext: { heard: true, live: true, t: 12.1, h: 79, p: 1008.6, vbat: 3420, age: 95, rssi: -64, fw: "1.0.2", chip: "ESP32-C3 (rev. 0.4)", mac: "A4:CF:12:00:00:01" },
     warn: { on: 1, ton: true, txt: 3, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
   },
   custom: ["", "", "", ""]
@@ -5634,13 +5637,13 @@ function renderWx() {
   let s = "";
   if (!e.heard) s = `<dt></dt><dd class="muted">${t("extNone")}</dd>`;
   else {
-    s = row(t("extState"), t(e.live ? "snsOk" : "extLost")) + row(t("wxTemp"), num(e.t) + " °C");
+    const state = (e.live ? { fr: "actif", en: "active", de: "aktiv" } : { fr: "non actif", en: "inactive", de: "inaktiv" })[WA_T[L] ? L : "en"];
+    s = row(t("extState"), `<span class="dot ${e.live ? "ok" : "bad"}"></span>${state}`);   // state and last transmission first, then the measures
+    s += row(t("extSeen"), extSeen(e));
+    s += row(t("wxTemp"), num(e.t) + " °C");
     if (e.h != null) s += row(t("wxHum"), e.h + " %");
     if (e.p != null) s += row(t("extPress"), num(e.p) + " hPa");
-    if (e.vbat) s += row((WA_T[L] || WA_T.en)[14], batBar(e.vbat, ((cfg && cfg.warn) || st.warn || {}).bat | 0) + " · " + (e.vbat / 1000).toFixed(2) + " V") + row(...batLow(((cfg && cfg.warn) || st.warn || {}).bat | 0));
-    if (e.vbatBad) s += row((WA_T[L] || WA_T.en)[14], batBad(e.vbatBad), "warn");
-    s += row({ fr: "Version du capteur", en: "Sensor version", de: "Sensorversion" }[L] || "Sensor version", e.fw ? String(e.fw).replace(/[<>&]/g, "") : "–");
-    s += row(t("extSeen"), extSeen(e)) + row("MAC", String(e.mac).replace(/[<>&]/g, ""));
+    s += batRow((WA_T[L] || WA_T.en)[14]);   // same gauge and alert threshold as on the dashboard
   }
   $("#extLive").innerHTML = s;
 }
@@ -5670,21 +5673,16 @@ function batPct(mv, type) {
     if (mv > c[i - 1][0] && mv <= c[i][0]) { p = Math.round(c[i - 1][1] + (c[i][1] - c[i - 1][1]) * (mv - c[i - 1][0]) / (c[i][0] - c[i - 1][0])); break; }
   return p;
 }
-function batBar(mv, type) {
-  const p = batPct(mv, type);
-  const col = mv < BAT_LOW[type | 0] ? "var(--bad)" : p < 35 ? "var(--warn)" : "var(--ok)";   // red = same threshold as the alert
-  return `<span role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" style="display:inline-block;width:70px;height:10px;margin-right:6px;border:1px solid var(--line);border-radius:5px;overflow:hidden;vertical-align:middle"><span style="display:block;width:${p}%;height:100%;background:${col}"></span></span>≈ ${p} %`;
-}
 // battery gauge of the dashboard and mini dashboard: marker = level, dashed cursor = alert threshold
-function batRow() {
+function batRow(title = (WA_T[L] || WA_T.en)[14] + " · " + t("gExt")) {
   const e = st && st.ext;
-  if (e && e.heard && e.vbatBad) return barRow((WA_T[L] || WA_T.en)[14] + " · " + t("gExt"), `<span class="mono">?</span>`, `<small style="color:var(--warn)">${batBad(e.vbatBad)}</small>`, "var(--warn)");
+  if (e && e.heard && e.vbatBad) return barRow(title, `<span class="mono">?</span>`, `<small style="color:var(--warn)">${batBad(e.vbatBad)}</small>`, "var(--warn)");
   if (!e || !e.heard || !e.vbat) return "";
   const type = ((cfg && cfg.warn) || st.warn || {}).bat | 0, p = batPct(e.vbat, type), low = batPct(BAT_LOW[type] || BAT_LOW[0], type);
   const col = e.vbat < BAT_LOW[type] ? "var(--bad)" : p < 35 ? "var(--warn)" : "var(--ok)";
   const gauge = `<div class="lumgauge grad" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span class="gr" style="background:linear-gradient(90deg,var(--bad) ${low}%,var(--warn) ${low}% 35%,var(--ok) 35%)"></span><u class="fl" style="left:${low}%" title="${batLow(type).join(" : ")}"></u><u style="left:${p}%"></u></div>` +
     `<small class="muted" style="display:block;margin-top:8px">┆ ${batLow(type).join(" : ")}${e.live ? "" : " · " + t("extLost")}</small>`;
-  return barRow((WA_T[L] || WA_T.en)[14] + " · " + t("gExt"), `<span class="mono">${(e.vbat / 1000).toFixed(2)} V · ${p} %</span>`, gauge, col);
+  return barRow(title, `<span class="mono">${(e.vbat / 1000).toFixed(2)} V · ${p} %</span>`, gauge, col);
 }
 async function wxCitySearch() {   // place search (geocoding of Open-Meteo, called from the browser, nothing goes through the clock)
   const q = $("#wxCity").value.trim(), box = $("#wxCityList"), msg = $("#wxCityMsg");
@@ -6439,6 +6437,25 @@ function waSet(el) {   // one changed control
   else w[k] = Number(el.value);
   updateDirty();
 }
+// [V231] one plain sentence under each alert of the tile
+function waHelp(i) {
+  const e = (st && st.ext) || {}, l = WA_T[L] ? L : "en", T = (fr, en, de) => ({ fr, en, de })[l];
+  if (i === 0) return batCheck() ? T("La mesure de la batterie est impossible : vérifiez le montage.", "The battery reading is implausible: check the wiring.", "Die Batteriemessung ist unplausibel: Verdrahtung prüfen.")
+    : (e.vbat ? T("Tension : ", "Voltage: ", "Spannung: ") + (e.vbat / 1000).toFixed(2) + " V. " : "") + T("Rechargez ou remplacez la batterie.", "Recharge or replace the battery.", "Batterie laden oder ersetzen.");
+  if (i === 1) {
+    if (!e.heard) return T("Aucun signal depuis le démarrage de l'horloge.", "No signal since the clock started.", "Kein Signal seit dem Start der Uhr.");
+    const m = Math.round((Number(e.age) || 0) / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    const dur = d >= 2 ? d + T(" jours", " days", " Tagen") : h ? h + " h " + String(m % 60).padStart(2, "0") : m + " min";
+    const at = clockKnown && d < 1 ? T(" (dernier à ", " (last at ", " (zuletzt ") + hms(new Date(clockNow().getTime() - e.age * 1000)).slice(0, 5) + ")" : "";
+    return T("Aucun signal depuis ", "No signal for ", "Kein Signal seit ") + dur + at + ".";
+  }
+  return [
+    T("Un capteur de l'horloge ne répond plus : voir l'onglet Système.", "A sensor of the clock no longer answers: see the System tab.", "Ein Sensor der Uhr antwortet nicht mehr: siehe System."),
+    T("La mesure de lumière est anormale : vérifiez le câblage.", "The light reading is abnormal: check the wiring.", "Der Lichtwert ist auffällig: Verdrahtung prüfen."),
+    T("L'heure de l'horloge de secours n'est pas fiable : vérifiez la pile.", "The backup clock time is unreliable: check its battery.", "Die Zeit der Echtzeituhr ist unzuverlässig: Batterie prüfen."),
+    T("L'heure n'est pas synchronisée par Internet : vérifiez la connexion.", "The time is not synchronised over the Internet: check the connection.", "Die Zeit wird nicht über das Internet synchronisiert: Verbindung prüfen.")
+  ][i - 2];
+}
 function waRender() {
   const w = st && st.warn, card = $("#waCard"), txt = $("#waTxtGroup"), corr = $("#extCorr"), x = WA_T[L] || WA_T.en;
   const c = cfg && cfg.warn;
@@ -6447,9 +6464,8 @@ function waRender() {
   const on = w ? w.on : 0;   // every anomaly is shown on the tile
   card.hidden = !on;
   if (!w || !c) return;
-  const age = st.ext && st.ext.heard ? extSeen(st.ext) : "";
   setHTML(card, `<dl class="kv">` + [0, 1, 2, 3, 4, 5].filter(i => on >> i & 1).map(i =>
-    `<dt><a href="#" data-watab="${WA_TAB[i]}" style="color:inherit"><span class="dot ${i === 1 || i === 2 ? "bad" : "warn"}"></span>${i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]}</a>${i === 1 && age ? `<br><small class="muted">${age}</small>` : ""}</dt><dd></dd>`).join("") + `</dl>`);
+    `<dt><a href="#" data-watab="${WA_TAB[i]}" style="color:inherit"><span class="dot ${i === 1 || i === 2 ? "bad" : "warn"}"></span>${i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]}</a><br><small class="muted">${waHelp(i)}</small></dt><dd></dd>`).join("") + `</dl>`);
   card.onclick = e => { const a = e.target.closest("[data-watab]"); if (!a) return; e.preventDefault(); const b = $("#t-" + a.dataset.watab); if (b) b.click(); };
 
   // corrections of the outside sensor (System > Hardware)
@@ -6513,12 +6529,12 @@ function sensorBlock() {
     else if (known) out += li("bad", name, sub, t("snsFail"), k);
     else out += li("off", name, sub, t("snsAbsent"), "");
   }
-  if (st.ext) {   // [V229] outside sensor (ESP-NOW, ESP32): ok = heard, bad = silent for 16 min (or known and not heard since the start), off = never heard
-    const e = st.ext, cls = e.live ? "ok" : e.heard || (st.warn && st.warn.had) ? "bad" : "off";
-    out += li(cls, t("gExt"), "ESP-NOW" + (e.heard ? ` · ${t("extSeen")} : ${extSeen(e)}` : ""), t(cls === "ok" ? "snsOk" : cls === "bad" ? "snsFail" : "snsAbsent"), cls === "bad" ? "ext" : "");
-  }
   const lum = lumSensorState();   // light sensor: "off" = switched off in the settings
   out += lum === "off" ? li("off", t("stLumBlock"), snsBus("lum"), t("snsOff"), "") : li(lum, t("stLumBlock"), snsBus("lum"), t(lum === "ok" ? "snsOk" : "stLumBad"), "");
+  if (st.ext) {   // [V229] outside sensor (ESP-NOW, ESP32): ok = heard, bad = silent for 16 min (or known and not heard since the start), off = never heard
+    const e = st.ext, cls = e.live ? "ok" : e.heard || (st.warn && st.warn.had) ? "bad" : "off";
+    out += li(cls, t("gExt"), "ESP-NOW" + (e.heard ? (e.rssi != null ? ` · ${Number(e.rssi)} dBm` : "") + ` · ${t("extSeen")} : ${extSeen(e)}` : ""), t(cls === "ok" ? "snsOk" : cls === "bad" ? "snsFail" : "snsAbsent"), cls === "bad" ? "ext" : "");
+  }
   return `<dt class="snsh">${t("snsTitle")}</dt><dd class="snsh"></dd><dd class="sbr"><ul class="sns">${out}</ul></dd>`;
 }
 
@@ -6895,16 +6911,27 @@ function tickTimeRow() {
 function statusPills() {
   const box = $("#statusPills"); if (!box) return;
   if (!st) { box.textContent = ""; return; }
-  const pill = (name, cls, title, extra) => `<span class="pill" title="${String(title).replace(/"/g, "&quot;")}"><span class="dot ${cls}"></span>${name}${extra ? `<small>${extra}</small>` : ""}</span>`;
+  const pill = (name, cls, title, value, isSig) => `<span class="pill" title="${String(title).replace(/"/g, "&quot;")}"><span class="dot ${cls}"></span>${name}<small>${pillLbl(isSig)} <b>${value}</b></small></span>`;
   const rssi = Number(st.rssi), hasR = st.rssi != null && isFinite(rssi);
   const si = hasR ? sigInfo(rssi) : { w: "", c: "" }, sig = si.w, sigCls = si.c;
   const rtcBad = st.rtcOk === false || st.rtcStart === "invalid", rtcBatt = !!st.rtc && st.rtcStart === "lostpower";
   const e = st.ext;   // outside sensor (ESP-NOW), only sent by ESP32 clocks
   setHTML(box,
-    pill(hasR ? t("sigPill") : "Wi-Fi", hasR ? sigCls : "", hasR ? `${st.ssid || ""} · ${wifiQ(rssi)} %, ${rssi} dBm, ${sig}` : "Wi-Fi", hasR ? wifiQ(rssi) + "\u00a0%" : "") +
-    pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail")) +
-    pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun")) +
-    (e && e.heard ? pill("EXT", e.live ? "ok" : "warn", `${t("gExt")} : ${t(e.live ? "snsOk" : "extLost")}`) : ""));   // never heard = no pill
+    pill("Wi-Fi", hasR ? sigCls : "", hasR ? `${st.ssid || ""} · ${wifiQ(rssi)} %, ${rssi} dBm, ${sig}` : "Wi-Fi", hasR ? wifiQ(rssi) + "\u00a0%" : "–", true) +
+    (e && e.heard ? extPill(e, pill) : "") +   // never heard = no pill
+    pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun"), !st.rtc ? pillWord("none") : rtcBad ? pillWord("err") : rtcBatt ? pillWord("batt") : "OK") +
+    pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail"), st.ntpOk ? "OK" : pillWord("err")));
+}
+// second line of a tile: "Signal" (Wi-Fi, EXT) or "status" (RTC, NTP), and short values
+const pillLbl = isSig => isSig ? (L === "fr" ? "Signal\u00a0:" : "Signal:") : (L === "fr" ? "État\u00a0:" : "Status:");
+const pillWord = k => ({ err: { fr: "Erreur", en: "Error", de: "Fehler" }, none: { fr: "Absent", en: "None", de: "Fehlt" },
+  batt: { fr: "Pile", en: "Battery", de: "Batterie" }, lost: { fr: "Perdu", en: "Lost", de: "Weg" } })[k][L === "fr" || L === "de" ? L : "en"];
+// [V231] EXT pill like the Wi-Fi one (signal colour + %); silent sensor or unknown signal: ok / warn only
+function extPill(e, pill) {
+  const state = `${t("gExt")} : ${t(e.live ? "snsOk" : "extLost")}`;
+  if (!e.live || e.rssi == null) return pill("EXT", e.live ? "ok" : "warn", state, e.live ? "–" : pillWord("lost"), true);
+  const r = Number(e.rssi), q = sigInfo(r);
+  return pill("EXT", q.c, `${state} · ${wifiQ(r)} %, ${r} dBm, ${q.w}`, wifiQ(r) + "\u00a0%", true);
 }
 function renderLeft() {
   if (!st) return;
@@ -6912,7 +6939,21 @@ function renderLeft() {
   const ledTab = !!$("#p-led") && !$("#p-led").hidden;   // [V136] LED tab open: brightness + light sensor are already on the tab, not repeated in the mini dashboard
   setHTML($("#statusList"), tempStatusRows(row) + (ledTab ? "" : lumStatusRow() + lumSensorRow()) + batRow());   // [Dashboard] gauges only, details in the Dashboard tab
   statusPills();   // [V140]
-  setHTML($("#statusFw"), row(t("stFw"), `<span class="mono">${st.version}</span> · ${chipLabel()}`));
+  const x = st.ext, clean = v => String(v || "").replace(/[<>&]/g, "");   // outside sensor: its version, once it has been heard
+  setHTML($("#statusFw"), row(`${t("stFw")} ${clockTitle()}`, `<span class="mono">${st.version}</span> · ${chipLabel()}`) +
+    (x && x.heard && x.fw ? row(`${t("stFw")} ${({ fr: "Capteur EXT", en: "EXT sensor", de: "EXT-Sensor" })[L] || "EXT sensor"}`, `<span class="mono">V${clean(x.fw).replace(/^v/i, "")}</span>${x.chip ? ` · ${clean(x.chip).replace(/\s*\(.*\)/, "")}` : ""}`) : ""));
+}
+// Section titles of the System and Network tabs: clock / outside sensor
+const secRow = h => `<dt class="snsh hb">${h}</dt><dd class="snsh hb"></dd>`;
+const clockTitle = () => ({ fr: "Horloge", en: "Clock", de: "Uhr" })[L] || "Clock";
+// [V231] Network tab: signal and MAC of the outside sensor (nothing while it has never been heard)
+function extNetRows(row) {
+  const e = st.ext;
+  if (!e || !e.heard) return "";
+  const r = Number(e.rssi), q = e.live && e.rssi != null ? sigInfo(r) : null;
+  const sig = !e.live ? t("extLost") : q ? `<span class="mono">${wifiQ(r)} % · ${r} dBm</span>, ${q.w}` : "–";
+  return secRow(`${t("gExt")} (ESP-NOW)`) + row(t("wSig"), sig, !e.live ? "warn" : q ? q.c : "") +
+    row(t("wMac"), `<span class="mono">${String(e.mac).replace(/[<>&]/g, "")}</span>`);
 }
 function renderStatus() {
   const si = sigInfo(st.rssi), sig = si.w, sigCls = si.c;   // [V144]
@@ -6935,8 +6976,8 @@ function renderStatus() {
     row(t("srcRtc"), (rtcKnown ? `<span class="mono rtcNow">${hms(rtcClock())}</span>${rtcGap()} · ` : "") + (!st.rtc ? t("rtcMissing") : st.rtcOk === false ? t("rtcBad") : t("rtcRun")), !st.rtc ? "bad" : st.rtcOk === false ? "warn" : "ok") +
     (st.rtc && st.rtcStart && st.rtcStart !== "none" ? row(t("srcRtcStart"), t("rtcStart_" + st.rtcStart), rtcStartBad ? "warn" : "ok") : "");
   $("#wifiList").innerHTML =
-    row(t("wNet"), st.ssid) + row(t("wSig"), `<span class="mono">${wifiQ(st.rssi)} % · ${st.rssi} dBm</span>, ${sig}`, sigCls) +
-    row(t("wIp"), `<span class="mono">${st.ip}</span>`) + row(t("wMac"), `<span class="mono">${st.mac}</span>`);
+    secRow(clockTitle()) + row(t("wNet"), st.ssid) + row(t("wSig"), `<span class="mono">${wifiQ(st.rssi)} % · ${st.rssi} dBm</span>, ${sig}`, sigCls) +
+    row(t("wIp"), `<span class="mono">${st.ip}</span>`) + row(t("wMac"), `<span class="mono">${st.mac}</span>`) + extNetRows(row);
   if (st.mqtt) {  // Connection state of the saved MQTT settings
     const rcKey = { "-4": "mq_rc_m4", "-3": "mq_rc_m3", "-2": "mq_rc_m2", "4": "mq_rc_4", "5": "mq_rc_5" }[String(st.mqttRc)];
     const txt = st.mqtt === "error" ? t(rcKey || "mq_rc", { n: st.mqttRc }) : t("mq_" + st.mqtt);
@@ -6945,16 +6986,27 @@ function renderStatus() {
       (st.mqtt === "connected" && st.mqttTopic ? row(t("mqttTopic"), `<span class="mono">${st.mqttTopic}/…</span>`) : "");
   } else $("#mqttState").innerHTML = "";
   const up = st.uptime;
+  // System tab: everything about the clock first, the outside sensor in its own section at the end
+  const esc = v => String(v).replace(/[<>&]/g, "");
+  const ext = st.ext && st.ext.heard ? st.ext : null;
+  const extState = ext ? (ext.live ? { fr: "actif", en: "active", de: "aktiv" } : { fr: "non actif", en: "inactive", de: "inaktiv" })[WA_T[L] ? L : "en"] : "";
+  const extRows =
+    (ext && ext.fw ? row(t("fVer"), `<span class="mono">V${esc(ext.fw)}</span>`) : "") +
+    (ext && ext.chip ? row(t("fChip"), esc(ext.chip)) : "") +
+    (ext ? row(t("extState"), extState, ext.live ? "ok" : "bad") : "") +   // dot + active / inactive, just above the last transmission
+    (ext ? row(t("extSeen"), extSeen(ext)) : "") +
+    batRow((WA_T[L] || WA_T.en)[14]);   // battery gauge and alert threshold, as on the dashboard
   $("#fwList").innerHTML =
+    secRow(clockTitle()) +
     row(t("fVer"), `<span class="mono">${st.version}</span>`) + row(t("fChip"), chipLabel()) +
-    (st.ext && st.ext.heard && st.ext.fw ? row({ fr: "Version du capteur ext.", en: "Outside sensor version", de: "Version Außensensor" }[L] || "Outside sensor version", `<span class="mono">${String(st.ext.fw).replace(/[<>&]/g, "")}</span>`) : "") +
     row(t("fUp"), t("upFmt", { d: Math.floor(up / 86400), h: Math.floor(up % 86400 / 3600), m: Math.floor(up % 3600 / 60) })) +
     row(t("fHeap"), `<span class="mono">${(st.heap / 1024).toLocaleString(t("locale"), { maximumFractionDigits: 1 })} KB</span>`) +
     (st.resetReason ? row(t("fReset"), t("rst_" + st.resetReason, { n: st.resetCode }), ["crash", "watchdog", "brownout"].includes(st.resetReason) ? "bad" : "") : "") +
     // Analysis of restarts: what the run before the last restart was doing, and how often the clock started since power on
     (st.prevRunStage != null ? row(t("fPrev"), t("prevFmt", { s: st.prevRunSec, w: t("stage_" + st.prevRunStage) })) : "") +
     (st.boots ? row(t("fBoots"), `<span class="mono">${st.boots}</span>${st.boots > 1 ? " · " + t("bootsMore") : ""}`, st.boots > 1 ? "warn" : "") : "") +
-    stateRows;
+    stateRows +
+    (extRows ? secRow(t("gExt")) + extRows : "");
   renderLumBlock();   // [V49] block of the LED tab
   updateSetTimeLabel();
 }
@@ -7369,7 +7421,7 @@ function selectTab(id, toTop) {  // toTop = the user changed the tab: back to th
   });
   tabArrows();
   $$(".panel").forEach(p => { p.hidden = p.id !== "p-" + id; });
-  $$(".statuscard:not(#waCard)").forEach(c => { c.hidden = id === "home"; });   // [Dashboard] the left gauges only on the other tabs
+  $$(".statuscard:not(#waCard):not(.fwcard)").forEach(c => { c.hidden = id === "home"; });   // [Dashboard] the left gauges only on the other tabs; signal tiles and versions always
   renderLeft();   // [V136] brightness + light sensor rows only on the tabs other than LED
   try { localStorage.setItem("wc-tab", id); } catch (e) {}
   maybeCheckUpdate();
