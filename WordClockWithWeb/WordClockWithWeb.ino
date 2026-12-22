@@ -15475,6 +15475,7 @@ void handleApiState() {
       }
       if (waVbat(d)) e["vbat"] = waVbat(d);
       else if (d.heard && d.pk.vbat) e["vbatBad"] = d.pk.vbat;  // received but implausible
+      if (d.heard && (d.pk.fw[0] || d.pk.fw[1] || d.pk.fw[2])) e["fw"] = String(d.pk.fw[0]) + "." + d.pk.fw[1] + "." + d.pk.fw[2];
       if (d.heard) {
         e["t"] = serialized(String(d.pk.temp / 100.0f, 1));
         if (d.pk.hum != EXT_HUM_NONE) e["h"] = (d.pk.hum + 50) / 100;

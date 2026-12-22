@@ -13,7 +13,9 @@ struct __attribute__((packed)) ExtPacket {  // same structure as in CapteurExt.i
   uint16_t hum;      // 0.01 %, EXT_HUM_NONE = no humidity sensor
   uint16_t press;    // 0.1 hPa, measured pressure, 0 = no pressure sensor
   uint16_t vbat;     // mV, 0 = not measured
+  uint8_t  fw[3];    // sensor firmware: major, minor, patch (0.0.0 = older sensor, not sent)
 };
+#define EXT_LEN_OLD (sizeof(ExtPacket) - 3)  // packet of the sensors without version
 
 struct ExtData {
   bool heard;          // at least one packet since the start
@@ -28,9 +30,9 @@ static portMUX_TYPE extMux = portMUX_INITIALIZER_UNLOCKED;
 
 // Runs in the Wi-Fi task: only check and copy.
 static void extStore(const uint8_t* mac, const uint8_t* buf, int len) {
-  if (len != (int)sizeof(ExtPacket)) return;
-  ExtPacket p;
-  memcpy(&p, buf, sizeof(p));
+  if (len != (int)sizeof(ExtPacket) && len != (int)EXT_LEN_OLD) return;
+  ExtPacket p = {};
+  memcpy(&p, buf, len);
   if (p.magic != 0x53584357UL || p.version != 1) return;
   if (p.temp < -4000 || p.temp > 8500 || (p.hum > 10000 && p.hum != EXT_HUM_NONE)) return;
   const unsigned long now = millis();
