@@ -164,7 +164,7 @@ jobs:
             if [ -z "$VARIANT" ]; then PIN=-1; else PIN=A0; fi
             OUT="build$VARIANT"
             arduino-cli compile --clean --fqbn "${{ matrix.fqbn }}" --output-dir "$OUT" --warnings default \
-              --build-property "compiler.cpp.extra_flags=-DTEST_MODE=0 -DBAT_PIN=$PIN" CapteurExt
+              --build-property "compiler.cpp.extra_flags=-MMD -c -DTEST_MODE=0 -DBAT_PIN=$PIN" CapteurExt
             if [ -f "$OUT/CapteurExt.ino.merged.bin" ]; then BIN="$OUT/CapteurExt.ino.merged.bin"; else BIN="$OUT/CapteurExt.ino.bin"; fi
             cp "$BIN" "CapteurExt.${{ matrix.chip }}$VARIANT.bin"
           done
