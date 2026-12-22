@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build WordClockWithWeb/webpage.h from web/index.html.
 
-The firmware serves the web interface as a gzipped byte array from flash.
+The firmware serves the web interface as a gzipped byte array from flash. Comments are removed from
+the served copy to save flash; web/index.html itself is not changed.
 The GitHub Action runs it automatically and commits the result, so after editing web/index.html
 it is enough to push. To test a changed page on your own clock before pushing, run it locally:
 
@@ -11,7 +12,7 @@ webpage.h is only rewritten when the page inside it differs from web/index.html,
 Python or zlib versions (which may compress slightly differently) do not cause pointless changes.
 
 Options:
-    --check   only verify that webpage.h contains the current web/index.html (exit code 1 if not)
+    --check   only verify that webpage.h contains the current web/index.html (without its comments) (exit code 1 if not)
     --force   always rewrite webpage.h
 """
 import gzip
@@ -24,9 +25,20 @@ SRC = ROOT / "web" / "index.html"
 DST = ROOT / "WordClockWithWeb" / "webpage.h"
 
 
+def strip_comments(html: bytes) -> bytes:
+    """Remove comments from the served page only (web/index.html keeps them): they cost about 39 KB of flash.
+
+    Careful on purpose: only lines that hold nothing but a comment, and "// ..." after ; { } when the
+    rest of the line has no quote or backquote (so URLs and texts are never cut).
+    """
+    only_comment = re.compile(rb"^\s*(//.*|/\*((?!\*/).)*\*/|<!--((?!-->).)*-->)\s*$")
+    html = b"\n".join(line for line in html.split(b"\n") if not only_comment.match(line))
+    return re.sub(rb"(?<=[;{}])[ \t]+//[^'\"`\n]*(?=\n)", b"", html)
+
+
 def page() -> bytes:
     # Same result on Windows (CRLF line endings in the working copy) and Linux (LF).
-    return SRC.read_bytes().replace(b"\r\n", b"\n")
+    return strip_comments(SRC.read_bytes().replace(b"\r\n", b"\n"))
 
 
 def page_in_header():
