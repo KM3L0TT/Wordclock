@@ -10,7 +10,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ### Version actuelle : V6.4.1.232
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance) est jointe à la release V6.4.1.232 ; installation par la mise à jour locale ou par USB.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 

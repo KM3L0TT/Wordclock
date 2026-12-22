@@ -2,6 +2,10 @@
 
 De l'origine du fork à la version 6.4.1.232, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
+## Mise à jour de la 227 pour ESP8266
+
+- **227 (ESP8266) :** reprise des couleurs étendues, de la correction des indicateurs A et R, de la suppression du flash blanc en mode ambiance et de la page web allégée. Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
+
 ## Couleurs étendues et page web plus légère (232)
 
 - **232 – Couleurs étendues :** Dans le mode « Arc-en-ciel », un nouvel interrupteur ajoute des nuances, des tons vifs aux pastels, par mot comme par lettre. Désactivé (réglage par défaut), les couleurs sont les mêmes qu'avant.

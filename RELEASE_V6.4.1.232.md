@@ -12,6 +12,17 @@
 
 **ESP8266 :** une horloge sur ESP8266 reste en V6.4.1.227. La carte du capteur peut toujours être un D1 mini (ESP8266).
 
+### V6.4.1.227 corrigée pour ESP8266 (NodeMCU, D1 mini)
+
+Le fichier `WordClockWithWeb.ino.ESP8266.bin` joint à cette release est une 227 mise à jour :
+
+- couleurs étendues dans le mode « Arc-en-ciel » ;
+- couleurs des indicateurs A et R en arc-en-ciel « par mot » ;
+- plus de flash blanc dans les modes d'ambiance ;
+- page web plus légère.
+
+Elle n'est **pas proposée automatiquement** : installez-la avec la mise à jour locale (port 2022) ou par USB. Le numéro de version affiché reste `V6.4.1.227`.
+
 ## Fichiers
 
 `WordClockWithWeb.ino.<PUCE>.bin` (mise à jour) et `WordClockWithWeb.ino.<PUCE>.factory.bin` (première installation ESP32). Firmware du capteur fourni prêt à flasher à l'adresse 0x0, en mode batterie : `CapteurExt.<PUCE>.V<x.y.z>.bin` (sans mesure de batterie) ou `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (avec), `<PUCE>` = ESP8266, ESP32C3 ou ESP32S3. Il peut aussi être compilé depuis les sources (`CapteurExt/CapteurExt.ino`, `BAT_PIN -1` par défaut). Journal complet : [RELEASE.md](./RELEASE.md).
