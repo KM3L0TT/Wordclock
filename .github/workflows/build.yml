@@ -10,6 +10,7 @@ name: Build firmware
 # When a release is published, the binaries are attached to it:
 #   WordClockWithWeb.ino.<CHIP>.bin          update file the clocks download for the automatic update
 #   WordClockWithWeb.ino.<CHIP>.factory.bin  complete image for the first installation of an ESP32 (flash at 0x0)
+#   CapteurExt.<CHIP>[.BAT].bin              outside sensor, flash at 0x0 (.BAT = with battery measurement)
 
 on:
   push:
@@ -125,3 +126,56 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" WordClockWithWeb.ino.${{ matrix.chip }}*.bin --clobber
+
+  sensor:
+    name: Outside sensor
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    needs: webpage   # so that the tag check has passed
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chip: ESP8266
+            core: esp8266:esp8266@3.1.2
+            index: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+            fqbn: esp8266:esp8266:d1_mini
+          - chip: ESP32C3
+            core: esp32:esp32@3.0.7
+            index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            fqbn: esp32:esp32:esp32c3:CDCOnBoot=cdc
+          - chip: ESP32S3
+            core: esp32:esp32@3.0.7
+            index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install core
+        run: |
+          arduino-cli core update-index --additional-urls "${{ matrix.index }}"
+          arduino-cli core install "${{ matrix.core }}" --additional-urls "${{ matrix.index }}"
+
+      - name: Compile for ${{ matrix.chip }} (battery mode, without and with battery measurement)
+        run: |
+          for VARIANT in "" ".BAT"; do
+            if [ -z "$VARIANT" ]; then PIN=-1; else PIN=A0; fi
+            OUT="build$VARIANT"
+            arduino-cli compile --clean --fqbn "${{ matrix.fqbn }}" --output-dir "$OUT" --warnings default \
+              --build-property "compiler.cpp.extra_flags=-DTEST_MODE=0 -DBAT_PIN=$PIN" CapteurExt
+            if [ -f "$OUT/CapteurExt.ino.merged.bin" ]; then BIN="$OUT/CapteurExt.ino.merged.bin"; else BIN="$OUT/CapteurExt.ino.bin"; fi
+            cp "$BIN" "CapteurExt.${{ matrix.chip }}$VARIANT.bin"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sensor-${{ matrix.chip }}
+          path: CapteurExt.${{ matrix.chip }}*.bin
+
+      - name: Attach the binaries to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" CapteurExt.${{ matrix.chip }}*.bin --clobber
