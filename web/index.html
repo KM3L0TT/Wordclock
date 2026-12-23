@@ -602,7 +602,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
 #pinDlg::backdrop{background:rgba(0,0,0,.55)}
 #pinDlg h3{margin:0 0 12px}
 #pinIn{font:inherit;font-family:var(--mono);font-size:26px;letter-spacing:.5em;text-align:center;width:100%;box-sizing:border-box;padding:8px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--sunken);color:var(--fg)}
-#pinErr{color:var(--bad);font-weight:600;min-height:1.3em;margin:8px 0 0;text-align:center}
+#pinDlgErr{color:var(--bad);font-weight:600;min-height:1.3em;margin:8px 0 0;text-align:center}
 #pinDlg .pinbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 /* [FORK] arcade HIGH SCORES (80s / 90s): black CRT screen, neon rows, scanlines, the new score blinks */
 #pTop.arc{width:100%;box-sizing:border-box;max-width:21em;margin:12px auto 12px;padding:10px 14px 12px;background:#05020d;border:3px solid #6b3bff;border-radius:10px;box-shadow:0 0 0 2px #05020d,0 0 14px rgba(107,59,255,.55),inset 0 0 22px rgba(107,59,255,.35);font:700 15px/1.6 "Courier New",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;position:relative;overflow:hidden}
@@ -855,6 +855,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           </div>
           <div class="group" id="wxOld" data-lock hidden><p class="hint" data-t="wxOld"></p></div>
           <div class="group" id="useGroup" hidden><h3 data-t="gUse"></h3><dl class="kv" id="useLive"></dl></div>
+          <div class="group" id="clkGroup" hidden><h3 data-t="gClk"></h3><dl class="kv" id="clkLive"></dl><p class="hint" id="clkHint" data-t="clkHint"></p></div>
           <div class="group" id="extGroup" hidden><h3 data-t="gExt"></h3><dl class="kv" id="extLive"></dl></div>
           <div id="wxGroups">
             <div class="group" data-lock>
@@ -1607,6 +1608,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           </div>
           <div class="group" data-lock>
             <h3 data-t="gHw">Hardware</h3>
+            <p class="hint" id="pinHint"></p>
             <div class="pinlist">
               <div class="field"><label for="pinLed" data-t="pinLed">LED-Daten</label><select id="pinLed" data-k="pins.led" data-type="num" data-pin="1"></select></div>
               <div class="field"><label for="pinSda" data-t="pinSda">RTC SDA</label><select id="pinSda" data-k="pins.sda" data-type="num" data-pin="1"></select></div>
@@ -1617,10 +1619,9 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <div class="field" id="xBzTypeRow"><label for="xBzType" data-t="alBzType">Buzzer type</label><select id="xBzType"><option value="0" data-t="alBzT0"></option><option value="1" data-t="alBzT1"></option></select></div>
               <div class="field"><label for="pinVib" data-t="pinVib">Vibrator</label><select id="pinVib" data-k="pins.vib" data-type="num" data-pin="none"></select></div>
               <div class="field"><label for="pinBtn" data-t="pinBtn">Button</label><select id="pinBtn" data-k="pins.btn" data-type="num" data-pin="none"></select></div>
+              <p class="hint" data-t="pinBtnHint"></p>
             </div>
             <p class="err" id="pinErr" hidden></p>
-            <p class="hint" id="pinHint"></p>
-            <p class="hint" data-t="pinBtnHint"></p>
             <p class="hint" id="pinBootHint" hidden></p>
             <h3 data-t="gWiring" style="margin-top:26px">Anschlussplan</h3>
             <dl class="kv" id="wiringList"></dl>
@@ -1913,7 +1914,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
 <dialog id="pinDlg">
   <h3 id="pinTitle">PIN</h3>
   <form class="pwf" autocomplete="off" onsubmit="return false"><input type="password" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></form>
-  <p id="pinErr" role="alert"></p>
+  <p id="pinDlgErr" role="alert"></p>
   <div class="pinbtns"><button type="button" class="btn ghost" id="pinCancel">Annuler</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2429,7 +2430,7 @@ const T = {
     faceOff: "LEDs ausgeschaltet", faceNightOff: "Nachtmodus: Display aus", faceNightDim: "Nachtmodus: gedimmt",
     lamp: "Lampenmodus", lampSub: "Alle LEDs leuchten in der eingestellten Farbe und Helligkeit.", faceLampNight: "Lampenmodus: Nacht-Helligkeit",
     gColor: "Farbe", gColorHint: "Gilt im Farbmodus „Einfarbig“ und im Lampenmodus.",
-    gMode: "Farbmodus", rbExt: "Erweiterte Farben", rbExtSub: "Mehr Farbtöne, von kräftig bis pastell.", rb0: "Einfarbig", rb1: "Regenbogen", rb2: "Zufällig", rb3: "Ambiente", rbs0: "Pro Wort", rbs1: "Pro Buchstabe", gRnd: "Farbwechsel", rnd0: "Jede Minute", rnd1: "Alle 5 Minuten", rnd2: "Jede Stunde", rnd3: "Nur beim Einschalten", gAmbSel: "Effekt", rbHint1b: "Jeder Buchstabe leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.", rbHint2x: "Die Uhr wählt eine Zufallsfarbe und wechselt sie im unten eingestellten Rhythmus.", rbHint3: "Der Effekt läuft direkt auf den LEDs. Die Vorschau zeigt ihn nachgebaut.", gColorHintAmb: "Grundfarbe dieses Effekts.", cusTitle: "Eigener Text", cusSub: "Läuft im eingestellten Intervall als Lauftext über die Uhr.", cusText: "Text",
+    gMode: "Farbmodus", gClk: "Sensoren der Uhr", clkNo: "keine Antwort", clkHint: "Der BMP280 misst auch die Temperatur seines Chips; im Gehäuse liegt sie oft über der Raumtemperatur.", rbExt: "Erweiterte Farben", rbExtSub: "Mehr Farbtöne, von kräftig bis pastell.", rb0: "Einfarbig", rb1: "Regenbogen", rb2: "Zufällig", rb3: "Ambiente", rbs0: "Pro Wort", rbs1: "Pro Buchstabe", gRnd: "Farbwechsel", rnd0: "Jede Minute", rnd1: "Alle 5 Minuten", rnd2: "Jede Stunde", rnd3: "Nur beim Einschalten", gAmbSel: "Effekt", rbHint1b: "Jeder Buchstabe leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.", rbHint2x: "Die Uhr wählt eine Zufallsfarbe und wechselt sie im unten eingestellten Rhythmus.", rbHint3: "Der Effekt läuft direkt auf den LEDs. Die Vorschau zeigt ihn nachgebaut.", gColorHintAmb: "Grundfarbe dieses Effekts.", cusTitle: "Eigener Text", cusSub: "Läuft im eingestellten Intervall als Lauftext über die Uhr.", cusText: "Text",
     rbHint0: "Alle Wörter leuchten in der gewählten Farbe.",
     rbHint1: "Jedes Wort leuchtet in einer eigenen Zufallsfarbe, jede Minute neu.",
     rbHint2: "Jede Minute wählt die Uhr eine neue Zufallsfarbe.",
@@ -3013,7 +3014,7 @@ const T = {
     faceOff: "LEDs switched off", faceNightOff: "Night mode: display off", faceNightDim: "Night mode: dimmed",
     lamp: "Lamp mode", lampSub: "All LEDs light up in the set color and brightness.", faceLampNight: "Lamp mode: night brightness",
     gColor: "Color", gColorHint: "Used in the color mode “Single color” and in lamp mode.",
-    gMode: "Color mode", rbExt: "Extended colors", rbExtSub: "More shades, from vivid to pastel.", rb0: "Single color", rb1: "Rainbow", rb2: "Random", rb3: "Ambient", rbs0: "Per word", rbs1: "Per letter", gRnd: "Color change", rnd0: "Every minute", rnd1: "Every 5 minutes", rnd2: "Every hour", rnd3: "Only at startup", gAmbSel: "Effect", rbHint1b: "Every letter lights in its own random color, new every minute.", rbHint2x: "The clock picks a random color and changes it at the rhythm set below.", rbHint3: "The effect runs directly on the LEDs. The preview shows a recreation.", gColorHintAmb: "Base color of this effect.", cusTitle: "Custom text", cusSub: "Scrolls across the clock at the set interval.", cusText: "Text",
+    gMode: "Color mode", gClk: "Clock sensors", clkNo: "no answer", clkHint: "The BMP280 also measures the temperature of its chip; inside the case it often reads above room temperature.", rbExt: "Extended colors", rbExtSub: "More shades, from vivid to pastel.", rb0: "Single color", rb1: "Rainbow", rb2: "Random", rb3: "Ambient", rbs0: "Per word", rbs1: "Per letter", gRnd: "Color change", rnd0: "Every minute", rnd1: "Every 5 minutes", rnd2: "Every hour", rnd3: "Only at startup", gAmbSel: "Effect", rbHint1b: "Every letter lights in its own random color, new every minute.", rbHint2x: "The clock picks a random color and changes it at the rhythm set below.", rbHint3: "The effect runs directly on the LEDs. The preview shows a recreation.", gColorHintAmb: "Base color of this effect.", cusTitle: "Custom text", cusSub: "Scrolls across the clock at the set interval.", cusText: "Text",
     rbHint0: "All words light up in the selected color.",
     rbHint1: "Every word lights up in its own random color, new every minute.",
     rbHint2: "The clock picks a new random color every minute.",
@@ -3191,7 +3192,7 @@ const T = {
     faceOff: "LED éteintes", faceNightOff: "Mode nuit : affichage éteint", faceNightDim: "Mode nuit : luminosité réduite",
     lamp: "Mode lampe", lampSub: "Toutes les LED s'allument dans la couleur et la luminosité définies.", faceLampNight: "Mode lampe : luminosité de nuit",
     gColor: "Couleur", gColorHint: "Utilisée dans le mode de couleur « Couleur unique » et en mode lampe.",
-    gMode: "Mode de couleur", rbExt: "Couleurs étendues", rbExtSub: "Plus de nuances, des tons vifs aux pastels.", rb0: "Couleur unique", rb1: "Arc-en-ciel", rb2: "Aléatoire",
+    gMode: "Mode de couleur", gClk: "Capteurs de l’horloge", clkNo: "pas de réponse", clkHint: "Le BMP280 mesure aussi la température de sa puce ; dans le boîtier, elle dépasse souvent celle de la pièce.", rbExt: "Couleurs étendues", rbExtSub: "Plus de nuances, des tons vifs aux pastels.", rb0: "Couleur unique", rb1: "Arc-en-ciel", rb2: "Aléatoire",
     rbHint0: "Tous les mots s'allument dans la couleur sélectionnée.",
     rbHint1: "Chaque mot s'allume dans sa propre couleur aléatoire, renouvelée chaque minute.",
     rbHint2: "L'horloge choisit une nouvelle couleur aléatoire chaque minute.",
@@ -6969,7 +6970,25 @@ function extNetRows(row) {
   return secRow(`${t("gExt")} (ESP-NOW)`) + row(t("wSig"), sig, !e.live ? "warn" : q ? q.c : "") +
     row(t("wMac"), `<span class="mono">${String(e.mac).replace(/[<>&]/g, "")}</span>`);
 }
+// Weather tab: every sensor of the clock with its own measurement (bits of st.sns: 1 GY-21, 2 AHT20, 4 DHT22, 8 BMP280)
+function renderClockSensors() {
+  const v = st.snsVal || {}, sn = st.sns || { seen: 0, ok: 0 }, rows = [];
+  const add = (bit, name, vals) => {
+    if (!(sn.seen & bit)) return;
+    const m = vals.filter(x => x[0] != null).map(x => x[0] + " " + x[1]).join(" · ");
+    if ((sn.ok & bit) && !m) return;   // detected but no value yet: nothing to show
+    rows.push(`<dt>${name}</dt><dd>${sn.ok & bit ? m : t("clkNo")}</dd>`);
+  };
+  add(4, "DHT22 (AM2302)", [[st.dhtTemp, "°C"], [st.dhtHum, "%"]]);
+  add(1, "GY-21 (HTU21D)", [[v.htuT, "°C"], [v.htuH, "%"]]);
+  add(2, "AHT20", [[v.ahtT, "°C"], [v.ahtH, "%"]]);
+  add(8, "BMP280 / BME280", [[v.bmpT, "°C"], [st.pressSrc === 1 ? st.pressVal : null, "hPa"]]);
+  $("#clkGroup").hidden = !rows.length;
+  $("#clkHint").hidden = v.bmpT == null;
+  $("#clkLive").innerHTML = rows.join("");
+}
 function renderStatus() {
+  renderClockSensors();
   const si = sigInfo(st.rssi), sig = si.w, sigCls = si.c;   // [V144]
   const row = (k, v, cls) => `<dt>${k}</dt><dd>${cls ? `<span class="dot ${cls}"></span>` : ""}${v}</dd>`;
   const rtcStartBad = !!st.rtc && (st.rtcStart === "lostpower" || st.rtcStart === "invalid");
@@ -7400,20 +7419,20 @@ async function pinVerify(v) {
 }
 function pinAsk(onOk) {
   const x = PIN_TXT[L] || PIN_TXT.en, dlg = $("#pinDlg"), inp = $("#pinIn");
-  $("#pinTitle").textContent = x.title; $("#pinCancel").textContent = x.cancel; $("#pinErr").textContent = "";
+  $("#pinTitle").textContent = x.title; $("#pinCancel").textContent = x.cancel; $("#pinDlgErr").textContent = "";
   inp.value = "";
   let busy = false;
   inp.oninput = async () => {
     inp.value = inp.value.replace(/\D/g, "");
-    if (inp.value.length < 4) { $("#pinErr").textContent = ""; return; }
+    if (inp.value.length < 4) { $("#pinDlgErr").textContent = ""; return; }
     if (busy) return;
     busy = true;
     let good = false;
     try { good = await pinVerify(inp.value); }
-    catch (e) { $("#pinErr").textContent = /locked|429/.test(e.message) ? x.wait : x.net; inp.value = ""; busy = false; return; }
+    catch (e) { $("#pinDlgErr").textContent = /locked|429/.test(e.message) ? x.wait : x.net; inp.value = ""; busy = false; return; }
     busy = false;
     if (good) { pinUnlocked(true); dlg.close(); pinApply(); if (onOk) onOk(); }
-    else { $("#pinErr").textContent = x.bad; inp.value = ""; }
+    else { $("#pinDlgErr").textContent = x.bad; inp.value = ""; }
   };
   $("#pinCancel").onclick = () => dlg.close();
   if (!dlg.open) dlg.showModal();
