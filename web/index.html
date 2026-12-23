@@ -598,7 +598,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
 #pinDlg::backdrop{background:rgba(0,0,0,.55)}
 #pinDlg h3{margin:0 0 12px}
 #pinIn{font:inherit;font-family:var(--mono);font-size:26px;letter-spacing:.5em;text-align:center;width:100%;box-sizing:border-box;padding:8px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--sunken);color:var(--fg)}
-#pinErr{color:var(--bad);font-weight:600;min-height:1.3em;margin:8px 0 0;text-align:center}
+#pinDlgErr{color:var(--bad);font-weight:600;min-height:1.3em;margin:8px 0 0;text-align:center}
 #pinDlg .pinbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 /* [FORK] arcade HIGH SCORES (80s / 90s): black CRT screen, neon rows, scanlines, the new score blinks */
 #pTop.arc{width:100%;box-sizing:border-box;max-width:21em;margin:12px auto 12px;padding:10px 14px 12px;background:#05020d;border:3px solid #6b3bff;border-radius:10px;box-shadow:0 0 0 2px #05020d,0 0 14px rgba(107,59,255,.55),inset 0 0 22px rgba(107,59,255,.35);font:700 15px/1.6 "Courier New",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;position:relative;overflow:hidden}
@@ -1577,6 +1577,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           </div>
           <div class="group" data-lock>
             <h3 data-t="gHw">Hardware</h3>
+            <p class="hint" id="pinHint"></p>
             <div class="pinlist">
               <div class="field"><label for="pinLed" data-t="pinLed">LED-Daten</label><select id="pinLed" data-k="pins.led" data-type="num" data-pin="1"></select></div>
               <div class="field"><label for="pinSda" data-t="pinSda">RTC SDA</label><select id="pinSda" data-k="pins.sda" data-type="num" data-pin="1"></select></div>
@@ -1587,10 +1588,9 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <div class="field" id="xBzTypeRow"><label for="xBzType" data-t="alBzType">Buzzer type</label><select id="xBzType"><option value="0" data-t="alBzT0"></option><option value="1" data-t="alBzT1"></option></select></div>
               <div class="field"><label for="pinVib" data-t="pinVib">Vibrator</label><select id="pinVib" data-k="pins.vib" data-type="num" data-pin="none"></select></div>
               <div class="field"><label for="pinBtn" data-t="pinBtn">Button</label><select id="pinBtn" data-k="pins.btn" data-type="num" data-pin="none"></select></div>
+              <p class="hint" data-t="pinBtnHint"></p>
             </div>
             <p class="err" id="pinErr" hidden></p>
-            <p class="hint" id="pinHint"></p>
-            <p class="hint" data-t="pinBtnHint"></p>
             <p class="hint" id="pinBootHint" hidden></p>
             <div class="field" style="margin-top:10px"><label for="tempOff" data-t="tOffLabel">Temperature correction</label><input type="number" id="tempOff" min="-10" max="10" step="0.1" data-k="dht.off" data-type="num"></div>
             <p class="hint" id="tempOffHint"></p>
@@ -1885,7 +1885,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
 <dialog id="pinDlg">
   <h3 id="pinTitle">PIN</h3>
   <form class="pwf" autocomplete="off" onsubmit="return false"><input type="password" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></form>
-  <p id="pinErr" role="alert"></p>
+  <p id="pinDlgErr" role="alert"></p>
   <div class="pinbtns"><button type="button" class="btn ghost" id="pinCancel">Annuler</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -6993,20 +6993,20 @@ async function pinVerify(v) {
 }
 function pinAsk(onOk) {
   const x = PIN_TXT[L] || PIN_TXT.en, dlg = $("#pinDlg"), inp = $("#pinIn");
-  $("#pinTitle").textContent = x.title; $("#pinCancel").textContent = x.cancel; $("#pinErr").textContent = "";
+  $("#pinTitle").textContent = x.title; $("#pinCancel").textContent = x.cancel; $("#pinDlgErr").textContent = "";
   inp.value = "";
   let busy = false;
   inp.oninput = async () => {
     inp.value = inp.value.replace(/\D/g, "");
-    if (inp.value.length < 4) { $("#pinErr").textContent = ""; return; }
+    if (inp.value.length < 4) { $("#pinDlgErr").textContent = ""; return; }
     if (busy) return;
     busy = true;
     let good = false;
     try { good = await pinVerify(inp.value); }
-    catch (e) { $("#pinErr").textContent = /locked|429/.test(e.message) ? x.wait : x.net; inp.value = ""; busy = false; return; }
+    catch (e) { $("#pinDlgErr").textContent = /locked|429/.test(e.message) ? x.wait : x.net; inp.value = ""; busy = false; return; }
     busy = false;
     if (good) { pinUnlocked(true); dlg.close(); pinApply(); if (onOk) onOk(); }
-    else { $("#pinErr").textContent = x.bad; inp.value = ""; }
+    else { $("#pinDlgErr").textContent = x.bad; inp.value = ""; }
   };
   $("#pinCancel").onclick = () => dlg.close();
   if (!dlg.open) dlg.showModal();
