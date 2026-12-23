@@ -1,5 +1,5 @@
 # V6.4.1.233 : Capteurs de l'horloge dans l'onglet Météo, Corrections Onglet Système, textes d'aide
-# V6.4.1.227.2 : Corrections Onglet Système, textes d'aide
+
 
 ## Nouveautés
 
@@ -12,7 +12,10 @@
 - **Onglet Système, textes d'aide :** L'explication des numéros GPIO est placée sous le titre « Hardware » et celle des appuis sur le bouton directement sous la ligne « Bouton ».
 - **Fenêtre du code PIN :** Les messages (code incorrect, blocage, erreur réseau) s'affichent de nouveau dans la fenêtre.
 
-## Mise à jour
+# V6.4.1.227.2 : Corrections Onglet Système, textes d'aide
+
+
+## Mise à jour ESP8266
 
 **ESP8266 :** une horloge sur ESP8266 reste en V6.4.1.227. Une 227 avec les deux corrections ci-dessus est jointe à cette release ; installation par la mise à jour locale (port 2022) ou par USB. Son numéro de version ne change pas. La carte du capteur peut toujours être un D1 mini (ESP8266).
 
