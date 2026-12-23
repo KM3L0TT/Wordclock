@@ -13479,6 +13479,37 @@ void ClockFactoryReset() {
   ESP.restart();  // no histSaveNow() here, it would write the history again
 }
 
+// Web page, System: erase the game scores and the dashboard history only (LittleFS). Settings and Wi-Fi are kept.
+void ClockClearData() {
+  Serial.println(F("CLEAR SCORES + HISTORY..."));
+  if (wcFsMount()) {
+    LittleFS.remove(HIST_FILE);
+    LittleFS.remove(HISTX_FILE);
+    LittleFS.remove("/scores.bin");
+  }
+  delay(500);
+  ESP.restart();  // empties the copies in RAM; no histSaveNow() here, it would write the history again
+}
+
+// Web page, System: all settings back to their defaults. Kept: Wi-Fi, LED / RTC pins, panel layout, scores and history.
+void ClockConfigReset() {
+  Serial.println(F("CONFIG RESET (Wi-Fi kept)..."));
+  histSaveNow();
+  if (wcFsMount()) LittleFS.remove("/city.txt");
+  const hwRec hwKeep = hw;     // the wiring does not change with the settings
+  const layRec layKeep = lay;  // layout, mirrored rows, current limit
+  for (int i = 0; i < (int)EEPROM_SIZE; i++) EEPROM.write(i, 0xFF);
+#if defined(ESP32)
+  waClear();  // alert settings and remembered outside sensor (not in the EEPROM)
+#endif
+  hw = hwKeep;
+  lay = layKeep;
+  writeHwConfig();
+  writeLayConfig();  // commits
+  delay(1000);
+  ESP.restart();
+}
+
 // Button released between BUTTON_HOLD_MS and FACTORY_HOLD_MS: WiFi reset (forgotten passwords and PIN are removed too).
 static void buttonWifiReset() {
   if (xt.pass[0] || xt.apPass[0]) {
@@ -14976,6 +15007,8 @@ void setupWebServer() {
   server.on("/api/scores", HTTP_ANY, GUARD(handleApiScores));  // [FORK] scores in RAM  // [FORK] shared Pong (relay in RAM)    // [FORK] shared Connect 4 (state in RAM)    // [V201] shared hangman (state in RAM)
   server.on("/api/tone", HTTP_ANY, GUARD(handleApiTone));    // [V205] one short note of the buzzer (game SIMON)
   server.on("/api/factory", HTTP_POST, GUARD(handleApiFactory));
+  server.on("/api/cleardata", HTTP_POST, GUARD(handleApiClearData));
+  server.on("/api/cfgreset", HTTP_POST, GUARD(handleApiCfgReset));
   server.on("/api/wifireset", HTTP_POST, GUARD(handleApiWifiReset));
   server.on("/api/cornertest", HTTP_POST, GUARD(handleApiCornerTest));
   server.on("/api/lumreset", HTTP_POST, GUARD(handleApiLumReset));  // [V17] reset the learned light sensor range
@@ -16893,6 +16926,18 @@ void handleApiFactory() {
   sendOk();
   delay(300);
   ClockFactoryReset();
+}
+
+void handleApiClearData() {
+  sendOk();
+  delay(300);
+  ClockClearData();
+}
+
+void handleApiCfgReset() {
+  sendOk();
+  delay(300);
+  ClockConfigReset();
 }
 
 void handleApiLumReset() {
