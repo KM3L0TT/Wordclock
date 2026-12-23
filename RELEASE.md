@@ -1,10 +1,19 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.232, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.233, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Capteurs de l'horloge dans l'onglet Météo (233)
+
+- **233 – Tuile « Capteurs de l'horloge » :** Dans l'onglet Météo, avant le capteur extérieur : chaque capteur détecté (DHT22, GY-21, AHT20, BMP280 / BME280) avec son nom et ses mesures.
+- **233 – Température du BMP280 :** La température de la puce est affichée ; dans le boîtier, elle dépasse souvent celle de la pièce. Elle n'est pas utilisée ailleurs.
+- **233 – Capteur en panne :** Un capteur qui a fonctionné puis ne répond plus est signalé « pas de réponse » ; le retirer dans l'onglet Système l'enlève aussi de la tuile.
+- **233 – Textes d'aide de l'onglet Système :** L'explication des numéros GPIO est placée sous le titre « Hardware » et celle des appuis sur le bouton directement sous la ligne « Bouton ».
+- **233 – Fenêtre du code PIN :** Les messages (code incorrect, blocage, erreur réseau) s'affichent de nouveau dans la fenêtre.
 
 ## Mise à jour de la 227 pour ESP8266
 
 - **227 (ESP8266) :** reprise des couleurs étendues, de la correction des indicateurs A et R, de la suppression du flash blanc en mode ambiance et de la page web allégée. Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
+- **227 (ESP8266), avec la release 233 :** textes d'aide de l'onglet Système replacés (GPIO sous « Hardware », bouton sous « Bouton ») et messages de la fenêtre du code PIN de nouveau affichés. Même mode d'installation ; le numéro de version ne change pas.
 
 ## Couleurs étendues et page web plus légère (232)
 

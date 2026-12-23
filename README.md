@@ -8,9 +8,9 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.232
+### Version actuelle : V6.4.1.233
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance) est jointe à la release V6.4.1.232 ; installation par la mise à jour locale ou par USB.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN) est jointe à la release V6.4.1.233 ; installation par la mise à jour locale ou par USB.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -364,7 +364,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.232), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.233), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -381,12 +381,12 @@ Les points marquants du fork :
 | 225 | Météo par Internet (Open-Meteo), bulletin météo, matrice V8 de la plaque 16x16 (évolutive dans cette version), espagnol retiré |
 | 226 | Son et vibration du flash de l'heure (pas quand l'affichage est éteint la nuit), décalages du lever / coucher du soleil jusqu'à ±6 h, correctif de la météo la nuit |
 | 227 | Silence la nuit (seules les alarmes sonnent), son des anniversaires une fois par jour, Happy Birthday court, jeu Mastermind, réinitialisation d'usine par le bouton |
-| 228 à 231 | Âge sur les anniversaires, capteur extérieur sans fil (ESP-NOW), alertes, batterie ; fin des mises à jour ESP8266 |
-| 232 | Couleurs étendues de l'arc-en-ciel, A / R dans le cercle de couleurs, page web plus légère |
 | 228 | Anniversaires : vœux ou rappel, âge ; symboles de tendance moins lumineux ; textes défilants moins saccadés quand la page web est consultée |
 | 229 | Capteur extérieur sans fil (ESP-NOW) avec batterie, alertes (tuile et texte défilant), prévisions min / max d'hygrométrie et de pression |
 | 230 | Version du capteur dans l'onglet Système, corrections du mini tableau de bord, du libellé de batterie et de la compilation du capteur |
 | 231 | Jauge de batterie dans les onglets Météo et Système, explication des alertes, signal du capteur extérieur, capteur 1.0.2 (type de carte et révision) |
+| 232 | Couleurs étendues de l'arc-en-ciel, A / R dans le cercle de couleurs, page web plus légère |
+| 233 | Capteurs de l'horloge et leurs mesures dans l'onglet Météo, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -438,7 +438,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie sans les commentaires, compressée (gzip), depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.232`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.233`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
   Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.V<x.y.z>.bin` et `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
