@@ -9,6 +9,8 @@ De l'origine du fork à la version 6.4.1.233, la plus récente en premier. À pa
 - **233 – Capteur en panne :** Un capteur qui a fonctionné puis ne répond plus est signalé « pas de réponse » ; le retirer dans l'onglet Système l'enlève aussi de la tuile.
 - **233 – Textes d'aide de l'onglet Système :** L'explication des numéros GPIO est placée sous le titre « Hardware » et celle des appuis sur le bouton directement sous la ligne « Bouton ».
 - **233 – Fenêtre du code PIN :** Les messages (code incorrect, blocage, erreur réseau) s'affichent de nouveau dans la fenêtre.
+- **233 - Boutons de réinitalisation - Onglet Système :** Scores et historique; Efface scores des jeux et historique (LittleFS); Garde réglages et Wi-Fi.
+- **233 - Boutons de réinitalisation - Onglet Système :** Réinitialiser la configuration; Efface réglages, mots de passe, code PIN, alertes, ville météo ; Garde Wi-Fi, broches LED / RTC, disposition de la plaque, scores, historique.
 
 ## Mise à jour de la 227 pour ESP8266
 
