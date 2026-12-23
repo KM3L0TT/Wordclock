@@ -1,4 +1,5 @@
-# V6.4.1.233 : Capteurs de l'horloge dans l'onglet Météo
+# V6.4.1.233 : Capteurs de l'horloge dans l'onglet Météo, Corrections Onglet Système, textes d'aide
+# V6.4.1.227.2 : Corrections Onglet Système, textes d'aide
 
 ## Nouveautés
 
