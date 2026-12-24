@@ -13,6 +13,7 @@
 // # [FORK] [V227 update ESP8266] Back-port from V232: A / R in the rainbow colour wheel, no white flash in the ambient modes; extended rainbow colours (switch). Rebuild webpage.h.
 // # [FORK] [V227 final ESP8266] Last firmware for the ESP8266: no update is offered or installed any more (readhttpfile()).
 // # [FORK] [V227] V6.4.1.227 (night mode part): NIGHT MODE "only the alarms make noise" (web page Night mode, default off; both night modes): during the night times, no sound and no vibration for reminders, greetings, birthdays, countdowns, notifications, timer, hourly flash and games. Alarms unchanged, display unchanged; the test buttons of the web page stay audible. Own record behind ALL others (nqRec / NQ_OFFSET), JSON nightQuiet of /api/config. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Web page only: NEW GAME MASTERMIND (Games tab, 4 colours out of 6, 8 tries, score 80..10, top 5 of the clock).
+// # [FORK] [V227 fix] V6.4.1.227: FIX double press while a recall (snooze) waits (450 ms from the 1st release to the 2nd PRESS, contact bounce < 30 ms ignored); A / R refreshed during the festive effects and ambient modes, and they take the Christmas / Halloween colour of the time; snow / sparkles / bats no longer get an extra step at each redraw of the clock. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V227] V6.4.1.227: NEW SOUND 86 = short Happy Birthday (first 6 notes, 2.4 s). NEW OPTION of the birthdays / special dates: sound + vibration ONCE a day at a chosen time (the repetitions of the message stay silent; countdown unchanged). Own record bdAtRec (BDAT_OFFSET, behind hsRec), JSON bdayAt / bday.at {on, t = minutes after midnight}. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] SUNRISE / SUNSET OFFSETS (night mode "follow sunrise and sunset"): the range is -360..360 minutes (6 h) instead of -120..120, stored value (int16_t) unchanged, so no saved setting moves. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V226] V6.4.1.226: SOUND + VIBRATION OF THE HOURLY FLASH (web page Display > Effects > Flash on the hour): sound, vibration, volume, strength and test buttons, like the end of the timer. One signal at the start of the REAL flash (option on, display on, first 10 s of the hour), once per hour, ONE cycle of the sound and ONE of the vibration (not repeated); silent by default; not at 00:00 of 25.12. / 01.01. / 31.10. (greeting) and not during the test of the flash. Own record behind ALL others (hsRec / HS_OFFSET, after skRec), JSON key "hsig" of /api/extras (hsTick(), hsWrite()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR in settings.h to raise to 226 by hand.
@@ -8846,14 +8847,14 @@ void festiveFrame(bool fresh) {
     for (int i = 0; i < fesN; i++) pixels.setPixelColor(fesIdx[i], 0);  // remove the overlay of the last frame
   fesN = 0;
   if (fesKind == 1) {  // snow
-    snowStep();
+    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the 150 ms tick moves them
     for (int i = 0; i < 14; i++) {
       if (!snowF[i].on) continue;
       const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
       fesPut(fwLed(snowF[i].x, snowF[i].y), pixels.Color(c[0], c[1], c[2]));
     }
   } else if (fesKind == 2) {  // sparkles
-    fwStep(true);
+    if (!fresh) fwStep(true);  // [FIX] same for the sparkles
     for (int y = 0; y < fwRows(); y++)
       for (int x = 0; x < txtCols(); x++) {
         int lv = fwLev[y * FW_W + x];
@@ -8862,7 +8863,7 @@ void festiveFrame(bool fresh) {
         fesPut(fwLed(x, y), pixels.Color((uint16_t)c[0] * lv * 3 / 1020, (uint16_t)c[1] * lv * 3 / 1020, (uint16_t)c[2] * lv * 3 / 1020));
       }
   } else if (fesKind == 3) {  // [V176] bats
-    batStep();
+    if (!fresh) batStep();  // [FIX] same for the bats
     batFesDraw();
   }
 }
@@ -11838,6 +11839,8 @@ void alOvlWord(const FrWord& w, float f, float peak = 0.0f) {  // lights a word 
   uint32_t c;
   if (al2.aUse) {
     c = pixels.Color(al2.aR, al2.aG, al2.aB);
+  } else if (xmasTimeOn()) {  // [FIX] Christmas / Halloween colour of the time: the A and the R take it directly
+    c = xmasColorFor((w.c0 < 8) ? 0 : 1);
   } else {  // colour of the clock (also rainbow / random ...): read once per MINUTE, so it only changes when the clock mode changes the colour (not all the time)
     static struct { int key; uint32_t mod; uint32_t c; } cc[6] = {};
     const int key = (w.row << 8) | w.c0 | 0x10000;
