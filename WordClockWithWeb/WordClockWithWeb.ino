@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V234 fix 2] V6.4.1.234: CHRISTMAS / HALLOWEEN colours of the minute LEDs: chosen by the place of the dot (0..3), no longer by the LED number (16 x 16 corners 0 / 15 / 255 / 240 = all red). Web preview: same fix, and it now shows the snow / sparkles / bats. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V234] V6.4.1.234: FIX double press while a recall (snooze) waits: the 450 ms run from the 1st release to the 2nd PRESS, and a contact bounce (< 30 ms) no longer erases the 1st press (the information was shown instead of RAPPEL + NOK). Files changed: WordClockWithWeb.ino.
 // # [FORK] [V234 fix] V6.4.1.234: A / R refreshed during the festive effects and ambient modes, and they take the Christmas / Halloween colour of the time; snow / sparkles / bats no longer get an extra step at each redraw of the clock. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V233] Weather tab: tile with the clock sensors and their values (BMP280 chip temperature included).
@@ -4521,7 +4522,7 @@ void showMinutes(int minutes) {
     if (minMod < i)
       setPx(ledNr, pixels.Color(0, 0, 0));
     else if (xmasTimeOn())  // [FORK] Christmas colour: the minute LEDs get it too
-      setPx(ledNr, xmasColorFor(ledNr));
+      setPx(ledNr, xmasColorFor(i - 1));  // [FIX] place of the dot (0..3), not LED number: the 16 x 16 corners 0 / 15 / 255 / 240 are all multiples of 3 = all red
     else if (switchRainBow == 1)  // RainBow variant 1: every minute LED gets its own random color, like the words (they are counted after the words)
       setPx(ledNr, pixels.gamma32(rbHSV(rainbowHue(ledNr))));
     else
