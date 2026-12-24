@@ -11,6 +11,7 @@
 // ###########################################################################################################################################
 // ###########################################################################################################################################
 // # [FORK] [V234] V6.4.1.234: FIX double press while a recall (snooze) waits: the 450 ms run from the 1st release to the 2nd PRESS, and a contact bounce (< 30 ms) no longer erases the 1st press (the information was shown instead of RAPPEL + NOK). Files changed: WordClockWithWeb.ino.
+// # [FORK] [V234 fix] V6.4.1.234: A / R refreshed during the festive effects and ambient modes, and they take the Christmas / Halloween colour of the time; snow / sparkles / bats no longer get an extra step at each redraw of the clock. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V233] Weather tab: tile with the clock sensors and their values (BMP280 chip temperature included).
 // # [FORK] [V232] V6.4.1.232: rainbow "per word", the A (alarm) and R (reminder) indicators are part of the same colour wheel as the words and minute dots (the next two places). Ambient modes: no more white flash at every redraw (clock and web preview). Web preview: same colours, and the A / R follow the alarm settings only once they are saved. Files changed: WordClockWithWeb.ino, index.html (rebuild webpage.h).
 // # [FORK] [V231 update] Outside sensor on the web page: signal (ESP-NOW RSSI: EXT pill, Network tab, sensor list, serial monitor), chip and version in the System tab. CapteurExt 1.0.2 sends its chip. Files changed: WordClockWithWeb.ino, extsensor.h, CapteurExt.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR not changed.
@@ -9085,14 +9086,14 @@ void festiveFrame(bool fresh) {
     for (int i = 0; i < fesN; i++) pixels.setPixelColor(fesIdx[i], 0);  // remove the overlay of the last frame
   fesN = 0;
   if (fesKind == 1) {  // snow
-    snowStep();
+    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the 150 ms tick moves them
     for (int i = 0; i < 14; i++) {
       if (!snowF[i].on) continue;
       const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
       fesPut(fwLed(snowF[i].x, snowF[i].y), pixels.Color(c[0], c[1], c[2]));
     }
   } else if (fesKind == 2) {  // sparkles
-    fwStep(true);
+    if (!fresh) fwStep(true);  // [FIX] same for the sparkles
     for (int y = 0; y < fwRows(); y++)
       for (int x = 0; x < txtCols(); x++) {
         int lv = fwLev[y * FW_W + x];
@@ -9101,7 +9102,7 @@ void festiveFrame(bool fresh) {
         fesPut(fwLed(x, y), pixels.Color((uint16_t)c[0] * lv * 3 / 1020, (uint16_t)c[1] * lv * 3 / 1020, (uint16_t)c[2] * lv * 3 / 1020));
       }
   } else if (fesKind == 3) {  // [V176] bats
-    batStep();
+    if (!fresh) batStep();  // [FIX] same for the bats
     batFesDraw();
   }
 }
@@ -12140,6 +12141,8 @@ void alOvlWord(const FrWord& w, float f, float peak = 0.0f) {  // lights a word 
   uint32_t c;
   if (al2.aUse) {
     c = pixels.Color(al2.aR, al2.aG, al2.aB);
+  } else if (xmasTimeOn()) {  // [FIX] Christmas / Halloween colour of the time: the A and the R take it directly
+    c = xmasColorFor((w.c0 < 8) ? 0 : 1);
   } else {  // colour of the clock (also rainbow / random ...): read once per MINUTE, so it only changes when the clock mode changes the colour (not all the time)
     static struct { int key; uint32_t mod; uint32_t c; } cc[6] = {};
     const int key = (w.row << 8) | w.c0 | 0x10000;
@@ -12233,7 +12236,7 @@ void alIndTick() {  // called from serviceDelay(): fade / blink of the A / R / w
     showLimited();
     return;
   }
-  if (!alIndReady || !lumLive || !plate16() || playActive || !LEDsON || !RESTmanLEDsON || xt.ambMode || fesReady || alRing >= 0) return;
+  if (!alIndReady || !lumLive || !plate16() || playActive || !LEDsON || !RESTmanLEDsON || alRing >= 0) return;  // [FIX] A / R keep their own refresh rate over the festive effects and ambient modes
   bool snooze = alSnoozeIdx >= 0;
   const bool fading = !al2.indOff && al2.aMode == 1 && (alArmedKind(0) || alArmedKind(1));  // [V46] a letter fades (also while the other one is snoozed)
   if (!snooze && !fading) return;  // [FORK] nothing to fade while the indicators are off
