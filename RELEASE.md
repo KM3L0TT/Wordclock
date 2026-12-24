@@ -1,6 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.233, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.234, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Corrections : snooze et effets festifs (234)
+
+- **234 – Double clic pendant un snooze :** Pendant qu’un rappel est en attente, le double appui sur le bouton l’annule de nouveau de façon plus fiable : un second appui un peu lent est accepté et les rebonds du bouton sont ignorés.
+- **234 – A / R pendant les effets :** Le fondu et le clignotement des indicateurs A et R continuent pendant les effets festifs et les modes d’ambiance.
+- **234 – Couleur de Noël et d’Halloween :** Les indicateurs A et R prennent la couleur festive des lettres, sauf s’ils ont leur propre couleur.
+- **234 – Neige, étincelles et chauves-souris :** Le redessin de l’heure ne les fait plus avancer d’un pas supplémentaire ; leur mouvement est plus régulier.
+- **227 (ESP8266), avec la release 234 :** les mêmes corrections ; le numéro de version ne change pas.
 
 ## Capteurs de l'horloge dans l'onglet Météo (233)
 
@@ -9,8 +17,8 @@ De l'origine du fork à la version 6.4.1.233, la plus récente en premier. À pa
 - **233 – Capteur en panne :** Un capteur qui a fonctionné puis ne répond plus est signalé « pas de réponse » ; le retirer dans l'onglet Système l'enlève aussi de la tuile.
 - **233 – Textes d'aide de l'onglet Système :** L'explication des numéros GPIO est placée sous le titre « Hardware » et celle des appuis sur le bouton directement sous la ligne « Bouton ».
 - **233 – Fenêtre du code PIN :** Les messages (code incorrect, blocage, erreur réseau) s'affichent de nouveau dans la fenêtre.
-- **233 - Boutons de réinitalisation - Onglet Système :** Scores et historique; Efface scores des jeux et historique (LittleFS); Garde réglages et Wi-Fi.
-- **233 - Boutons de réinitalisation - Onglet Système :** Réinitialiser la configuration; Efface réglages, mots de passe, code PIN, alertes, ville météo ; Garde Wi-Fi, broches LED / RTC, disposition de la plaque, scores, historique.
+- **233 – Boutons de réinitialisation (onglet Système) :** « Scores et historique » efface les scores des jeux et l’historique (LittleFS) ; les réglages et le Wi-Fi sont conservés.
+- **233 – Boutons de réinitialisation (onglet Système) :** « Réinitialiser la configuration » efface les réglages, les mots de passe, le code PIN, les alertes et la ville météo ; le Wi-Fi, les broches LED / RTC, la disposition de la plaque, les scores et l’historique sont conservés.
 
 ## Mise à jour de la 227 pour ESP8266
 
