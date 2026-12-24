@@ -11931,7 +11931,7 @@ void alIndTick() {  // called from serviceDelay(): fade / blink of the A / R / w
     showLimited();
     return;
   }
-  if (!alIndReady || !lumLive || !plate16() || playActive || !LEDsON || !RESTmanLEDsON || xt.ambMode || fesReady || alRing >= 0) return;
+  if (!alIndReady || !lumLive || !plate16() || playActive || !LEDsON || !RESTmanLEDsON || alRing >= 0) return;  // [FIX] A / R also refreshed over the festive effects and ambient modes
   bool snooze = alSnoozeIdx >= 0;
   const bool fading = !al2.indOff && al2.aMode == 1 && (alArmedKind(0) || alArmedKind(1));  // [V46] a letter fades (also while the other one is snoozed)
   if (!snooze && !fading) return;  // [FORK] nothing to fade while the indicators are off
@@ -13312,7 +13312,7 @@ void checkResetButton() {  // Called every ~5 ms from serviceDelay()
     if (buttonDown && alSnoozeIdx >= 0) {  // [V51] a recall (snooze) is waiting: two short presses within AL_DBL_MS cancel it, RAPPEL + NOK
       unsigned long nowR = millis(), heldR = nowR - buttonDownSince;
       if (heldR >= 30UL && heldR < 600UL) {
-        if (alIdleRelT != 0 && nowR - alIdleRelT < AL_DBL_MS) {
+        if (alIdleRelT != 0 && buttonDownSince - alIdleRelT < AL_DBL_MS) {  // [FIX] gap between 1st release and 2nd PRESS
           alIdleRelT = 0;
           alIdleInfoPend = false;  // [V223] double press: the recall is cancelled, no information
           alSnoozeIdx = -1;
@@ -13324,7 +13324,7 @@ void checkResetButton() {  // Called every ~5 ms from serviceDelay()
         }
         alIdleRelT = nowR | 1;
         alIdleInfoPend = true;  // [V223] a single press shows the information (or the night time) after AL_DBL_MS
-      } else { alIdleRelT = 0; alIdleInfoPend = false; }
+      } else if (heldR >= 600UL) { alIdleRelT = 0; alIdleInfoPend = false; }  // [FIX] contact bounce (< 30 ms) keeps the 1st press
     } else if (buttonDown) alIdleRelT = 0;
     buttonDown = false;
     buttonCorners = 0;
