@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V227 update 2 ESP8266] CHRISTMAS / HALLOWEEN colours of the minute LEDs chosen by the place of the dot (0..3), no longer all red on the 16 x 16. Web preview: same fix, and it shows the snow / sparkles / bats. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V227 update ESP8266] Back-port from V232: A / R in the rainbow colour wheel, no white flash in the ambient modes; extended rainbow colours (switch). Rebuild webpage.h.
 // # [FORK] [V227 final ESP8266] Last firmware for the ESP8266: no update is offered or installed any more (readhttpfile()).
 // # [FORK] [V227] V6.4.1.227 (night mode part): NIGHT MODE "only the alarms make noise" (web page Night mode, default off; both night modes): during the night times, no sound and no vibration for reminders, greetings, birthdays, countdowns, notifications, timer, hourly flash and games. Alarms unchanged, display unchanged; the test buttons of the web page stay audible. Own record behind ALL others (nqRec / NQ_OFFSET), JSON nightQuiet of /api/config. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Web page only: NEW GAME MASTERMIND (Games tab, 4 colours out of 6, 8 tries, score 80..10, top 5 of the clock).
@@ -4464,7 +4465,7 @@ void showMinutes(int minutes) {
     if (minMod < i)
       setPx(ledNr, pixels.Color(0, 0, 0));
     else if (xmasTimeOn())  // [FORK] Christmas colour: the minute LEDs get it too
-      setPx(ledNr, xmasColorFor(ledNr));
+      setPx(ledNr, xmasColorFor(i - 1));  // [FIX] place of the dot (0..3), not LED number: the 16 x 16 corners are all multiples of 3 = all red
     else if (switchRainBow == 1)  // RainBow variant 1: every minute LED gets its own random color, like the words (they are counted after the words)
       setPx(ledNr, pixels.gamma32(rbHSV(rainbowHue(ledNr))));
     else
