@@ -7,6 +7,8 @@
 - **A / R pendant les effets :** Le fondu et le clignotement des indicateurs A et R continuent pendant les effets festifs et les modes d’ambiance.
 - **Couleur de Noël et d’Halloween :** Les indicateurs A et R prennent la couleur festive des lettres, sauf s’ils ont leur propre couleur.
 - **Neige, étincelles et chauves-souris :** Le redessin de l’heure ne les fait plus avancer d’un pas supplémentaire ; leur mouvement est plus régulier.
+- **Points des minutes à Noël et à Halloween :** Sur la plaque 16x16, ils ne sont plus tous d’une seule couleur (rouge à Noël) ; chacun prend la sienne selon sa position. La couleur fixe reste identique pour les quatre.
+- **Aperçu web :** La neige, les étincelles et les chauves-souris sont maintenant affichées, et les points des minutes gardent les couleurs festives, même en arc-en-ciel.
 
 
 # V6.4.1.227.3 : Corrections du double clic pendant un snooze et des effets festifs
@@ -18,6 +20,8 @@
 - **A / R pendant les effets :** Le fondu et le clignotement des indicateurs A et R continuent pendant les effets festifs et les modes d’ambiance.
 - **Couleur de Noël et d’Halloween :** Les indicateurs A et R prennent la couleur festive des lettres, sauf s’ils ont leur propre couleur.
 - **Neige, étincelles et chauves-souris :** Le redessin de l’heure ne les fait plus avancer d’un pas supplémentaire ; leur mouvement est plus régulier.
+- **Points des minutes à Noël et à Halloween :** Sur la plaque 16x16, ils ne sont plus tous d’une seule couleur (rouge à Noël) ; chacun prend la sienne selon sa position. La couleur fixe reste identique pour les quatre.
+- **Aperçu web :** La neige, les étincelles et les chauves-souris sont maintenant affichées, et les points des minutes gardent les couleurs festives, même en arc-en-ciel.
 
 
 ## Mise à jour ESP8266

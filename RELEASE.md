@@ -8,6 +8,8 @@ De l'origine du fork à la version 6.4.1.234, la plus récente en premier. À pa
 - **234 – A / R pendant les effets :** Le fondu et le clignotement des indicateurs A et R continuent pendant les effets festifs et les modes d’ambiance.
 - **234 – Couleur de Noël et d’Halloween :** Les indicateurs A et R prennent la couleur festive des lettres, sauf s’ils ont leur propre couleur.
 - **234 – Neige, étincelles et chauves-souris :** Le redessin de l’heure ne les fait plus avancer d’un pas supplémentaire ; leur mouvement est plus régulier.
+- **234 – Points des minutes à Noël et à Halloween :** Sur la plaque 16x16, ils ne sont plus tous d’une seule couleur (rouge à Noël) ; chacun prend la sienne selon sa position. La couleur fixe reste identique pour les quatre.
+- **234 – Aperçu web :** La neige, les étincelles et les chauves-souris sont maintenant affichées, et les points des minutes gardent les couleurs festives, même en arc-en-ciel.
 - **227 (ESP8266), avec la release 234 :** les mêmes corrections ; le numéro de version ne change pas.
 
 ## Capteurs de l'horloge dans l'onglet Météo (233)
