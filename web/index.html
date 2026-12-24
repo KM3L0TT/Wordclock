@@ -4109,6 +4109,11 @@ function renderFace() {
   const halOn = !!(cfg.fx && cfg.fx.halOn && now.getMonth() === 9 && now.getDate() === 31);   // [V174] 31 Oct all day: colour of the Halloween greeting
   const xmasSeed = Math.floor(seeded(total + 3) * 4);   // an example start colour of this minute (the clock draws its own)
   const xmasPal3 = ["#ff0000", "#00c800", "#ffffff"], xmasPal4 = ["#ff0000", "#00c800", "#ffffff", "#ffaa00"];
+  fesClear();
+  {  // same days as festiveKindToday() of the firmware
+    const fx = cfg.fx || {}, mo = now.getMonth() + 1, d = now.getDate(), ok = fx.festAll || total < 15;
+    fesKind = !fx.greet ? 0 : mo === 12 && d === 25 && ok ? 1 : mo === 12 && d === 24 && fx.festAll ? 1 : mo === 1 && d === 1 && ok ? 2 : mo === 10 && d === 31 && ok ? 3 : 0;
+  }
   cells.forEach((el, i) => {
     if (!el) return;
     el.classList.remove("alown");
@@ -4152,6 +4157,13 @@ function renderFace() {
       if (!el || k >= mm || !el.classList.contains("on")) return;
       const slot = cfg.rbSub === 1 ? k : word.get(led);
       if (wordColors[slot]) el.style.setProperty("--c", wordColors[slot]);
+    });
+  }
+  if ((xmasOn || halOn) && !dark && !lamp) {  // [FIX] minute LEDs: colour by the place of the dot (0..3) like showMinutes(), not by the LED number (16 x 16 corners = all red)
+    minuteOrder(cfg).forEach((led, k) => {
+      const el = cells[led];
+      if (!el || !el.classList.contains("on")) return;
+      el.style.setProperty("--c", halOn ? HAL_PAL[k % 3] : cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[k % 3] : xmasPal4[(xmasSeed + k) % 4]);
     });
   }
   if (cornerTestLed !== null) cornerLeds().forEach((i, k) => {
@@ -4201,6 +4213,36 @@ function sunDay() {  // approximation of sunDayness(): 0 at night, 1 by day
   const n = clockNow(), h = n.getHours() + n.getMinutes() / 60;
   return Math.max(0, Math.min(1, 0.5 + 0.9 * Math.sin((h - 6) / 12 * Math.PI)));
 }
+// [FIX] festive effects in the preview (approximation of festiveFrame() of the firmware): 1 snow, 2 sparkles, 3 bats, only on dark letters
+let fesKind = 0, fesTest = 0, fesTestEnd = 0, fesTickNr = 0, fesFlakes = [], fesLit = [];
+function fesClear() { fesLit.forEach(el => { el.classList.remove("on"); el.style.removeProperty("--lvl"); }); fesLit = []; }
+function fesFrame() {
+  fesClear();
+  const kind = Date.now() < fesTestEnd ? fesTest : fesKind;
+  if (!kind || !cfg || !st || !st.ledsOn || $("#lamp").checked) return;
+  const els = $$("#face .grid span"), cols = plate16() ? 16 : 11, rows = Math.ceil(els.length / cols), rnd = n => Math.floor(Math.random() * n);
+  const put = (x, y, c, l) => {
+    const el = x >= 0 && x < cols && y >= 0 && y < rows ? els[y * cols + x] : null;
+    if (!el || el.classList.contains("on")) return;
+    el.classList.add("on"); el.style.setProperty("--c", c); el.style.setProperty("--lvl", l); fesLit.push(el);
+  };
+  fesTickNr++;
+  if (kind === 1) {
+    if (!(fesTickNr & 1)) fesFlakes.forEach(f => f.y++);
+    fesFlakes = fesFlakes.filter(f => f.y < rows);
+    if (fesFlakes.length < 14 && rnd(100) < 45) fesFlakes.push({ x: rnd(cols), y: 0 });
+    fesFlakes.forEach(f => put(f.x, f.y, "#dfe6ff", .55));
+  } else if (kind === 2) {
+    for (let i = 0; i < 8; i++) put(rnd(cols), rnd(rows), ["#ffaa00", "#00a0ff", "#ff00a0", "#ffffff"][rnd(4)], .7);
+  } else {
+    const bat = (fesTickNr >> 1) & 1 ? [".###.", "##.##", "#...#"] : ["#...#", "##.##", ".###."];
+    [0, 1].forEach(n => {
+      const x0 = (fesTickNr + n * 11) % (cols + 10) - 5, y0 = n ? rows - 4 : 1;
+      bat.forEach((line, r) => [...line].forEach((p, c) => { if (p === "#") put(x0 + c, y0 + r, "#a020ff", .7); }));
+    });
+  }
+}
+setInterval(fesFrame, 150);
 function ambPrepare(list) {   // [V47] list = the cells to animate (the clock face by default, pvCells for the preview of the texts)
   ambLit = [];
   if (!cfg.amb) { if (ambTimer) { clearInterval(ambTimer); ambTimer = null; } return; }
@@ -8000,7 +8042,7 @@ function wireEmoji() {
       else if (kind === "nycd") await api.action("shownow", { what: "nycd" });   // [V85] New Year countdown, [V88] 15 s
       else if (kind === "nycdg") await api.action("shownow", { what: "nycdgreet" });   // [V88] countdown + New Year greeting
       else if (kind === "nycdf") await api.action("shownow", { what: "nycdfull" });   // [V94] FINAL countdown: 59 s like at midnight (the sound ends with it) + New Year greeting
-      else if (kind === "fest") await api.action("shownow", { what: "fest", kind: +n });   // snow / sparkles on the clock face for 30 s
+      else if (kind === "fest") fesTest = +n, fesTestEnd = Date.now() + 30000, await api.action("shownow", { what: "fest", kind: +n });   // snow / sparkles on the clock face for 30 s
       else if (kind === "halcol") await api.action("shownow", { what: "halcolor", unit: cfg.fx.halUnit });   // [V175] Halloween colour of the time for 30 s, with the per letter / per word choice shown here
       else await api.action("shownow", { what: "xmascolor", style: cfg.fx.xmasStyle, unit: cfg.fx.xmasUnit, color: cfg.fx.xmasColor });   // Christmas colour of the time for 30 s, with the values shown here (no need to save first)
     } catch (err) { toast(t("actionErr")); }
