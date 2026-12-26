@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V227 update 3 ESP8266] SMOOTH CHRISTMAS SNOW (back-port from V234): the flakes fade from one LED to the next (refresh 30 ms), each with its own speed, a bit brighter; on the clock and in the Christmas greeting, same in the web preview. The lit words are still never touched. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V227 update 2 ESP8266] CHRISTMAS / HALLOWEEN colours of the minute LEDs chosen by the place of the dot (0..3), no longer all red on the 16 x 16. Web preview: same fix, and it shows the snow / sparkles / bats. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V227 update ESP8266] Back-port from V232: A / R in the rainbow colour wheel, no white flash in the ambient modes; extended rainbow colours (switch). Rebuild webpage.h.
 // # [FORK] [V227 final ESP8266] Last firmware for the ESP8266: no update is offered or installed any more (readhttpfile()).
@@ -1066,6 +1067,7 @@ time_t timeShownSec = 0;  // [FORK] time read by the last handleTime() = the tim
 bool timeValid = false;                                                              // The clock knows the time (NTP, RTC or set on the configuration page)
 const time_t MIN_VALID_TIME = 1704067200;                                            // 2024-01-01 - anything earlier means "time not set yet"
 volatile bool ntpSyncPending = false;                                                // Set by the NTP callback, handled in handleTime()
+unsigned long ntpSyncCount = 0;                                                      // number of NTP syncs since the boot (web page: "sync now")
 unsigned long lastNtpSync = 0;                                                       // millis() of the last successful NTP sync (0 = never)
 int delayval = 250;                                                                  // delay in milliseconds
 int iYear, iMonth, iDay, iHour, iMinute, iSecond, iWeekDay;                          // variables for RTC-module read time:
@@ -7853,6 +7855,7 @@ void handleTime() {
       Serial.printf("NTP: %02d/%02d/%04d %02d:%02d:%02d\n", lt.tm_mday, lt.tm_mon + 1, lt.tm_year + 1900, lt.tm_hour, lt.tm_min, lt.tm_sec);
     }
     lastNtpSync = millis() | 1;
+    ntpSyncCount++;
     bootStage(STAGE_RTC);
     rtcWriteTime();
     bootStage(STAGE_RUN);
@@ -8560,44 +8563,72 @@ bool greetPicShow(const char* pic) {
   return fxWait(300);
 }
 
-// Falling snow (Christmas): up to 14 flakes, one row down every 2nd frame, new flakes appear at the top
-struct SnowFlake { int8_t x, y; uint8_t k; bool on; };  // k = colour / intensity variant
+// Falling snow (Christmas): up to 14 flakes, new flakes appear just above the top. [V227 update 3] SMOOTH FALL: the height of a flake is a fraction
+// (1/256 of a row), its light is shared between the two LEDs it is passing (cross-fade), and every flake has its own speed. The movement follows millis(),
+// so it does not depend on how often the picture is drawn.
+struct SnowFlake { int32_t pos; uint16_t msRow; uint8_t x, k; bool on; };  // pos = height (256 = one row), msRow = time for one row, k = colour / intensity variant
 static SnowFlake snowF[14];
-static uint8_t snowTick = 0;
+static unsigned long snowLast = 0;
+static uint16_t snowAcc = 0;                  // time collected for the next chance of a new flake
+static uint8_t snowPix[FW_W * FW_H][3];       // light of all flakes per field (filled by snowRender())
 
 void snowClear() {
   for (int i = 0; i < 14; i++) snowF[i].on = false;
-  snowTick = 0;
+  snowLast = millis();
+  snowAcc = 0;
 }
 
 void snowStep() {
-  snowTick++;
-  if ((snowTick & 1) == 0)
-    for (int i = 0; i < 14; i++)
-      if (snowF[i].on && --snowF[i].y < 0) snowF[i].on = false;
-  if (random(100) < 45)
+  const unsigned long now = millis();
+  unsigned long dt = now - snowLast;
+  snowLast = now;
+  if (dt > 200) dt = 200;  // after a pause the flakes go on where they were, without a jump
+  for (int i = 0; i < 14; i++) {
+    if (!snowF[i].on) continue;
+    snowF[i].pos -= (int32_t)(dt * 256UL / snowF[i].msRow);
+    if (snowF[i].pos <= -256) snowF[i].on = false;  // completely faded out below the bottom row
+  }
+  for (snowAcc += dt; snowAcc >= 150; snowAcc -= 150) {
+    if (random(100) >= 45) continue;
     for (int i = 0; i < 14; i++)
       if (!snowF[i].on) {
         snowF[i].x = random(txtCols());
-        snowF[i].y = fwRows() - 1;
+        snowF[i].pos = (int32_t)fwRows() * 256;  // just above the top row: it fades in
+        snowF[i].msRow = 240 + random(161);      // 240 .. 400 ms per row
         snowF[i].k = random(7);
         snowF[i].on = true;
         break;
       }
+  }
 }
 
-static const uint8_t SNOW_PAL[7][3] = { { 36, 36, 42 }, { 22, 22, 30 }, { 12, 18, 40 }, { 8, 12, 28 }, { 18, 26, 46 }, { 28, 30, 44 }, { 14, 14, 20 } };  // faint white .. bluish flakes
+static const uint8_t SNOW_PAL[7][3] = { { 54, 54, 64 }, { 36, 36, 50 }, { 20, 30, 66 }, { 16, 24, 58 }, { 28, 40, 72 }, { 44, 48, 70 }, { 28, 28, 40 } };  // faint white .. bluish flakes ([V227 update 3] a bit brighter: more steps for the fade)
 
-void snowDraw() {  // the caller clears the LEDs first, draws the text afterwards (the letters stay on top) and shows the LEDs
+static void snowRender() {
+  memset(snowPix, 0, sizeof(snowPix));
   for (int i = 0; i < 14; i++) {
     if (!snowF[i].on) continue;
-    int led = fwLed(snowF[i].x, snowF[i].y);
-    if (led >= 0) {
-      // very faint flakes, mixed from white to bluish and from dim to a little brighter (the text is at full intensity)
-      const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
-      setPx(led, pixels.Color(c[0], c[1], c[2]));
+    const int32_t p = snowF[i].pos + 256;  // always > 0
+    const int low = (int)(p >> 8) - 1;     // lower of the two rows
+    const int frac = (int)(p & 255);       // share of the upper row
+    const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
+    for (int j = 0; j < 2; j++) {
+      const int y = low + j, w = j ? frac : 256 - frac;
+      if (y < 0 || y >= fwRows() || snowF[i].x >= txtCols()) continue;
+      uint8_t* d = snowPix[y * FW_W + snowF[i].x];
+      for (int n = 0; n < 3; n++) d[n] = (uint8_t)min(255, d[n] + ((c[n] * w) >> 8));  // two flakes on one LED add up
     }
   }
+}
+
+void snowDraw() {  // the caller clears the LEDs first, draws the text afterwards (the letters stay on top) and shows the LEDs
+  snowRender();
+  for (int y = 0; y < fwRows(); y++)
+    for (int x = 0; x < txtCols(); x++) {
+      const uint8_t* c = snowPix[y * FW_W + x];
+      const int led = fwLed(x, y);
+      if (led >= 0 && (c[0] | c[1] | c[2])) setPx(led, pixels.Color(c[0], c[1], c[2]));
+    }
 }
 
 // Bats (Halloween): up to 2 small purple bats (5 x 3 LEDs, wings flapping) fly across the clock behind the text, from the left or from the right
@@ -8692,7 +8723,22 @@ void showGreeting(int kind, bool own = false) {  // own = only the text of the l
       }
       for (int i = 0; i < n; i++) greetLetter(cells[i], x + i * 6, greetColor(kind, i));
       showLimited();
-      if (!fxWait(xt.cusSpeed)) return;  // [V71] was 75
+      if (kind != 1) {
+        if (!fxWait(xt.cusSpeed)) return;  // [V71] was 75
+        continue;
+      }
+      // [V227 update 3] Christmas: the snow is redrawn about every 30 ms while the text stays at its column (smooth fall, same scrolling speed)
+      const unsigned long t0 = millis();
+      for (;;) {
+        const long left = (long)xt.cusSpeed - (long)(millis() - t0);
+        if (!fxWait(left > 30 ? 30 : (left > 0 ? left : 0))) return;
+        if (millis() - t0 >= (unsigned long)xt.cusSpeed) break;
+        dunkel();
+        snowStep();
+        snowDraw();
+        for (int i = 0; i < n; i++) greetLetter(cells[i], x + i * 6, greetColor(kind, i));
+        showLimited();
+      }
     }
     dunkel();
     showLimited();
@@ -8848,12 +8894,13 @@ void festiveFrame(bool fresh) {
     for (int i = 0; i < fesN; i++) pixels.setPixelColor(fesIdx[i], 0);  // remove the overlay of the last frame
   fesN = 0;
   if (fesKind == 1) {  // snow
-    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the 150 ms tick moves them
-    for (int i = 0; i < 14; i++) {
-      if (!snowF[i].on) continue;
-      const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
-      fesPut(fwLed(snowF[i].x, snowF[i].y), pixels.Color(c[0], c[1], c[2]));
-    }
+    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the tick moves them
+    snowRender();
+    for (int y = 0; y < fwRows(); y++)
+      for (int x = 0; x < txtCols(); x++) {
+        const uint8_t* c = snowPix[y * FW_W + x];
+        if (c[0] | c[1] | c[2]) fesPut(fwLed(x, y), pixels.Color(c[0], c[1], c[2]));  // only on dark LEDs: the lit words stay as they are
+      }
   } else if (fesKind == 2) {  // sparkles
     if (!fresh) fwStep(true);  // [FIX] same for the sparkles
     for (int y = 0; y < fwRows(); y++)
@@ -8893,7 +8940,7 @@ void festiveTick() {
   if (!fesReady || playActive || !LEDsON || !RESTmanLEDsON) return;
   static unsigned long last = 0;
   unsigned long now = millis();
-  if (now - last < 150UL) return;
+  if (now - last < ((fesKind == 1 && alRing < 0) ? 30UL : 150UL)) return;  // [V227 update 3] snow: 30 ms for the fade (150 ms while an alarm rings)
   last = now;
   festiveFrame(false);
   showLimited();
@@ -14679,6 +14726,7 @@ void setupWebServer() {
   server.on("/api/lumreset", HTTP_POST, GUARD(handleApiLumReset));  // [V17] reset the learned light sensor range
   server.on("/api/sensorforget", HTTP_POST, GUARD(handleApiSensorForget));  // [V116]
   server.on("/api/lamp", HTTP_POST, GUARD(handleApiLamp));  // [V17] lamp mode (N1cls V6.3.0)
+  server.on("/api/ntpsync", HTTP_POST, GUARD(handleApiNtpSync));
   server.on("/api/time", HTTP_POST, GUARD(handleApiTime));
   server.on("/api/updatecheck", HTTP_POST, GUARD(handleApiUpdateCheck));
   server.on("/api/update", HTTP_POST, GUARD(handleApiUpdate));
@@ -15115,6 +15163,7 @@ void handleApiState() {
   s["updRssi"] = xt.updRssi;
   unsigned long ntpAge = lastNtpSync ? millis() - lastNtpSync : 0;
   s["ntpOk"] = lastNtpSync != 0 && ntpAge < 3UL * 3600UL * 1000UL;
+  s["ntpCount"] = ntpSyncCount;
   s["ntpAgoMin"] = lastNtpSync ? (long)(ntpAge / 60000UL) : -1;
   s["rtc"] = rtcStarted != 0;
   s["rtcDs"] = rtcDsFound;    // [V97] which RTC chips answer
@@ -16515,6 +16564,15 @@ void handleApiLumReset() {
   lumReset();
   writeLumConfig();
   lumUpdate();  // [V61] brightness from the sensor right away (autoBri was 0 until the next loop pass = fixed day value)
+  sendOk();
+}
+
+void handleApiNtpSync() {  // "Sync now": restart the NTP client with the saved server; the answer arrives later (ntpCount)
+  if (WiFi.status() != WL_CONNECTED) {
+    server.send(503, "application/json", "{\"ok\":false}");
+    return;
+  }
+  configNTPTime();
   sendOk();
 }
 
