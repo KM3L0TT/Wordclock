@@ -4207,7 +4207,11 @@ void obLedShow(uint8_t st) {  // draws a state (also used by the blocking loops:
 #else
   const bool rgb = false;
 #endif
-  if (rgb) {
+  if (st == OB_OK) {  // all is well: one short flash at every new second of the clock
+    struct timeval tv;
+    gettimeofday(&tv, nullptr);
+    lit = tv.tv_usec < 150000;
+  } else if (rgb) {
     const uint8_t m = OB_MODE[st];
     lit = m == 0 || (m == 1 && (ms / 500UL) % 2UL == 0) || (m == 2 && (ms / 125UL) % 2UL == 0) || (m == 3 && ms % 2000UL < 150UL);
   } else {
