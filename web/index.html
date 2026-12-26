@@ -522,6 +522,7 @@ details.alsub h4.sgh{margin:0 0 8px}
 /* floating texts */
 .slider.w{grid-template-columns:7.5em minmax(0,1fr) 4.8em}
 .pface{max-width:340px;margin-inline:auto;width:100%}
+.face.pface{padding:min(9%,30px)}.face.pface.lang-fr16{padding:min(6%,20px)}   /* [WATCH] a padding in % follows the width of the whole panel, not of the preview: capped */
 /* network / system */
 .pinlist{display:grid;gap:10px}
 .pinlist .field{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -1565,6 +1566,79 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <p class="hint" id="mqttHint"></p>
             <p class="hint" id="mqttUpdHint" hidden></p>
           </div>
+          <div class="group">
+            <details class="alopts" data-lock data-pinfold style="border-top:0;padding-top:0;margin-top:0;--lk-top:1px">
+            <summary><h3>API</h3></summary>
+            <p class="hint">Adresses à appeler pour commander l’horloge. La clé est incluse dans chaque adresse : ne la partagez pas.</p>
+            <div class="rows">
+              <div class="row"><span class="rt"><b>Ma clé API</b></span><code id="xApiKey" class="mono" style="word-break:break-all;user-select:all"></code><button type="button" class="btn sm" id="xApiNew">Nouvelle clé</button></div>
+            </div>
+            <details style="margin:10px 0">
+              <summary><b>Bouton et affichage</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>Bouton (infos / répéter)</b></span><code class="mono" data-api="btn" data-q="" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Horloge off (muette)</b></span><code class="mono" data-api="led" data-q="&amp;cmd=off" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Horloge on</b></span><code class="mono" data-api="led" data-q="&amp;cmd=on" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Alarmes</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>Répéter plus tard</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=snooze" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Arrêter la sonnerie</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=stop" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Désactiver la 1re (i=0)</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=off&amp;i=0" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Activer la 1re (i=0)</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=on&amp;i=0" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Tester la 1re</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=test&amp;i=0" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Tester le buzzer</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=buzz" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Tester le vibreur</b></span><code class="mono" data-api="alarm" data-q="&amp;cmd=vib" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Rappels</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>Dans 10 min</b></span><code class="mono" data-api="rappel" data-q="&amp;in=10&amp;txt=Four" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>À 14h30</b></span><code class="mono" data-api="rappel" data-q="&amp;h=14&amp;m=30&amp;txt=Appel" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Annuler tous les ponctuels</b></span><code class="mono" data-api="rappel" data-q="&amp;cmd=annuler" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Annuler un seul (i = numéro reçu)</b></span><code class="mono" data-api="rappel" data-q="&amp;cmd=annuler&amp;i=0" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Minuteur et chronomètre</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>Minuteur 10 min</b></span><code class="mono" data-api="timer" data-q="&amp;min=10" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Minuteur 90 s</b></span><code class="mono" data-api="timer" data-q="&amp;sec=90" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Pomodoro</b></span><code class="mono" data-api="timer" data-q="&amp;pomo=1" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Arrêter le minuteur</b></span><code class="mono" data-api="timer" data-q="&amp;cmd=stop" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher le chrono</b></span><code class="mono" data-api="timer" data-q="&amp;cmd=chrono" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Chrono départ / pause</b></span><code class="mono" data-api="timer" data-q="&amp;cmd=chronopause" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Chrono remise à zéro</b></span><code class="mono" data-api="timer" data-q="&amp;cmd=chronoreset" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Quitter le chrono</b></span><code class="mono" data-api="timer" data-q="&amp;cmd=chronostop" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Notifications</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>WhatsApp</b></span><code class="mono" data-api="notify" data-q="&amp;type=whatsapp&amp;text=ANA" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>SMS</b></span><code class="mono" data-api="notify" data-q="&amp;type=sms&amp;text=ANA" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Appel</b></span><code class="mono" data-api="notify" data-q="&amp;type=call&amp;text=ANA" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Effacer</b></span><code class="mono" data-api="notify" data-q="&amp;type=clear" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Avancé (POST, sans clé)</b></summary>
+              <div class="rows">
+                <div class="row"><span class="rt"><b>Afficher la température</b><small>POST, corps JSON : <code>{"what":"temp"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher la date</b><small>POST, corps JSON : <code>{"what":"date"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher l’humidité</b><small>POST, corps JSON : <code>{"what":"hum"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Lever / coucher du soleil</b><small>POST, corps JSON : <code>{"what":"sun"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Arrêter le texte en cours</b><small>POST, corps JSON : <code>{"what":"stop"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Mode lampe</b><small>POST, corps JSON : <code>{"on":true}</code></small></span><code class="mono" data-post="lamp" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Mode nuit : 0 sans, 1 éteint, 2 atténué</b><small>POST, corps JSON : <code>{"night":1}</code></small></span><code class="mono" data-post="config" style="word-break:break-all;user-select:all"></code></div>
+              </div>
+            </details>
+            <p class="hint">« Horloge off » coupe aussi le son et le vibreur : les alarmes ne vous réveilleront pas. Après « Nouvelle clé », il faut mettre à jour toutes vos adresses.</p>
+            </details>
+          </div>
         </section>
 
         <!-- System -->
@@ -1972,7 +2046,15 @@ const mock = {
   custom: ["", "", "", ""]
 };
 
+// [PIN] the code typed in this browser tab: the clock sends the API key only with it
+let pinCode = ""; try { pinCode = sessionStorage.getItem("wc-pinc") || ""; } catch (e) {}
+function pinKeep(v) { pinCode = v; try { v ? sessionStorage.setItem("wc-pinc", v) : sessionStorage.removeItem("wc-pinc"); } catch (e) {} }
 async function call(url, opts) {
+  if (url.startsWith("/api/")) {
+    const h = { "X-WC-Page": "1", ...(opts && opts.headers) };
+    if (pinCode && url.startsWith("/api/extras")) h["X-Pin"] = pinCode;
+    opts = { ...opts, headers: h };
+  }
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
   try {
     const head = opts && opts.__head;   // [FORK] see api.load(): time of the headers
@@ -7084,6 +7166,7 @@ let pinOk = false; try { pinOk = sessionStorage.getItem("wc-pin") === "1"; } cat
 const pinOn = () => pinHas && !pinOk;                          // the page is locked right now
 const pinLocked = id => pinOn() && PIN_TABS.includes(id);
 function pinUnlocked(v) {
+  if (!v) pinKeep("");
   pinOk = v; try { v ? sessionStorage.setItem("wc-pin", "1") : sessionStorage.removeItem("wc-pin"); } catch (e) {}
 }
 function pinSetHas(h) {
@@ -7121,7 +7204,7 @@ function pinAsk(onOk) {
     try { good = await pinVerify(inp.value); }
     catch (e) { $("#pinDlgErr").textContent = /locked|429/.test(e.message) ? x.wait : x.net; inp.value = ""; busy = false; return; }
     busy = false;
-    if (good) { pinUnlocked(true); dlg.close(); pinApply(); if (onOk) onOk(); }
+    if (good) { pinKeep(inp.value); pinUnlocked(true); xLoad().catch(() => {}); dlg.close(); pinApply(); if (onOk) onOk(); }
     else { $("#pinDlgErr").textContent = x.bad; inp.value = ""; }
   };
   $("#pinCancel").onclick = () => dlg.close();
@@ -7344,8 +7427,13 @@ async function xLoad() {
   $("#xTmrFlash").value = String(d.tflash || 0);
   $("#xTmrTxt").value = d.ttxt || "";
   const po = d.pomo || {}; $("#xPomoWork").value = po.work || 25; $("#xPomoBrk").value = po.brk || 5; $("#xPomoLng").value = po.lng || 15;
-  $("#xTok").textContent = d.token;
-  $("#xUrl").textContent = `http://${(cfg && st && st.ip) || location.hostname}/api/notify?key=${d.token}&type=whatsapp&text=ANA&word=message&color=ff8800`;
+  if (!MOCK && d.hasPin && !d.token && pinOk) { pinUnlocked(false); pinApply(); }   // [PIN] unlocked tab without a valid code: locked again
+  const keyTxt = d.token || "••••";   // [PIN] no key from the clock while the code is not entered
+  $("#xApiKey").textContent = keyTxt;   // [WATCH] API tile
+  $$("[data-post]").forEach(el => { el.textContent = `http://${(cfg && st && st.ip) || location.hostname}/api/${el.dataset.post}`; });
+  $$("[data-api]").forEach(el => { el.textContent = `http://${(cfg && st && st.ip) || location.hostname}/api/${el.dataset.api}?key=${keyTxt}${el.dataset.q}`; });
+  $("#xTok").textContent = keyTxt;
+  $("#xUrl").textContent = `http://${(cfg && st && st.ip) || location.hostname}/api/notify?key=${keyTxt}&type=whatsapp&text=ANA&word=message&color=ff8800`;
   $("#xSecState").textContent = t(d.hasPass ? "secYes" : "secNo");
   window.wcHasPass = !!d.hasPass; try { renderDeps(); } catch (e) {}   // [V64] the update area warns when there is no password
   $("#xPassOld").value = ""; $("#xPassOldRow").style.display = d.hasPass ? "" : "none";   // [V64] the current password is needed to change / remove it
@@ -7774,6 +7862,7 @@ function wireExtras() {
   XS.pomoBody = () => ({ work: Number($("#xPomoWork").value) || 25, brk: Number($("#xPomoBrk").value) || 5, lng: Number($("#xPomoLng").value) || 15 });
   XS.pomoSave = async () => { const pm = XS.pomoBody(); if (!(await xPost({ pomo: pm }, true))) return false; X.d.pomo = pm; xTakeSec("pomo"); return true; };   // [V42] saved by the bar at the bottom
   $("#xTokNew").addEventListener("click", async () => { if (await xPost({ newToken: true })) xLoad(); });
+  $("#xApiNew").addEventListener("click", async () => { if (window.confirm("Créer une nouvelle clé ? L’ancienne ne fonctionnera plus.") && await xPost({ newToken: true })) xLoad(); });   // [WATCH]
   $("#xNtfBtns").addEventListener("click", e => {
     const b = e.target.closest("[data-ntf]"); if (!b) return;
     const k = b.dataset.ntf;   // "word" = test of the options: words lit (steady, pulsing) in orange, then the text, no icon
@@ -7796,7 +7885,7 @@ function wireExtras() {
     }
     return xPost(body);
   };
-  const pinDone = async (r, keep) => { if (!r) return; if (keep) pinUnlocked(true); await xLoad(); };
+  const pinDone = async (r, keep) => { if (!r) return; if (keep) { pinKeep($("#xPin").value); pinUnlocked(true); } await xLoad(); };
   $("#xPinSave").addEventListener("click", async () => {
     const p = $("#xPin").value; if (!/^\d{4}$/.test(p)) return toast(t("pinBadFmt"));
     const body = { pin: p };
@@ -7808,7 +7897,7 @@ function wireExtras() {
     const o = $("#xPinOld").value; if (!/^\d{4}$/.test(o)) return toast(t("pinOldNeed"));
     pinDone(await pinDo({ pin: "", pinOld: o }), false);
   });
-  $("#xPinLock").addEventListener("click", () => { pinUnlocked(false); pinApply(); selectTab("led", true); });
+  $("#xPinLock").addEventListener("click", () => { pinUnlocked(false); pinApply(); selectTab("led", true); xLoad().catch(() => {}); });
   $("#xApDel").addEventListener("click", async () => { if (!X.d || !X.d.hasApPass) return; secDone(await xPost({ apPass: "" })); });   // [V64] hotspot password only
   $("#xApSave").addEventListener("click", async () => {   // [V64] hotspot password only
     const a = $("#xAp").value; if (a === "") return;
