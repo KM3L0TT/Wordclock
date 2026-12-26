@@ -559,7 +559,7 @@ a{color:var(--accent)}
 .updbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-left-width:5px;border-radius:var(--r);background:var(--surface);font-weight:600;font-size:14px}
 .updbanner.ok{border-left-color:var(--ok)}.updbanner.bad{border-left-color:var(--bad);background:var(--bad-soft)}.updbanner.run{border-left-color:var(--warn)}
 .updbanner .ubt{flex:1 1 16em;min-width:0;white-space:pre-line}
-.updbanner .dot{margin-right:0}
+.updbanner .dot{margin-right:0}.updbanner a.btn{text-decoration:none}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -2689,7 +2689,7 @@ const T = {
     gUpd: "Update", u0: "Aus", u1: "Lokal", u2: "Automatisch",
     uHint0: "Updates sind ausgeschaltet.", uHint1: "Lade eine .bin-Datei über die Update-Seite hoch:",
     uHint2Ok: "Installiert ist die aktuelle Version {v}.", uHint2New: "Version {v} ist verfügbar.", uInstall: "Jetzt installieren", uStarted: "Update auf {v} läuft. Die Uhr zeigt den Fortschritt an und startet danach neu.",
-    uRunning: "Update läuft … Uhr nicht vom Strom trennen. Das Ergebnis erscheint hier.", uDoneOk: "Update erfolgreich: Version {a} → {b}.", uDoneErr: "Update fehlgeschlagen: {m} (Fehler {c}). Die Uhr läuft weiter mit der alten Version.", uDoneSame: "Update fehlgeschlagen: Die Uhr ist neu gestartet, aber die Version ist unverändert ({v}).", uDoneTimeout: "Keine Antwort der Uhr nach 4 Minuten. Stromversorgung und WLAN prüfen und die Seite neu laden.", uReload: "Seite neu laden", uClose: "Schließen",
+    uRunning: "Update läuft … Uhr nicht vom Strom trennen. Das Ergebnis erscheint hier.", uNotes: "Neuerungen ansehen", uDoneOk: "Update erfolgreich: Version {a} → {b}.", uDoneErr: "Update fehlgeschlagen: {m} (Fehler {c}). Die Uhr läuft weiter mit der alten Version.", uDoneSame: "Update fehlgeschlagen: Die Uhr ist neu gestartet, aber die Version ist unverändert ({v}).", uDoneTimeout: "Keine Antwort der Uhr nach 4 Minuten. Stromversorgung und WLAN prüfen und die Seite neu laden.", uReload: "Seite neu laden", uClose: "Schließen",
     uChecking: "Suche nach Updates auf GitHub …", uErr: "GitHub ist gerade nicht erreichbar.", uErrMem: "Zu wenig freier Speicher für die Verbindung zu GitHub. Nach einem Neustart erneut versuchen.", uRecheck: "Erneut prüfen", actionErr: "Die Uhr hat nicht geantwortet.",
     gLayout: "Bauform der Uhr",
     layoutStd: "Standard",
@@ -3276,7 +3276,7 @@ const T = {
     gUpd: "Update", u0: "Off", u1: "Local", u2: "Automatic",
     uHint0: "Updates are turned off.", uHint1: "Upload a .bin file on the update page:",
     uHint2Ok: "The latest version {v} is installed.", uHint2New: "Version {v} is available.", uInstall: "Install now", uStarted: "Updating to {v}. The clock shows the progress and restarts afterwards.",
-    uRunning: "Update in progress… do not unplug the clock. The result will appear here.", uDoneOk: "Update successful: version {a} → {b}.", uDoneErr: "Update failed: {m} (error {c}). The clock keeps running with the old version.", uDoneSame: "Update failed: the clock restarted but the version is unchanged ({v}).", uDoneTimeout: "No answer from the clock after 4 minutes. Check the power and the WiFi, then reload the page.", uReload: "Reload page", uClose: "Close",
+    uRunning: "Update in progress… do not unplug the clock. The result will appear here.", uNotes: "See what’s new", uDoneOk: "Update successful: version {a} → {b}.", uDoneErr: "Update failed: {m} (error {c}). The clock keeps running with the old version.", uDoneSame: "Update failed: the clock restarted but the version is unchanged ({v}).", uDoneTimeout: "No answer from the clock after 4 minutes. Check the power and the WiFi, then reload the page.", uReload: "Reload page", uClose: "Close",
     uChecking: "Checking GitHub for updates…", uErr: "GitHub is not reachable right now.", uErrMem: "Not enough free memory for the connection to GitHub. Try again after a restart.", uRecheck: "Check again", actionErr: "The clock did not respond.",
     gLayout: "Clock type",
     layoutStd: "Standard",
@@ -3450,7 +3450,7 @@ const T = {
     gUpd: "Mise à jour", u0: "Désactivée", u1: "Locale", u2: "Automatique",
     uHint0: "Les mises à jour sont désactivées.", uHint1: "Téléversez un fichier .bin sur la page de mise à jour :",
     uHint2Ok: "La dernière version {v} est installée.", uHint2New: "La version {v} est disponible.", uInstall: "Installer maintenant", uStarted: "Mise à jour vers {v}.\nL'horloge affiche la progression puis redémarre.",
-    uRunning: "Mise à jour en cours… ne pas débrancher l'horloge. Le résultat s'affichera ici.", uDoneOk: "Mise à jour réussie : version {a} → {b}.", uDoneErr: "Mise à jour échouée : {m} (erreur {c}).\nL'horloge continue avec l'ancienne version.", uDoneSame: "Mise à jour échouée : l'horloge a redémarré mais la version n'a pas changé ({v}).", uDoneTimeout: "Pas de réponse de l'horloge après 4 minutes.\nVérifier l'alimentation et le WiFi, puis recharger la page.", uReload: "Recharger la page", uClose: "Fermer",
+    uRunning: "Mise à jour en cours… ne pas débrancher l'horloge. Le résultat s'affichera ici.", uNotes: "Voir les nouveautés", uDoneOk: "Mise à jour réussie : version {a} → {b}.", uDoneErr: "Mise à jour échouée : {m} (erreur {c}).\nL'horloge continue avec l'ancienne version.", uDoneSame: "Mise à jour échouée : l'horloge a redémarré mais la version n'a pas changé ({v}).", uDoneTimeout: "Pas de réponse de l'horloge après 4 minutes.\nVérifier l'alimentation et le WiFi, puis recharger la page.", uReload: "Recharger la page", uClose: "Fermer",
     uChecking: "Recherche de mises à jour sur GitHub…", uErr: "GitHub est inaccessible pour le moment.", uErrMem: "Mémoire libre insuffante pour la connexion à GitHub.\nRéessayez après un redémarrage.", uRecheck: "Vérifier à nouveau", actionErr: "L'horloge n'a pas répondu.",
     pinTemp: "Capteur DHT22", gHw: "Matériel", pinLed: "Bande LED DIN", pinSda: "RTC SDA (« D »)", pinScl: "RTC SCL (« C »)",
     pinHint: "Numéros GPIO des connexions.\nLes modifications s'appliquent après un redémarrage.\nValeurs par défaut pour {chip} : LED {l}, SDA {d}, SCL {c}.\nLes GPIO inutilisables (flash, PSRAM, entrée seule) ne sont pas proposés.",
@@ -7434,10 +7434,11 @@ async function refreshStatus() {
 // [V59] result message of a firmware update (banner at the top of the page)
 const updStoreGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const updStoreSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-function updBanner(ok, text, reload) {   // ok: true = OK, false = not OK, null = running
+function updBanner(ok, text, reload, ver) {   // ver: installed version, adds the link to its release notes   // ok: true = OK, false = not OK, null = running
   const b = $("#updBanner"); if (!b) return;
   b.className = "updbanner " + (ok === null ? "run" : ok ? "ok" : "bad");
   b.innerHTML = `<span class="dot ${ok === null ? "warn" : ok ? "ok" : "bad"}"></span><span class="ubt"></span>` +
+    (ver ? `<a class="btn sm" href="https://github.com/KM3L0TT/Wordclock/releases/tag/${encodeURIComponent(ver)}" target="_blank" rel="noopener">${t("uNotes")}</a>` : "") +
     (reload ? `<button type="button" class="btn sm" id="updBannerReload">${t("uReload")}</button>` : "") +
     (ok === null ? "" : `<button type="button" class="btn sm" id="updBannerClose" aria-label="${t("uClose")}">×</button>`);
   b.querySelector(".ubt").textContent = text;
@@ -7449,11 +7450,11 @@ function checkUpdResult(stale) {
   if (MOCK || !st || !st.version) return;
   const known = updStoreGet("wcVer");
   updStoreSet("wcVer", st.version);
-  if (known && known !== st.version && !updWatching) updBanner(true, t("uDoneOk", { a: known, b: st.version }), !!stale);
+  if (known && known !== st.version && !updWatching) updBanner(true, t("uDoneOk", { a: known, b: st.version }), !!stale, st.version);
 }
 function showPendingUpdMsg() {   // message kept over the reload that follows a successful update
   let m = null; try { m = JSON.parse(sessionStorage.getItem("wcUpdMsg") || "null"); sessionStorage.removeItem("wcUpdMsg"); } catch (e) {}
-  if (m && m.ok) updBanner(true, t("uDoneOk", { a: m.a, b: m.b }));
+  if (m && m.ok) updBanner(true, t("uDoneOk", { a: m.a, b: m.b }), false, m.b);
 }
 let updWatching = false;
 async function updWatch(from, prevErr) {   // after "Install now": follow the clock until it answers with a result
@@ -7469,7 +7470,7 @@ async function updWatch(from, prevErr) {   // after "Install now": follow the cl
       if (s && s.version && s.version !== from) {   // OK: new version, reload the page (it may be a new one) and keep the message
         updStoreSet("wcVer", s.version);
         try { sessionStorage.setItem("wcUpdMsg", JSON.stringify({ ok: true, a: from, b: s.version })); } catch (e) {}
-        updBanner(true, t("uDoneOk", { a: from, b: s.version }));
+        updBanner(true, t("uDoneOk", { a: from, b: s.version }), false, s.version);
         setTimeout(() => location.reload(), 1500);
         return;
       }
@@ -8541,7 +8542,7 @@ function wire() {
       try {
         const from = st.version, prevErr = st.updErr || 0;
         await api.action("update"); toast(t("uStarted", { v: upd.latest }));
-        if (MOCK) { updBanner(null, t("uRunning")); setTimeout(() => updBanner(true, t("uDoneOk", { a: from, b: upd.latest || from })), 3000); }
+        if (MOCK) { updBanner(null, t("uRunning")); setTimeout(() => updBanner(true, t("uDoneOk", { a: from, b: upd.latest || from }), false, upd.latest || from), 3000); }
         else updWatch(from, prevErr);
       }
       catch (err) { toast(t("actionErr")); b.disabled = false; }
