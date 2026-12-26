@@ -8,9 +8,9 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.235
+### Version actuelle : V6.4.1.236
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -104,6 +104,25 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 
 ---
 
+## Flasher les `.bin` sans l'IDE Arduino
+
+Les fichiers sont joints à chaque release GitHub. `<PUCE>` = `ESP32`, `ESP32PSRAM` (WROVER), `ESP32S3` ou `ESP32C3`.
+
+**Horloge déjà installée (par le Wi-Fi)**
+
+1. Ouvrez `http://wordclock.local:2022/update` (ou `http://<IP-de-l-horloge>:2022/update`). Le mot de passe de mise à jour est demandé s'il est défini.
+2. Dans « Firmware », choisissez `WordClockWithWeb.ino.<PUCE>.bin` (**pas** le `.factory.bin`).
+3. Envoyez le fichier et attendez le redémarrage sans couper le courant.
+
+**ESP32 neuf (première installation par USB)**
+
+1. Branchez la carte et ouvrez https://espressif.github.io/esptool-js/ dans Chrome ou Edge.
+2. Cliquez sur « Connect » et choisissez le port série. Si la carte n'est pas détectée, maintenez le bouton **BOOT** pendant la connexion.
+3. Ajoutez `WordClockWithWeb.ino.<PUCE>.factory.bin` à l'adresse **0x0**, puis cliquez sur « Program ».
+4. Redémarrez la carte, puis configurez le Wi-Fi avec le hotspot « WordClock ».
+
+Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les réglages.
+
 ## Fonctions disponibles
 
 > Consultez le fichier `settings.h` pour les fonctions les plus récentes.
@@ -114,7 +133,7 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 - L'adresse IP reçue du routeur peut défiler au démarrage.
 - Au démarrage, un test des LED (toutes en vert puis éteintes) vérifie le câblage. Vous choisissez ce qui s'affiche au démarrage : adresse IP, texte SET WLAN / WiFi, test des LED, version.
 - Sans Wi-Fi, l'horloge affiche l'heure du module RTC, même juste après la mise sous tension. Après chaque synchronisation NTP, le RTC est remis à l'heure (stocké en UTC, l'heure d'été fonctionne donc aussi hors ligne). Sans RTC ni Wi-Fi, le texte « SET WLAN » (DE) ou « WIFI » (EN) s'affiche.
-- Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot.
+- Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot. La page « Configure WiFi » permet aussi de choisir le numéro de l'horloge (0 = `WordClock`, 1 à 9 = `WordClock1` à `WordClock9`) ; s'il change, l'horloge redémarre une fois connectée.
 - Les réglages Wi-Fi du WiFiManager peuvent être remis à zéro pour changer de routeur.
 - Nom d'hôte configurable, transmis au DNS du routeur pour accéder à l'interface par son nom.
 - Redémarrage possible depuis l'interface web.
@@ -123,7 +142,7 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 
 ### Interface web
 
-- Configuration dans l'interface intégrée, par ex. http://WordClock0.local ou http://192.168.178.50. Aperçu en direct de la face de l'horloge, adaptée au téléphone, thème clair / sombre.
+- Configuration dans l'interface intégrée, par ex. http://wordclock.local (`wordclock1.local` à `wordclock9.local` s'il y en a plusieurs) ou http://192.168.178.50. Aperçu en direct de la face de l'horloge, adaptée au téléphone, thème clair / sombre.
 - Mot de passe facultatif pour la page, l'API et le serveur REST.
 - Tableau de bord : graphiques, jauges, mini / maxi, tendances, historique de 48 h conservé après un redémarrage, qualité du Wi-Fi, état des capteurs et des modules RTC.
 - Boutons Snooze / Arrêter pendant une sonnerie.
@@ -135,6 +154,7 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 - Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
 - Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
+- Effets d'un WLED reçus par le réseau (DDP), sur les mots, en plein écran ou en fond : voir « WLED » plus bas.
 - Mode lampe : allume toutes les LED dans la couleur et la luminosité réglées (aussi depuis Home Assistant).
 - Modes d'ambiance (feu, aurore, respiration, soleil, océan, bougie, vague arc-en-ciel, scintillement, coucher de soleil).
 
@@ -158,6 +178,7 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 ### Alarmes, minuteur et sons
 
 - Alarmes et rappels (8 entrées), snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
+- Rappels répétés : de toutes les 15 min à toutes les 4 h (ou durée personnalisée), jusqu'à une heure de fin.
 - Minuteur, pomodoro et chronomètre ; son et vibration de fin au choix.
 - Buzzer (actif ou passif) et vibreur indépendants, nombreux sons, mélodies et motifs, volume et puissance réglables.
 
@@ -211,9 +232,35 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ### Diagnostic et mise à jour
 
+- LED d'état (facultatif, Système → Matériel : interrupteur, GPIO, type RGB WS2812 ou LED simple, inversée ou non ; par défaut la LED intégrée de l'ESP32-S3) : cause du redémarrage, étapes du démarrage, réseau / heure, mise à jour, alarme, rappel, snooze, fin du minuteur et bouton maintenu.
 - Diagnostic : cause du dernier redémarrage (mise sous tension, plantage, watchdog, baisse de tension...), nombre de démarrages, et si l'heure du RTC était utilisable au démarrage (révèle une pile vide).
 - Mise à jour automatique sans ordinateur : l'interface web consulte les releases GitHub de ce dépôt et installe une version plus récente en un clic. La progression s'affiche sur l'horloge. La mise à jour locale par fichier `.bin` reste possible.
 - Les réglages sont conservés lors des mises à jour (chaque nouveau réglage est stocké dans un nouvel enregistrement EEPROM placé derrière les autres).
+
+---
+
+### WLED (effets par le réseau)
+
+Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie à l'horloge en **DDP** (UDP, port 4048). L'horloge mélange ces couleurs à son propre affichage.
+
+**Côté WLED** (version 0.13 ou plus récente) : Config → LED Preferences, sortie de type « DDP RGB (Network) », avec l'adresse IP de l'horloge et son nombre de LED. Quand l'effet est activé, l'onglet Réseau affiche le port, l'adresse, le nombre de LED, la taille de la matrice (en 2D) et l'état de la réception.
+
+**Côté horloge** (onglet LEDs, section WLED, réglages enregistrés immédiatement) :
+
+| Réglage | Choix |
+|---------|-------|
+| Effet WLED | Désactivé (par défaut), couleurs sur les mots, plein écran, ou fond (les mots gardent la couleur de l'horloge) |
+| Disposition | Matrice (2D) : l'image est lue ligne par ligne depuis le haut à gauche. Ordre des LED (1D) : elle suit le câblage de la bande. En 2D, déclarez dans WLED une matrice simple (sans serpentin), largeur x hauteur : 14x14 (plaque 16x16, départ en haut à gauche, horizontal ; une matrice 16x16 est aussi acceptée, son tour est alors coupé), 11x11 (plaque française) ou 11x10 (DE / EN) |
+| Luminosité des couleurs WLED | **Horloge** (par défaut) : capteur et jour / nuit atténuent aussi les couleurs de WLED. **WLED seul** : elles sont affichées telles que reçues |
+| Luminosité minimale des lettres | Mode « couleurs sur les mots » : garde les lettres lisibles quand l'effet est sombre |
+| Luminosité du fond | Mode « fond » avec « Horloge » : abaisse le fond par rapport aux lettres. Masqué avec « WLED seul » : le fond est affiché tel que WLED l'envoie |
+
+- WLED pilote uniquement les lettres, en 2D comme en 1D : le 14x14 central de la plaque 16x16 (196 LED, bordure éteinte), 121 LED (11x11) ou 110 LED (DE / EN). Les 4 LED des minutes restent éteintes en « plein écran » et gardent la couleur de l'horloge en « fond ». En « couleurs sur les mots », elles gardent la couleur de l'horloge sur la plaque 16x16 (les coins ne reçoivent jamais WLED) et prennent celle de l'effet sur les autres plaques.
+- Sans paquet pendant 2,5 s, l'horloge revient à son affichage normal.
+- Avec « Horloge », les deux luminosités se cumulent : mettez WLED à 100 % pour que seule l'horloge règle.
+- Avec « WLED seul », un affichage éteint reste éteint, et en mode « fond » les mots gardent la luminosité de l'horloge. La luminosité minimale des lettres s'applique toujours (0 % pour laisser WLED décider seul).
+- La limite de courant de l'horloge s'applique dans tous les cas : vérifiez-la avant de monter WLED à fond.
+- Effet désactivé : le port 4048 est fermé.
 
 ---
 
@@ -251,7 +298,7 @@ L'horloge répond à des requêtes HTTP simples (GET, ou POST avec un corps JSON
 
 - Dans l'interface web : **Extras → Notifications (MacroDroid)**. La clé API s'y affiche avec un bouton « Régénérer », ainsi qu'une URL d'exemple prête à copier.
 - Pour appeler l'horloge depuis un autre appareil, ajoutez `?key=VOTRE_CLE` à l'URL.
-- Les adresses utilisent le port 80 : `http://WordClock0.local/api/...` ou `http://192.168.178.50/api/...`.
+- Les adresses utilisent le port 80 : `http://wordclock.local/api/...` ou `http://192.168.178.50/api/...`.
 - Un code PIN de la page web (Système → Sécurité) ne bloque que l'affichage des réglages : l'API reste ouverte.
 
 ### Notifications : `/api/notify`
@@ -344,6 +391,8 @@ Un second petit serveur, sans clé, pour les domotiques simples (Homebridge, etc
 
 ### Autres routes de l'interface
 
+`/api/wled` lit (GET) ou modifie (POST, corps JSON) les réglages WLED : `mode` (0 désactivé, 1 mots, 2 plein écran, 3 fond), `order` (0 matrice, 1 ordre des LED), `min` et `bg` (0 à 100 %), `bri` (0 horloge, 1 WLED seul).
+
 La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, `/api/extras`, `/api/shownow`, `/api/lamp`, `/api/time`, `/api/emoji`, `/api/play` et d'autres. Elles servent à l'interface et peuvent changer d'une version à l'autre : ne vous appuyez pas dessus dans vos automatisations.
 
 ---
@@ -388,7 +437,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.235), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.236), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -411,6 +460,9 @@ Les points marquants du fork :
 | 231 | Jauge de batterie dans les onglets Météo et Système, explication des alertes, signal du capteur extérieur, capteur 1.0.2 (type de carte et révision) |
 | 232 | Couleurs étendues de l'arc-en-ciel, A / R dans le cercle de couleurs, page web plus légère |
 | 233 | Capteurs de l'horloge et leurs mesures dans l'onglet Météo, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN |
+| 234 | Double appui pendant un snooze, A / R et couleurs festives pendant les effets, neige de Noël fluide |
+| 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
+| 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
@@ -460,9 +512,9 @@ Les points marquants du fork :
 ## Pour les développeurs
 
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie sans les commentaires, compressée (gzip), depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
-  Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
+  Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch. L'en-tête de `webpage.h` indique la date et l'heure de sa génération.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.235`).
+- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.236`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
   Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.V<x.y.z>.bin` et `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).

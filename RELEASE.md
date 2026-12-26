@@ -1,6 +1,21 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.235, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.236, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## WLED, rappels répétés et LED d'état (236)
+
+- **236 – Support WLED (DDP) :** un WLED calcule l'effet et l'envoie à l'horloge (port UDP 4048) : couleurs sur les mots, plein écran ou fond ; matrice (2D, sur toutes les plaques : 16x16, 11x11, DE / EN) ou ordre des LED (1D). Retour à l'affichage normal 2,5 s après le dernier paquet.
+- **236 – Luminosité des couleurs WLED :** « Horloge » (par défaut) ou « WLED seul », sans capteur, jour / nuit ni réglage de luminosité du fond. Un affichage éteint reste éteint et la limite de courant s'applique toujours.
+- **236 – Port WLED :** le port 4048 est fermé dès que l'effet est désactivé.
+- **236 – WLED et LED des minutes :** WLED pilote les lettres seulement (16x16 : 14x14 central, 196 LED, bordure et coins sans WLED, image WLED en 14x14 ou 16x16 ; 11x11 : 121 ; DE / EN : 110). LED des minutes éteintes en plein écran ; sur la 16x16, couleur de l'horloge en « couleurs sur les mots ».
+- **236 – Onglet Réseau :** bloc WLED (port, adresse, nombre de LED, matrice en 2D, réception) quand l'effet est activé.
+- **236 – Hotspot :** choix du numéro de l'horloge (nom `.local`) sur la page de configuration Wi-Fi.
+- **236 – `webpage.h` :** date et heure de génération dans l'en-tête.
+- **236 – Nom de l’horloge :** avec le numéro 0, l’adresse est `wordclock.local` au lieu de `wordclock0.local` ; les numéros 1 à 9 ne changent pas. Mettez à jour vos favoris et requêtes (MacroDroid, Homebridge…) qui utilisaient `wordclock0.local`.
+- **236 – Rappels répétés :** de toutes les 15 min à toutes les 4 h, ou durée personnalisée, jusqu'à une heure de fin.
+- **236 – Fiches anniversaires et dates spéciales :** de nouvelles couleurs, un dégradé pour le compte à rebours, et le nombre de jours restants (avec l'âge à venir quand l'année de naissance est connue).
+- **227.5 (ESP8266), avec la release 236 :** adresse `wordclock.local` (numéro 0), rappels répétés, LED d'état (simple ou inversée, pas de RGB) et nouvelles fiches ; le numéro de version ne change pas.
+- **236 – LED d'état :** interrupteur, GPIO et type (RGB WS2812, simple, inversée) dans Système → Matériel ; par défaut la LED intégrée de l'ESP32-S3. Elle signale la cause du redémarrage, le démarrage, le réseau, l'heure, la mise à jour, les alarmes, le minuteur et le bouton.
 
 ## Serveur NTP (235)
 
