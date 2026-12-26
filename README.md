@@ -239,6 +239,54 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ---
 
+### LED d'état : codes couleur
+
+Réglage dans Système → Matériel.
+
+**Au démarrage :** d'abord la cause du redémarrage, puis les étapes.
+
+| LED RGB | Signification |
+|---|---|
+| 1 éclat blanc | Mise sous tension |
+| 2 éclats blancs | Redémarrage |
+| 5 éclats rouges | Plantage |
+| 5 éclats orange | Watchdog |
+| 5 éclats violets | Tension trop faible |
+| Blanc | Démarrage |
+| Cyan | Animations |
+| Bleu | Wi-Fi |
+| 3 éclats verts | Prêt |
+
+**En marche**
+
+| LED RGB | Signification |
+|---|---|
+| Éclat vert chaque seconde | Tout va bien |
+| Orange | Heure NTP ancienne |
+| Orange clignotant | Pas d'heure |
+| Rouge clignotant | Pas de Wi-Fi |
+| Bleu clignotant | Point d'accès (hotspot) ouvert |
+| Violet | Mise à jour |
+| Rouge rapide | Alarme |
+| Rose rapide | Rappel |
+| Éclat jaune | Répétition (snooze) |
+| Blanc rapide | Fin de minuterie |
+| Rose | Redémarrage |
+
+**Bouton maintenu :** blanc, puis orange rapide (remise à zéro du Wi-Fi), puis rouge rapide (réglages d'usine).
+
+**LED simple (une seule couleur)**
+
+| Signal | Signification |
+|---|---|
+| 1 éclat chaque seconde | Tout va bien |
+| 2 éclats | NTP ancien ou répétition |
+| 3 éclats | Pas d'heure |
+| 4 éclats | Pas de Wi-Fi |
+| 5 éclats | Point d'accès |
+| Fixe | Démarrage, mise à jour ou redémarrage |
+| Clignotement rapide | Alarme ou remise à zéro au bouton |
+
 ### WLED (effets par le réseau)
 
 Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie à l'horloge en **DDP** (UDP, port 4048). L'horloge mélange ces couleurs à son propre affichage.
