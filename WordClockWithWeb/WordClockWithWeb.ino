@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V237 update 3] API: show (temp / date / hum / sun / stop), lamp and night mode also by a simple address with the key (GET /api/show, /api/lamp, /api/night); the POST routes without key are unchanged. API tile rewritten, with a POST example. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update 2] UPDATE BANNER: after a firmware update, a "What's new" button opens the GitHub release of the installed version. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update] CLOCK OFF (API led cmd=off, button, MQTT, ping): no more temperature / scrolling texts on the LEDs. loop() no longer restores the brightness nor runs the scheduled displays (offQuiet()); the timers restart at switch-on. Web page: the API tile of the Network tab is always shown (no longer collapsible), demo version updated. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V236 update] HOST NAME: with the number 0 the clock is now "WordClock" (http://wordclock.local), no longer "WordClock0"; 1..9 unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -15569,6 +15570,9 @@ void setupWebServer() {
   server.on("/api/alarm", HTTP_ANY, handleApiAlarm);
   server.on("/api/btn", HTTP_ANY, handleApiBtn);        // [WATCH]
   server.on("/api/led", HTTP_ANY, handleApiLed);        // [WATCH]
+  server.on("/api/show", HTTP_GET, GUARD(handleApiShowNow));   // [V237 update 3] same commands with the key, in the address
+  server.on("/api/lamp", HTTP_GET, GUARD(handleApiLamp));
+  server.on("/api/night", HTTP_GET, GUARD(handleApiConfig));
   server.on("/api/rappel", HTTP_ANY, handleApiRappel);  // [WATCH]
   server.on("/api/wled", HTTP_ANY, handleApiWled);  // [WLED]  // [V34] stop / snooze / test / on / off
   server.onNotFound([]() {
@@ -16211,9 +16215,35 @@ void handleApiState() {
   sendJson(200, doc);
 }
 
+// [V237 update 3] Body of a command: POST = the JSON that is sent (no key, as before), GET = built from the address (API key mandatory),
+// so that it can be used from a browser: /api/show?key=..&what=temp  /api/lamp?key=..&cmd=on  /api/night?key=..&mode=1
+bool apiCmdBody(JsonDocument& doc) {
+  if (server.method() != HTTP_GET) {
+    if (!deserializeJson(doc, server.arg("plain"))) return true;
+    sendError(400, "invalid JSON");
+    return false;
+  }
+  if (!keyRequired()) return false;
+  const String u = server.uri();
+  if (u == "/api/show") {
+    const String w = server.arg("what");
+    if (w != "temp" && w != "date" && w != "hum" && w != "sun" && w != "stop") { sendError(400, "what"); return false; }
+    doc["what"] = w;
+  } else if (u == "/api/lamp") {
+    const String c = server.arg("cmd");
+    if (c != "on" && c != "off") { sendError(400, "cmd"); return false; }
+    doc["on"] = (c == "on");
+  } else {  // /api/night
+    const String m = server.arg("mode");
+    if (m != "0" && m != "1" && m != "2") { sendError(400, "mode"); return false; }
+    doc["night"] = m.toInt();
+  }
+  return true;
+}
+
 void handleApiConfig() {
   JsonDocument doc;
-  if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
+  if (!apiCmdBody(doc)) return;
   JsonObjectConst c = doc.as<JsonObjectConst>();
   if (c.isNull()) return sendError(400, "invalid JSON");
 
@@ -16932,7 +16962,7 @@ String cleanText(const char* in, int maxLen) {  // [V16 CHANGE 4] same, with a m
 void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"sun"}
   nqAllowTest();  // [V227]
   JsonDocument doc;
-  if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
+  if (!apiCmdBody(doc)) return;
   {  // manual test of weather / wind
     const char* w = doc["what"] | "";
     testWxOn = (doc["manual"] | false) && (!strcmp(w, "wx") || !strcmp(w, "wind") || !strcmp(w, "sky"));
@@ -17561,7 +17591,7 @@ void setLampMode(bool on) {  // Configuration page and Home Assistant
 
 void handleApiLamp() {
   JsonDocument doc;
-  if (deserializeJson(doc, server.arg("plain"))) return sendError(400, "invalid JSON");
+  if (!apiCmdBody(doc)) return;
   if (!doc["on"].is<bool>()) return sendError(400, "on");
   setLampMode(doc["on"].as<bool>());
   JsonDocument res;
