@@ -1,8 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.234, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.235, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
 
-## Corrections : snooze et effets festifs (234)
+## Serveur NTP (235)
+
+- **235 – Liste des serveurs NTP :** une liste déroulante propose les serveurs courants ; « Autre… » permet d’en saisir un.
+- **235 – Synchroniser maintenant :** un bouton relance la synchro avec le serveur enregistré ; le résultat s’affiche juste en dessous.
+- **227 (ESP8266), avec la release 235 :** la même liste de serveurs et le même bouton ; le numéro de version ne change pas.
+
+## Snooze, effets festifs et neige fluide (234)
 
 - **234 – Double clic pendant un snooze :** Pendant qu’un rappel est en attente, le double appui sur le bouton l’annule de nouveau de façon plus fiable : un second appui un peu lent est accepté et les rebonds du bouton sont ignorés.
 - **234 – A / R pendant les effets :** Le fondu et le clignotement des indicateurs A et R continuent pendant les effets festifs et les modes d’ambiance.
@@ -10,6 +16,7 @@ De l'origine du fork à la version 6.4.1.234, la plus récente en premier. À pa
 - **234 – Neige, étincelles et chauves-souris :** Le redessin de l’heure ne les fait plus avancer d’un pas supplémentaire ; leur mouvement est plus régulier.
 - **234 – Points des minutes à Noël et à Halloween :** Sur la plaque 16x16, ils ne sont plus tous d’une seule couleur (rouge à Noël) ; chacun prend la sienne selon sa position. La couleur fixe reste identique pour les quatre.
 - **234 – Aperçu web :** La neige, les étincelles et les chauves-souris sont maintenant affichées, et les points des minutes gardent les couleurs festives, même en arc-en-ciel.
+- **234 – Neige de Noël fluide :** Les flocons passent en fondu d’une LED à l’autre, chacun à sa vitesse, et sont un peu plus lumineux ; sur l’horloge, dans le vœu de Noël et dans l’aperçu web. Les lettres allumées ne sont jamais touchées.
 - **227 (ESP8266), avec la release 234 :** les mêmes corrections ; le numéro de version ne change pas.
 
 ## Capteurs de l'horloge dans l'onglet Météo (233)
