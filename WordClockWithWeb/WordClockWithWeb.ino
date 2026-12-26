@@ -10,6 +10,8 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V235] V6.4.1.235: NTP SERVER: drop-down list of servers and "Sync now" button (POST /api/ntpsync), result shown under it.
+// # [FORK] [V234 fix 3] V6.4.1.234: SMOOTH CHRISTMAS SNOW: the flakes fade from one LED to the next (refresh 30 ms), each with its own speed, a bit brighter; on the clock and in the Christmas greeting, same in the web preview. The lit words are still never touched. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V234 fix 2] V6.4.1.234: CHRISTMAS / HALLOWEEN colours of the minute LEDs: chosen by the place of the dot (0..3), no longer by the LED number (16 x 16 corners 0 / 15 / 255 / 240 = all red). Web preview: same fix, and it now shows the snow / sparkles / bats. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V234] V6.4.1.234: FIX double press while a recall (snooze) waits: the 450 ms run from the 1st release to the 2nd PRESS, and a contact bounce (< 30 ms) no longer erases the 1st press (the information was shown instead of RAPPEL + NOK). Files changed: WordClockWithWeb.ino.
 // # [FORK] [V234 fix] V6.4.1.234: A / R refreshed during the festive effects and ambient modes, and they take the Christmas / Halloween colour of the time; snow / sparkles / bats no longer get an extra step at each redraw of the clock. Files changed: WordClockWithWeb.ino.
@@ -822,7 +824,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.234"
+#define WC_VERSION_STR "V6.4.1.235"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -1080,6 +1082,7 @@ time_t timeShownSec = 0;  // [FORK] time read by the last handleTime() = the tim
 bool timeValid = false;                                                              // The clock knows the time (NTP, RTC or set on the configuration page)
 const time_t MIN_VALID_TIME = 1704067200;                                            // 2024-01-01 - anything earlier means "time not set yet"
 volatile bool ntpSyncPending = false;                                                // Set by the NTP callback, handled in handleTime()
+unsigned long ntpSyncCount = 0;                                                      // number of NTP syncs since the boot (web page: "sync now")
 unsigned long lastNtpSync = 0;                                                       // millis() of the last successful NTP sync (0 = never)
 int delayval = 250;                                                                  // delay in milliseconds
 int iYear, iMonth, iDay, iHour, iMinute, iSecond, iWeekDay;                          // variables for RTC-module read time:
@@ -8092,6 +8095,7 @@ void handleTime() {
       Serial.printf("NTP: %02d/%02d/%04d %02d:%02d:%02d\n", lt.tm_mday, lt.tm_mon + 1, lt.tm_year + 1900, lt.tm_hour, lt.tm_min, lt.tm_sec);
     }
     lastNtpSync = millis() | 1;
+    ntpSyncCount++;
     bootStage(STAGE_RTC);
     rtcWriteTime();
     bootStage(STAGE_RUN);
@@ -8799,44 +8803,72 @@ bool greetPicShow(const char* pic) {
   return fxWait(300);
 }
 
-// Falling snow (Christmas): up to 14 flakes, one row down every 2nd frame, new flakes appear at the top
-struct SnowFlake { int8_t x, y; uint8_t k; bool on; };  // k = colour / intensity variant
+// Falling snow (Christmas): up to 14 flakes, new flakes appear just above the top. [V234 fix 3] SMOOTH FALL: the height of a flake is a fraction
+// (1/256 of a row), its light is shared between the two LEDs it is passing (cross-fade), and every flake has its own speed. The movement follows millis(),
+// so it does not depend on how often the picture is drawn.
+struct SnowFlake { int32_t pos; uint16_t msRow; uint8_t x, k; bool on; };  // pos = height (256 = one row), msRow = time for one row, k = colour / intensity variant
 static SnowFlake snowF[14];
-static uint8_t snowTick = 0;
+static unsigned long snowLast = 0;
+static uint16_t snowAcc = 0;                  // time collected for the next chance of a new flake
+static uint8_t snowPix[FW_W * FW_H][3];       // light of all flakes per field (filled by snowRender())
 
 void snowClear() {
   for (int i = 0; i < 14; i++) snowF[i].on = false;
-  snowTick = 0;
+  snowLast = millis();
+  snowAcc = 0;
 }
 
 void snowStep() {
-  snowTick++;
-  if ((snowTick & 1) == 0)
-    for (int i = 0; i < 14; i++)
-      if (snowF[i].on && --snowF[i].y < 0) snowF[i].on = false;
-  if (random(100) < 45)
+  const unsigned long now = millis();
+  unsigned long dt = now - snowLast;
+  snowLast = now;
+  if (dt > 200) dt = 200;  // after a pause the flakes go on where they were, without a jump
+  for (int i = 0; i < 14; i++) {
+    if (!snowF[i].on) continue;
+    snowF[i].pos -= (int32_t)(dt * 256UL / snowF[i].msRow);
+    if (snowF[i].pos <= -256) snowF[i].on = false;  // completely faded out below the bottom row
+  }
+  for (snowAcc += dt; snowAcc >= 150; snowAcc -= 150) {
+    if (random(100) >= 45) continue;
     for (int i = 0; i < 14; i++)
       if (!snowF[i].on) {
         snowF[i].x = random(txtCols());
-        snowF[i].y = fwRows() - 1;
+        snowF[i].pos = (int32_t)fwRows() * 256;  // just above the top row: it fades in
+        snowF[i].msRow = 240 + random(161);      // 240 .. 400 ms per row
         snowF[i].k = random(7);
         snowF[i].on = true;
         break;
       }
+  }
 }
 
-static const uint8_t SNOW_PAL[7][3] = { { 36, 36, 42 }, { 22, 22, 30 }, { 12, 18, 40 }, { 8, 12, 28 }, { 18, 26, 46 }, { 28, 30, 44 }, { 14, 14, 20 } };  // faint white .. bluish flakes
+static const uint8_t SNOW_PAL[7][3] = { { 54, 54, 64 }, { 36, 36, 50 }, { 20, 30, 66 }, { 16, 24, 58 }, { 28, 40, 72 }, { 44, 48, 70 }, { 28, 28, 40 } };  // faint white .. bluish flakes ([V234 fix 3] a bit brighter: more steps for the fade)
 
-void snowDraw() {  // the caller clears the LEDs first, draws the text afterwards (the letters stay on top) and shows the LEDs
+static void snowRender() {
+  memset(snowPix, 0, sizeof(snowPix));
   for (int i = 0; i < 14; i++) {
     if (!snowF[i].on) continue;
-    int led = fwLed(snowF[i].x, snowF[i].y);
-    if (led >= 0) {
-      // very faint flakes, mixed from white to bluish and from dim to a little brighter (the text is at full intensity)
-      const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
-      setPx(led, pixels.Color(c[0], c[1], c[2]));
+    const int32_t p = snowF[i].pos + 256;  // always > 0
+    const int low = (int)(p >> 8) - 1;     // lower of the two rows
+    const int frac = (int)(p & 255);       // share of the upper row
+    const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
+    for (int j = 0; j < 2; j++) {
+      const int y = low + j, w = j ? frac : 256 - frac;
+      if (y < 0 || y >= fwRows() || snowF[i].x >= txtCols()) continue;
+      uint8_t* d = snowPix[y * FW_W + snowF[i].x];
+      for (int n = 0; n < 3; n++) d[n] = (uint8_t)min(255, d[n] + ((c[n] * w) >> 8));  // two flakes on one LED add up
     }
   }
+}
+
+void snowDraw() {  // the caller clears the LEDs first, draws the text afterwards (the letters stay on top) and shows the LEDs
+  snowRender();
+  for (int y = 0; y < fwRows(); y++)
+    for (int x = 0; x < txtCols(); x++) {
+      const uint8_t* c = snowPix[y * FW_W + x];
+      const int led = fwLed(x, y);
+      if (led >= 0 && (c[0] | c[1] | c[2])) setPx(led, pixels.Color(c[0], c[1], c[2]));
+    }
 }
 
 // Bats (Halloween): up to 2 small purple bats (5 x 3 LEDs, wings flapping) fly across the clock behind the text, from the left or from the right
@@ -8931,7 +8963,22 @@ void showGreeting(int kind, bool own = false) {  // own = only the text of the l
       }
       for (int i = 0; i < n; i++) greetLetter(cells[i], x + i * 6, greetColor(kind, i));
       showLimited();
-      if (!fxWait(xt.cusSpeed)) return;  // [V71] was 75
+      if (kind != 1) {
+        if (!fxWait(xt.cusSpeed)) return;  // [V71] was 75
+        continue;
+      }
+      // [V234 fix 3] Christmas: the snow is redrawn about every 30 ms while the text stays at its column (smooth fall, same scrolling speed)
+      const unsigned long t0 = millis();
+      for (;;) {
+        const long left = (long)xt.cusSpeed - (long)(millis() - t0);
+        if (!fxWait(left > 30 ? 30 : (left > 0 ? left : 0))) return;
+        if (millis() - t0 >= (unsigned long)xt.cusSpeed) break;
+        dunkel();
+        snowStep();
+        snowDraw();
+        for (int i = 0; i < n; i++) greetLetter(cells[i], x + i * 6, greetColor(kind, i));
+        showLimited();
+      }
     }
     dunkel();
     showLimited();
@@ -9087,12 +9134,13 @@ void festiveFrame(bool fresh) {
     for (int i = 0; i < fesN; i++) pixels.setPixelColor(fesIdx[i], 0);  // remove the overlay of the last frame
   fesN = 0;
   if (fesKind == 1) {  // snow
-    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the 150 ms tick moves them
-    for (int i = 0; i < 14; i++) {
-      if (!snowF[i].on) continue;
-      const uint8_t* c = SNOW_PAL[snowF[i].k % 7];
-      fesPut(fwLed(snowF[i].x, snowF[i].y), pixels.Color(c[0], c[1], c[2]));
-    }
+    if (!fresh) snowStep();  // [FIX] a redraw of the clock shows the flakes again without moving them: only the tick moves them
+    snowRender();
+    for (int y = 0; y < fwRows(); y++)
+      for (int x = 0; x < txtCols(); x++) {
+        const uint8_t* c = snowPix[y * FW_W + x];
+        if (c[0] | c[1] | c[2]) fesPut(fwLed(x, y), pixels.Color(c[0], c[1], c[2]));  // only on dark LEDs: the lit words stay as they are
+      }
   } else if (fesKind == 2) {  // sparkles
     if (!fresh) fwStep(true);  // [FIX] same for the sparkles
     for (int y = 0; y < fwRows(); y++)
@@ -9132,7 +9180,7 @@ void festiveTick() {
   if (!fesReady || playActive || !LEDsON || !RESTmanLEDsON) return;
   static unsigned long last = 0;
   unsigned long now = millis();
-  if (now - last < 150UL) return;
+  if (now - last < ((fesKind == 1 && alRing < 0) ? 30UL : 150UL)) return;  // [V234 fix 3] snow: 30 ms for the fade (150 ms while an alarm rings)
   last = now;
   festiveFrame(false);
   showLimited();
@@ -15022,6 +15070,7 @@ void setupWebServer() {
   server.on("/api/alerts", HTTP_POST, GUARD(handleApiAlerts));
 #endif
   server.on("/api/lamp", HTTP_POST, GUARD(handleApiLamp));  // [V17] lamp mode (N1cls V6.3.0)
+  server.on("/api/ntpsync", HTTP_POST, GUARD(handleApiNtpSync));
   server.on("/api/time", HTTP_POST, GUARD(handleApiTime));
   server.on("/api/updatecheck", HTTP_POST, GUARD(handleApiUpdateCheck));
   server.on("/api/update", HTTP_POST, GUARD(handleApiUpdate));
@@ -15458,6 +15507,7 @@ void handleApiState() {
   s["updRssi"] = xt.updRssi;
   unsigned long ntpAge = lastNtpSync ? millis() - lastNtpSync : 0;
   s["ntpOk"] = lastNtpSync != 0 && ntpAge < 3UL * 3600UL * 1000UL;
+  s["ntpCount"] = ntpSyncCount;
   s["ntpAgoMin"] = lastNtpSync ? (long)(ntpAge / 60000UL) : -1;
   s["rtc"] = rtcStarted != 0;
   s["rtcDs"] = rtcDsFound;    // [V97] which RTC chips answer
@@ -16949,6 +16999,15 @@ void handleApiLumReset() {
   lumReset();
   writeLumConfig();
   lumUpdate();  // [V61] brightness from the sensor right away (autoBri was 0 until the next loop pass = fixed day value)
+  sendOk();
+}
+
+void handleApiNtpSync() {  // "Sync now": restart the NTP client with the saved server; the answer arrives later (ntpCount)
+  if (WiFi.status() != WL_CONNECTED) {
+    server.send(503, "application/json", "{\"ok\":false}");
+    return;
+  }
+  configNTPTime();
   sendOk();
 }
 
