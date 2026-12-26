@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V237 update 2] UPDATE BANNER: after a firmware update, a "What's new" button opens the GitHub release of the installed version. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update] CLOCK OFF (API led cmd=off, button, MQTT, ping): no more temperature / scrolling texts on the LEDs. loop() no longer restores the brightness nor runs the scheduled displays (offQuiet()); the timers restart at switch-on. Web page: the API tile of the Network tab is always shown (no longer collapsible), demo version updated. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V236 update] HOST NAME: with the number 0 the clock is now "WordClock" (http://wordclock.local), no longer "WordClock0"; 1..9 unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V236 update 2] WLED on the 16 x 16 plate: accepts a 14 x 14 or 16 x 16 picture, never drives the border or the corner dots. Network tab: number of LEDs always shown. WiFi hotspot page: clock number 0..9. Files changed: WordClockWithWeb.ino, index.html, build_webpage.py (date in webpage.h).
