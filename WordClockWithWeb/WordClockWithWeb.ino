@@ -13837,6 +13837,8 @@ void PingIP() {
 // - At startup it connects to the saved WiFi. If that fails (or nothing is saved yet), the WiFi Manager hotspot
 //   DEFAULT_AP_NAME opens for AP_TIMEOUT seconds. The clock keeps showing the time (from the RTC) meanwhile.
 // - Afterwards the ESP keeps trying the saved WiFi in the background. To enter new WiFi data, restart the clock.
+bool apHostChanged = false;  // the clock number was changed on the hotspot page: restart once the WiFi is connected
+
 void WIFI_login() {
   // [V10 FIX] The host name (WordClock<n>) has to be set BEFORE the WiFi connects, otherwise the router keeps the old / default name
   // (all clocks showed up with the same default name). If the clock already connected with another name, it reconnects with the new one.
@@ -13862,6 +13864,18 @@ void WIFI_login() {
   wifiManager.setConfigPortalBlocking(false);           // The clock keeps running while the hotspot is open
   wifiManager.setConfigPortalTimeout(AP_TIMEOUT);       // Max wait for 4 minutes
   wifiManager.setConnectTimeout(20);
+  // Clock number on the hotspot page (0 = WordClock, 1..9 = WordClock<n>), to avoid two clocks with the same .local name
+  static char apNum[2];
+  snprintf(apNum, sizeof(apNum), "%u", (unsigned)constrain((int)wchostnamenum, 0, 9));
+  static WiFiManagerParameter apHost("hostnum", "Clock number / N&deg; de l'horloge (0 = WordClock, 1-9 = WordClock1-9)", apNum, 1, "type='number' min='0' max='9'");
+  wifiManager.addParameter(&apHost);
+  wifiManager.setSaveParamsCallback([]() {
+    const char* v = apHost.getValue();
+    if (v[0] < '0' || v[0] > '9' || v[0] - '0' == wchostnamenum) return;
+    wchostnamenum = v[0] - '0';
+    writeEEPROM();
+    apHostChanged = true;
+  });
   WiFires = wifiManager.autoConnect(DEFAULT_AP_NAME, xt.apPass[0] ? xt.apPass : nullptr);  // [V7] optional hotspot password
 #if defined(ESP32)
   WiFi.setSleep(false);  // [V67] no WiFi modem sleep (faster web page / API); see WIFI_check()
@@ -13918,6 +13932,10 @@ void WIFI_check() {
     }
   }
   bool connected = WiFi.status() == WL_CONNECTED && !portalActive;
+  if (connected && apHostChanged) {  // the new name is applied from the start, as after a change on the web page
+    delay(500);
+    ESP.restart();
+  }
   if (connected && !wasConnected) {
     Serial.println("Connected to WiFi: " + WiFi.SSID() + " - IP-address " + WiFi.localIP().toString());
     if (!servicesStarted && !wifiOkShown) showWifiResult(true);  // [V32] first connection after the start (saved WiFi): CONFIG WIFI + OK, then the IP-address
