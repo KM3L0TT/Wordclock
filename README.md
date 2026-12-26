@@ -637,7 +637,7 @@ Les points marquants du fork :
 | 234 | Double appui pendant un snooze, A / R et couleurs festives pendant les effets, neige de Noël fluide |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
-| 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire |
+| 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>

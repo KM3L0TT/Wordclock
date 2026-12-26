@@ -36,6 +36,8 @@ Toutes les commandes : [README, API HTTP](./README.md#api-http--commander-lhorlo
 
 - **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+- **WLED, clignotement :** l'effet n'alterne plus avec l'heure pendant la réception.
+- **WLED, saccades :** les images reçues sont aussi affichées pendant les attentes et les textes défilants.
 
 
 # Mise à jour ESP8266 (227.6)
