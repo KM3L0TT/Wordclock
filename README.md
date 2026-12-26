@@ -567,6 +567,8 @@ Un second petit serveur, sans clé, pour les domotiques simples (Homebridge, etc
 
 `/api/wled` lit (GET) ou modifie (POST, corps JSON) les réglages WLED : `mode` (0 désactivé, 1 mots, 2 plein écran, 3 fond), `order` (0 matrice, 1 ordre des LED), `min` et `bg` (0 à 100 %), `bri` (0 horloge, 1 WLED seul).
 
+**WLED par une adresse :** `/api/wled?key=VOTRE_CLE&mode=0` à `3` (désactivé, mots, plein écran, fond).
+
 La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, `/api/extras`, `/api/shownow`, `/api/lamp`, `/api/time`, `/api/emoji`, `/api/play` et d'autres. Elles servent à l'interface et peuvent changer d'une version à l'autre : ne vous appuyez pas dessus dans vos automatisations.
 
 ---

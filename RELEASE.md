@@ -13,6 +13,7 @@ De l'origine du fork à la version 6.4.1.237, la plus récente en premier. À pa
 - **237 – Aperçu des textes défilants :** marges corrigées.
 - **237 (correctif) – Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **237 (correctif) – Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+- **237 (correctif) – WLED par une adresse :** `/api/wled?key=VOTRE_CLE&mode=0` à `3` (désactivé, mots, plein écran, fond).
 - **237 (correctif) – WLED, clignotement :** l'effet n'alterne plus avec l'heure pendant la réception.
 - **237 (correctif) – WLED, saccades :** les images reçues sont aussi affichées pendant les attentes et les textes défilants.
 - **227.6 (ESP8266) :** mêmes deux correctifs (mode éteint et tuile « API »).

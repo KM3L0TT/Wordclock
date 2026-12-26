@@ -13,6 +13,15 @@
 **Attention :** la clé est obligatoire pour toutes ces commandes. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
 
 
+## Corrections
+
+- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
+- **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+- **WLED par une adresse :** `/api/wled?key=VOTRE_CLE&mode=0` à `3` (désactivé, mots, plein écran, fond).
+- **WLED, clignotement :** l'effet n'alterne plus avec l'heure pendant la réception.
+- **WLED, saccades :** les images reçues sont aussi affichées pendant les attentes et les textes défilants.
+
+
 ## Exemples
 
 Remplacez l'adresse et la clé par les vôtres. La clé se trouve dans Réseau → API.
@@ -28,16 +37,12 @@ Remplacez l'adresse et la clé par les vôtres. La clé se trouve dans Réseau �
 | `http://192.168.178.50/api/alarm?key=VOTRE_CLE&cmd=snooze` | Repousse l'alarme qui sonne |
 | `http://192.168.178.50/api/timer?key=VOTRE_CLE&min=10` | Minuteur de 10 minutes |
 | `http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE` | Notification WhatsApp |
+| `http://192.168.178.50/api/wled?key=VOTRE_CLE&mode=0` | Désactive WLED |
+| `http://192.168.178.50/api/wled?key=VOTRE_CLE&mode=1` | WLED sur les mots |
+| `http://192.168.178.50/api/wled?key=VOTRE_CLE&mode=2` | WLED en plein écran |
+| `http://192.168.178.50/api/wled?key=VOTRE_CLE&mode=3` | WLED en fond |
 
 Toutes les commandes : [README, API HTTP](./README.md#api-http--commander-lhorloge). L'API est prévue pour le réseau local : n'ouvrez aucun port de votre box vers l'horloge.
-
-
-## Corrections
-
-- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
-- **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
-- **WLED, clignotement :** l'effet n'alterne plus avec l'heure pendant la réception.
-- **WLED, saccades :** les images reçues sont aussi affichées pendant les attentes et les textes défilants.
 
 
 # Mise à jour ESP8266 (227.6)
