@@ -7166,7 +7166,23 @@ function statusPills() {
     pill("Wi-Fi", hasR ? sigCls : "", hasR ? `${st.ssid || ""} · ${wifiQ(rssi)} %, ${rssi} dBm, ${sig}` : "Wi-Fi", hasR ? wifiQ(rssi) + "\u00a0%" : "–", true) +
     (e && e.heard ? extPill(e, pill) : "") +   // never heard = no pill
     pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun"), !st.rtc ? pillWord("none") : rtcBad ? pillWord("err") : rtcBatt ? pillWord("batt") : "OK") +
-    pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail"), st.ntpOk ? "OK" : pillWord("err")));
+    pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail"), st.ntpOk ? "OK" : pillWord("err")) +
+    wlPill(pill));
+}
+// [WLED] badge: hidden while the effect is off. state: 1 = waiting, 2 = receiving, 3 = wrong number of LEDs, 4 = port 4048 not opened
+const WL_WORDS = { fr: ["Attente", "Reçu", "LED ≠", "Port"], en: ["Waiting", "OK", "LEDs ≠", "Port"], de: ["Wartet", "OK", "LEDs ≠", "Port"] };
+const wlState = d => d.state != null ? d.state : !Number(d.mode) ? 0 : d.active ? 2 : 1;
+function wlText(d) {   // full sentence: tooltip, LED tab, Network tab
+  const s = wlState(d), l = L === "fr" || L === "de" ? L : "en";
+  if (s === 3) return { fr: `Nombre de LED incorrect : ${d.rx} reçues, ${d.leds} attendues`, en: `Wrong number of LEDs: ${d.rx} received, ${d.leds} expected`, de: `Falsche LED-Anzahl: ${d.rx} empfangen, ${d.leds} erwartet` }[l];
+  if (s === 4) return { fr: "Port UDP 4048 indisponible", en: "UDP port 4048 not available", de: "UDP-Port 4048 nicht verfügbar" }[l];
+  return s === 2 ? t("wlOn") : t("wlOff") + " " + d.leds;
+}
+function wlPill(pill) {
+  const d = window.wlInfo, s = d ? wlState(d) : 0;
+  if (!s) return "";
+  const word = WL_WORDS[L === "fr" || L === "de" ? L : "en"][s - 1];
+  return pill("WLED", ["", "ok", "warn", "bad"][s - 1], wlText(d), word).replace('class="pill"', 'class="pill" data-wl style="cursor:pointer"');
 }
 // second line of a tile: "Signal" (Wi-Fi, EXT) or "status" (RTC, NTP), and short values
 const pillLbl = isSig => isSig ? (L === "fr" ? "Signal\u00a0:" : "Signal:") : (L === "fr" ? "État\u00a0:" : "Status:");
@@ -10141,11 +10157,12 @@ init();
   if (MOCK) return;
   const ids = { mode: "wlM", order: "wlO", min: "wlN", bg: "wlB", bri: "wlL" };
   const show = d => {
+    window.wlInfo = d; statusPills();
     for (const k in ids) { const el = $("#" + ids[k]); if (document.activeElement !== el) el.value = d[k]; }
     $("#wlNo").textContent = $("#wlN").value + " %"; $("#wlBo").textContent = $("#wlB").value + " %";
     const off = !Number(d.mode), hide = (id, h) => $("#" + id).closest(".row").classList.toggle("dep-off", h);   // only the options of the chosen mode
     hide("wlO", off); hide("wlL", off); hide("wlN", Number(d.mode) !== 1); hide("wlB", Number(d.mode) !== 3 || Number(d.bri) === 1);   // WLED alone: no background slider
-    $("#wlSt").textContent = !d.mode ? "" : d.active ? t("wlOn") : t("wlOff") + " " + d.leds;
+    $("#wlSt").textContent = !d.mode ? "" : wlText(d);
     // Network tab: what has to be entered in WLED, only while the port is open
     $("#wlNet").hidden = off;
     const mx = !Number(d.order);   // 2D: size of the matrix, 1D: number of LEDs
@@ -10153,12 +10170,14 @@ init();
     $("#wlNi").textContent = (st && st.ip) || location.hostname;
     $("#wlNl").textContent = d.leds; $("#wlNlRow").classList.remove("dep-off");
     $("#wlNm").textContent = plate16() ? "14 × 14" : cfg && cfg.lang === 3 ? "11 × 11" : "11 × 10"; $("#wlNmRow").classList.toggle("dep-off", !mx);
-    $("#wlNs").textContent = d.active ? t("wlOn") : t("wlNetNo");
+    $("#wlNs").textContent = wlState(d) === 1 ? t("wlNetNo") : wlText(d);
   };
   const get = () => call("/api/wled").then(show).catch(() => {});
   for (const k in ids) $("#" + ids[k]).addEventListener("change", e => post("/api/wled", { [k]: Number(e.target.value) }).then(show).catch(err => toast(err.message)));
   get();
-  setInterval(() => { if ((!$("#p-led").hidden || !$("#p-net").hidden) && !document.hidden) get(); }, 3000);
+  let tick = 0;   // every 3 s on the LEDs / Network tabs, every 9 s elsewhere (badge)
+  setInterval(() => { tick++; if (!document.hidden && (!$("#p-led").hidden || !$("#p-net").hidden || tick % 3 === 0)) get(); }, 3000);
+  $("#statusPills").addEventListener("click", e => { if (e.target.closest("[data-wl]")) $("#t-led").click(); });
 })();
 </script>
 </body>
