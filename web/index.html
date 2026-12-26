@@ -2105,7 +2105,7 @@ const mock = {
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
   },
   status: {
-    version: "V6.4.1.229", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
+    version: "V6.4.1.237", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
     now: (() => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(), timeSrc: "ntp",
     rtcNow: (() => { const d = new Date(Date.now() - 3000), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(),   // [V190] demo: the RTC is 3 s behind the clock
     wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, hmin: 62, hmax: 94, pmin: 1009.4, pmax: 1018.1, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
@@ -2168,7 +2168,7 @@ const api = {
   async action(name, body) {
     if (MOCK) {
       await sleep(name === "updatecheck" ? 1200 : 300);
-      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.230", available: true };
+      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.237", available: false };
       return { ok: true };
     }
     return post("/api/" + name, body);
