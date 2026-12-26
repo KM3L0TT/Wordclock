@@ -7,6 +7,7 @@
 - **Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier.
 - **Clé protégée par le code PIN :** quand un code est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **Aperçu des textes défilants :** marges corrigées.
+- **Nouveautés après mise à jour :** le bandeau de mise à jour propose un bouton « Voir les nouveautés » vers les notes de la version installée.
 
 **Attention :** la clé est obligatoire pour toutes ces commandes. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
 
@@ -27,9 +28,6 @@ Remplacez l'adresse et la clé par les vôtres. La clé se trouve dans Réseau �
 | `http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE` | Notification WhatsApp |
 
 Toutes les commandes : [README, API HTTP](./README.md#api-http--commander-lhorloge). L'API est prévue pour le réseau local : n'ouvrez aucun port de votre box vers l'horloge.
-
-
-- **Nouveautés après mise à jour :** le bandeau de mise à jour propose un bouton « Voir les nouveautés » vers les notes de la version installée.
 
 
 ## Corrections
