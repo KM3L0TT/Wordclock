@@ -9,6 +9,7 @@ De l'origine du fork à la version 6.4.1.237, la plus récente en premier. À pa
 - **237 – Clé API obligatoire :** pour `btn`, `led`, `rappel`, `timer`, `alarm` et `notify`. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
 - **237 – Clé et code PIN :** quand un code PIN est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **237 (correctif) – Nouveautés après mise à jour :** bouton « Voir les nouveautés » dans le bandeau de mise à jour.
+- **237 (correctif) – API :** `/api/show`, `/api/lamp` et `/api/night` avec la clé ; les routes POST sans clé sont conservées.
 - **237 – Aperçu des textes défilants :** marges corrigées.
 - **237 (correctif) – Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **237 (correctif) – Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.

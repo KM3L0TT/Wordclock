@@ -10,6 +10,8 @@
 - **Nouveautés après mise à jour :** le bandeau de mise à jour propose un bouton « Voir les nouveautés » vers les notes de la version installée.
 
 **Attention :** la clé est obligatoire pour toutes ces commandes. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
+- **API :** affichages (température, date, humidité, soleil, arrêt), lampe et mode nuit aussi par une simple adresse avec la clé (`/api/show`, `/api/lamp`, `/api/night`).
+
 
 ## Exemples
 
