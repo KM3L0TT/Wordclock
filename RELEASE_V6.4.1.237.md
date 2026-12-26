@@ -29,6 +29,12 @@ Remplacez l'adresse et la clé par les vôtres. La clé se trouve dans Réseau �
 Toutes les commandes : [README, API HTTP](./README.md#api-http--commander-lhorloge). L'API est prévue pour le réseau local : n'ouvrez aucun port de votre box vers l'horloge.
 
 
+## Corrections
+
+- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
+- **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+
+
 # Mise à jour ESP8266 (227.6)
 
 ## Une horloge sur ESP8266 reste en V6.4.1.227
@@ -37,6 +43,8 @@ La mise à jour 227.6 jointe à cette release ajoute :
 - **Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier.
 - **Clé protégée par le code PIN :** quand un code est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **Aperçu des textes défilants :** marges corrigées.
+- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
+- **Tuile « API » :** toujours dépliée.
 
 Elle reprend aussi le contenu de la 227.5. Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
 

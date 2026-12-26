@@ -369,7 +369,7 @@ Sans clé valable, une commande qui l'exige répond `403 Forbidden: key`.
 | Requête | Effet |
 |---|---|
 | `/api/btn?key=VOTRE_CLE` | Comme un appui court sur le bouton |
-| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge et coupe le son et le vibreur |
+| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge (aucun affichage, même programmé) et coupe le son et le vibreur |
 | `/api/led?key=VOTRE_CLE&cmd=on` | Rallume l'horloge |
 
 `/api/btn` agit selon la situation : alarme qui sonne = snooze ; horloge éteinte = rallumage ; texte qui défile = arrêt ; sinon, information suivante (ou l'heure pendant la nuit, affichage éteint).

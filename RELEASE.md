@@ -9,6 +9,9 @@ De l'origine du fork à la version 6.4.1.237, la plus récente en premier. À pa
 - **237 – Clé API obligatoire :** pour `btn`, `led`, `rappel`, `timer`, `alarm` et `notify`. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
 - **237 – Clé et code PIN :** quand un code PIN est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **237 – Aperçu des textes défilants :** marges corrigées.
+- **237 (correctif) – Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
+- **237 (correctif) – Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+- **227.6 (ESP8266) :** mêmes deux correctifs (mode éteint et tuile « API »).
 - **227.6 (ESP8266), avec la release 237 :** `btn`, `led`, `rappel` (clé obligatoire), tuile « API », clé protégée par le code PIN et marges de l'aperçu ; la clé reste facultative pour `timer`, `alarm` et `notify` sur le réseau local.
 
 ## WLED, rappels répétés et LED d'état (236)
