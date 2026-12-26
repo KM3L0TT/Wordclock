@@ -8,9 +8,9 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.236
+### Version actuelle : V6.4.1.237
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -143,7 +143,7 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 ### Interface web
 
 - Configuration dans l'interface intégrée, par ex. http://wordclock.local (`wordclock1.local` à `wordclock9.local` s'il y en a plusieurs) ou http://192.168.178.50. Aperçu en direct de la face de l'horloge, adaptée au téléphone, thème clair / sombre.
-- Mot de passe facultatif pour la page, l'API et le serveur REST.
+- Mot de passe facultatif pour la mise à jour locale, code PIN facultatif pour verrouiller les réglages de la page.
 - Tableau de bord : graphiques, jauges, mini / maxi, tendances, historique de 48 h conservé après un redémarrage, qualité du Wi-Fi, état des capteurs et des modules RTC.
 - Boutons Snooze / Arrêter pendant une sonnerie.
 
@@ -227,7 +227,7 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 ### Intégrations
 
 - **Home Assistant via MQTT** : l'horloge se déclare par découverte MQTT et apparaît comme un appareil (lumière, mode lampe, mode couleur, mode nuit, luminosité de jour et de nuit, signal Wi-Fi, redémarrage et, sur ESP32 uniquement, mise à jour du firmware). Voir « Ajouter la WordClock à Home Assistant » plus bas.
-- API HTTP (`/api/notify`, `/api/timer`, `/api/alarm`), notifications du téléphone avec MacroDroid, serveur REST (port 55555) et Homebridge. Voir « API HTTP et MacroDroid » plus bas.
+- [API HTTP](#api-http--commander-lhorloge) (bouton, affichage, rappels, alarmes, minuteur, notifications), notifications du téléphone avec MacroDroid, serveur REST (port 55555) et Homebridge. Voir « API HTTP : commander l'horloge » plus bas.
 - Surveillance de présence : jusqu'à 3 adresses IP (par ex. vos téléphones) testées par PING 2 fois par minute. Après un nombre réglé d'échecs, les LED s'éteignent pour économiser l'énergie en votre absence.
 
 ### Diagnostic et mise à jour
@@ -338,30 +338,111 @@ Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie
 
 ---
 
-## API HTTP et MacroDroid
+## API HTTP : commander l'horloge
 
-L'horloge répond à des requêtes HTTP simples (GET, ou POST avec un corps JSON). On s'en sert pour afficher les notifications du téléphone avec [MacroDroid](https://www.macrodroid.com/), ou depuis n'importe quelle domotique, script ou raccourci.
+L'horloge répond à des requêtes HTTP sur le port 80 : depuis un navigateur, [MacroDroid](https://www.macrodroid.com/), l'app Raccourcis (iPhone, Apple Watch), Home Assistant ou un script.
+
+Dans les exemples, remplacez `192.168.178.50` par l'adresse de votre horloge (ou `wordclock.local`) et `VOTRE_CLE` par votre clé.
 
 ### Clé API
 
-- Dans l'interface web : **Extras → Notifications (MacroDroid)**. La clé API s'y affiche avec un bouton « Régénérer », ainsi qu'une URL d'exemple prête à copier.
-- Pour appeler l'horloge depuis un autre appareil, ajoutez `?key=VOTRE_CLE` à l'URL.
-- Les adresses utilisent le port 80 : `http://wordclock.local/api/...` ou `http://192.168.178.50/api/...`.
-- Un code PIN de la page web (Système → Sécurité) ne bloque que l'affichage des réglages : l'API reste ouverte.
+- **Réseau → API** : la clé, le bouton « Nouvelle clé » et les adresses prêtes à copier, classées par usage.
+- La même clé figure dans **Extras → Notifications (MacroDroid)**.
+- Après « Nouvelle clé », toutes vos adresses sont à mettre à jour.
+
+| Commandes | ESP32 (237) | ESP8266 (227.6) |
+|---|---|---|
+| `btn`, `led`, `rappel` | clé obligatoire | clé obligatoire |
+| `timer`, `alarm`, `notify` | clé obligatoire | clé facultative sur le réseau local |
+
+Sans clé valable, une commande qui l'exige répond `403 Forbidden: key`.
+
+### Sécurité
+
+- L'API est prévue pour le **réseau local**. N'ouvrez aucun port de votre box vers l'horloge ; depuis l'extérieur, passez par un VPN.
+- Avec un code PIN (Système → Sécurité), l'horloge n'envoie la clé qu'à une page où le code a été saisi. Sans code, toute personne connectée à votre Wi-Fi peut la lire.
+- Le code PIN reste une protection légère (4 chiffres, sans chiffrement). Le mot de passe ne protège que la mise à jour locale.
+- Pour des invités, utilisez le Wi-Fi « invité » de la box.
+
+### Bouton et affichage
+
+| Requête | Effet |
+|---|---|
+| `/api/btn?key=VOTRE_CLE` | Comme un appui court sur le bouton |
+| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge et coupe le son et le vibreur |
+| `/api/led?key=VOTRE_CLE&cmd=on` | Rallume l'horloge |
+
+`/api/btn` agit selon la situation : alarme qui sonne = snooze ; horloge éteinte = rallumage ; texte qui défile = arrêt ; sinon, information suivante (ou l'heure pendant la nuit, affichage éteint).
+
+**Attention :** après `cmd=off`, les alarmes ne vous réveillent pas.
+
+### Rappels ponctuels : `/api/rappel`
+
+| Requête | Effet |
+|---|---|
+| `/api/rappel?key=VOTRE_CLE&in=10&txt=Four` | Rappel « Four » dans 10 minutes (1 à 1439) |
+| `/api/rappel?key=VOTRE_CLE&h=14&m=30&txt=Appel` | Rappel à 14h30 |
+| `/api/rappel?key=VOTRE_CLE&in=45&txt=Sortir%20le%20chien` | Texte avec des espaces : écrire `%20` |
+| `/api/rappel?key=VOTRE_CLE&cmd=annuler&i=2` | Annule le rappel numéro 2 |
+| `/api/rappel?key=VOTRE_CLE&cmd=annuler` | Annule tous les rappels ponctuels |
+
+Réponse à la création :
+
+```json
+{"ok":true,"i":2,"h":14,"m":30}
+```
+
+Gardez la valeur de `i` pour annuler ce rappel seul. Le texte est limité à 24 octets (un caractère accentué en compte 2). Les rappels partagent les 8 entrées avec les alarmes : un rappel ponctuel désactivé est réutilisé.
+
+| Erreur | Cause |
+|---|---|
+| 400 `time` | Heure ou délai absent ou hors limites |
+| 400 `i` | Le numéro n'est pas un rappel |
+| 409 `full` | Les 8 entrées sont occupées |
+| 503 `time` | L'horloge ne connaît pas encore l'heure (avec `in=`) |
+
+### Alarmes : `/api/alarm`
+
+| Requête | Effet |
+|---|---|
+| `/api/alarm?key=VOTRE_CLE&cmd=snooze` | Repousse l'alarme qui sonne |
+| `/api/alarm?key=VOTRE_CLE&cmd=stop` | Arrête la sonnerie et annule le snooze en attente |
+| `/api/alarm?key=VOTRE_CLE&cmd=off&i=0` | Désactive la 1re entrée (enregistré) |
+| `/api/alarm?key=VOTRE_CLE&cmd=on&i=0` | Active la 1re entrée (enregistré) |
+| `/api/alarm?key=VOTRE_CLE&cmd=test&i=0` | Teste la 1re entrée |
+| `/api/alarm?key=VOTRE_CLE&cmd=buzz` | Teste le buzzer (2 s) |
+| `/api/alarm?key=VOTRE_CLE&cmd=vib` | Teste le vibreur (2 s) |
+
+`i` commence à 0. Une entrée inexistante renvoie 400 `i`.
+
+### Minuteur, pomodoro et chronomètre : `/api/timer`
+
+| Requête | Effet |
+|---|---|
+| `/api/timer?key=VOTRE_CLE&min=10` | Minuteur de 10 minutes |
+| `/api/timer?key=VOTRE_CLE&sec=90` | Minuteur de 90 secondes (1 à 5940 s, soit 99 min) |
+| `/api/timer?key=VOTRE_CLE&pomo=1` | Pomodoro avec les durées réglées |
+| `/api/timer?key=VOTRE_CLE&cmd=stop` | Arrête le minuteur ou le pomodoro |
+| `/api/timer?key=VOTRE_CLE&cmd=chrono` | Affiche le chronomètre à 00:00 |
+| `/api/timer?key=VOTRE_CLE&cmd=chronopause` | Démarre ou met en pause |
+| `/api/timer?key=VOTRE_CLE&cmd=chronoreset` | Remet à 00:00 |
+| `/api/timer?key=VOTRE_CLE&cmd=chronostop` | Quitte le chronomètre |
+
+Le corps JSON est accepté aussi : `{"min":10}`, `{"cmd":"stop"}`.
 
 ### Notifications : `/api/notify`
 
-Exemple minimal :
-
 ```
 http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=sms&text=PAUL&repeat=2&color=ff8800
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=bell&text=PORTE&sound=3&vib=1&urgent=1
+http://192.168.178.50/api/notify?key=VOTRE_CLE&word=message&fx=pulse&stay=5
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=clear&all=1
 ```
 
-Exemple avec options :
+Dans l'ordre : message WhatsApp ; SMS défilant deux fois en orange ; sonnette avec son et vibration, même la nuit ; mot MESSAGE qui pulse 5 minutes (plaque 16x16) ; tout effacer.
 
-```
-http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE&word=message&color=ff8800&fx=pulse&repeat=2
-```
+#### Paramètres
 
 | Paramètre | Rôle |
 |-----------|------|
@@ -398,32 +479,63 @@ Remarques :
 4. Pour un appel : un `type` contenant `call` ou `phone` fait sonner l'icône du téléphone jusqu'à `type=clear` (ou `callend`), jusqu'à une nouvelle notification, ou 45 secondes au maximum. Une deuxième macro avec le déclencheur **Appel terminé** envoie `...&type=clear`.
 5. Le téléphone et l'horloge doivent être sur le même réseau.
 
-### Minuteur, pomodoro et chronomètre : `/api/timer`
+### Commandes avancées (POST, sans clé)
 
-| Requête | Effet |
-|---------|-------|
-| `/api/timer?key=...&min=10` | Minuteur de 10 minutes |
-| `/api/timer?key=...&sec=90` | Minuteur de 90 secondes (de 1 à 5940 s) |
-| `/api/timer?key=...&pomo=1` | Démarre le pomodoro avec la durée de travail réglée |
-| `/api/timer?key=...&cmd=stop` | Arrête le minuteur ou le pomodoro (et le signal de fin) |
-| `cmd=chrono` | Affiche le chronomètre à 00:00 |
-| `cmd=chronopause` | Démarre ou met en pause le chronomètre |
-| `cmd=chronoreset` | Remet le chronomètre à 00:00 |
-| `cmd=chronostop` | Quitte le chronomètre : l'horloge réaffiche l'heure |
+Ces routes servent à la page web. Elles peuvent changer d'une version à l'autre.
 
-Le corps JSON est accepté aussi : `{"min":10}`, `{"sec":90}`, `{"pomo":1}`, `{"cmd":"stop"}`.
+| Route | Corps JSON | Effet |
+|---|---|---|
+| `/api/shownow` | `{"what":"temp"}` | Affiche la température |
+| `/api/shownow` | `{"what":"date"}` | Affiche la date |
+| `/api/shownow` | `{"what":"hum"}` | Affiche l'humidité |
+| `/api/shownow` | `{"what":"sun"}` | Affiche le lever et le coucher du soleil |
+| `/api/shownow` | `{"what":"stop"}` | Arrête le texte en cours |
+| `/api/lamp` | `{"on":true}` / `{"on":false}` | Mode lampe |
+| `/api/config` | `{"night":1}` | Mode nuit : 0 sans, 1 affichage éteint, 2 atténué (enregistré) |
 
-### Alarmes : `/api/alarm`
+`temp`, `hum` et `sun` répondent 503 sans capteur ou sans position.
 
-| Requête | Effet |
-|---------|-------|
-| `/api/alarm?key=...&cmd=stop` | Arrête l'alarme ou le rappel qui sonne (annule aussi un snooze en attente) |
-| `cmd=snooze` | Repousse l'alarme qui sonne |
-| `cmd=test&i=0` | Teste l'entrée numéro `i` (0 = première) |
-| `cmd=on&i=0` / `cmd=off&i=0` | Active ou désactive l'entrée `i` (enregistré) |
-| `cmd=buzz` / `cmd=vib` | Teste le buzzer / le vibreur (2 s) |
+### Exemples d'utilisation
 
-Une entrée inexistante renvoie une erreur 400.
+**Terminal**
+
+```bash
+curl "http://192.168.178.50/api/timer?key=VOTRE_CLE&min=10"
+
+curl -X POST http://192.168.178.50/api/shownow \
+  -H "Content-Type: application/json" -d '{"what":"date"}'
+
+curl -X POST http://192.168.178.50/api/lamp \
+  -H "Content-Type: application/json" -d '{"on":true}'
+```
+
+**Raccourcis (iPhone, Apple Watch)**
+
+1. Nouveau raccourci, action « Obtenir le contenu de l'URL ».
+2. Collez l'adresse, par exemple `http://192.168.178.50/api/btn?key=VOTRE_CLE`.
+3. Ajoutez le raccourci à l'écran d'accueil ou à la montre.
+
+**Home Assistant** (`configuration.yaml`)
+
+```yaml
+rest_command:
+  wordclock_rappel:
+    url: "http://192.168.178.50/api/rappel?key=VOTRE_CLE&in={{ minutes }}&txt={{ texte | urlencode }}"
+  wordclock_date:
+    url: "http://192.168.178.50/api/shownow"
+    method: post
+    content_type: "application/json"
+    payload: '{"what":"date"}'
+```
+
+Appel dans une automatisation :
+
+```yaml
+action: rest_command.wordclock_rappel
+data:
+  minutes: 10
+  texte: "Four"
+```
 
 ### Serveur REST (port 55555)
 
@@ -485,7 +597,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.236), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.237), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -511,6 +623,7 @@ Les points marquants du fork :
 | 234 | Double appui pendant un snooze, A / R et couleurs festives pendant les effets, neige de Noël fluide |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
+| 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>

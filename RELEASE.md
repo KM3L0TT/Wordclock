@@ -1,6 +1,15 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.236, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.237, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## API de commande (237)
+
+- **237 – API de commande :** nouvelles adresses `/api/btn` (appui court), `/api/led` (allumer / éteindre) et `/api/rappel` (rappel ponctuel, annulation).
+- **237 – Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier. Exemples détaillés dans le [README](./README.md#api-http--commander-lhorloge).
+- **237 – Clé API obligatoire :** pour `btn`, `led`, `rappel`, `timer`, `alarm` et `notify`. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
+- **237 – Clé et code PIN :** quand un code PIN est défini, la clé n'est envoyée à la page qu'après sa saisie.
+- **237 – Aperçu des textes défilants :** marges corrigées.
+- **227.6 (ESP8266), avec la release 237 :** `btn`, `led`, `rappel` (clé obligatoire), tuile « API », clé protégée par le code PIN et marges de l'aperçu ; la clé reste facultative pour `timer`, `alarm` et `notify` sur le réseau local.
 
 ## WLED, rappels répétés et LED d'état (236)
 
