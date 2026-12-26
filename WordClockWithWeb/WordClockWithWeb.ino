@@ -4239,7 +4239,11 @@ void obLedShow(uint8_t st) {  // draws a state (also used by the blocking loops:
   if (!obCfg.on) return;
   const unsigned long ms = millis();
   bool lit;
-  if (obCfg.type == 0) {
+  if (st == OB_OK) {  // all is well: one short green flash at every new second of the clock (RGB and simple LED)
+    struct timeval tv;
+    gettimeofday(&tv, nullptr);
+    lit = tv.tv_usec < 150000;
+  } else if (obCfg.type == 0) {
     const uint8_t m = OB_MODE[st];
     lit = m == 0 || (m == 1 && (ms / 500UL) % 2UL == 0) || (m == 2 && (ms / 125UL) % 2UL == 0) || (m == 3 && ms % 2000UL < 150UL);
   } else {
