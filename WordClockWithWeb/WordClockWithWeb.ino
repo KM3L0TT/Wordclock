@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V237 update] CLOCK OFF (API led cmd=off, button, MQTT, ping): no more temperature / scrolling texts on the LEDs. loop() no longer restores the brightness nor runs the scheduled displays (offQuiet()); the timers restart at switch-on. Web page: the API tile of the Network tab is always shown (no longer collapsible), demo version updated. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V236 update] HOST NAME: with the number 0 the clock is now "WordClock" (http://wordclock.local), no longer "WordClock0"; 1..9 unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V236 update 2] WLED on the 16 x 16 plate: accepts a 14 x 14 or 16 x 16 picture, never drives the border or the corner dots. Network tab: number of LEDs always shown. WiFi hotspot page: clock number 0..9. Files changed: WordClockWithWeb.ino, index.html, build_webpage.py (date in webpage.h).
 // # [FORK] [V236 update] [WLED] WLED SUPPORT by DDP (UDP 4048): a WLED computes the effect, the clock mixes its colours into its own picture (effect on the words, full screen or background; 2D or 1D layout, minimum brightness of the letters, background brightness). Back to the normal clock 2.5 s after the last packet. NEW OPTION "Brightness of the WLED colours" (GET / POST /api/wled "bri"): Clock (default) or WLED alone (sensor and day / night do not dim them; background brightness not applied, words of the background mode keep the clock brightness, display off stays dark, current limit still applies). Port 4048 is closed as soon as the effect is switched off. The 2D layout works on every plate (16 x 16, French 11 x 11, DE / EN 10 x 11). WLED drives the letters only: inner 14 x 14 of the 16 x 16 plate (196 LEDs, border dark), 121 LEDs (11 x 11) or 110 (10 x 11); minute LEDs off in full screen, clock colour with the background mode. Own record wlRec / WL_OFFSET. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -3373,6 +3374,8 @@ static void histTick();  // [V157] defined further down (history buffers of the 
 void wxTick();          // [V225] also called from loop() while the display is off
 void gmToneTick();       // [V205] declared here: loop() is compiled before its definition (game Simon, /api/tone)
 void handleApiTone();    // [V205]
+void offQuiet();  // [V237 update] defined behind resetAutoShowTimers()
+
 void loop() {
   wledTick();  // [WLED]
 #if defined(ESP32)
@@ -3413,7 +3416,9 @@ void loop() {
   alTick();      // [V34] alarms / reminders (runs also when the display is off, needs a valid time)
   histTick();    // [V157] history of the dashboard graph: temperature / humidity / barometer, one sample every 5 minutes, 48 h - also while the display is off at night (it was in ShowTheTime(): no sample all night)
 
-  if (lampMode) {  // Lamp mode: all LEDs on instead of the time
+  if (!LEDsON || !RESTmanLEDsON) {  // [V237 update] clock switched off: nothing is drawn, no scheduled display
+    offQuiet();
+  } else if (lampMode) {  // Lamp mode: all LEDs on instead of the time
     showLamp();
   } else if (!timeValid) {  // Neither NTP nor RTC delivered a time yet: show that WiFi is needed
     pixels.setBrightness(curIntensity());
@@ -9670,6 +9675,20 @@ void resetAutoShowTimers() {
   nextEmojiShowMillis = millis() + (unsigned long)max((int)fx.emojiIntSec, 30) * 1000UL;
   nextCusShowMillis = millis() + (unsigned long)max((int)xt.cusInt, 30) * 1000UL;  // [V14 CHANGE 1]
   autoShowInit = true;
+}
+
+// [V237 update] Called from loop() while the clock is off (API, button, MQTT or ping monitor). The brightness stays at 0 (loop() used to set the
+// day brightness again, so the temperature and the scrolling texts were visible). Pending "show now" requests are dropped, and the timers
+// restart at switch-on, so the missed displays do not all run one after the other.
+void offQuiet() {
+  pixels.setBrightness(0);
+  triggerShowDateNow = triggerShowTempNow = triggerShowHumidityNow = false;
+  triggerShowPressNow = triggerShowSunNow = triggerShowWxNow = false;
+  triggerShowXTempNow = triggerShowXHumNow = false;
+  triggerShowWindNow = triggerShowSkyNow = false;
+  triggerShowCusNow = triggerShowMsgNow = false;
+  autoShowInit = false;
+  if (timeValid) wxTick();  // the weather data stays up to date
 }
 
 // [V3 CHANGE 3] Next point in time = scheduled time + interval (before: end of the animation + interval, so the real period was
