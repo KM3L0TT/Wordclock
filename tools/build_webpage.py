@@ -15,6 +15,7 @@ Options:
     --check   only verify that webpage.h contains the current web/index.html (without its comments) (exit code 1 if not)
     --force   always rewrite webpage.h
 """
+import datetime
 import gzip
 import pathlib
 import re
@@ -58,6 +59,7 @@ def build(html: bytes) -> str:
     # Byte 9 of the gzip header names the operating system. Python versions fill it differently
     # (3 = Unix or 255 = unknown), so it is set to a fixed value.
     data[9] = 255
+    built = datetime.datetime.now().astimezone().strftime("%d/%m/%Y %H:%M:%S (UTC%z)")
     lines = []
     for i in range(0, len(data), 20):
         lines.append("  " + ", ".join(f"0x{b:02x}" for b in data[i:i + 20]) + ",")
@@ -66,6 +68,7 @@ def build(html: bytes) -> str:
         "// # WordClock web interface - GENERATED FILE, DO NOT EDIT.\n"
         "// # Source: web/index.html - edit that file. This one is rebuilt by the GitHub Action on every push,\n"
         "// # locally with: python3 tools/build_webpage.py\n"
+        f"// # Generated on {built}\n"
         f"// # {len(html)} bytes HTML, {len(data)} bytes gzipped.\n"
         "// ###########################################################################################################################################\n"
         "#pragma once\n"
