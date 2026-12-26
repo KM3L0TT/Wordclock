@@ -10,6 +10,9 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.5] HOST NAME (back-port from V236): with the number 0 the clock is now "WordClock" (http://wordclock.local), no longer "WordClock0"; 1..9 unchanged. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [227.5] REPEATED REMINDERS (every 15 min .. 4 h or own value, up to an end time). Own record rpRec / RP_OFFSET, JSON "rep" / "end" of alarm.list. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V227.5 ESP8266] Back-port from V236: STATUS LED (switch, GPIO, type simple / inverted in System > Hardware; NodeMCU / D1 mini on-board LED = GPIO2, inverted; default: none) and birthday / special date cards (colours, countdown gradient, days left). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V227 update 3 ESP8266] SMOOTH CHRISTMAS SNOW (back-port from V234): the flakes fade from one LED to the next (refresh 30 ms), each with its own speed, a bit brighter; on the clock and in the Christmas greeting, same in the web preview. The lit words are still never touched. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V227 update 2 ESP8266] CHRISTMAS / HALLOWEEN colours of the minute LEDs chosen by the place of the dot (0..3), no longer all red on the 16 x 16. Web preview: same fix, and it shows the snow / sparkles / bats. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). Version unchanged.
 // # [FORK] [V227 update ESP8266] Back-port from V232: A / R in the rainbow colour wheel, no white flash in the ambient modes; extended rainbow colours (switch). Rebuild webpage.h.
@@ -537,6 +540,12 @@ struct alRec {  // own record behind ALL other records (AL_OFFSET, after bvRec),
   uint8_t pad;
   alEntry e[AL_MAX];
 } alCfg;
+#define RP_MAGIC 0x57435250UL   // "WCRP"
+struct rpRec {  // [227.5] repetition of the reminders: own record behind ALL others (RP_OFFSET, after obRec), so no saved setting moves
+  uint32_t magic;
+  uint16_t every[AL_MAX];  // minutes between two reminders (0 = no repetition, 5..720)
+  uint16_t until[AL_MAX];  // last possible time, in minutes since midnight
+} rpCfg;
 int alRing = -1;                  // index of the alarm that rings at the moment (-1 = none)
 bool alStopReq = false;           // set by the button / the web page: stop the ringing alarm
 bool alSnoozeReq = false;         // set by the button / the web page: snooze the ringing alarm
@@ -1075,6 +1084,8 @@ String timeZone = DEFAULT_TIMEZONE;                                             
 String ntpServer = DEFAULT_NTP_SERVER;                                               // Time server settings
 String UpdatePath = "-";                                                             // Update via Hostname
 String UpdatePathIP = "-";                                                           // Update via IP-address
+// Host name of the clock: "WordClock" with the number 0 (only one clock in the network), "WordClock1" .. "WordClock9" otherwise
+static String wcHost() { return wchostnamenum ? String(wchostname) + String(wchostnamenum) : String(wchostname); }
 ESP8266HTTPUpdateServer httpUpdater;                                                 // Update server
 std::unique_ptr<ESP8266WebServer> server1;                                           // REST function web server
 WiFiManager wifiManager;                                                             // WiFi Manager (setup hotspot "WordClock")
@@ -1444,6 +1455,36 @@ struct wxRec {
 #define WX_MAGIC 0x57435758UL  // "WCWX"
 #define WX_DECOR(w) ((uint8_t)(((w) & 3) | (((w) & 4) ? 128 : 0)))  // [V225 update] V8: words of the weather text -> txtDecor (bit 0 INFO, bit 1 MESSAGE, bit 2 METEO = txtDecor 128)
 // wxCfg.ext (web key wx.x)
+// [227.5] Status LED defaults (the choice is made on the web page)
+#ifndef ONBOARD_LED_PIN
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+#define ONBOARD_LED_PIN 48
+#else
+#define ONBOARD_LED_PIN -1
+#endif
+#endif
+#ifndef ONBOARD_LED_TYPE
+#if defined(ESP32)
+#define ONBOARD_LED_TYPE 0
+#else
+#define ONBOARD_LED_TYPE 2  // on-board LED of the NodeMCU / D1 mini: lit when LOW
+#endif
+#endif
+// [V236] Status LED. Own record behind ALL other records (OB_OFFSET), so no saved setting moves.
+struct obRec {
+  uint32_t magic;
+  uint8_t on;    // 1 = status LED used
+  uint8_t type;  // 0 = RGB (WS2812), 1 = simple LED, 2 = simple LED, lit when the GPIO is LOW
+  int8_t pin;    // GPIO, -1 = none
+  uint8_t pad;
+} obCfg;
+#define OB_MAGIC 0x57434F43UL  // "WCOC"
+// states of the status LED (same order as the tables OB_RGB / OB_MODE / OB_CODE)
+enum { OB_OFF, OB_BOOT, OB_ANIM, OB_WIFI, OB_NTP, OB_OK, OB_NTPOLD, OB_NOTIME, OB_NOWIFI, OB_PORTAL, OB_UPDATE,
+       OB_ALARM, OB_REMIND, OB_SNOOZE, OB_TIMER, OB_BTN, OB_WIFIRST, OB_FACTORY, OB_RESTART };
+bool tmrEnding = false;  // [V213] the end of a timer / phase is being shown
+uint8_t obBoot = OB_BOOT;          // step of setup(), OB_OFF = setup finished
+uint32_t obLedShown = 0xFFFFFFFF;  // value last sent to the LED (0xFFFFFFFF = nothing sent yet)
 #define WXX_TEMP 1     // outside temperature ("Ext. : 12 C")
 #define WXX_WIND 4     // wind ("Vent : 18 km/h")
 #define WXX_HUM 16     // outside humidity ("Hygrométrie : 65 %")
@@ -1983,11 +2024,15 @@ struct tempRec {
 #define HS_OFFSET (((SK_OFFSET + sizeof(skRec) + 3) / 4) * 4)  // [V226] behind the sky record
 #define BDAT_OFFSET (((HS_OFFSET + sizeof(hsRec) + 3) / 4) * 4)  // [V227] behind the hourly flash record
 #define NQ_OFFSET (((BDAT_OFFSET + sizeof(bdAtRec) + 3) / 4) * 4)  // [V227] behind the birthday time record
-#define EEPROM_SIZE (NQ_OFFSET + sizeof(nqRec))
+#define OB_OFFSET (((NQ_OFFSET + sizeof(nqRec) + 3) / 4) * 4)  // [227.5] status LED record, behind all others
+#define RP_OFFSET (((OB_OFFSET + sizeof(obRec) + 3) / 4) * 4)  // [227.5] behind the status LED record
+#define EEPROM_SIZE (RP_OFFSET + sizeof(rpRec))
 static_assert(EEPROM_SIZE <= 4096, "EEPROM records no longer fit into 4096 bytes");
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
   EEPROM.put(AL_OFFSET, alCfg);
+  rpCfg.magic = RP_MAGIC;  // [227.5]
+  EEPROM.put(RP_OFFSET, rpCfg);
   EEPROM.commit();
 }
 bool alHexColor(const char* cs, uint8_t& r, uint8_t& g, uint8_t& b) {  // [V35] "#rrggbb"
@@ -2667,6 +2712,8 @@ void setup() {
   if (prevRunKnown) Serial.printf("# The run before ended after %u s at stage %u\n", (unsigned)prevRunSec, (unsigned)prevRunStage);
   Serial.println(F("######################################################################"));
   readEEPROM();                     // get persistent data from EEPROM (and the pins)
+  obLedResetReason();               // [V236]
+  obBootStep(OB_BOOT);
   applyPlate();                     // [V18] strip length / minute LEDs of the French plate (11 x 11 or 16 x 16)
   setupResetButton();               // [FORK] WiFi reset button (pin check + pull-up)
   alBzInit();                       // [V34] optional buzzer of the alarms (active or passive, pin from the configuration page)
@@ -2690,6 +2737,7 @@ void setup() {
   rtcReadTime();                    // Take the time from the RTC, if one is connected
   rtcStartRead = rtcLastRead;       // Shown on the configuration page: was the RTC time usable at startup?
   bootStage(STAGE_LEDTEST);
+  obBootStep(OB_ANIM);              // [V236]
   DisplayTest();                    // Perform the LED test
   playStartupSignature();           // [FORK] Clignotement SEB (11x11) ou KM3L0TT arc-en-ciel (16x16)
   showBootTexts();                  // Show the two configurable scrolling boot texts
@@ -2703,7 +2751,9 @@ void setup() {
     SetWLAN();  // Show SET WLAN text
   }
   bootStage(STAGE_WIFI);
+  obBootStep(OB_WIFI);              // [V236]
   WIFI_login();  // WiFiManager: connect to the saved WiFi or open the setup hotspot - both without stopping the clock
+  obBootStep(OB_NTP);  // [V236]
   // wait up to 5 s for the first NTP answer, so that its date and time are printed during the boot
   for (unsigned long t0 = millis(); WiFi.status() == WL_CONNECTED && !ntpSyncPending && lastNtpSync == 0 && millis() - t0 < 5000UL;) {
     ESP_WDT_FEED();
@@ -2712,6 +2762,8 @@ void setup() {
   handleTime();
   if (lastNtpSync == 0) Serial.println(F("NTP: pas encore de reponse"));
   Serial.println(F("######################################################################"));
+  obBoot = OB_OFF;  // [V236] ready: 3 green flashes, then the normal states
+  obLedFlashes(3, 0, 16, 0);
   Serial.println(F("# WordClock startup finished..."));
   Serial.println(F("######################################################################"));
 }
@@ -2980,6 +3032,7 @@ void otaPreStart() {
 }
 
 void showOtaScroll() {  // while the update runs (called with every chunk / progress)
+  obLedShow(OB_UPDATE);  // [V236]
   if (plate16() && switchLangWeb == 3) {  // [V69] French 16 x 16
     // [V72] 1) the text scrolls ONCE before the transfer, 2) CONFIG stays lit, 3) a double bar that grows by one LED (otaDrawBarStep) shows that the transfer runs.
     static unsigned long lastCall = 0;
@@ -3260,7 +3313,7 @@ void startLocalUpdateServer() {
     updaterReady = true;
   }
   httpServer.begin();
-  UpdatePath = "http://" + String(wchostname + wchostnamenum) + ".local:2022/update";
+  UpdatePath = "http://" + wcHost() + ".local:2022/update";
   UpdatePathIP = "http://" + WiFi.localIP().toString() + ":2022/update";
 }
 
@@ -3659,6 +3712,10 @@ void readEEPROM() {
   EEPROM.get(NQ_OFFSET, nqCfg);
   if (nqCfg.magic != NQ_MAGIC || nqCfg.on > 1) nqCfg = { NQ_MAGIC, 0, { 0, 0, 0 } };
 
+  // [V236] status LED (defaults of settings.h if nothing is stored yet):
+  EEPROM.get(OB_OFFSET, obCfg);
+  if (obCfg.magic != OB_MAGIC || obCfg.on > 1 || obCfg.type > 2 || (obCfg.pin != -1 && !validPin(obCfg.pin))) obCfg = { OB_MAGIC, 1, ONBOARD_LED_TYPE, ONBOARD_LED_PIN, 0 };
+
   // [V225] weather from the internet (off; text every hour with the temperature + the weather word, words, refresh every 30 minutes if nothing is stored yet):
   EEPROM.get(WX_OFFSET, wxCfg);
   if (wxCfg.magic != WX_MAGIC || wxCfg.en > 1 || wxCfg.on > 1 || wxCfg.wind > 3 || wxCfg.what < 1 || wxCfg.what > 63 ||
@@ -3912,6 +3969,13 @@ void readEEPROM() {
 
   // [V34] alarms (none, snooze 9 minutes, ringing 60 seconds if nothing is stored yet):
   EEPROM.get(AL_OFFSET, alCfg);
+  EEPROM.get(RP_OFFSET, rpCfg);  // [227.5]
+  if (rpCfg.magic != RP_MAGIC) {
+    memset(&rpCfg, 0, sizeof(rpCfg));
+    rpCfg.magic = RP_MAGIC;
+  }
+  for (int i = 0; i < AL_MAX; i++)
+    if ((rpCfg.every[i] && (rpCfg.every[i] < 5 || rpCfg.every[i] > 720)) || rpCfg.until[i] > 1439) rpCfg.every[i] = rpCfg.until[i] = 0;
   if (alCfg.magic != AL_MAGIC) {
     memset(&alCfg, 0, sizeof(alCfg));
     alCfg.magic = AL_MAGIC;
@@ -4101,7 +4165,111 @@ struct WsPeek : public WebServer {  // only used to reach the protected state of
 };
 #endif
 
+// [V236] STATUS LED. Sends only when something changes, so the scrolling texts are not disturbed.
+//                              off      boot        anim       wifi       ntp        ok         ntp old    no time    no wifi    portal     update       alarm      reminder     snooze     timer       button      wifi reset factory    restart
+static const uint8_t OB_RGB[][3] = { {0,0,0}, {10,10,10}, {0,12,12}, {0,0,16}, {0,8,4}, {0,12,0}, {14,5,0}, {14,5,0}, {16,0,0}, {0,0,16}, {12,0,12}, {40,0,0}, {30,0,30}, {14,12,0}, {20,20,20}, {10,10,10}, {30,10,0}, {40,0,0}, {20,0,10} };
+// RGB: 0 = steady, 1 = blink 500 ms, 2 = fast blink 125 ms, 3 = short flash every 2 s
+static const uint8_t OB_MODE[] = { 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 2, 2, 3, 2, 0, 2, 2, 0 };
+// simple LED (one colour): 0 = off, 1..5 = number of flashes then a pause, 8 = steady, 9 = fast blink
+static const uint8_t OB_CODE[] = { 0, 8, 8, 8, 8, 1, 2, 3, 4, 5, 8, 9, 9, 2, 9, 8, 9, 9, 8 };
+
+bool obPinUsed(int p, int led, int sda, int scl, int buz, int btn, int vib, int dht, int adc) {
+  return p == led || p == sda || p == scl || p == buz || p == btn || p == vib || p == dht || p == adc;
+}
+#if defined(ESP32)
+#define OB_ADC(p) (p)
+#else
+#define OB_ADC(p) (-1)  // ESP8266: the light sensor is on A0, its stored number is not a GPIO
+#endif
+bool obLedReady() {  // never drive a GPIO that was given to something else
+  return obCfg.pin >= 0 && !obPinUsed(obCfg.pin, hw.ledPin, hw.sdaPin, hw.sclPin, al2.bzPin, al2.btnPin, vbCfg.pin, tempCfg.pin, OB_ADC(lum.pin));
+}
+void obLedWrite(uint8_t r, uint8_t g, uint8_t b) {
+  if (!obLedReady()) return;
+  const uint32_t c = ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;
+  if (c == obLedShown) return;
+#if defined(ESP32)
+  if (obCfg.type == 0) neopixelWrite(obCfg.pin, r, g, b);
+  else
+#endif
+  {  // simple LED (the ESP8266 has no RGB driver here)
+    if (obLedShown == 0xFFFFFFFF) pinMode(obCfg.pin, OUTPUT);
+    digitalWrite(obCfg.pin, ((c != 0) != (obCfg.type == 2)) ? HIGH : LOW);
+  }
+  obLedShown = c;
+}
+void obLedShow(uint8_t st) {  // draws a state (also used by the blocking loops: update, button, restart)
+  if (!obCfg.on) return;
+  const unsigned long ms = millis();
+  bool lit;
+#if defined(ESP32)
+  const bool rgb = obCfg.type == 0;
+#else
+  const bool rgb = false;
+#endif
+  if (rgb) {
+    const uint8_t m = OB_MODE[st];
+    lit = m == 0 || (m == 1 && (ms / 500UL) % 2UL == 0) || (m == 2 && (ms / 125UL) % 2UL == 0) || (m == 3 && ms % 2000UL < 150UL);
+  } else {
+    const uint8_t k = OB_CODE[st];
+    if (k == 8) lit = true;
+    else if (k == 9) lit = (ms / 100UL) % 2UL == 0;
+    else {
+      const unsigned long t = ms % (k * 400UL + 1600UL);
+      lit = t < k * 400UL && t % 400UL < 150UL;
+    }
+  }
+  obLedWrite(lit ? OB_RGB[st][0] : 0, lit ? OB_RGB[st][1] : 0, lit ? OB_RGB[st][2] : 0);
+}
+void obLedOff() {
+  obLedWrite(0, 0, 0);
+}
+
+uint8_t obLedState() {  // what has to be shown right now, most important first
+  if (obBoot != OB_OFF) return obBoot;
+  if (alRing >= 0) return (alRing < alCfg.n && alCfg.e[alRing].kind == 1) ? OB_REMIND : OB_ALARM;  // also at night
+  if (tmrEnding) return OB_TIMER;
+  if (!LEDsON || !RESTmanLEDsON || (displayoff && useNightLEDs != -1 && nightTimeNow())) return OB_OFF;
+  if (portalActive) return OB_PORTAL;
+  if (WiFi.status() != WL_CONNECTED) return OB_NOWIFI;
+  if (!timeValid) return OB_NOTIME;
+  if (alSnoozeIdx >= 0) return OB_SNOOZE;
+  if (lastNtpSync == 0 || millis() - lastNtpSync >= 3UL * 3600UL * 1000UL) return OB_NTPOLD;
+  return OB_OK;
+}
+void obLedTick() {
+  static unsigned long last = 0;
+  if (millis() - last < 25UL) return;
+  last = millis();
+  obLedShow(obLedState());
+}
+
+void obBootStep(uint8_t st) {
+  obBoot = st;
+  obLedShow(st);
+}
+
+void obLedFlashes(uint8_t n, uint8_t r, uint8_t g, uint8_t b) {  // short blocking signal, setup() only
+  if (!obCfg.on) return;
+  for (uint8_t i = 0; i < n; i++) {
+    obLedWrite(r, g, b);
+    delay(150);
+    obLedOff();
+    delay(150);
+  }
+}
+
+// reason of the restart: 1 white = power on, 2 white = software / reset button, 5 red = crash, 5 orange = watchdog, 5 violet = power too low
+void obLedResetReason() {
+  const char* why = resetReason();
+  if (!strcmp(why, "crash")) obLedFlashes(5, 30, 0, 0);
+  else if (!strcmp(why, "watchdog")) obLedFlashes(5, 24, 9, 0);
+  else if (!strcmp(why, "brownout")) obLedFlashes(5, 20, 0, 20);
+  else obLedFlashes(!strcmp(why, "poweron") ? 1 : 2, 12, 12, 12);
+}
+
 void checkClient() {
+  obLedTick();  // [V236] served by every wait
   if (portalActive) wifiManager.process();
   if (servicesStarted) {
 #if defined(ESP32)
@@ -9302,7 +9470,6 @@ unsigned long tmrEnd = 0;
 unsigned long tmrTotal = 1000;
 uint8_t tmrPomo = 0;   // 0 = plain timer, 1 = pomodoro work, 2 = pomodoro break
 uint8_t tmrCycle = 0;  // finished pomodoro work phases
-bool tmrEnding = false;  // [V213] the end of a timer / phase is being shown
 bool tmrCancel = false;  // [V213] "Stop" was pressed meanwhile: no next pomodoro phase
 
 // ---- [V33] Stopwatch (counts up from 00:00, max. 99:59; web page: Extras > Stopwatch; /api/timer?cmd=chrono | chronopause | chronoreset | chronostop) ----
@@ -10290,7 +10457,7 @@ bool xtHostAllowed() {  // against DNS rebinding: only an IP address, "<name>.lo
   for (unsigned i = 0; i < h.length(); i++)
     if (!isdigit(h[i]) && h[i] != '.') ip = false;
   if (ip) return true;
-  String my = String(wchostname + wchostnamenum);
+  String my = wcHost();
   my.toLowerCase();
   return h == my;
 }
@@ -10456,6 +10623,8 @@ void handleApiExtrasGet() {
     o["k"] = alCfg.e[i].kind;
     o["t"] = (const char*)alCfg.e[i].txt;
     o["mel"] = al2.mel[i];  // [V35] ringing sound of the entry (4 = silent)
+    o["rep"] = rpCfg.every[i];  // [227.5]
+    o["end"] = rpCfg.until[i];
     o["vib"] = vbCfg.ep[i];  // [V57] vibration of the entry (VB_NPAT = none)
   }
   sendJson(200, d);
@@ -10581,6 +10750,8 @@ void handleApiExtrasPost() {
       if (hadSnz) snz = alCfg.e[alSnoozeIdx];
       memset(alCfg.e, 0, sizeof(alCfg.e));
       memset(al2.mel, 0, sizeof(al2.mel));
+      memset(rpCfg.every, 0, sizeof(rpCfg.every));  // [227.5]
+      memset(rpCfg.until, 0, sizeof(rpCfg.until));
       int n = 0;
       for (JsonObject o : a) {
         if (n >= AL_MAX) break;
@@ -10592,6 +10763,9 @@ void handleApiExtrasPost() {
         e.m = (uint8_t)m;
         e.days = (uint8_t)((int)(o["d"] | 0) & 0x7F);
         e.kind = (o["k"] | 0) ? 1 : 0;
+        const int every = o["rep"] | 0;  // [227.5] reminders only
+        rpCfg.every[n - 1] = (e.kind && every > 0) ? (uint16_t)constrain(every, 5, 720) : 0;
+        rpCfg.until[n - 1] = (uint16_t)constrain((int)(o["end"] | 0), 0, 1439);
         al2.mel[n - 1] = (uint8_t)constrain((int)(o["mel"] | 0), 0, AL_SND_MAX);  // [V35] ringing sound of the entry
         vbCfg.ep[n - 1] = (uint8_t)constrain((int)(o["vib"] | (int)vbCfg.pat), 0, VB_NPAT);  // [V57] vibration of the entry
         String tx = ntfClean(String((const char*)(o["t"] | "")), sizeof(e.txt) - 1);
@@ -11665,6 +11839,7 @@ void SetWLAN() {  // Shown at startup and as long as the clock has no time (no W
 // # Restart the clock:
 // ###########################################################################################################################################
 void ClockRestart() {  // Called by the REST function /clockrestart and by the configuration page
+  obBootStep(OB_RESTART);  // [V236] latched until the restart
   histSaveNow();  // [V224] history of the graph saved before the restart
   dunkel();
   Serial.println(F("Show RESET before board reset..."));
@@ -11716,6 +11891,7 @@ void ClockRestart() {  // Called by the REST function /clockrestart and by the c
 // ###########################################################################################################################################
 void wifiResetPulse(bool on);  // buzzer + vibrator signal, defined behind the alarm code
 void ClockWifiReset() {  // Called by the REST function /clockwifireset and by the configuration page
+  obBootStep(OB_RESTART);  // [V236] latched until the restart
   if (plate16() && switchLangWeb == 3) {  // [FIX] French 16 x 16 plate: RESET blinks (the long press / the request is accepted), stays lit while the WiFi data is deleted, then RESET + OK, then restart
     const FrWord wr = frW(W_RESET);
     const FrWord wc = frW(W_CONFIG);  // RESET CONFIG WIFI: the three words are lit together
@@ -13052,10 +13228,24 @@ struct AlWakeScope {
   }
 };
 
+// [227.5] is entry i due in one of the minutes lo..hi of the day? A repeated reminder is due every "every" minutes, from its time up to "until"
+bool alDue(int i, int lo, int hi) {
+  const int at = alCfg.e[i].h * 60 + alCfg.e[i].m;
+  const int every = alCfg.e[i].kind ? rpCfg.every[i] : 0;
+  for (int t = lo; t <= hi; t++) {
+    if (t == at) return true;
+    if (every && t > at && t <= rpCfg.until[i] && (t - at) % every == 0) return true;
+  }
+  return false;
+}
+
 void alFire(int i, bool real) {  // real = false: test from the web page (a once-only alarm stays armed)
   if (i < 0 || i >= alCfg.n) return;
   Serial.printf("Alarm %d: %02d:%02d, %s%s\n", i + 1, alCfg.e[i].h, alCfg.e[i].m, alCfg.e[i].kind ? "reminder" : "alarm", real ? "" : " (test)");
-  if (real && alCfg.e[i].days == 0) {  // once: it switches itself off
+  // [227.5] a repeated reminder "once" stays armed until its last repetition of the day
+  const int at = alCfg.e[i].h * 60 + alCfg.e[i].m, every = alCfg.e[i].kind ? rpCfg.every[i] : 0;
+  const bool more = every && (alLastMod < at ? at : at + ((alLastMod - at) / every + 1) * every) <= rpCfg.until[i];
+  if (real && alCfg.e[i].days == 0 && !more) {  // once: it switches itself off
     alCfg.e[i].on = 0;
     alWrite();
   }
@@ -13125,8 +13315,7 @@ void alTick() {  // called from loop()
   if (first) return;  // right after the start: nothing is missed, nothing rings twice
   int wd = (iWeekDay + 6) % 7;  // tm_wday: 0 = Sunday -> bit 0 = Monday
   for (int i = 0; i < alCfg.n; i++) {
-    int at = alCfg.e[i].h * 60 + alCfg.e[i].m;
-    if (!alCfg.e[i].on || at < lo || at > mod) continue;
+    if (!alCfg.e[i].on || !alDue(i, lo, mod)) continue;  // [227.5]
     if (alCfg.e[i].days && !(alCfg.e[i].days & (1 << wd))) continue;
     alFire(i, true);
   }
@@ -13185,6 +13374,7 @@ void handleApiAlarm() {
 
 // Factory reset: WiFi data, all settings (EEPROM) and data files are erased, then restart. The web page is part of the firmware and stays.
 void ClockFactoryReset() {
+  obBootStep(OB_RESTART);  // [V236] latched until the restart
   Serial.println(F("FACTORY RESET..."));
   dunkel();
   if (plate16() && switchLangWeb == 3) {  // RESET CONFIG in red
@@ -13286,6 +13476,7 @@ static void holdWarning16() {
     int corners = (int)(held / (BUTTON_HOLD_MS / 5));
     if (corners > 4) corners = 4;
     const bool factorySoon = held >= FACTORY_WARN_MS;  // red, fast blinking
+    obLedShow(factorySoon ? OB_FACTORY : held >= BUTTON_HOLD_MS ? OB_WIFIRST : OB_BTN);  // [V236]
     int phase = (int)((held / (factorySoon ? 100UL : 250UL)) & 1UL);
     if (held >= BUTTON_HOLD_MS && !factorySoon) phase = 0;  // steady: releasing now resets the WiFi
     if (corners != lastCorners && corners > 0) {  // a new corner LED: start its beeps
@@ -13648,8 +13839,8 @@ void PingIP() {
 // - Afterwards the ESP keeps trying the saved WiFi in the background. To enter new WiFi data, restart the clock.
 void WIFI_login() {
   // [V10 FIX] The host name (WordClock<n>) has to be set BEFORE the WiFi connects, otherwise the router keeps the old / default name
-  // (all clocks showed up as "WordClock0"). If the clock already connected with another name, it reconnects with the new one.
-  String hn = wchostname + wchostnamenum;
+  // (all clocks showed up with the same default name). If the clock already connected with another name, it reconnects with the new one.
+  String hn = wcHost();
 #if defined(ESP32)
   WiFi.setHostname(hn.c_str());
   WiFi.mode(WIFI_STA);
@@ -13667,7 +13858,7 @@ void WIFI_login() {
   Serial.println(WiFi.SSID());
   bool WiFires;
   bool DebugWifiLEDs = false;
-  wifiManager.setHostname(wchostname + wchostnamenum);  // Hostname in your router
+  wifiManager.setHostname(wcHost());  // Hostname in your router
   wifiManager.setConfigPortalBlocking(false);           // The clock keeps running while the hotspot is open
   wifiManager.setConfigPortalTimeout(AP_TIMEOUT);       // Max wait for 4 minutes
   wifiManager.setConnectTimeout(20);
@@ -13750,7 +13941,7 @@ void WIFI_check() {
 // ###########################################################################################################################################
 void startNetworkServices() {
   bootStage(STAGE_SERVICES);
-  MDNS.begin((wchostname + wchostnamenum).c_str());  // Reachable as http://WordClock<n>.local
+  MDNS.begin(wcHost().c_str());  // Reachable as http://WordClock.local or http://WordClock<n>.local
   MDNS.addService("http", "tcp", 80);
   if (useupdate == -1) useupdate = 1;            // Fix for settings from older versions
   if (useupdate == 1) startLocalUpdateServer();  // Local web update function setup
@@ -13849,7 +14040,7 @@ bool mqttDiscover(const char* component, const char* object, const char* name, J
   d["avty_t"] = "~/status";
   JsonObject dev = d["dev"].to<JsonObject>();
   dev["ids"].to<JsonArray>().add(mqttId);
-  dev["name"] = wchostname + wchostnamenum;
+  dev["name"] = wcHost();
   dev["mf"] = "WordClock";
   dev["mdl"] = "WordClock (" CHIP_NAME ")";
   dev["sw"] = WORD_CLOCK_VERSION;
@@ -14919,6 +15110,10 @@ void handleApiState() {
   c["psu"] = powersupply != 0;
   c["night"] = nightModeValue();
   c["nightQuiet"] = nqCfg.on != 0;  // [V227]
+  JsonObject ob = c["onb"].to<JsonObject>();  // [V236] status LED
+  ob["on"] = obCfg.on != 0;
+  ob["pin"] = obCfg.pin;
+  ob["type"] = obCfg.type;
   JsonArray nd = c["nightDays"].to<JsonArray>();
   for (int d = 0; d < 7; d++) {
     JsonArray day = nd.add<JsonArray>();
@@ -15683,6 +15878,18 @@ void handleApiConfig() {
     newTemp.tOff = (int8_t)constrain((int)lroundf(toff * 10.0f), -127, 127);
   }
 
+  obRec newOb = obCfg;  // [V236]
+  JsonObjectConst oc = c["onb"].as<JsonObjectConst>();
+  if (!oc.isNull()) {
+    const int opin = oc["pin"] | (int)obCfg.pin;
+    newOb.on = (oc["on"] | (obCfg.on != 0)) ? 1 : 0;
+    newOb.type = constrain((int)(oc["type"] | (int)obCfg.type), 0, 2);
+    if (opin != -1 && (opin < 0 || opin > 48 || !validPin(opin))) return sendError(400, "pins");
+    // a newly chosen GPIO must be free (an unchanged one that is taken simply stays dark)
+    if (opin >= 0 && opin != obCfg.pin && obPinUsed(opin, ledPin, sdaPin, sclPin, buzPin, btnPin, vibPin, newTemp.pin, OB_ADC(newLum.pin))) return sendError(400, "pins");
+    newOb.pin = opin;
+  }
+
   mqttRec newMqtt = mqttCfg;
   JsonObjectConst mc = c["mqtt"].as<JsonObjectConst>();
   if (!mc.isNull()) {
@@ -15709,6 +15916,13 @@ void handleApiConfig() {
   }
 
   // ---- Apply ----
+  if (memcmp(&newOb, &obCfg, sizeof(obCfg)) != 0) {  // [V236] applied at once, no restart
+    obLedOff();  // the old GPIO / type goes dark first
+    obCfg = newOb;
+    obLedShown = 0xFFFFFFFF;
+    EEPROM.put(OB_OFFSET, obCfg);
+    EEPROM.commit();
+  }
   redVal = r;
   greenVal = g;
   blueVal = b;
