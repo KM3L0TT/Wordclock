@@ -19,7 +19,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.3** | Double appui pendant un snooze plus fiable, A / R et points des minutes aux couleurs festives, neige de Noël fluide, aperçu web des effets festifs |
 | **227.4** | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
-| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » |
+| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » ; `show`, `lamp` et `night` avec la clé |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -390,9 +390,23 @@ Remarques :
 4. Pour un appel : un `type` contenant `call` ou `phone` fait sonner l'icône du téléphone jusqu'à `type=clear` (ou `callend`), jusqu'à une nouvelle notification, ou 45 secondes au maximum. Une deuxième macro avec le déclencheur **Appel terminé** envoie `...&type=clear`.
 5. Le téléphone et l'horloge doivent être sur le même réseau.
 
+### Affichages, lampe et mode nuit (avec la clé)
+
+| Adresse | Effet |
+|---|---|
+| `/api/show?key=VOTRE_CLE&what=temp` | Affiche la température (`date`, `hum`, `sun`, `stop` de la même façon) |
+| `/api/lamp?key=VOTRE_CLE&cmd=on` | Allume la lampe (`cmd=off` pour l'éteindre) |
+| `/api/night?key=VOTRE_CLE&mode=1` | Mode nuit : 0 sans, 1 affichage éteint, 2 atténué |
+
+Quand l'horloge est éteinte (`cmd=off`), les demandes d'affichage sont ignorées.
+
 ### Commandes avancées (POST, sans clé)
 
-Ces routes servent à la page web. Elles peuvent changer d'une version à l'autre.
+Ces routes servent à la page web. Elles peuvent changer d'une version à l'autre. L'adresse seule ne suffit pas : il faut envoyer le corps JSON en POST, par exemple :
+
+```
+curl -X POST -H "Content-Type: application/json" -d "{\"what\":\"temp\"}" http://wordclock.local/api/shownow
+```
 
 | Route | Corps JSON | Effet |
 |---|---|---|
