@@ -352,18 +352,6 @@ La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, 
 
 Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vôtre.
 
-### Plaques DE / EN (10 x 11)
-
-<img src="./Images/wiring1.PNG">
-
-<img src="./Images/wiring2.PNG">
-
-110 LED en serpentin, départ en haut à droite, puis les 4 LED des minutes (114 LED). Schéma vu de face, minutes dans l’ordre par défaut du firmware.
-
-<img src="./Images/cablage_DE_EN_10x11.png">
-
-Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas droite, bas gauche, haut gauche), réglez l’ordre des LED des minutes sur `4,1,2,3`.
-
 ### Plaque française 11 x 11
 
 121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
@@ -375,6 +363,18 @@ Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas d
 256 LED, toutes les lignes de gauche à droite (pas de serpentin). Les points des minutes sont les 4 coins de la matrice. Schéma vu de face.
 
 <img src="./Images/cablage_FR_16x16.png">
+
+### Plaques DE / EN (10 x 11)
+
+<img src="./Images/wiring1.PNG">
+
+<img src="./Images/wiring2.PNG">
+
+110 LED en serpentin, départ en haut à droite, puis les 4 LED des minutes (114 LED). Schéma vu de face, minutes dans l’ordre par défaut du firmware.
+
+<img src="./Images/cablage_DE_EN_10x11.png">
+
+Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas droite, bas gauche, haut gauche), réglez l’ordre des LED des minutes sur `4,1,2,3`.
 
 ### Sens des LED
 
