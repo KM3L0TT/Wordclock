@@ -7178,6 +7178,7 @@ function wlText(d) {   // full sentence: tooltip, LED tab, Network tab
   if (s === 4) return { fr: "Port UDP 4048 indisponible", en: "UDP port 4048 not available", de: "UDP-Port 4048 nicht verfügbar" }[l];
   return s === 2 ? t("wlOn") : t("wlOff") + " " + d.leds;
 }
+const wlDot = d => `<span class="dot ${["", "", "ok", "warn", "bad"][wlState(d)]}"></span>`;   // same dot as the sensors
 function wlPill(pill) {
   const d = window.wlInfo, s = d ? wlState(d) : 0;
   if (!s) return "";
@@ -10162,7 +10163,7 @@ init();
     $("#wlNo").textContent = $("#wlN").value + " %"; $("#wlBo").textContent = $("#wlB").value + " %";
     const off = !Number(d.mode), hide = (id, h) => $("#" + id).closest(".row").classList.toggle("dep-off", h);   // only the options of the chosen mode
     hide("wlO", off); hide("wlL", off); hide("wlN", Number(d.mode) !== 1); hide("wlB", Number(d.mode) !== 3 || Number(d.bri) === 1);   // WLED alone: no background slider
-    $("#wlSt").textContent = !d.mode ? "" : wlText(d);
+    setHTML($("#wlSt"), !d.mode ? "" : wlDot(d) + wlText(d));
     // Network tab: what has to be entered in WLED, only while the port is open
     $("#wlNet").hidden = off;
     const mx = !Number(d.order);   // 2D: size of the matrix, 1D: number of LEDs
@@ -10170,7 +10171,7 @@ init();
     $("#wlNi").textContent = (st && st.ip) || location.hostname;
     $("#wlNl").textContent = d.leds; $("#wlNlRow").classList.remove("dep-off");
     $("#wlNm").textContent = plate16() ? "14 × 14" : cfg && cfg.lang === 3 ? "11 × 11" : "11 × 10"; $("#wlNmRow").classList.toggle("dep-off", !mx);
-    $("#wlNs").textContent = wlState(d) === 1 ? t("wlNetNo") : wlText(d);
+    setHTML($("#wlNs"), wlDot(d) + (wlState(d) === 1 ? t("wlNetNo") : wlText(d)));
   };
   const get = () => call("/api/wled").then(show).catch(() => {});
   for (const k in ids) $("#" + ids[k]).addEventListener("change", e => post("/api/wled", { [k]: Number(e.target.value) }).then(show).catch(err => toast(err.message)));
