@@ -8,6 +8,8 @@ Dernière mise à jour de la 227. Elle reprend toutes les précédentes (227.1 �
 - **Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier.
 - **Clé protégée par le code PIN :** quand un code est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **Aperçu des textes défilants :** marges corrigées.
+- **Correctif du mode éteint :** quand l'horloge est éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping), la température et les textes programmés ne s'affichent plus.
+- **Correctif de la tuile « API » :** le bloc reste toujours déplié.
 
 ## Depuis la 227
 
@@ -18,7 +20,7 @@ Dernière mise à jour de la 227. Elle reprend toutes les précédentes (227.1 �
 | **227.3** | Double appui pendant un snooze plus fiable, A / R et points des minutes aux couleurs festives, neige de Noël fluide, aperçu web des effets festifs |
 | **227.4** | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
-| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants |
+| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » |
 
 **Attention :** depuis la 227.5, l'horloge numéro 0 répond à `wordclock.local` au lieu de `wordclock0.local`. Mettez à jour vos favoris et automatisations.
 

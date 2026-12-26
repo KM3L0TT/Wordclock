@@ -19,7 +19,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.3** | Double appui pendant un snooze plus fiable, A / R et points des minutes aux couleurs festives, neige de Noël fluide, aperçu web des effets festifs |
 | **227.4** | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
-| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants |
+| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -280,7 +280,7 @@ Sans clé valable, une commande qui l'exige répond `403 Forbidden: key`.
 | Requête | Effet |
 |---|---|
 | `/api/btn?key=VOTRE_CLE` | Comme un appui court sur le bouton |
-| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge et coupe le son et le vibreur |
+| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge (aucun affichage, même programmé) et coupe le son et le vibreur |
 | `/api/led?key=VOTRE_CLE&cmd=on` | Rallume l'horloge |
 
 `/api/btn` agit selon la situation : alarme qui sonne = snooze ; horloge éteinte = rallumage ; texte qui défile = arrêt ; sinon, information suivante (ou l'heure pendant la nuit, affichage éteint).
