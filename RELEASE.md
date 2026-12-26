@@ -1,6 +1,46 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.6 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## API de commande (227.6)
+
+- **227.6 – API de commande :** nouvelles adresses `/api/btn` (appui court), `/api/led` (allumer / éteindre) et `/api/rappel` (rappel ponctuel, annulation), clé obligatoire. La clé reste facultative pour `timer`, `alarm` et `notify` sur le réseau local.
+- **227.6 – Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier. Exemples détaillés dans le [README](./README.md#api-http--commander-lhorloge).
+- **227.6 – Clé et code PIN :** quand un code PIN est défini, la clé n'est envoyée à la page qu'après sa saisie.
+- **227.6 – Aperçu des textes défilants :** marges corrigées.
+
+## Rappels répétés, LED d'état et nouvelles fiches (227.5)
+
+- **227.5 – Rappels répétés :** de toutes les 15 min à toutes les 4 h, ou durée personnalisée, jusqu'à une heure de fin.
+- **227.5 – LED d'état :** interrupteur, GPIO et type (simple ou inversée, pas de RGB) dans Système → Matériel ; aucune par défaut. Elle signale le démarrage, le réseau, l'heure, la mise à jour, les alarmes, le minuteur et le bouton.
+- **227.5 – Fiches anniversaires et dates spéciales :** de nouvelles couleurs, un dégradé pour le compte à rebours et le nombre de jours restants.
+- **227.5 – Nom de l'horloge :** avec le numéro 0, l'adresse est `wordclock.local` au lieu de `wordclock0.local` ; les numéros 1 à 9 ne changent pas. Mettez à jour vos favoris et requêtes.
+
+## Serveur NTP (227.4)
+
+- **227.4 – Liste des serveurs NTP :** une liste déroulante propose les serveurs courants ; « Autre… » permet d'en saisir un.
+- **227.4 – Synchroniser maintenant :** un bouton relance la synchro avec le serveur enregistré ; le résultat s'affiche juste en dessous.
+
+## Snooze, effets festifs et neige fluide (227.3)
+
+- **227.3 – Double appui pendant un snooze :** l'annulation d'un rappel en attente est plus fiable : un second appui un peu lent est accepté et les rebonds du bouton sont ignorés.
+- **227.3 – A / R pendant les effets :** leur fondu et leur clignotement continuent pendant les effets festifs et les modes d'ambiance ; ils prennent la couleur de Noël ou d'Halloween, sauf s'ils ont leur propre couleur.
+- **227.3 – Points des minutes à Noël et à Halloween :** sur la plaque 16x16, ils ne sont plus tous d'une seule couleur.
+- **227.3 – Neige de Noël fluide :** les flocons passent en fondu d'une LED à l'autre ; neige, étincelles et chauves-souris avancent plus régulièrement.
+- **227.3 – Aperçu web :** la neige, les étincelles et les chauves-souris sont affichées.
+
+## Onglet Système et code PIN (227.2)
+
+- **227.2 – Textes d'aide de l'onglet Système :** l'explication des numéros GPIO est sous le titre « Hardware » et celle des appuis sur le bouton sous la ligne « Bouton ».
+- **227.2 – Fenêtre du code PIN :** les messages (code incorrect, blocage, erreur réseau) s'affichent de nouveau.
+
+## Couleurs étendues et page web plus légère (227.1)
+
+- **227.1 – Couleurs étendues :** en mode « Arc-en-ciel », un interrupteur ajoute des nuances, des tons vifs aux pastels. Désactivé par défaut.
+- **227.1 – Indicateurs A et R :** en arc-en-ciel « par mot », ils font partie du même cercle de couleurs que les mots et les points des minutes.
+- **227.1 – Modes d'ambiance :** plus de flash blanc à chaque redessin, sur l'horloge et dans l'aperçu.
+- **227.1 – Page web plus légère :** les commentaires sont retirés de la copie embarquée.
+- **227.1 – Mises à jour :** l'ESP8266 ne propose plus de mise à jour automatique ; installation par la mise à jour locale (port 2022) ou par USB.
 
 ## Mode nuit silencieux, anniversaires, Mastermind (227)
 
