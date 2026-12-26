@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V237 update 4] [WLED] FIX flicker between the WLED picture and the clock: the time of the last DDP packet (millis() | 1) could be 1 ms in the future, so wledActive() answered false. FIX jerky effect: the new WLED pictures are now also shown during the waits (serviceDelay, serviceDelayMin, textDelay, scrollDelay), not only once per pass of loop(). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V237 update 3] API: show (temp / date / hum / sun / stop), lamp and night mode also by a simple address with the key (GET /api/show, /api/lamp, /api/night); the POST routes without key are unchanged. API tile rewritten, with a POST example. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update 2] UPDATE BANNER: after a firmware update, a "What's new" button opens the GitHub release of the installed version. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update] CLOCK OFF (API led cmd=off, button, MQTT, ping): no more temperature / scrolling texts on the LEDs. loop() no longer restores the brightness nor runs the scheduled displays (offQuiet()); the timers restart at switch-on. Web page: the API tile of the Network tab is always shown (no longer collapsible), demo version updated. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -4337,6 +4338,7 @@ void serviceDelay(unsigned long ms) {
   do {
     checkClient();
     checkResetButton();  // [FORK] WiFi reset button, polled every ~5 ms
+    wledTick();  // [WLED FIX] show the new pictures during the waits too
     alBzTick();          // [V34] buzzer: rhythm / melody while an alarm rings
     gmToneTick();        // [V205] end of a game note (Simon)
     alIndTick();         // [V34] the A fades / blinks (snooze) while the loop waits
@@ -4356,6 +4358,7 @@ void serviceDelayMin(unsigned long ms) {
     if (timeValid && time(nullptr) / 60 != timeShownSec / 60) return;
     checkClient();
     checkResetButton();
+    wledTick();  // [WLED FIX] show the new pictures during the waits too
     alBzTick();
     gmToneTick();
     alIndTick();
@@ -4377,6 +4380,7 @@ bool textDelay(unsigned long ms) {
   do {
     checkClient();
     checkResetButton();
+    wledTick();  // [WLED FIX] show the new pictures during the waits too
     alBzTick();
     if (animAbortReq) return false;
     ambTextTick();  // [V38] the ambient effect keeps moving while a text / temperature / humidity stays on
@@ -4397,6 +4401,7 @@ static bool scrollDelay(unsigned long ms) {
   for (;;) {
     if (millis() - start < ms / 2) checkClient();  // [V231] served during the first half of the column, so that a request can finish
     checkResetButton();
+    wledTick();  // [WLED FIX] show the new pictures during the waits too
     alBzTick();
     if (animAbortReq) return false;
     ambTextTick();
@@ -4593,7 +4598,7 @@ void wledPoll() {
     if (off + len > wlEnd) wlEnd = min((uint32_t)sizeof(wlFrame), off + len);
     if (len > (int)(sizeof(wlFrame) - off)) len = sizeof(wlFrame) - off;
     wlUdp.read(wlFrame + off, len);
-    wlLast = millis() | 1;
+    wlLast = millis() & ~1UL;  // [WLED FIX] never ahead of millis(): "| 1" could be 1 ms in the future, wledActive() then answered false (flicker)
     if (h[0] & 0x01) {  // "push": the picture is complete
       wlFresh = true;
       wlPixels = wlEnd / 3;  // 256 = WLED set to 16 x 16, 196 = 14 x 14
