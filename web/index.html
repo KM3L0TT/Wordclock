@@ -1475,6 +1475,16 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           <div class="group" data-lock>
             <div class="field">
               <label for="ntp" data-t="gNtp">NTP-Server</label>
+              <div class="inline" style="margin-bottom:8px"><select id="ntpSel" style="flex:1 1 12em">
+                <option value="de.pool.ntp.org">de.pool.ntp.org</option>
+                <option value="fr.pool.ntp.org">fr.pool.ntp.org</option>
+                <option value="europe.pool.ntp.org">europe.pool.ntp.org</option>
+                <option value="pool.ntp.org">pool.ntp.org</option>
+                <option value="time.google.com">time.google.com</option>
+                <option value="time.cloudflare.com">time.cloudflare.com</option>
+                <option value="" data-t="ntpOther">Anderer…</option>
+              </select><button type="button" class="btn sm" id="ntpSync" data-t="ntpSync">Jetzt synchronisieren</button></div>
+              <p class="hint" id="ntpSyncMsg" role="status" hidden></p>
               <div class="inline"><input type="text" id="ntp" class="mono" data-k="ntp" spellcheck="false" style="flex:1 1 14em"><button type="button" class="btn sm" id="ntpReset" data-t="reset">Zurücksetzen</button></div>
               <p class="hint" id="ntpDefault"></p>
               <p class="err" id="ntpErr" hidden></p>
@@ -2520,7 +2530,7 @@ const T = {
     srcRtcStart: "RTC beim Start", rtcStart_ok: "Zeit übernommen", rtcStart_lostpower: "Zeit ungültig, die RTC war ohne Strom (Batterie prüfen)",
     rtcStart_invalid: "Zeit ungültig (vor 2024)", rtcStart_missing: "Nicht gefunden",
     srcHint: "Ohne WLAN zeigt die Uhr die Zeit der RTC an, auch direkt nach dem Einschalten. Sobald NTP wieder erreichbar ist, wird die RTC nachgestellt.",
-    gNtp: "NTP-Server", ntpDefault: "Standard: {v}", reset: "Zurücksetzen", ntpErr: "Bitte einen NTP-Server eingeben.",
+    gNtp: "NTP-Server", ntpOther: "Anderer…", ntpSync: "Jetzt synchronisieren", ntpSyncing: "Synchronisiere…", ntpSyncOk: "Zeit synchronisiert", ntpSyncFail: "Keine Antwort vom NTP-Server", ntpSaveFirst: "Bitte zuerst speichern", ntpDefault: "Standard: {v}", reset: "Zurücksetzen", ntpErr: "Bitte einen NTP-Server eingeben.",
     gTz: "Zeitzone", tzCustom: "Eigene Zeitzone (POSIX-Format)", tzCustomLabel: "POSIX-Zeitzone", tzHelp: "Format erklärt", tzErr: "Bitte eine Zeitzone eingeben.",
     gManual: "Uhrzeit manuell stellen", manualHint: "Ohne Internet kannst du die RTC auf die Uhrzeit dieses Geräts stellen.",
     manualBtn: "Uhrzeit übernehmen ({v})", manualDone: "Uhr auf {v} gestellt",
@@ -3105,7 +3115,7 @@ const T = {
     srcRtcStart: "RTC at startup", rtcStart_ok: "Time taken over", rtcStart_lostpower: "Time invalid, the RTC was without power (check the battery)",
     rtcStart_invalid: "Time invalid (before 2024)", rtcStart_missing: "Not found",
     srcHint: "Without Wi-Fi the clock shows the RTC time, also right after power-up. Once NTP is reachable again, the RTC is corrected.",
-    gNtp: "NTP server", ntpDefault: "Default: {v}", reset: "Reset", ntpErr: "Enter an NTP server.",
+    gNtp: "NTP server", ntpOther: "Other…", ntpSync: "Sync now", ntpSyncing: "Syncing…", ntpSyncOk: "Time synced", ntpSyncFail: "No answer from the NTP server", ntpSaveFirst: "Save first", ntpDefault: "Default: {v}", reset: "Reset", ntpErr: "Enter an NTP server.",
     gTz: "Time zone", tzCustom: "Custom time zone (POSIX format)", tzCustomLabel: "POSIX time zone", tzHelp: "Format explained", tzErr: "Enter a time zone.",
     gManual: "Set the time manually", manualHint: "Without internet, you can set the RTC to this device's time.",
     manualBtn: "Use this time ({v})", manualDone: "Clock set to {v}",
@@ -3278,7 +3288,7 @@ const T = {
     srcRtcStart: "RTC au démarrage", rtcStart_ok: "Heure récupérée", rtcStart_lostpower: "Heure invalide, le module RTC n'était plus alimenté (vérifiez la pile)",
     rtcStart_invalid: "Heure invalide (antérieure à 2024)", rtcStart_missing: "Non détecté",
     srcHint: "Sans Wi-Fi, l'horloge affiche l'heure du module RTC, y compris juste après la mise sous tension.\nDès que le serveur NTP est de nouveau joignable, l'heure RTC est corrigée.",
-    gNtp: "Serveur NTP", ntpDefault: "Par défaut : {v}", reset: "Réinitialiser", ntpErr: "Saisissez un serveur NTP.",
+    gNtp: "Serveur NTP", ntpOther: "Autre…", ntpSync: "Synchroniser maintenant", ntpSyncing: "Synchronisation…", ntpSyncOk: "Heure synchronisée", ntpSyncFail: "Pas de réponse du serveur NTP", ntpSaveFirst: "Enregistrez d’abord", ntpDefault: "Par défaut : {v}", reset: "Réinitialiser", ntpErr: "Saisissez un serveur NTP.",
     gTz: "Fuseau horaire", tzCustom: "Fuseau horaire personnalisé (format POSIX)", tzCustomLabel: "Fuseau horaire POSIX", tzHelp: "Explication du format", tzErr: "Saisissez un fuseau horaire.",
     gManual: "Régler l'heure manuellement", manualHint: "Sans Internet, vous pouvez régler le module RTC sur l'heure de cet appareil.",
     manualBtn: "Utiliser cette heure ({v})", manualDone: "Horloge réglée sur {v}",
@@ -4293,24 +4303,33 @@ function sunDay() {  // approximation of sunDayness(): 0 at night, 1 by day
   return Math.max(0, Math.min(1, 0.5 + 0.9 * Math.sin((h - 6) / 12 * Math.PI)));
 }
 // [FIX] festive effects in the preview (approximation of festiveFrame() of the firmware): 1 snow, 2 sparkles, 3 bats, only on dark letters
-let fesKind = 0, fesTest = 0, fesTestEnd = 0, fesTickNr = 0, fesFlakes = [], fesLit = [];
-function fesClear() { fesLit.forEach(el => { el.classList.remove("on"); el.style.removeProperty("--lvl"); }); fesLit = []; }
-function fesFrame() {
-  fesClear();
+let fesKind = 0, fesTest = 0, fesTestEnd = 0, fesTickNr = 0, fesFlakes = [], fesLit = [], fesLast = 0, fesAcc = 0, fesSub = 0;
+function fesClear() { fesLit.forEach(el => { el.classList.remove("on"); el.style.removeProperty("--lvl"); el.style.removeProperty("transition"); }); fesLit = []; }
+function fesFrame() {   // called every 30 ms: snow at every call (smooth fall), sparkles / bats every 5th call (150 ms)
   const kind = Date.now() < fesTestEnd ? fesTest : fesKind;
+  if (kind !== 1 && ++fesSub % 5) return;
+  fesClear();
   if (!kind || !cfg || !st || !st.ledsOn || $("#lamp").checked) return;
   const els = $$("#face .grid span"), cols = plate16() ? 16 : 11, rows = Math.ceil(els.length / cols), rnd = n => Math.floor(Math.random() * n);
   const put = (x, y, c, l) => {
     const el = x >= 0 && x < cols && y >= 0 && y < rows ? els[y * cols + x] : null;
     if (!el || el.classList.contains("on")) return;
+    if (kind === 1) el.style.transition = "none";   // the 30 ms steps make the fade, not the CSS
     el.classList.add("on"); el.style.setProperty("--c", c); el.style.setProperty("--lvl", l); fesLit.push(el);
   };
   fesTickNr++;
   if (kind === 1) {
-    if (!(fesTickNr & 1)) fesFlakes.forEach(f => f.y++);
+    const now = performance.now(), dt = Math.min(200, now - fesLast), light = new Map();
+    fesLast = now;
+    fesFlakes.forEach(f => f.y += dt / f.ms);   // y from the top, f.ms = time for one row
     fesFlakes = fesFlakes.filter(f => f.y < rows);
-    if (fesFlakes.length < 14 && rnd(100) < 45) fesFlakes.push({ x: rnd(cols), y: 0 });
-    fesFlakes.forEach(f => put(f.x, f.y, "#dfe6ff", .55));
+    for (fesAcc += dt; fesAcc >= 150; fesAcc -= 150)
+      if (fesFlakes.length < 14 && rnd(100) < 45) fesFlakes.push({ x: rnd(cols), y: -1, ms: 240 + rnd(161) });
+    fesFlakes.forEach(f => {   // the light of a flake is shared between the two LEDs it is passing
+      const y = Math.floor(f.y), k = f.y - y;
+      [[y, 1 - k], [y + 1, k]].forEach(([row, w]) => { const id = row * cols + f.x; light.set(id, Math.min(1, (light.get(id) || 0) + w)); });
+    });
+    light.forEach((w, id) => { if (w > .03) put(((id % cols) + cols) % cols, Math.floor(id / cols), "#dfe6ff", (.55 * w).toFixed(3)); });
   } else if (kind === 2) {
     for (let i = 0; i < 8; i++) put(rnd(cols), rnd(rows), ["#ffaa00", "#00a0ff", "#ff00a0", "#ffffff"][rnd(4)], .7);
   } else {
@@ -4321,7 +4340,7 @@ function fesFrame() {
     });
   }
 }
-setInterval(fesFrame, 150);
+setInterval(fesFrame, 30);
 function ambPrepare(list) {   // [V47] list = the cells to animate (the clock face by default, pvCells for the preview of the texts)
   ambLit = [];
   if (!cfg.amb) { if (ambTimer) { clearInterval(ambTimer); ambTimer = null; } return; }
@@ -6884,7 +6903,7 @@ function renderDeps() {
   $("#setWlanSub").textContent = t("setWlanSub", { v: cfg.lang === 3 ? "SETUP" : cfg.lang !== 1 ? "SET WLAN" : "WIFI" });
   $("#minOrderField").hidden = cfg.minMode !== 2;
   // Time
-  $("#ntpDefault").textContent = t("ntpDefault", { v: DEFAULT_NTP });
+  $("#ntpDefault").textContent = t("ntpDefault", { v: DEFAULT_NTP }); syncNtpSel();
   const preset = TZ.find(z => z[0] === cfg.tz);
   if (document.activeElement !== $("#tzSel")) $("#tzSel").value = preset ? cfg.tz : "custom";
   $("#tzCustomField").hidden = $("#tzSel").value !== "custom";
@@ -7215,7 +7234,29 @@ const nl = LANG_KEY[cfg.lang] || "de";
   if (nl !== L) { L = nl; applyLang(); renderStatus(); }
   $("#ui-" + uiKey()).checked = true;
 }
-function after() { syncLang(); renderDeps(); renderFace(); try { updateDirty(); } catch (e) { console.error(e); } maybeCheckUpdate(); if (!$("#p-txt").hidden) pvPlay(); renderFxUI(); try { fgRefresh(); } catch (e) {} }
+// NTP: the list follows the text field ("" = other server)
+let ntpCustom = false;   // "Other…" chosen in the list
+function syncNtpSel() {
+  const s = $("#ntpSel"); if (!s || !cfg) return;
+  s.value = !ntpCustom && [...s.options].some(o => o.value === cfg.ntp) ? cfg.ntp : "";
+  $("#ntp").style.display = s.value ? "none" : "";   // the text field only for "other server"
+}
+async function ntpSyncNow() {
+  if (!saved || cfg.ntp !== saved.ntp) { $("#ntpSyncMsg").textContent = t("ntpSaveFirst"); $("#ntpSyncMsg").hidden = false; return; }
+  const btn = $("#ntpSync"), msg = $("#ntpSyncMsg");
+  const show = k => { msg.textContent = t(k) + (k === "ntpSyncOk" && clockKnown ? " · " + hms(clockNow()) : ""); msg.hidden = false; };
+  btn.disabled = true; show("ntpSyncing");
+  try {
+    await refreshStatus();
+    const before = st && st.ntpCount;
+    await api.action("ntpsync");
+    let ok = MOCK;
+    for (let i = 0; i < 10 && !ok; i++) { await sleep(1500); await refreshStatus(); ok = st && st.ntpCount !== before; }
+    show(ok ? "ntpSyncOk" : "ntpSyncFail");
+  } catch (e) { show("ntpSyncFail"); }
+  btn.disabled = false;
+}
+function after() { if (saved && cfg.ntp !== saved.ntp) $("#ntpSyncMsg").hidden = true; syncNtpSel(); syncLang(); renderDeps(); renderFace(); try { updateDirty(); } catch (e) { console.error(e); } maybeCheckUpdate(); if (!$("#p-txt").hidden) pvPlay(); renderFxUI(); try { fgRefresh(); } catch (e) {} }
 
 // [V5] emoji tab: selection state of the tiles, texts of the Play tab
 function renderFxUI() {
@@ -8221,7 +8262,14 @@ function wire() {
     const mon = cfg.nightDays[0], monM = cfg.nightMin[0]; cfg.nightDays = cfg.nightDays.map(() => [...mon]); cfg.nightMin = cfg.nightMin.map(() => [...monM]);
     buildWeek(); after(); toast(t("copied"));
   });
-  $("#ntpReset").addEventListener("click", () => { cfg.ntp = DEFAULT_NTP; $("#ntp").value = DEFAULT_NTP; validate(false); after(); });
+  $("#ntpSel").addEventListener("change", e => {
+    ntpCustom = !e.target.value;
+    if (ntpCustom) { $("#ntp").style.display = ""; $("#ntp").focus(); $("#ntp").select(); return; }
+    cfg.ntp = e.target.value; $("#ntp").value = cfg.ntp; validate(false); after();
+  });
+  $("#ntp").addEventListener("input", () => { ntpCustom = true; setTimeout(syncNtpSel, 0); });
+  $("#ntpSync").addEventListener("click", ntpSyncNow);
+  $("#ntpReset").addEventListener("click", () => { ntpCustom = false; cfg.ntp = DEFAULT_NTP; $("#ntp").value = DEFAULT_NTP; validate(false); after(); });
 
   // Header DE/EN = the clock's language setting (layout + page language), saved like any other setting.
   $$("[name=uiLang]").forEach(r => r.addEventListener("change", () => {
