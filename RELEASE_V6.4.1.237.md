@@ -46,6 +46,11 @@ La mise à jour 227.6 jointe à cette release ajoute :
 - **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **Tuile « API » :** toujours dépliée.
 
+## Corrections
+
+- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
+- **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
+
 Elle reprend aussi le contenu de la 227.5. Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
 
 
