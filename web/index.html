@@ -1566,9 +1566,8 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <p class="hint" id="mqttHint"></p>
             <p class="hint" id="mqttUpdHint" hidden></p>
           </div>
-          <div class="group">
-            <details class="alopts" data-lock data-pinfold style="border-top:0;padding-top:0;margin-top:0;--lk-top:1px">
-            <summary><h3>API</h3></summary>
+          <div class="group" data-lock>
+            <h3>API</h3>
             <p class="hint">Adresses à appeler pour commander l’horloge. La clé est incluse dans chaque adresse : ne la partagez pas.</p>
             <div class="rows">
               <div class="row"><span class="rt"><b>Ma clé API</b></span><code id="xApiKey" class="mono" style="word-break:break-all;user-select:all"></code><button type="button" class="btn sm" id="xApiNew">Nouvelle clé</button></div>
@@ -1637,7 +1636,6 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               </div>
             </details>
             <p class="hint">« Horloge off » coupe aussi le son et le vibreur : les alarmes ne vous réveilleront pas. Après « Nouvelle clé », il faut mettre à jour toutes vos adresses.</p>
-            </details>
           </div>
         </section>
 
