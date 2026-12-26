@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.6] API TILE (back-port from V237): /api/btn, /api/led, /api/rappel (key mandatory), Network > API tile, preview margins. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.5] HOST NAME (back-port from V236): with the number 0 the clock is now "WordClock" (http://wordclock.local), no longer "WordClock0"; 1..9 unchanged. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.5] REPEATED REMINDERS (every 15 min .. 4 h or own value, up to an end time). Own record rpRec / RP_OFFSET, JSON "rep" / "end" of alarm.list. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V227.5 ESP8266] Back-port from V236: STATUS LED (switch, GPIO, type simple / inverted in System > Hardware; NodeMCU / D1 mini on-board LED = GPIO2, inverted; default: none) and birthday / special date cards (colours, countdown gradient, days left). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -10526,13 +10527,15 @@ void bdayToJson(JsonArray a) {
 
 extern int alBzPin;
 
+bool pnHeaderOk();  // [PIN] defined behind ctEqual()
+
 void handleApiExtrasGet() {
   JsonDocument d;
   d["ok"] = true;
   d["hasPass"] = xt.pass[0] != 0;
   d["hasApPass"] = xt.apPass[0] != 0;
   d["hasPin"] = pnCfg.pin[0] != 0;  // [PIN] the code itself is never sent
-  d["token"] = (const char*)xt.token;
+  if (pnHeaderOk()) d["token"] = (const char*)xt.token;  // [PIN] with a code: the key only for a page that sends it
   d["amb"] = xt.ambMode;
   d["bdayOn"] = xt.bdayOn;
   d["bdayEvery"] = xt.bdayEvery * 15;
@@ -10639,6 +10642,17 @@ static bool ctEqual(const char* a, const char* b) {  // [V64] constant-time comp
   uint8_t d = (la != lb) ? 1 : 0;
   for (size_t i = 0; i < la; i++) d |= (uint8_t)(a[i] ^ (i < lb ? b[i] : 0));
   return d == 0;
+}
+
+// [PIN] true when no code is set, or when the request carries the right one (header X-Pin). Wrong codes count like the "pinCheck" ones.
+bool pnHeaderOk() {
+  if (!pnCfg.pin[0]) return true;
+  if (pnLockUntil && (long)(millis() - pnLockUntil) < 0) return false;
+  const String code = server.header("X-Pin");
+  if (!code.length()) return false;
+  if (ctEqual(code.c_str(), pnCfg.pin)) { pnFails = 0; return true; }
+  if (++pnFails >= PN_MAX_FAILS) { pnFails = 0; pnLockUntil = millis() + PN_LOCK_MS; if (!pnLockUntil) pnLockUntil = 1; }
+  return false;
 }
 
 void handleApiExtrasPost() {
@@ -14909,14 +14923,106 @@ void applyUpdateMode(int mode) {
 // #   POST /api/updatecheck  look up the newest GitHub release
 // #   POST /api/update       install the release found by /api/updatecheck
 // ###########################################################################################################################################
+// [227.6] commands of the API tile (back-port from V237)
+bool keyRequired() {  // [WATCH] commands: the API key (?key=...) is mandatory
+  if (tokenOk()) return true;
+  server.send(403, "text/plain", "Forbidden: key");
+  return false;
+}
+
+// [WATCH] /api/btn : simulates a SHORT press of the push button (iOS Shortcuts / Apple Watch)
+void handleApiBtn() {
+  if (!keyRequired()) return;
+  if (alRing >= 0) {  // an alarm rings: short press = snooze
+    alSnoozeReq = true;
+    return sendOk();
+  }
+  if (!RESTmanLEDsON) {  // display switched off by /ledsoff or /api/btn: switch it on again
+    setLedsOn(true);
+    return sendOk();
+  }
+  if (animWaitDepth > 0) {  // a text runs: stop it, an information goes to the next one
+    const bool wasInfo = btnInfoRun;
+    animBtnAbort = true;
+    ntfQn = 0;
+    cancelRunningTest();
+    if (wasInfo) { btnInfoReq = true; btnInfoReqT = millis(); }
+  } else if (!chrOn && !tmrActive && !playActive && !lampMode) {
+    if (displayoff && useNightLEDs != -1 && nightTimeNow()) nightPeekReq = true;
+    else { btnInfoReq = true; btnInfoReqT = millis(); }
+  }
+  sendOk();
+}
+
+// [WATCH] /api/rappel?in=20&txt=...  or  ?h=14&m=30&txt=...  |  /api/rappel?cmd=annuler[&i=N]
+// Uses a one-off reminder entry that is switched off, else a new one (AL_MAX in total).
+void handleApiRappel() {
+  if (!keyRequired()) return;
+  if (server.arg("cmd") == "annuler") {  // without i: every armed one-off reminder
+    const int only = server.hasArg("i") ? server.arg("i").toInt() : -1;
+    if (server.hasArg("i") && (only < 0 || only >= alCfg.n || alCfg.e[only].kind != 1)) return sendError(400, "i");
+    for (int i = 0; i < alCfg.n; i++) {
+      if (alCfg.e[i].kind != 1) continue;
+      if (only >= 0 ? i != only : alCfg.e[i].days != 0) continue;
+      alCfg.e[i].on = 0;
+      if (alSnoozeIdx == i) alSnoozeIdx = -1;
+      if (alRing == i) alStopReq = true;
+    }
+    alWrite();
+    return sendOk();
+  }
+  int h = -1, m = -1;
+  const int in = server.arg("in").toInt();
+  if (in >= 1 && in <= 1439) {
+    if (!timeValid) return sendError(503, "time");
+    const int t = (iHour * 60 + iMinute + in) % 1440;
+    h = t / 60;
+    m = t % 60;
+  } else if (server.hasArg("h") && server.hasArg("m")) {
+    h = server.arg("h").toInt();
+    m = server.arg("m").toInt();
+  }
+  if (h < 0 || h > 23 || m < 0 || m > 59) return sendError(400, "time");
+  int slot = -1;
+  for (int i = 0; i < alCfg.n && slot < 0; i++)
+    if (alCfg.e[i].kind == 1 && alCfg.e[i].days == 0 && !alCfg.e[i].on && alSnoozeIdx != i && alRing != i) slot = i;
+  if (slot < 0) {
+    if (alCfg.n >= AL_MAX) return sendError(409, "full");
+    slot = alCfg.n++;
+  }
+  memset(&alCfg.e[slot], 0, sizeof(alEntry));
+  alCfg.e[slot].on = 1;
+  alCfg.e[slot].h = h;
+  alCfg.e[slot].m = m;
+  alCfg.e[slot].kind = 1;
+  strlcpy(alCfg.e[slot].txt, cleanText(server.arg("txt").c_str(), 24).c_str(), sizeof(alCfg.e[slot].txt));
+  rpCfg.every[slot] = rpCfg.until[slot] = 0;
+  alWrite();
+  JsonDocument r;
+  r["ok"] = true;
+  r["i"] = slot;
+  r["h"] = h;
+  r["m"] = m;
+  sendJson(200, r);
+}
+
+// [WATCH] /api/led?cmd=on|off : same as /ledson and /ledsoff of the REST server, on port 80
+void handleApiLed() {
+  if (!keyRequired()) return;
+  const String cmd = server.arg("cmd");
+  if (cmd != "on" && cmd != "off") return sendError(400, "cmd");
+  setLedsOn(cmd == "on");
+  sendOk();
+}
+
 #define GUARD(h) ([]() { if (guardOk()) h(); })  // [V7] host / origin check + password for every page and API call
 void setupWebServer() {
   // [V7] the Origin header is needed for the origin check of POST requests ([V8 FIX] the ESP8266 core 3.x takes the names directly, the ESP32 core an array)
 #if defined(ESP32)
-  const char* hdrs[] = { "Origin" };
-  server.collectHeaders(hdrs, 1);
+  const char* hdrs[] = { "Origin", "X-Pin" };
+  server.collectHeaders(hdrs, 2);
 #else
-  server.collectHeaders("Origin");
+  server.collectHeaders("Origin", "X-Pin");
 #endif
   server.on("/", HTTP_GET, GUARD(handleIndex));
   server.on("/index.html", HTTP_GET, GUARD(handleIndex));
@@ -14950,6 +15056,9 @@ void setupWebServer() {
   server.on("/api/notify", HTTP_ANY, handleApiNotify);  // [V7] own check: API key or password
   server.on("/api/timer", HTTP_ANY, handleApiTimer);
   server.on("/api/alarm", HTTP_ANY, handleApiAlarm);  // [V34] stop / snooze / test / on / off
+  server.on("/api/btn", HTTP_ANY, handleApiBtn);        // [227.6]
+  server.on("/api/led", HTTP_ANY, handleApiLed);        // [227.6]
+  server.on("/api/rappel", HTTP_ANY, handleApiRappel);  // [227.6]
   server.onNotFound([]() {
     server.send(404, "text/plain", "Not found");
   });
