@@ -14,9 +14,17 @@
 - **LED d'état :** cause du redémarrage, démarrage, réseau / heure, mise à jour, alarmes, minuteur et bouton. Réglages dans Système → Matériel.
 
 
-## Mise à jour ESP8266 (227.5)
+# Mise à jour ESP8266 (227.5)
 
-WLED est réservé à l'ESP32. Une horloge sur ESP8266 reste en V6.4.1.227 ; une 227.5 jointe à cette release ajoute l'adresse `wordclock.local`, les rappels répétés, la LED d'état (GPIO2 inversée sur NodeMCU / D1 mini, désactivée par défaut, pas de RGB) et les nouvelles fiches d'anniversaires. Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
+## WLED est réservé à l'ESP32. Une horloge sur ESP8266 reste en V6.4.1.227
+Une mise à jour 227.5 jointe à cette release ajoute :
+- **Adresse `wordclock.local` :** avec le numéro 0, plus de « 0 » dans le nom ; les numéros 1 à 9 ne changent pas. **Attention :** mettez à jour vos favoris et requêtes qui utilisaient `wordclock0.local`.
+- **Rappels répétés :** de toutes les 15 min à toutes les 4 h, ou durée personnalisée, jusqu'à une heure de fin.
+- **Fiches anniversaires et dates spéciales :** de nouvelles couleurs, un dégradé pour le compte à rebours, et le nombre de jours restants (avec l'âge à venir quand l'année de naissance est connue).
+- **LED d'état :** cause du redémarrage, démarrage, réseau / heure, mise à jour, alarmes, minuteur et bouton. Réglages dans Système → Matériel.
+
+Installation par la mise à jour locale (port 2022) ou par USB ; le numéro de version ne change pas.
+
 
 ## Fichiers
 
