@@ -1664,16 +1664,27 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               </div>
             </details>
             <details style="margin:10px 0">
-              <summary><b>Avancé (POST, sans clé)</b></summary>
+              <summary><b>Affichages, lampe et mode nuit</b></summary>
               <div class="rows">
-                <div class="row"><span class="rt"><b>Afficher la température</b><small>POST, corps JSON : <code>{"what":"temp"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Afficher la date</b><small>POST, corps JSON : <code>{"what":"date"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Afficher l’humidité</b><small>POST, corps JSON : <code>{"what":"hum"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Lever / coucher du soleil</b><small>POST, corps JSON : <code>{"what":"sun"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Arrêter le texte en cours</b><small>POST, corps JSON : <code>{"what":"stop"}</code></small></span><code class="mono" data-post="shownow" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Mode lampe</b><small>POST, corps JSON : <code>{"on":true}</code></small></span><code class="mono" data-post="lamp" style="word-break:break-all;user-select:all"></code></div>
-                <div class="row"><span class="rt"><b>Mode nuit : 0 sans, 1 éteint, 2 atténué</b><small>POST, corps JSON : <code>{"night":1}</code></small></span><code class="mono" data-post="config" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher la température</b></span><code class="mono" data-api="show" data-q="&amp;what=temp" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher la date</b></span><code class="mono" data-api="show" data-q="&amp;what=date" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Afficher l’humidité</b></span><code class="mono" data-api="show" data-q="&amp;what=hum" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Lever / coucher du soleil</b></span><code class="mono" data-api="show" data-q="&amp;what=sun" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Arrêter le texte en cours</b></span><code class="mono" data-api="show" data-q="&amp;what=stop" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Lampe allumée</b></span><code class="mono" data-api="lamp" data-q="&amp;cmd=on" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Lampe éteinte</b></span><code class="mono" data-api="lamp" data-q="&amp;cmd=off" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Mode nuit : sans</b></span><code class="mono" data-api="night" data-q="&amp;mode=0" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Mode nuit : éteint</b></span><code class="mono" data-api="night" data-q="&amp;mode=1" style="word-break:break-all;user-select:all"></code></div>
+                <div class="row"><span class="rt"><b>Mode nuit : atténué</b></span><code class="mono" data-api="night" data-q="&amp;mode=2" style="word-break:break-all;user-select:all"></code></div>
               </div>
+            </details>
+            <details style="margin:10px 0">
+              <summary><b>Sans clé, c’est aussi possible (envoi en POST)</b></summary>
+              <p class="hint">Coller l’adresse dans le navigateur ne suffit pas : il faut envoyer un texte JSON à cette adresse. Exemple pour afficher la température, avec MacroDroid (action « Requête HTTP ») :</p>
+              <p class="hint">Méthode : <b>POST</b><br>Adresse : <code data-post="shownow"></code><br>Type de contenu : <code>application/json</code><br>Corps : <code>{"what":"temp"}</code></p>
+              <p class="hint">Le même envoi depuis l’invite de commandes Windows :</p>
+              <code class="mono" style="white-space:pre-wrap;word-break:break-all;user-select:all;display:block;margin:6px 0">curl -X POST -H "Content-Type: application/json" -d "{\"what\":\"temp\"}" <span data-post="shownow"></span></code>
+              <p class="hint">Autres corps pour la même adresse : <code>{"what":"date"}</code>, <code>{"what":"hum"}</code>, <code>{"what":"sun"}</code>, <code>{"what":"stop"}</code>.<br>Lampe : <code data-post="lamp"></code> avec <code>{"on":true}</code> ou <code>{"on":false}</code>.<br>Mode nuit : <code data-post="config"></code> avec <code>{"night":1}</code> (0 sans, 1 éteint, 2 atténué).</p>
             </details>
             <p class="hint">« Horloge off » coupe aussi le son et le vibreur : les alarmes ne vous réveilleront pas. Après « Nouvelle clé », il faut mettre à jour toutes vos adresses.</p>
           </div>
