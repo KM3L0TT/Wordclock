@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V237 update 4] [WLED] FIX flicker between the WLED picture and the clock: the time of the last DDP packet (millis() | 1) could be 1 ms in the future, so wledActive() answered false. FIX jerky effect: the new WLED pictures are now also shown during the waits (serviceDelay, serviceDelayMin, textDelay, scrollDelay), not only once per pass of loop(). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
+// # [FORK] [V237 update 4] [WLED] NEW: GET /api/wled?key=..&mode=0..3 (key mandatory). FIX flicker between the WLED picture and the clock: the time of the last DDP packet (millis() | 1) could be 1 ms in the future, so wledActive() answered false. FIX jerky effect: the new WLED pictures are now also shown during the waits (serviceDelay, serviceDelayMin, textDelay, scrollDelay), not only once per pass of loop(). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V237 update 3] API: show (temp / date / hum / sun / stop), lamp and night mode also by a simple address with the key (GET /api/show, /api/lamp, /api/night); the POST routes without key are unchanged. API tile rewritten, with a POST example. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update 2] UPDATE BANNER: after a firmware update, a "What's new" button opens the GitHub release of the installed version. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update] CLOCK OFF (API led cmd=off, button, MQTT, ping): no more temperature / scrolling texts on the LEDs. loop() no longer restores the brightness nor runs the scheduled displays (offQuiet()); the timers restart at switch-on. Web page: the API tile of the Network tab is always shown (no longer collapsible), demo version updated. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -4709,9 +4709,24 @@ void handleApiWled() {  // [WLED] /api/wled : GET = settings + state, POST {mode
     EEPROM.put(WL_OFFSET, wlCfg);
     EEPROM.commit();
     pixels.show();
+  } else if (server.hasArg("mode")) {  // [V237 update 4] GET /api/wled?key=..&mode=0..3 (key mandatory)
+    if (!keyRequired()) return;
+    const String m = server.arg("mode");
+    if (m != "0" && m != "1" && m != "2" && m != "3") return sendError(400, "mode");
+    wlCfg.mode = m.toInt();
+    wlCfg.magic = WL_MAGIC;
+    EEPROM.put(WL_OFFSET, wlCfg);
+    EEPROM.commit();
+    pixels.show();
   }
-  char out[96];
-  snprintf(out, sizeof(out), "{\"mode\":%u,\"order\":%u,\"min\":%u,\"bg\":%u,\"active\":%u,\"leds\":%u,\"bri\":%u}", wlCfg.mode, wlCfg.order, wlCfg.minBri, wlCfg.bg, wledActive() ? 1 : 0, (unsigned)(plate16() ? 196 : (switchLangWeb == 3 ? 121 : 110)), wlCfg.bri);
+  // [V237 update 4] state of the badge: 0 = off, 1 = waiting, 2 = receiving, 3 = wrong number of LEDs, 4 = port 4048 not opened
+  const unsigned leds = plate16() ? 196 : (switchLangWeb == 3 ? 121 : 110);
+  const bool act = wledActive();
+  const bool lenOk = wlPixels == leds || (plate16() && wlPixels == 256);
+  wledPoll();  // opens the port at once after a change of the mode
+  const int st = !wlCfg.mode ? 0 : (WiFi.status() == WL_CONNECTED && !wlUdpOn) ? 4 : !act ? 1 : lenOk ? 2 : 3;
+  char out[128];
+  snprintf(out, sizeof(out), "{\"mode\":%u,\"order\":%u,\"min\":%u,\"bg\":%u,\"active\":%u,\"leds\":%u,\"bri\":%u,\"state\":%d,\"rx\":%u}", wlCfg.mode, wlCfg.order, wlCfg.minBri, wlCfg.bg, act ? 1 : 0, leds, wlCfg.bri, st, act ? (unsigned)wlPixels : 0u);
   server.send(200, "application/json", out);
 }
 
