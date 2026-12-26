@@ -8,7 +8,18 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227
+### Version actuelle : V6.4.1.227 (mise à jour 227.6), ESP8266
+
+Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
+
+| Mise à jour | Contenu |
+|---|---|
+| **227.1** | Arc-en-ciel avec **couleurs étendues** (interrupteur), indicateurs A et R dans le cercle de couleurs, plus de flash blanc en mode ambiance, page web plus légère |
+| **227.2** | Textes d'aide de l'onglet Système replacés, messages de la fenêtre du code PIN de nouveau affichés |
+| **227.3** | Double appui pendant un snooze plus fiable, A / R et points des minutes aux couleurs festives, neige de Noël fluide, aperçu web des effets festifs |
+| **227.4** | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
+| **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
+| **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -22,7 +33,7 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 <img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
 
-*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3» sot 19h43 (aperçu de l'interface web).*
+*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3 », soit 19h43 (aperçu de l'interface web).*
 
 <img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
 
@@ -44,7 +55,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 ## Matériel nécessaire
 
-- Une carte ESP8266 (NodeMCU V3 ou D1 mini) ou une carte ESP32 (ESP32, ESP32-S3, ESP32-C3, ESP32-C6, par ex. Waveshare ESP32-S3-Zero)
+- Une carte ESP8266 (NodeMCU V3 ou D1 mini)
 - Un module RTC (DS3231 ou PCF8563, seuls ou ensemble) : facultatif mais recommandé, l'horloge affiche alors l'heure même sans Wi-Fi
 - Des LED WS2812B : 114 (plaque 11x11) ou une matrice 16x16
 - Une alimentation 5 V / ≥ 3 A
@@ -56,28 +67,15 @@ Musique : musique libre de droits d'Apple iMovie.
 ## Configurer l'IDE Arduino
 
 - Suivez ce tutoriel : https://randomnerdtutorials.com/how-to-install-esp8266-board-arduino-ide/
-- ESP8266 : carte « NodeMCU 1.0 (ESP-12E Module) » ou « LOLIN(WEMOS) D1 R2 & mini », cœur ESP8266 3.1.x
-- ESP32 : cœur ESP32 3.x d'Espressif (URL du gestionnaire de cartes : https://espressif.github.io/arduino-esp32/package_esp32_index.json).
-  Choisissez la carte de votre puce (« ESP32 Dev Module », « ESP32S3 Dev Module » ou « ESP32C3 Dev Module ») et réglez :
-  - Partition Scheme : « Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS) » (nécessaire pour la mise à jour automatique)
-  - USB CDC On Boot : « Enabled » (cartes ESP32-S3 et ESP32-C3 avec USB-C sur la puce, pour le moniteur série)
-- Première installation sur un ESP32 sans l'IDE Arduino : flashez le fichier `WordClockWithWeb.ino.<PUCE>.factory.bin` de la release à l'adresse 0x0, par ex. avec https://espressif.github.io/esptool-js/ dans Chrome ou Edge.
+- Carte « NodeMCU 1.0 (ESP-12E Module) » ou « LOLIN(WEMOS) D1 R2 & mini », cœur ESP8266 3.1.x.
 
 **Broches par défaut** (numéros GPIO, modifiables dans l'interface web sous Système → Matériel, conservées lors des mises à jour) :
 
 | Puce | Données LED | RTC SDA | RTC SCL |
 |------|-------------|---------|---------|
 | ESP8266 (NodeMCU, D1 mini) | 12 (D6) | 4 (D2) | 5 (D1) |
-| ESP32 | 16 | 21 | 22 |
-| ESP32 avec PSRAM (WROVER) | 18 | 21 | 22 |
-| ESP32-S3 | 2 | 8 | 9 |
-| ESP32-C3 | 10 | 8 | 9 |
 
-Attention sur ESP8266 : n'utilisez pas D0 / GPIO16 pour le bouton (redémarrages en boucle).
-
-ESP32 avec PSRAM (ESP32-WROVER) : les GPIO 16 et 17 sont reliés à la PSRAM et ne peuvent pas servir de sorties. Utilisez le fichier `WordClockWithWeb.ino.ESP32PSRAM.*` de la release (LED sur le GPIO 18, DHT22 sur le GPIO 25 par défaut). Dans l'IDE Arduino, choisissez `Tools > PSRAM > Enabled` : le firmware prend alors ces broches par défaut. Une horloge WROVER installée avec le fichier `ESP32` doit être flashée une fois avec `WordClockWithWeb.ino.ESP32PSRAM.factory.bin`.
-
-ESP32-S3 : les broches par défaut (LED 2, SDA 8, SCL 9, bouton 4, capteur de lumière 1, DHT22 5) ne touchent pas la PSRAM, un seul firmware `ESP32S3` convient donc aux cartes avec ou sans PSRAM. Les GPIO 26 à 37 (flash, PSRAM quad et octale) ne sont jamais proposés dans Système → Matériel et sont refusés par le firmware.
+N'utilisez pas D0 / GPIO16 pour le bouton (redémarrages en boucle).
 
 ---
 
@@ -87,8 +85,7 @@ ESP32-S3 : les broches par défaut (LED 2, SDA 8, SCL 9, bouton 4, capteur de lu
 
 | Bibliothèque | Auteur | Utilité |
 |--------------|--------|---------|
-| Adafruit NeoPixel | Adafruit | Tampon de pixels ; envoi des données aux LED sur ESP8266 et ESP32-S2 / S3 / C3 / C6 |
-| **NeoPixelBus** | Makuna | **ESP32 classique uniquement** (WROOM / WROVER) : envoi des LED par I2S + DMA, insensible au Wi-Fi (V110) |
+| Adafruit NeoPixel | Adafruit | Pilotage des LED |
 | Adafruit BusIO | Adafruit | Dépendance de RTClib |
 | RTClib | Adafruit | Modules RTC DS3231 / PCF8563 |
 | WiFiManager | tzapu / tablatronix | Configuration du Wi-Fi sans modifier le code |
@@ -98,9 +95,21 @@ ESP32-S3 : les broches par défaut (LED 2, SDA 8, SCL 9, bouton 4, capteur de lu
 | DHT sensor library | Adafruit | Capteur DHT22 / AM2302 (installez aussi « Adafruit Unified Sensor ») |
 | Adafruit HTU21DF | Adafruit | Capteur GY-21 / HTU21D |
 
-L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèque. LittleFS (scores des jeux et historique du tableau de bord) est fourni avec les cœurs ESP8266 et ESP32.
+L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèque. LittleFS (scores des jeux et historique du tableau de bord) est fourni avec le cœur ESP8266.
 
 ---
+
+## Installer une mise à jour
+
+**Horloge déjà installée (par le Wi-Fi)**
+
+1. Ouvrez `http://wordclock.local:2022/update` (ou `http://<IP-de-l-horloge>:2022/update`). Le mot de passe de mise à jour est demandé s'il est défini. Avant la 227.5, l'adresse était `wordclock0.local`.
+2. Dans « Firmware », choisissez le fichier `.bin` ESP8266.
+3. Attendez le redémarrage sans couper le courant.
+
+**Carte neuve :** téléversez le sketch par USB avec l'IDE Arduino.
+
+La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 
 ## Fonctions disponibles
 
@@ -112,23 +121,24 @@ L'AHT20 et le BMP280 / BME280 sont lus directement par le code, sans bibliothèq
 - L'adresse IP reçue du routeur peut défiler au démarrage.
 - Au démarrage, un test des LED (toutes en vert puis éteintes) vérifie le câblage. Vous choisissez ce qui s'affiche au démarrage : adresse IP, texte SET WLAN / WiFi, test des LED, version.
 - Sans Wi-Fi, l'horloge affiche l'heure du module RTC, même juste après la mise sous tension. Après chaque synchronisation NTP, le RTC est remis à l'heure (stocké en UTC, l'heure d'été fonctionne donc aussi hors ligne). Sans RTC ni Wi-Fi, le texte « SET WLAN » (DE) ou « WIFI » (EN) s'affiche.
-- Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot.
+- Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot. La page « Configure WiFi » permet aussi de choisir le numéro de l'horloge (0 = `WordClock`, 1 à 9 = `WordClock1` à `WordClock9`) ; s'il change, l'horloge redémarre une fois connectée.
 - Les réglages Wi-Fi du WiFiManager peuvent être remis à zéro pour changer de routeur.
 - Nom d'hôte configurable, transmis au DNS du routeur pour accéder à l'interface par son nom.
 - Redémarrage possible depuis l'interface web.
-- Fuseau horaire et serveur NTP configurables.
+- Fuseau horaire et serveur NTP configurables (liste de serveurs et bouton « Synchroniser maintenant »).
 - Variantes de disposition allemande, anglaise et française. L'interrupteur DE / EN en haut à droite de l'interface web règle la disposition de l'horloge et la langue de l'interface.
 
 ### Interface web
 
-- Configuration dans l'interface intégrée, par ex. http://WordClock0.local ou http://192.168.178.50. Aperçu en direct de la face de l'horloge, adaptée au téléphone, thème clair / sombre.
-- Mot de passe facultatif pour la page, l'API et le serveur REST.
+- Configuration dans l'interface intégrée, par ex. http://wordclock.local (`wordclock1.local` à `wordclock9.local` s'il y en a plusieurs) ou http://192.168.178.50. Aperçu en direct de la face de l'horloge, adaptée au téléphone, thème clair / sombre.
+- Mot de passe facultatif pour la mise à jour locale, code PIN facultatif pour verrouiller les réglages de la page.
 - Tableau de bord : graphiques, jauges, mini / maxi, tendances, historique de 48 h conservé après un redémarrage, qualité du Wi-Fi, état des capteurs et des modules RTC.
 - Boutons Snooze / Arrêter pendant une sonnerie.
 
 ### Couleurs, luminosité et mode nuit
 
 - Couleur des LED statique, ou mode arc-en-ciel aléatoire (changement chaque minute), éventuellement un mot par couleur.
+- Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels).
 - Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
 - Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
@@ -155,13 +165,14 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 ### Alarmes, minuteur et sons
 
 - Alarmes et rappels (8 entrées), snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
+- Rappels répétés : de toutes les 15 min à toutes les 4 h (ou durée personnalisée), jusqu'à une heure de fin.
 - Minuteur, pomodoro et chronomètre ; son et vibration de fin au choix.
 - Buzzer (actif ou passif) et vibreur indépendants, nombreux sons, mélodies et motifs, volume et puissance réglables.
 
 ### Fêtes et dates spéciales
 
-- Anniversaires et dates spéciales avec son et vibration, au choix une seule fois par jour à l'heure voulue.
-- Noël, Halloween et Nouvel An : vœux, feux d'artifice, décompte, animations.
+- Anniversaires et dates spéciales avec son et vibration, au choix une seule fois par jour à l'heure voulue, compte à rebours et nombre de jours restants.
+- Noël, Halloween et Nouvel An : vœux, feux d'artifice, décompte, animations (neige de Noël fluide, en fondu d'une LED à l'autre).
 
 ### Capteurs
 
@@ -185,15 +196,30 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ### Intégrations
 
-- **Home Assistant via MQTT** : l'horloge se déclare par découverte MQTT et apparaît comme un appareil (lumière, mode lampe, mode couleur, mode nuit, luminosité de jour et de nuit, signal Wi-Fi, redémarrage et, sur ESP32 uniquement, mise à jour du firmware). Voir « Ajouter la WordClock à Home Assistant » plus bas.
-- API HTTP (`/api/notify`, `/api/timer`, `/api/alarm`), notifications du téléphone avec MacroDroid, serveur REST (port 55555) et Homebridge. Voir « API HTTP et MacroDroid » plus bas.
+- **Home Assistant via MQTT** : l'horloge se déclare par découverte MQTT et apparaît comme un appareil (lumière, mode lampe, mode couleur, mode nuit, luminosité de jour et de nuit, signal Wi-Fi, redémarrage).
+- [API HTTP](#api-http--commander-lhorloge) (bouton, affichage, rappels, alarmes, minuteur, notifications), notifications du téléphone avec MacroDroid, serveur REST (port 55555) et Homebridge. Voir « API HTTP : commander l'horloge » plus bas.
 - Surveillance de présence : jusqu'à 3 adresses IP (par ex. vos téléphones) testées par PING 2 fois par minute. Après un nombre réglé d'échecs, les LED s'éteignent pour économiser l'énergie en votre absence.
 
 ### Diagnostic et mise à jour
 
+- LED d'état (facultatif, Système → Matériel : interrupteur, GPIO, type LED simple ou inversée ; LED intégrée : GPIO2, inversée ; aucune par défaut).
 - Diagnostic : cause du dernier redémarrage (mise sous tension, plantage, watchdog, baisse de tension...), nombre de démarrages, et si l'heure du RTC était utilisable au démarrage (révèle une pile vide).
-- Mise à jour automatique sans ordinateur : l'interface web consulte les releases GitHub de ce dépôt et installe une version plus récente en un clic. La progression s'affiche sur l'horloge. La mise à jour locale par fichier `.bin` reste possible.
+- Mise à jour locale par fichier `.bin` (port 2022) ou par USB.
 - Les réglages sont conservés lors des mises à jour (chaque nouveau réglage est stocké dans un nouvel enregistrement EEPROM placé derrière les autres).
+
+---
+
+### LED d'état : signaux
+
+| Signal | Signification |
+|---|---|
+| 1 éclat chaque seconde | Tout va bien |
+| 2 éclats | Heure NTP ancienne ou répétition (snooze) |
+| 3 éclats | Pas d'heure |
+| 4 éclats | Pas de Wi-Fi |
+| 5 éclats | Point d'accès (hotspot) ouvert |
+| Fixe | Démarrage, mise à jour ou redémarrage |
+| Clignotement rapide | Alarme ou remise à zéro au bouton |
 
 ---
 
@@ -215,7 +241,7 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 <img src="./Images/captures/minidash.png" alt="Mini Tableau de bord"><br>**Mini Tableau de bord** : jauges, capteurs<br><br>
 <img src="./Images/captures/capteur-luminosité-courbe.png" alt="Mini Dash" width="100%"><br>**LED** : Capteur de luminosité, graphique et courbe<br><br>
 <img src="./Images/captures/onglet-alarmes.png" alt="Alarmes et rappels" width="100%"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous<br><br>
-<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="3100%80"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
+<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
 <img src="./Images/captures/onglet-textes.png" alt="Textes" width="100%"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre...<br><br>
 <img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="100%"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés...<br><br>
 <img src="./Images/captures/onglet-materiel.png" alt="Matériel" width="100%"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton<br><br>
@@ -223,30 +249,111 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ---
 
-## API HTTP et MacroDroid
+## API HTTP : commander l'horloge
 
-L'horloge répond à des requêtes HTTP simples (GET, ou POST avec un corps JSON). On s'en sert pour afficher les notifications du téléphone avec [MacroDroid](https://www.macrodroid.com/), ou depuis n'importe quelle domotique, script ou raccourci.
+L'horloge répond à des requêtes HTTP sur le port 80 : depuis un navigateur, [MacroDroid](https://www.macrodroid.com/), l'app Raccourcis (iPhone, Apple Watch), Home Assistant ou un script.
+
+Dans les exemples, remplacez `192.168.178.50` par l'adresse de votre horloge (ou `wordclock.local`) et `VOTRE_CLE` par votre clé.
 
 ### Clé API
 
-- Dans l'interface web : **Extras → Notifications (MacroDroid)**. La clé API s'y affiche avec un bouton « Régénérer », ainsi qu'une URL d'exemple prête à copier.
-- Pour appeler l'horloge depuis un autre appareil, ajoutez `?key=VOTRE_CLE` à l'URL.
-- Les adresses utilisent le port 80 : `http://WordClock0.local/api/...` ou `http://192.168.178.50/api/...`.
-- Un code PIN de la page web (Système → Sécurité) ne bloque que l'affichage des réglages : l'API reste ouverte.
+- **Réseau → API** : la clé, le bouton « Nouvelle clé » et les adresses prêtes à copier, classées par usage.
+- La même clé figure dans **Extras → Notifications (MacroDroid)**.
+- Après « Nouvelle clé », toutes vos adresses sont à mettre à jour.
+
+| Commandes | Clé |
+|---|---|
+| `btn`, `led`, `rappel` | obligatoire |
+| `timer`, `alarm`, `notify` | facultative sur le réseau local |
+
+Sans clé valable, une commande qui l'exige répond `403 Forbidden: key`.
+
+### Sécurité
+
+- L'API est prévue pour le **réseau local**. N'ouvrez aucun port de votre box vers l'horloge ; depuis l'extérieur, passez par un VPN.
+- Avec un code PIN (Système → Sécurité), l'horloge n'envoie la clé qu'à une page où le code a été saisi. Sans code, toute personne connectée à votre Wi-Fi peut la lire.
+- Le code PIN reste une protection légère (4 chiffres, sans chiffrement). Le mot de passe ne protège que la mise à jour locale.
+- Pour des invités, utilisez le Wi-Fi « invité » de la box.
+
+### Bouton et affichage
+
+| Requête | Effet |
+|---|---|
+| `/api/btn?key=VOTRE_CLE` | Comme un appui court sur le bouton |
+| `/api/led?key=VOTRE_CLE&cmd=off` | Éteint l'horloge et coupe le son et le vibreur |
+| `/api/led?key=VOTRE_CLE&cmd=on` | Rallume l'horloge |
+
+`/api/btn` agit selon la situation : alarme qui sonne = snooze ; horloge éteinte = rallumage ; texte qui défile = arrêt ; sinon, information suivante (ou l'heure pendant la nuit, affichage éteint).
+
+**Attention :** après `cmd=off`, les alarmes ne vous réveillent pas.
+
+### Rappels ponctuels : `/api/rappel`
+
+| Requête | Effet |
+|---|---|
+| `/api/rappel?key=VOTRE_CLE&in=10&txt=Four` | Rappel « Four » dans 10 minutes (1 à 1439) |
+| `/api/rappel?key=VOTRE_CLE&h=14&m=30&txt=Appel` | Rappel à 14h30 |
+| `/api/rappel?key=VOTRE_CLE&in=45&txt=Sortir%20le%20chien` | Texte avec des espaces : écrire `%20` |
+| `/api/rappel?key=VOTRE_CLE&cmd=annuler&i=2` | Annule le rappel numéro 2 |
+| `/api/rappel?key=VOTRE_CLE&cmd=annuler` | Annule tous les rappels ponctuels |
+
+Réponse à la création :
+
+```json
+{"ok":true,"i":2,"h":14,"m":30}
+```
+
+Gardez la valeur de `i` pour annuler ce rappel seul. Le texte est limité à 24 octets (un caractère accentué en compte 2). Les rappels partagent les 8 entrées avec les alarmes : un rappel ponctuel désactivé est réutilisé.
+
+| Erreur | Cause |
+|---|---|
+| 400 `time` | Heure ou délai absent ou hors limites |
+| 400 `i` | Le numéro n'est pas un rappel |
+| 409 `full` | Les 8 entrées sont occupées |
+| 503 `time` | L'horloge ne connaît pas encore l'heure (avec `in=`) |
+
+### Alarmes : `/api/alarm`
+
+| Requête | Effet |
+|---|---|
+| `/api/alarm?key=VOTRE_CLE&cmd=snooze` | Repousse l'alarme qui sonne |
+| `/api/alarm?key=VOTRE_CLE&cmd=stop` | Arrête la sonnerie et annule le snooze en attente |
+| `/api/alarm?key=VOTRE_CLE&cmd=off&i=0` | Désactive la 1re entrée (enregistré) |
+| `/api/alarm?key=VOTRE_CLE&cmd=on&i=0` | Active la 1re entrée (enregistré) |
+| `/api/alarm?key=VOTRE_CLE&cmd=test&i=0` | Teste la 1re entrée |
+| `/api/alarm?key=VOTRE_CLE&cmd=buzz` | Teste le buzzer (2 s) |
+| `/api/alarm?key=VOTRE_CLE&cmd=vib` | Teste le vibreur (2 s) |
+
+`i` commence à 0. Une entrée inexistante renvoie 400 `i`.
+
+### Minuteur, pomodoro et chronomètre : `/api/timer`
+
+| Requête | Effet |
+|---|---|
+| `/api/timer?key=VOTRE_CLE&min=10` | Minuteur de 10 minutes |
+| `/api/timer?key=VOTRE_CLE&sec=90` | Minuteur de 90 secondes (1 à 5940 s, soit 99 min) |
+| `/api/timer?key=VOTRE_CLE&pomo=1` | Pomodoro avec les durées réglées |
+| `/api/timer?key=VOTRE_CLE&cmd=stop` | Arrête le minuteur ou le pomodoro |
+| `/api/timer?key=VOTRE_CLE&cmd=chrono` | Affiche le chronomètre à 00:00 |
+| `/api/timer?key=VOTRE_CLE&cmd=chronopause` | Démarre ou met en pause |
+| `/api/timer?key=VOTRE_CLE&cmd=chronoreset` | Remet à 00:00 |
+| `/api/timer?key=VOTRE_CLE&cmd=chronostop` | Quitte le chronomètre |
+
+Le corps JSON est accepté aussi : `{"min":10}`, `{"cmd":"stop"}`.
 
 ### Notifications : `/api/notify`
 
-Exemple minimal :
-
 ```
 http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=sms&text=PAUL&repeat=2&color=ff8800
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=bell&text=PORTE&sound=3&vib=1&urgent=1
+http://192.168.178.50/api/notify?key=VOTRE_CLE&word=message&fx=pulse&stay=5
+http://192.168.178.50/api/notify?key=VOTRE_CLE&type=clear&all=1
 ```
 
-Exemple avec options :
+Dans l'ordre : message WhatsApp ; SMS défilant deux fois en orange ; sonnette avec son et vibration, même la nuit ; mot MESSAGE qui pulse 5 minutes (plaque 16x16) ; tout effacer.
 
-```
-http://192.168.178.50/api/notify?key=VOTRE_CLE&type=whatsapp&text=MARIE&word=message&color=ff8800&fx=pulse&repeat=2
-```
+#### Paramètres
 
 | Paramètre | Rôle |
 |-----------|------|
@@ -283,32 +390,63 @@ Remarques :
 4. Pour un appel : un `type` contenant `call` ou `phone` fait sonner l'icône du téléphone jusqu'à `type=clear` (ou `callend`), jusqu'à une nouvelle notification, ou 45 secondes au maximum. Une deuxième macro avec le déclencheur **Appel terminé** envoie `...&type=clear`.
 5. Le téléphone et l'horloge doivent être sur le même réseau.
 
-### Minuteur, pomodoro et chronomètre : `/api/timer`
+### Commandes avancées (POST, sans clé)
 
-| Requête | Effet |
-|---------|-------|
-| `/api/timer?key=...&min=10` | Minuteur de 10 minutes |
-| `/api/timer?key=...&sec=90` | Minuteur de 90 secondes (de 1 à 5940 s) |
-| `/api/timer?key=...&pomo=1` | Démarre le pomodoro avec la durée de travail réglée |
-| `/api/timer?key=...&cmd=stop` | Arrête le minuteur ou le pomodoro (et le signal de fin) |
-| `cmd=chrono` | Affiche le chronomètre à 00:00 |
-| `cmd=chronopause` | Démarre ou met en pause le chronomètre |
-| `cmd=chronoreset` | Remet le chronomètre à 00:00 |
-| `cmd=chronostop` | Quitte le chronomètre : l'horloge réaffiche l'heure |
+Ces routes servent à la page web. Elles peuvent changer d'une version à l'autre.
 
-Le corps JSON est accepté aussi : `{"min":10}`, `{"sec":90}`, `{"pomo":1}`, `{"cmd":"stop"}`.
+| Route | Corps JSON | Effet |
+|---|---|---|
+| `/api/shownow` | `{"what":"temp"}` | Affiche la température |
+| `/api/shownow` | `{"what":"date"}` | Affiche la date |
+| `/api/shownow` | `{"what":"hum"}` | Affiche l'humidité |
+| `/api/shownow` | `{"what":"sun"}` | Affiche le lever et le coucher du soleil |
+| `/api/shownow` | `{"what":"stop"}` | Arrête le texte en cours |
+| `/api/lamp` | `{"on":true}` / `{"on":false}` | Mode lampe |
+| `/api/config` | `{"night":1}` | Mode nuit : 0 sans, 1 affichage éteint, 2 atténué (enregistré) |
 
-### Alarmes : `/api/alarm`
+`temp`, `hum` et `sun` répondent 503 sans capteur ou sans position.
 
-| Requête | Effet |
-|---------|-------|
-| `/api/alarm?key=...&cmd=stop` | Arrête l'alarme ou le rappel qui sonne (annule aussi un snooze en attente) |
-| `cmd=snooze` | Repousse l'alarme qui sonne |
-| `cmd=test&i=0` | Teste l'entrée numéro `i` (0 = première) |
-| `cmd=on&i=0` / `cmd=off&i=0` | Active ou désactive l'entrée `i` (enregistré) |
-| `cmd=buzz` / `cmd=vib` | Teste le buzzer / le vibreur (2 s) |
+### Exemples d'utilisation
 
-Une entrée inexistante renvoie une erreur 400.
+**Terminal**
+
+```bash
+curl "http://192.168.178.50/api/timer?key=VOTRE_CLE&min=10"
+
+curl -X POST http://192.168.178.50/api/shownow \
+  -H "Content-Type: application/json" -d '{"what":"date"}'
+
+curl -X POST http://192.168.178.50/api/lamp \
+  -H "Content-Type: application/json" -d '{"on":true}'
+```
+
+**Raccourcis (iPhone, Apple Watch)**
+
+1. Nouveau raccourci, action « Obtenir le contenu de l'URL ».
+2. Collez l'adresse, par exemple `http://192.168.178.50/api/btn?key=VOTRE_CLE`.
+3. Ajoutez le raccourci à l'écran d'accueil ou à la montre.
+
+**Home Assistant** (`configuration.yaml`)
+
+```yaml
+rest_command:
+  wordclock_rappel:
+    url: "http://192.168.178.50/api/rappel?key=VOTRE_CLE&in={{ minutes }}&txt={{ texte | urlencode }}"
+  wordclock_date:
+    url: "http://192.168.178.50/api/shownow"
+    method: post
+    content_type: "application/json"
+    payload: '{"what":"date"}'
+```
+
+Appel dans une automatisation :
+
+```yaml
+action: rest_command.wordclock_rappel
+data:
+  minutes: 10
+  texte: "Four"
+```
 
 ### Serveur REST (port 55555)
 
@@ -324,15 +462,39 @@ Un second petit serveur, sans clé, pour les domotiques simples (Homebridge, etc
 
 ### Autres routes de l'interface
 
-La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, `/api/extras`, `/api/shownow`, `/api/lamp`, `/api/time`, `/api/emoji`, `/api/play` et d'autres. Elles servent à l'interface et peuvent changer d'une version à l'autre : ne vous appuyez pas dessus dans vos automatisations.
+La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, `/api/extras`, `/api/shownow`, `/api/lamp`, `/api/time`, `/api/emoji`, `/api/play` et d'autres. Elles peuvent changer d'une version à l'autre.
 
 ---
 
 ## Instructions de câblage
 
+Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vôtre.
+
+### Plaque française 11 x 11
+
+121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
+
+<img src="./Images/cablage_FR_11x11.png">
+
+### Plaque française 16 x 16
+
+256 LED, toutes les lignes de gauche à droite (pas de serpentin). Les points des minutes sont les 4 coins de la matrice. Schéma vu de face.
+
+<img src="./Images/cablage_FR_16x16.png">
+
+### Plaques DE / EN (10 x 11)
+
 <img src="./Images/wiring1.PNG">
 
 <img src="./Images/wiring2.PNG">
+
+110 LED en serpentin, départ en haut à droite, puis les 4 LED des minutes (114 LED). Schéma vu de face, minutes dans l’ordre par défaut du firmware.
+
+<img src="./Images/cablage_DE_EN_10x11.png">
+
+Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas droite, bas gauche, haut gauche), réglez l’ordre des LED des minutes sur `4,1,2,3`.
+
+### Sens des LED
 
 **Remarque :** respectez le sens du ruban de LED comme sur les images. Les LED portent de petites flèches qui indiquent leur sens :
 
@@ -344,7 +506,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.6), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -356,7 +518,6 @@ Les points marquants du fork :
 | 80 à 117 | Sons, fêtes, capteurs, baromètre, ESP32-C6 |
 | 118 à 173 | Tableau de bord web, tendances, défilement |
 | 174 à 220 | Fêtes, jeux, voyants, minuteur et mode nuit |
-| 221 | Firmware ESP32 avec PSRAM (ESP32-WROVER) |
 | 222 à 224 | Bouton pendant un snooze, historique enregistré avant chaque redémarrage, affichage sur téléphone en paysage |
 | 225 | Météo par Internet (Open-Meteo), bulletin météo, matrice V8 de la plaque 16x16 (évolutive dans cette version), espagnol retiré |
 | 226 | Son et vibration du flash de l'heure (pas quand l'affichage est éteint la nuit), décalages du lever / coucher du soleil jusqu'à ±6 h, correctif de la météo la nuit |
@@ -409,18 +570,8 @@ Les points marquants du fork :
 
 ## Pour les développeurs
 
-- La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie compressée (gzip) depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
-  Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
-  Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.227`).
-  La GitHub Action compile le firmware pour ESP8266, ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
-- Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
-
----
-
-## Fonctions prévues
-
-Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine travaille sur une [version ESP32 avec matrice LED 16x16 et davantage de domotique](https://www.printables.com/de/model/331012-wordclock-16x16-led-matrix) ainsi que sur une [version ESP32 avec matrice 16x16 sans fonctions connectées (2023)](https://www.printables.com/de/model/350568-wordclock-16x16-led-matrix-2023), pour réduire les soudures à 3 fils et gagner en performances. La carte ESP8266 atteint déjà ses limites dans certains cas.
+- La source de l'interface web est `web/index.html`. Le firmware sert une copie compressée depuis `WordClockWithWeb/webpage.h` : après une modification de la page, lancez `python3 tools/build_webpage.py` puis téléversez le sketch.
+- Ouverte directement depuis le disque, la page fonctionne en mode démo.
 
 ---
 
@@ -442,7 +593,7 @@ Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine trava
 - La luminosité de la lumière est celle de l'heure courante : la luminosité de nuit pendant les plages de nuit du mode nuit, sinon celle de jour. Les luminosités de jour et de nuit se règlent aussi séparément (entités « Luminosité de jour » et « Luminosité de nuit »).
 - Les réglages modifiés dans Home Assistant (couleur, luminosité, mode couleur, mode nuit, luminosité de nuit) sont enregistrés sur l'horloge quelques secondes plus tard. Le mode lampe et l'allumage / extinction des LED ne sont pas enregistrés, comme sur l'interface web.
 - Si le broker est injoignable, l'horloge réessaie après 5 s, puis de moins en moins souvent (jusqu'à toutes les 2 minutes). Chaque tentative peut figer l'affichage jusqu'à 3 secondes environ.
-- Mise à jour du firmware (ESP32 uniquement) : l'horloge interroge GitHub 30 s après la connexion puis toutes les 6 heures ; Home Assistant affiche une nouvelle version sous Paramètres → Mises à jour. Elle peut être installée de là si le mode de mise à jour de l'horloge est « Automatique » (Système → Mise à jour), sinon seules les versions sont affichées. L'ESP8266 manque de mémoire pour la requête GitHub en plus du MQTT : il n'a pas d'entité de mise à jour (la mise à jour par l'interface web fonctionne toujours).
+- L'ESP8266 n'a pas d'entité de mise à jour : utilisez la mise à jour locale.
 - Pour retirer l'horloge de Home Assistant : désactivez la connexion dans l'interface web, puis supprimez l'appareil dans Home Assistant.
 
 ---
@@ -501,5 +652,3 @@ Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine trava
 - Projet d'origine : [AWSW-de](https://github.com/AWSW-de) et [N1cls](https://github.com/N1cls)
 - Fork 6.1.0.x à 6.2.0.8 : jffbbb2011
 - Fork actuel (plaques françaises, 16x16, alarmes, jeux, capteurs, tableau de bord) : [KM3L0TT](https://github.com/KM3L0TT/Wordclock)
-
-*Remarque de sécurité : le téléchargement de la mise à jour GitHub ne vérifie pas le certificat (`setInsecure`).*
