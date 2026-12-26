@@ -8,9 +8,9 @@
 - **Clé protégée par le code PIN :** quand un code est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **Aperçu des textes défilants :** marges corrigées.
 - **Nouveautés après mise à jour :** le bandeau de mise à jour propose un bouton « Voir les nouveautés » vers les notes de la version installée.
+- **API :** affichages (température, date, humidité, soleil, arrêt), lampe et mode nuit aussi par une simple adresse avec la clé (`/api/show`, `/api/lamp`, `/api/night`).
 
 **Attention :** la clé est obligatoire pour toutes ces commandes. Ajoutez `?key=VOTRE_CLE` aux automatisations qui ne l'envoient pas.
-- **API :** affichages (température, date, humidité, soleil, arrêt), lampe et mode nuit aussi par une simple adresse avec la clé (`/api/show`, `/api/lamp`, `/api/night`).
 
 
 ## Exemples
@@ -46,11 +46,8 @@ La mise à jour 227.6 jointe à cette release ajoute :
 - **Tuile « API » (onglet Réseau) :** clé, bouton « Nouvelle clé » et adresses prêtes à copier.
 - **Clé protégée par le code PIN :** quand un code est défini, la clé n'est envoyée à la page qu'après sa saisie.
 - **Aperçu des textes défilants :** marges corrigées.
-- **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **Tuile « API » :** toujours dépliée.
-
-## Corrections
-
+- **API :** affichages (température, date, humidité, soleil, arrêt), lampe et mode nuit aussi par une simple adresse avec la clé (`/api/show`, `/api/lamp`, `/api/night`).
 - **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
 - **Tuile « API » :** le bloc « API » de l'onglet Réseau reste toujours déplié.
 
