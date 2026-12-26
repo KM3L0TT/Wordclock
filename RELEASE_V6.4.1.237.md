@@ -29,6 +29,9 @@ Remplacez l'adresse et la clé par les vôtres. La clé se trouve dans Réseau �
 Toutes les commandes : [README, API HTTP](./README.md#api-http--commander-lhorloge). L'API est prévue pour le réseau local : n'ouvrez aucun port de votre box vers l'horloge.
 
 
+- **Nouveautés après mise à jour :** le bandeau de mise à jour propose un bouton « Voir les nouveautés » vers les notes de la version installée.
+
+
 ## Corrections
 
 - **Mode éteint :** Horloge éteinte (`/api/led?cmd=off`, bouton, MQTT ou surveillance ping) : la température et les textes programmés ne s'affichent plus.
