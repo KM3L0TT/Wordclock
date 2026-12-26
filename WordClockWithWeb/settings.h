@@ -174,6 +174,15 @@ struct txtSeg {
 #define TEMP_PIN_DEFAULT D7 // AM2302 / DHT22 temperature sensor (data pin)
 #endif
 
+// [V236] Status LED: on-board LED of the board (or any LED for a visual debug). These are only the DEFAULTS: switch, GPIO and type are set
+// on the web page (System > Hardware) and are kept during updates. ESP32-S3: GPIO48 (some boards, f.e. DevKitC-1 v1.1: GPIO38). -1 = none.
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+#define ONBOARD_LED_PIN 48
+#else
+#define ONBOARD_LED_PIN -1
+#endif
+#define ONBOARD_LED_BRI 12  // brightness of an RGB status LED (0..255)
+
 // [FORK] WiFi reset button (new in V6.1.0.2): connect a (SMD) push button between BUTTON_PIN and GND. No resistor is needed, the internal
 // [FORK] pull-up is used. Hold the button for BUTTON_HOLD_MS: the clock deletes the saved WiFi data and restarts, then it opens the
 // [FORK] hotspot "WordClock" so the WiFi can be configured again. While holding, the 4 corner LEDs light up one after another as a warning.
