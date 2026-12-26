@@ -23,7 +23,7 @@
   --bg:#edf0f3; --surface:#ffffff; --sunken:#f4f6f8; --fg:#161a1f; --muted:#59626d; --line:#d9dee5;
   --accent:#ad5900; --accent-ink:#ffffff; --accent-soft:#fbeedd;
   --up:#22C55E; --down:#3B82F6;
-  --ok:#1d7f46; --warn:#8a4f00; --warn-soft:#fdf1dc; --bad:#b52f29; --bad-soft:#fbe8e7;
+  --bday:#c2327a; --sdate:#1f6fc4; --cdown:#c99a00; --ok:#1d7f46; --warn:#8a4f00; --warn-soft:#fdf1dc; --bad:#b52f29; --bad-soft:#fbe8e7;
   --sig1:#1d7f46; --sig2:#6a9f1a; --sig3:#c49a0a; --sig4:#d46f00; --sig5:#b52f29;
   --face:#0a0c0f; --face-edge:#262c34; --face-off:#262b32; --face-lit:#ffffff;
   --bar-on:#f1c68f; --bar-off:#3a414b; --bar-sun:#3d8bf2;
@@ -36,7 +36,7 @@
     --bg:#0d1014; --surface:#151a20; --sunken:#1b2128; --fg:#e6e9ed; --muted:#98a1ac; --line:#29313b;
     --accent:#f0962a; --accent-ink:#1b1104; --accent-soft:#2d2112;
     --up:#22C55E; --down:#3B82F6;
-    --ok:#4cc47f; --warn:#eaa547; --warn-soft:#2b2214; --bad:#f0716a; --bad-soft:#301a19;
+    --bday:#f274b0; --sdate:#5aa9f5; --cdown:#ffd83d; --ok:#4cc47f; --warn:#eaa547; --warn-soft:#2b2214; --bad:#f0716a; --bad-soft:#301a19;
     --sig1:#4cc47f; --sig2:#a6d94a; --sig3:#f2d24a; --sig4:#f0903a; --sig5:#f0716a;
     --face:#06080a; --face-edge:#2d343e; --face-off:#20252b;
     --bar-on:#8d5d22; --bar-off:#070a0d; --bar-sun:#2b6cd9;
@@ -48,7 +48,7 @@
   --bg:#0d1014; --surface:#151a20; --sunken:#1b2128; --fg:#e6e9ed; --muted:#98a1ac; --line:#29313b;
   --accent:#f0962a; --accent-ink:#1b1104; --accent-soft:#2d2112;
   --up:#22C55E; --down:#3B82F6;
-  --ok:#4cc47f; --warn:#eaa547; --warn-soft:#2b2214; --bad:#f0716a; --bad-soft:#301a19;
+  --bday:#f274b0; --sdate:#5aa9f5; --cdown:#ffd83d; --ok:#4cc47f; --warn:#eaa547; --warn-soft:#2b2214; --bad:#f0716a; --bad-soft:#301a19;
     --sig1:#4cc47f; --sig2:#a6d94a; --sig3:#f2d24a; --sig4:#f0903a; --sig5:#f0716a;
   --face:#06080a; --face-edge:#2d343e; --face-off:#20252b;
   --bar-on:#8d5d22; --bar-off:#070a0d; --bar-sun:#2b6cd9;
@@ -391,14 +391,28 @@ select option.pinused,select option:disabled{color:#9a9a9a}
 .alcards{display:grid;gap:10px}
 .alcard{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--sunken);min-width:0}
 .alcard.rem{border-left-color:var(--ok)}
-.alcard.off .alhead>:not(.sw),.alcard.off .alrow{opacity:.5}
+.alcard.bday{--kc:var(--bday);border-left-color:var(--kc)}
+.alcard.sdate{--kc:var(--sdate);border-left-color:var(--kc)}
+.alcard.cd{border-left-color:transparent;background:linear-gradient(180deg,var(--kc) 35%,var(--cdown) 65%) left/4px 100% no-repeat border-box,var(--sunken) border-box}
+.alcard.cd .cdico{color:var(--cdown)}
+.bdinfo{margin-left:auto;font-size:13px;font-weight:600;color:var(--kc);white-space:nowrap}
+.bdinfo+.cdico{margin-left:0}
+.alcard.off .alhead>:not(.alst),.alcard.off .alrow{opacity:.5}
 .alhead,.alrow{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;min-width:0}
 .alhead .sw{margin-left:auto}
+/* state icon under the on/off switch: alarm clock / bell, coloured = active, grey and crossed out = inactive */
+.alst{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.alst .sw{margin:0}
+.alico{display:block;width:22px;height:22px;color:var(--accent)}
+.alcard.rem .alico{color:var(--ok)}
+.alcard.off .alico{color:var(--muted)}
+.alico .ir,.alcard.rem .alico .ia,.alico .ix{display:none}
+.alcard.rem .alico .ir,.alcard.off .alico .ix{display:inline}
 /* [V224] phone portrait: the on/off switch stays top right, on the line of the time; Alarm / Reminder goes on its own line under them (before, the squeezed header pushed the switch down next to the buttons) */
 @media (max-width:560px){
   .alhead:has(>input[type=time]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
   .alhead:has(>input[type=time])>input[type=time]{grid-column:1;grid-row:1;justify-self:start;max-width:100%;box-sizing:border-box}
-  .alhead:has(>input[type=time])>.sw{grid-column:2;grid-row:1;margin-left:0}
+  .alhead:has(>input[type=time])>.alst{grid-column:2;grid-row:1/3;align-self:start;margin-left:0}
   .alhead:has(>input[type=time])>.seg{grid-column:1/-1;grid-row:2;justify-self:start}
 }
 @media (max-width:400px){.alhead:has(>input[type=time])>input[type=time]{font-size:24px;padding:6px 8px}}   /* 12 h locales (07:00 AM) must not be clipped */
@@ -406,6 +420,10 @@ select option.pinused,select option:disabled{color:#9a9a9a}
 .alcard .seg{position:relative;flex:none;flex-wrap:nowrap}
 .alcard .seg label{padding:6px 12px;font-size:13.5px}
 .aldays{display:flex;gap:6px;flex-wrap:wrap}
+.alrp{display:grid;gap:8px}.alrp small{color:var(--muted)}
+.dchip.rchip{width:44px;height:44px;font-size:12px}
+.alrpx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alcard .alrpx input[type=time]{font-size:18px}.alrpx input[type=number]{width:5em}
 .dchip{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:13px;user-select:none}
 .dchip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .dchip:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -1600,6 +1618,14 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <div class="field"><label for="pinBtn" data-t="pinBtn">Button</label><select id="pinBtn" data-k="pins.btn" data-type="num" data-pin="none"></select></div>
               <p class="hint" data-t="pinBtnHint"></p>
             </div>
+            <div class="rows">
+              <label class="row" for="onbOn"><span class="rt"><b data-t="onbLed"></b><small data-t="onbLedSub"></small></span><input type="checkbox" class="sw" id="onbOn" data-k="onb.on"></label>
+            </div>
+            <div class="pinlist">
+              <div class="field"><label for="pinOnb" data-t="pinOnb"></label><select id="pinOnb" data-k="onb.pin" data-type="num" data-pin="none"></select></div>
+              <div class="field"><label for="onbType" data-t="onbType"></label><select id="onbType" data-k="onb.type" data-type="num"><option value="0" data-t="onbT0"></option><option value="1" data-t="onbT1"></option><option value="2" data-t="onbT2"></option></select></div>
+            </div>
+            <p class="hint" data-t="onbHelp" style="white-space:pre-line"></p>
             <p class="err" id="pinErr" hidden></p>
             <p class="hint" id="pinBootHint" hidden></p>
             <div class="field" style="margin-top:10px"><label for="tempOff" data-t="tOffLabel">Temperature correction</label><input type="number" id="tempOff" min="-10" max="10" step="0.1" data-k="dht.off" data-type="num"></div>
@@ -1928,7 +1954,7 @@ const mock = {
     ledTest: true, setWlan: true, showIp: true, verOn: false, verTxt: "",
     ntp: "de.pool.ntp.org", tz: "CET-1CEST,M3.5.0/02,M10.5.0/03",
     hostNum: 0, ping: { on: false, ips: ["192.168.178.56","0.0.0.0","0.0.0.0"], tries: 10, debug: false },
-    rest: true, update: 1, pins: { led: 12, sda: 4, scl: 5, buz: -1, vib: -1, btn: 14 },
+    rest: true, update: 1, pins: { led: 12, sda: 4, scl: 5, buz: -1, vib: -1, btn: 14 }, onb: { on: true, pin: -1, type: 2 },
     fx: { emoji: true, emojiInt: 600, emojiMode: 0, mask: 4095, greet: true, festAll: false, xmasOn: false, xmasStyle: 0, xmasUnit: 0, xmasAll: false, xmasColor: "#ff0000", halOn: false, halUnit: 0, fgSOn: false, fgVOn: false, fgVol: 100, fgPow: 100, fgMid: true, fgCd: false, fgCdSv: true, fgS3: 74, fgV3: 14, fgS0: 55, fgS1: 56, fgS2: 77, fgV0: 0, fgV1: 0, fgV2: 13 },
     layout: 0, rowMirror: false, maxMA: 0,
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
@@ -2048,7 +2074,7 @@ const T = {
     alSecCol: "Farben beim Klingeln",
     alK0: "Wecker",
     alK1: "Erinnerung",
-    alOnce: "Einmalig", alRec: "Wiederkehrend", cmf: "Empfinden", nxToday: "Heute", nxTomorrow: "Morgen", nxDays: "In {n} T",
+    alRp: "Wiederholen alle", alRpNo: "Nein", alRpC: "Eigene", alRpTo: "bis", alRpSum: "{n}× pro Tag, zuletzt um {t}", alRpErr: "Die Endzeit muss nach der Startzeit liegen", alOnce: "Einmalig", alRec: "Wiederkehrend", cmf: "Empfinden", nxToday: "Heute", nxTomorrow: "Morgen", nxDays: "In {n} T",
     alDays: "M,D,M,D,F,S,S",
     alTxtPh: "Text der Erinnerung",
     alSnoozeNow: "Schlummern",
@@ -2138,6 +2164,7 @@ const T = {
     bdayOn: "Aktivieren",
     cdSecMulti: "Mehrere Texte gleichzeitig", multiMode: "Wenn mehrere Einträge gleichzeitig fällig sind", multiSeq: "Nacheinander", multiRot: "Rotation (ein Eintrag pro Intervall)", multiPause: "Pause zwischen zwei Texten", multiSub: "Nacheinander: alle Texte laufen hintereinander, mit Pause. Rotation: pro Intervall nur ein Eintrag, beim nächsten Mal der nächste.",
     cdSecDay: "Meldung am Tag selbst", cdSecCd: "Countdown",
+    bdToday: "Heute", bdTomorrow: "Morgen", bdIn: "in {n} Tagen",
     cdOn: "Aktivieren", cdOnSub: "Zeigt die verbleibenden Tage bis zum Datum, für die markierten Termine und Geburtstage. Bei Terminen kommt auch der Tag selbst („Ereignis heute“); am Geburtstag selbst läuft die normale Geburtstagsmeldung.", cdWithin: "Anzeigen ab (Tage vorher)", cdEvery: "Countdown wiederholen alle", bdWin: "Anzeige von … bis …", bdWinSub: "Außerhalb dieser Zeitspanne läuft kein Text; er wartet bis zur Öffnung. 00:00 – 24:00 = ganzer Tag.", bdayCd: "Countdown",
     bdayEvery: "Wiederholung", bdAtOn: "Ton nur einmal pro Tag", bdAtSub: "Die Wiederholungen der Nachricht bleiben ohne Ton und Vibration.", bdAtTime: "Uhrzeit des Signals", alSnd86: "Happy Birthday (kurz)",
     bdayAdd: "Eintrag hinzufügen",
@@ -2530,6 +2557,7 @@ const T = {
     pinBuzErr: "Summer-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA und SCL.",
     pinVib: "Vibrator",
     pinVibErr: "Vibrator-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Taste.",
+    onbLed: "Status-LED", onbLedSub: "LED der Platine für die optische Diagnose.", pinOnb: "Status-LED", onbType: "LED-Typ", onbT0: "RGB (WS2812)", onbT1: "Einfache LED", onbT2: "Einfache LED, invertiert", onbHelp: "Beim Start: Neustartgrund (1× weiß: Einschalten, 2× weiß: Neustart, 5× rot: Absturz, 5× orange: Watchdog, 5× violett: Spannung zu niedrig), dann weiß: Start, türkis: Animationen, blau: WLAN, 3× grün: bereit.\nBetrieb: grün OK · orange NTP alt · orange blinkend keine Zeit · rot blinkend kein WLAN · blau blinkend Hotspot · violett Update · rot schnell Alarm · pink schnell Erinnerung · gelbes Blitzen Schlummern · weiß schnell Timer-Ende.\nTaste gehalten: weiß, orange schnell WLAN-Reset, rot schnell Werksreset. Pink: Neustart.\nEinfache LED: 1 Blitz OK, 2 NTP alt / Schlummern, 3 keine Zeit, 4 kein WLAN, 5 Hotspot, Dauerlicht Start / Update / Neustart, schnell Alarm / Reset per Taste.",
     pinBtn: "Taste",
     pinBtnErr: "Tasten-Pin: -1 (keine) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Vibrator.",
     pinBtnHint: "Kurzer Tastendruck: beendet die laufende Animation, den Lauftext, die Glückwünsche oder den Ton. Die wartenden Benachrichtigungen werden dabei verworfen. Bei einem Alarm oder einer Erinnerung gilt wie bisher: kurz = Schlummern, 1 s halten = Stopp. Sehr langes Halten setzt das WLAN zurück.",
@@ -2597,7 +2625,7 @@ const T = {
     alSecCol: "Colours while ringing",
     alK0: "Alarm",
     alK1: "Reminder",
-    alOnce: "Once", alRec: "Recurring", cmf: "Feels", nxToday: "Today", nxTomorrow: "Tomorrow", nxDays: "In {n} d",
+    alRp: "Repeat every", alRpNo: "No", alRpC: "Other", alRpTo: "until", alRpSum: "{n}× a day, last at {t}", alRpErr: "The end time must be after the start time", alOnce: "Once", alRec: "Recurring", cmf: "Feels", nxToday: "Today", nxTomorrow: "Tomorrow", nxDays: "In {n} d",
     alDays: "M,T,W,T,F,S,S",
     alTxtPh: "Reminder text",
     alSnoozeNow: "Snooze",
@@ -2716,6 +2744,7 @@ const T = {
     bdayOn: "Enable",
     cdSecMulti: "Several texts at once", multiMode: "When several entries are due at the same time", multiSeq: "One after the other", multiRot: "Rotation (one entry per interval)", multiPause: "Pause between two texts", multiSub: "One after the other: all the texts run in a row, with a pause. Rotation: only one entry per interval, the next one the next time.",
     cdSecDay: "Message on the day", cdSecCd: "Countdown",
+    bdToday: "Today", bdTomorrow: "Tomorrow", bdIn: "in {n} days",
     cdOn: "Enable", cdOnSub: "Shows the days left before the date, for the ticked special dates and birthdays. Special dates also get a text on the day itself (“Event today”); on a birthday the normal birthday message is shown.", cdWithin: "Show from (days before)", cdEvery: "Repeat the countdown every", bdWin: "Show from … to …", bdWinSub: "Outside this time range nothing scrolls; a due text waits until it opens. 00:00 – 24:00 = all day.", bdayCd: "Countdown",
     bdayEvery: "Repeat every", bdAtOn: "Sound only once a day", bdAtSub: "The repetitions of the message have no sound or vibration.", bdAtTime: "Time of the notification", alSnd86: "Happy Birthday (short)",
     bdayAdd: "Add entry",
@@ -3107,6 +3136,7 @@ const T = {
     pinBuzErr: "Buzzer pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA and SCL.",
     pinVib: "Vibrator",
     pinVibErr: "Vibrator pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and button.",
+    onbLed: "Status LED", onbLedSub: "LED of the board for a visual debug.", pinOnb: "Status LED", onbType: "LED type", onbT0: "RGB (WS2812)", onbT1: "Simple LED", onbT2: "Simple LED, inverted", onbHelp: "At startup: reason of the restart (1× white: power on, 2× white: restart, 5× red: crash, 5× orange: watchdog, 5× violet: power too low), then white: start, cyan: animations, blue: Wi-Fi, 3× green: ready.\nRunning: green OK · orange old NTP · blinking orange no time · blinking red no Wi-Fi · blinking blue hotspot · violet update · fast red alarm · fast pink reminder · yellow flash snooze · fast white end of timer.\nButton held: white, fast orange Wi-Fi reset, fast red factory reset. Pink: restart.\nSimple LED: 1 flash OK, 2 old NTP / snooze, 3 no time, 4 no Wi-Fi, 5 hotspot, steady startup / update / restart, fast alarm / button reset.",
     pinBtn: "Button",
     pinBtnErr: "Button pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and vibrator.",
     pinBtnHint: "Short press: stops the animation, scrolling text, greeting or sound that is running. The notifications that still wait are dropped too. During an alarm or a reminder nothing changes: short = snooze, hold 1 s = stop. A very long hold resets the WiFi.",
@@ -3264,6 +3294,7 @@ const T = {
     pinBuzErr: "Broche du buzzer : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA et SCL.",
     pinVib: "Vibreur",
     pinVibErr: "Broche du vibreur : -1 (aucune) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et bouton.",
+    onbLed: "LED d’état", onbLedSub: "LED de la carte pour un debug visuel.", pinOnb: "LED d’état", onbType: "Type de LED", onbT0: "RGB (WS2812)", onbT1: "LED simple", onbT2: "LED simple, inversée", onbHelp: "Au démarrage : cause du redémarrage (1× blanc : mise sous tension, 2× blanc : redémarrage, 5× rouge : plantage, 5× orange : watchdog, 5× violet : tension trop faible), puis blanc : démarrage, cyan : animations, bleu : Wi-Fi, 3× vert : prêt.\nEn marche : vert OK · orange NTP ancien · orange clignotant pas d’heure · rouge clignotant pas de Wi-Fi · bleu clignotant point d’accès · violet mise à jour · rouge rapide alarme · rose rapide rappel · éclat jaune répétition · blanc rapide fin de minuterie.\nBouton maintenu : blanc, orange rapide reset Wi-Fi, rouge rapide reset usine. Rose : redémarrage.\nLED simple : 1 éclat OK, 2 NTP ancien / répétition, 3 pas d’heure, 4 pas de Wi-Fi, 5 point d’accès, fixe démarrage / mise à jour / redémarrage, rapide alarme / reset au bouton.",
     pinBtn: "Bouton",
     pinBtnErr: "Broche du bouton : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et vibreur.",
     pinBtnHint: "Appui court : arrête l'animation, le texte, les vœux ou le son en cours. Les notifications qui attendent encore sont aussi supprimées. Pendant une alarme ou un rappel rien ne change : appui court = répétition, 1 s = arrêt. Un appui très long réinitialise le WiFi.",
@@ -3304,7 +3335,7 @@ const T = {
     alSecCol: "Couleurs pendant la sonnerie",
     alK0: "Alarme",
     alK1: "Rappel",
-    alOnce: "1 fois", alRec: "Récurrent", cmf: "Ressenti", nxToday: "Aujourd'hui", nxTomorrow: "Demain", nxDays: "Dans {n} j",
+    alRp: "Répéter toutes les", alRpNo: "Non", alRpC: "Perso", alRpTo: "jusqu'à", alRpSum: "{n} rappel(s) par jour, le dernier à {t}", alRpErr: "L'heure de fin doit suivre l'heure de début", alOnce: "1 fois", alRec: "Récurrent", cmf: "Ressenti", nxToday: "Aujourd'hui", nxTomorrow: "Demain", nxDays: "Dans {n} j",
     alDays: "L,M,M,J,V,S,D",
     alTxtPh: "Texte du rappel",
     alSnoozeNow: "Répéter",
@@ -3423,6 +3454,7 @@ const T = {
     bdayOn: "Activer",
     cdSecMulti: "Plusieurs textes en même temps", multiMode: "Quand plusieurs entrées tombent en même temps", multiSeq: "À la suite", multiRot: "Rotation (une entrée par intervalle)", multiPause: "Pause entre deux textes", multiSub: "À la suite : tous les textes défilent l'un après l'autre, avec une pause. Rotation : une seule entrée par intervalle, la suivante la fois d'après.",
     cdSecDay: "Message le jour J", cdSecCd: "Compte à rebours",
+    bdToday: "Aujourd’hui", bdTomorrow: "Demain", bdIn: "dans {n} j",
     cdOn: "Activer", cdOnSub: "Affiche le nombre de jours restants avant la date, pour les dates spéciales et les anniversaires cochés. Les dates spéciales ont aussi un texte le jour J (« Événement aujourd'hui ») ; le jour d'un anniversaire, c'est le message anniversaire normal.", cdWithin: "Afficher à partir de (jours avant)", cdEvery: "Répéter le compte à rebours toutes les", bdWin: "Afficher de … à …", bdWinSub: "En dehors de cette plage rien ne défile : le texte attend l'ouverture. 00:00 – 24:00 = toute la journée.", bdayCd: "Compte à rebours",
     bdayEvery: "Répéter toutes les", bdAtOn: "Sonner une seule fois par jour", bdAtSub: "Les répétitions du message restent sans son ni vibration.", bdAtTime: "Heure de la notification", alSnd86: "Happy Birthday (court)",
     bdayAdd: "Ajouter une entrée",
@@ -3923,7 +3955,7 @@ function renderRing() {
   try {
     const al = (X && X.d && X.d.alarm) || {}, now = clockNow(), live = st && st.alRing != null;
     const ring = al.ring || 60, snooze = al.snooze || 9;
-    for (const a of (al.list || [])) {
+    for (const a of (al.list || []).flatMap(alOcc)) {   // [227.5] every repetition counts
       if (!a.on || !alValid(a)) continue;
       const k = a.k ? 2 : 1;
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), a.h, a.m, 0, 0);
@@ -3965,7 +3997,7 @@ function renderNextEvt() {
     // next alarm (k = 0) and next reminder (k = 1), one line each
     for (const k of [0, 1]) {
       let best = null;
-      for (const a of ((xd.alarm && xd.alarm.list) || [])) {
+      for (const a of ((xd.alarm && xd.alarm.list) || []).flatMap(alOcc)) {
         if (!a.on || !alValid(a) || (a.k ? 1 : 0) !== k) continue;
         const d = nextAlarmAt(a, now); if (d && (!best || d < best.d)) best = { d, a };
       }
@@ -3997,7 +4029,7 @@ const pad = n => String(n).padStart(2, "0");
 const getPath = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
 const setPath = (o, p, v) => { const k = p.split("."), last = k.pop(); k.reduce((a, x) => a[x], o)[last] = v; };
 const flat = (o, p = "", out = {}) => { for (const [k, v] of Object.entries(o)) { const q = p ? p + "." + k : k; if (v && typeof v === "object") flat(v, q, out); else out[q] = v; } return out; };
-const hostName = () => "WordClock" + cfg.hostNum;
+const hostName = () => "WordClock" + (cfg.hostNum || "");   // 0 = no number
 
 function buildGrid() {
   const g = $("#grid"); g.textContent = "";
@@ -6495,6 +6527,7 @@ function renderDeps() {
   $("#maxMAOut").textContent = cfg.maxMA > 0 ? "" : t("off");
   const pd = st.pinDefaults || {};
   $("#pinHint").textContent = t("pinHint", { chip: st.chip, l: pinShort(pd.led), d: pinShort(pd.sda), c: pinShort(pd.scl) });
+  { const o = $('#onbType option[value="0"]'); o.hidden = o.disabled = st.chip === "ESP8266"; }   // [227.5] no RGB status LED on the ESP8266
   $("#pinBootHint").hidden = st.chip !== "ESP8266"; $("#pinBootHint").textContent = t("pinBootHint");
   renderWiring();
   $("#bootFields").hidden = !cfg.bootText;
@@ -6701,7 +6734,7 @@ function fillForm() {
       el.value = v;
     }
   });
-  if (!$("#hostNum").options.length) $("#hostNum").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i}">${i}</option>`).join("");
+  if (!$("#hostNum").options.length) $("#hostNum").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i}">${i || "–"}</option>`).join("");
   $("#hostNum").value = cfg.hostNum;
   refreshPinLocks();
   fgRefresh();   // [V85]
@@ -6918,7 +6951,7 @@ function updateDirty() {
   const xs = xAll(), bzT = (xs.alarm || []).includes("v.buz.type"), xnA = (xs.alarm || []).length - (bzT ? 1 : 0) + (xs.bday || []).length, xnE = xn - xnA - (bzT ? 1 : 0);   // buzzer type lives in System > Hardware: its dot goes on the System tab   // [V48] dot of the Alarms tab / of the Extras tab
   $("#savebar").hidden = n === 0;
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
-  const tabOf = { led: ["color","rainbow","amb","rbSub","rbExt","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
+  const tabOf = { led: ["color","rainbow","amb","rbSub","rbExt","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["onb","update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
     const has = (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
     let d = b.querySelector(".tdot");
@@ -7326,12 +7359,26 @@ function xRenderNtf() {
   const kinds = NTF_KINDS;
   $("#xNtfBtns").innerHTML = kinds.map(k => `<button type="button" class="btn sm" data-ntf="${k}">${k}</button>`).join("") + `<button type="button" class="btn sm" data-ntf="word">word</button><button type="button" class="btn sm ghost" data-ntf="clear">clear</button>`;
 }
+// [V236] card of a birthday / special date: days left until the next occurrence
+function xBdInfo(b) {
+  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  for (let y = now.getFullYear(); y <= now.getFullYear() + 8; y++) {   // 29/02: next leap year
+    const u = Date.UTC(y, b.m - 1, b.d), x = new Date(u);
+    if (x.getUTCMonth() !== b.m - 1 || x.getUTCDate() !== b.d || u < today) continue;
+    const n = Math.round((u - today) / 86400000);
+    const when = n === 0 ? t("bdToday") : n === 1 ? t("bdTomorrow") : t("bdIn", { n });
+    return when;
+  }
+  return "";   // impossible date (f.e. 31/04)
+}
+
 function xRenderList() {   // [V45] one card per entry
   const esc = v => String(v).replace(/~/g, "Ñ").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  $("#xBdayList").innerHTML = X.list.map((b, i) => `<div class="alcard${b.k ? " rem" : ""}" data-i="${i}">
+  $("#xBdayList").innerHTML = X.list.map((b, i) => `<div class="alcard ${b.k ? "sdate" : "bday"}${b.c ? " cd" : ""}" data-i="${i}">
     <div class="alhead">
       <span class="bdate"><input type="number" data-f="d" min="1" max="31" value="${b.d}" aria-label="d"><span class="tmrcol">/</span><input type="number" data-f="m" min="1" max="12" value="${b.m}" aria-label="m"></span>
       <select data-f="k"><option value="0"${b.k ? "" : " selected"}>${t("bdayK0")}</option><option value="1"${b.k ? " selected" : ""}>${t("bdayK1")}</option></select>
+      <span class="bdinfo">${xBdInfo(b)}</span>
       <span class="cdico" role="img" title="${t("bdayCd")}" aria-label="${t("bdayCd")}"${b.c ? "" : " hidden"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12M6 22h12"/><path d="M7 2v4.5a5 5 0 0 0 2 4l1 .8a.5.5 0 0 1 0 .8l-1 .8a5 5 0 0 0-2 4V22M17 2v4.5a5 5 0 0 1-2 4l-1 .8a.5.5 0 0 0 0 .8l1 .8a5 5 0 0 1 2 4V22"/><path d="M10 19h4" /></svg></span>
     </div>
     <div class="alrow">
@@ -7355,7 +7402,7 @@ const alValid = a => Number.isInteger(a.h) && Number.isInteger(a.m) && a.h >= 0 
 function xAlLoad(d) {
   const a = d.alarm || {};
   $("#xAlSnooze").value = a.snooze || 9; $("#xAlRing").value = a.ring || 60;
-  AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", mel: Math.min(78, Math.max(0, o.mel | 0)), vib: Math.min(14, Math.max(0, o.vib | 0)) }));   // [V57] vib: 0..12 pattern, 13 = none
+  AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", rep: o.rep ? Math.min(720, Math.max(5, o.rep | 0)) : 0, end: o.rep ? Math.min(1439, Math.max(0, o.end | 0)) : 1080, mel: Math.min(78, Math.max(0, o.mel | 0)), vib: Math.min(14, Math.max(0, o.vib | 0)) }));   // [V57] vib: 0..12 pattern, 13 = none
   //   // [V56] 0..3 + 5..12 sounds, 4 = silent, [V57] 13 = SOS
   const bz = a.buz || {}, ai = a.a || {};   // buzzer + the A of the 16 x 16 plate
   $("#xBzOn").checked = !!bz.on; $("#xBzType").value = bz.type ? 1 : 0; xAlFillMel(bz.mel | 0); $("#xBzVol").value = Math.min(100, Math.max(5, bz.vol || 100));
@@ -7429,6 +7476,27 @@ function alVbOpts(sel) {   // [V57] vibration of an entry: "no vibration" (value
   return opt(VB_PATS, t("alVbOffEnt")) + '<option disabled>──────────</option>' + Array.from({ length: VB_PATS }, (_, i) => opt(i, t("alVbP" + i))).join("");
 }
 function xAlFillMel(v) { const s = $("#xBzMel"); v = v === undefined ? Number(s.value) || 0 : v; if (!AL_SND.includes(v)) v = 0; s.innerHTML = alMelOpts(v, false); s.value = v; }
+const AL_RP = [0, 15, 30, 60, 120, 180, 240];   // [227.5] repetition of a reminder, in minutes
+function alOcc(a) {   // one copy of the entry per time of the day at which it is due
+  if (!a.k || !a.rep) return [a];
+  const out = [a];
+  for (let m = a.h * 60 + a.m + a.rep; m <= a.end; m += a.rep) out.push({ ...a, h: Math.floor(m / 60), m: m % 60 });
+  return out;
+}
+function alRpSum(a) {
+  if (!alValid(a)) return "";
+  if (a.end < a.h * 60 + a.m) return t("alRpErr");
+  const o = alOcc(a), l = o[o.length - 1];
+  return t("alRpSum", { n: o.length, t: alPad(l.h) + ":" + alPad(l.m) });
+}
+function alRpHtml(a, i) {
+  const own = a.rc || (a.rep && !AL_RP.includes(a.rep));
+  const chip = (v, n, on) => `<label class="dchip rchip"><span>${n}</span><input type="radio" name="alp${i}" data-f="rp" value="${v}"${on ? " checked" : ""}></label>`;
+  const end = alPad(Math.floor(a.end / 60)) + ":" + alPad(a.end % 60);
+  return `<div class="alrow alrp"><small>${t("alRp")}</small>
+    <div class="aldays">${AL_RP.map(v => chip(v, !v ? t("alRpNo") : v < 60 ? v + " min" : v / 60 + " h", !own && a.rep === v)).join("")}${chip("p", t("alRpC"), own)}</div>
+    ${own || a.rep ? `<div class="alrpx">${own ? `<input type="number" data-f="rpm" min="5" max="720" inputmode="numeric" value="${a.rep}" aria-label="min"><span>min</span>` : ""}<span>${t("alRpTo")}</span><input type="time" data-f="end" value="${end}" aria-label="${t("alRpTo")}"></div><small class="alrps" aria-live="polite">${alRpSum(a)}</small>` : ""}</div>`;
+}
 function xAlRender() {   // [V44] one card per entry
   const days = t("alDays").split(","), bzOn = $("#xBzOn").checked, vbOn = $("#xVbOn").checked;
   $("#xAlList").innerHTML = AL.list.map((a, i) => {
@@ -7437,12 +7505,15 @@ function xAlRender() {   // [V44] one card per entry
     <div class="alhead">
       <input type="time" data-f="time" value="${alPad(a.h)}:${alPad(a.m)}" aria-label="${t("alK" + (a.k ? 1 : 0))}">
       <span class="seg sm"><input type="radio" name="alk${i}" id="alk${i}a" value="0" data-f="k"${a.k ? "" : " checked"}><label for="alk${i}a">${t("alK0")}</label><input type="radio" name="alk${i}" id="alk${i}b" value="1" data-f="k"${a.k ? " checked" : ""}><label for="alk${i}b">${t("alK1")}</label></span>
-      <input type="checkbox" class="sw" data-f="on"${a.on ? " checked" : ""} aria-label="on">
+      <span class="alst"><input type="checkbox" class="sw" data-f="on"${a.on ? " checked" : ""} aria-label="on">
+        <svg class="alico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ia"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M6.4 18.7 4 21M17.6 18.7 20 21"/></g><g class="ir"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></g><path class="ix" d="M3 3l18 18"/></svg>
+      </span>
     </div>
     <div class="alrow">
       <span class="seg sm"><input type="radio" name="alr${i}" id="alr${i}a" value="0" data-f="rec"${a.d ? "" : " checked"}><label for="alr${i}a">${t("alOnce")}</label><input type="radio" name="alr${i}" id="alr${i}b" value="1" data-f="rec"${a.d ? " checked" : ""}><label for="alr${i}b">${t("alRec")}</label></span>
       ${a.d ? `<span class="aldays">${days.map((n, j) => `<label class="dchip"><span>${n}</span><input type="checkbox" data-day="${j}"${a.d & (1 << j) ? " checked" : ""}></label>`).join("")}</span>` : ""}
     </div>
+    ${a.k ? alRpHtml(a, i) : ""}
     <div class="alrow alsr">
       <label class="alsel alsel-t"><small>${t("alLgTxt")}</small><input type="text" data-f="t" class="mono" maxlength="24" value="${esc}" placeholder="${t(a.k ? "alTxtPh" : "alTxtPhA")}" autocapitalize="none" spellcheck="false"></label>
       ${vbOn ? `<label class="alsel"><small>${t("alLgVib")}</small><select data-f="vib" title="${t("alEntVib")}" aria-label="${t("alEntVib")}">${alVbOpts(a.vib)}</select></label>` : ""}
@@ -7586,7 +7657,7 @@ function wireExtras() {
   // [V34] alarms / reminders
   const alAddEntry = k => {   // [V44] "+ Alarm" (k = 0) / "+ Reminder" (k = 1)
     if (AL.list.length >= AL_MAX) return;
-    AL.list.push({ on: 1, h: 7, m: 0, d: 0, k, t: "", mel: Number($("#xBzMel").value) || 0, vib: Number($("#xVbPat").value) || 0 });   // [V43] d = 0: once (recurring: 31 = Monday to Friday, see f === "rec")
+    AL.list.push({ on: 1, h: 7, m: 0, d: 0, k, t: "", rep: 0, end: 1080, mel: Number($("#xBzMel").value) || 0, vib: Number($("#xVbPat").value) || 0 });   // [V43] d = 0: once (recurring: 31 = Monday to Friday, see f === "rec")
     xAlRender();
     const c = $("#xAlList").lastElementChild; if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
@@ -7597,12 +7668,16 @@ function wireExtras() {
     const a = AL.list[row.dataset.i], f = e.target.dataset.f;
     if (e.target.dataset.day !== undefined) { const b = 1 << Number(e.target.dataset.day), nd = e.target.checked ? (a.d | b) : (a.d & ~b); if (nd === 0) e.target.checked = true; else a.d = nd; }   // [V43] a recurring entry keeps at least one day (no day = "once")
     else if (f === "rec") { a.d = e.target.value === "1" ? 31 : 0; xAlRender(); }   // [V43] once <-> recurring (Monday to Friday to start with)
-    else if (f === "on") a.on = e.target.checked ? 1 : 0;
+    else if (f === "on") { a.on = e.target.checked ? 1 : 0; row.classList.toggle("off", !a.on); }   // grey text and state icon follow the switch at once
     else if (f === "time") { const m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (m) { a.h = Number(m[1]); a.m = Number(m[2]); } else { a.h = a.m = NaN; } }
     else if (f === "k") { a.k = Number(e.target.value); xAlRender(); }
+    else if (f === "rp") { const v = e.target.value; if (v === "p") { a.rc = true; a.rep = a.rep || 45; } else { delete a.rc; a.rep = Number(v); } xAlRender(); }   // [227.5]
+    else if (f === "rpm") a.rep = Math.min(720, Math.max(5, Number(e.target.value) | 0));
+    else if (f === "end") { const m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (m) a.end = Number(m[1]) * 60 + Number(m[2]); }
     else if (f === "t") { e.target.value = alFilter(e.target.value); a.t = e.target.value; }
     else if (f === "mel") a.mel = Number(e.target.value) || 0;
     else if (f === "vib") a.vib = Number(e.target.value) || 0;
+    const sum = row.isConnected && row.querySelector(".alrps"); if (sum) sum.textContent = alRpSum(a);
   });
   ["xBzOn", "xBzType", "xBzMel", "xVbOn", "xVbPat", "xBzVol", "xVbPow", "xAOn", "xANight", "xAMan", "xAMode", "xAMax", "xAMin", "xAUse", "xACol", "xTMode", "xTCol", "xMMode", "xMCol", "xXMode", "xXCol"].forEach(id => $("#" + id).addEventListener("input", () => {
     if (id === "xVbOn") xAlRender();   // [V57] the vibration select of each entry depends on the vibrator switch
@@ -7616,7 +7691,7 @@ function wireExtras() {
     tc: { mode: Number($("#xTMode").value) || 0, col: $("#xTCol").value },
     mc: { mode: Number($("#xMMode").value) || 0, col: $("#xMCol").value },
     xc: { mode: Number($("#xXMode").value) || 0, col: $("#xXCol").value },
-    list: AL.list.filter(alValid).map(a => ({ ...a })) } });
+    list: AL.list.filter(alValid).map(({ rc, ...a }) => a) } });
   XS.alBody = alBody;
   // [V42] no own Save button any more (the bar at the bottom saves it). quiet = no toast; skipLoad = keep the unsaved changes of the other sections (tests)
   async function alSave(quiet, skipLoad) { const body = alBody(), r = await xPost(body, true); if (!r) return false; if (X.d) X.d.alarm = clone(body.alarm); xTakeSec("alarm"); renderFace(); if (!skipLoad) await xLoad(); if (!quiet) toast(t("xSaved")); return true; }  // the clock keeps only valid entries; xLoad() shows exactly what it stored
@@ -7653,8 +7728,9 @@ function wireExtras() {
     if (f === "n") { e.target.value = e.target.value.replace(/[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0152\u0153 .,:!?+\/()&#@'\-]/g, ""); b.n = e.target.value; }
     else if (f === "s") b.s = e.target.checked ? 1 : 0;   // [V82] sound of this event (the sound itself is the same for all)
     else if (f === "v") b.v = e.target.checked ? 1 : 0;   // [V82] vibration of this event (separate from the sound)
-    else if (f === "c") { b.c = e.target.checked ? 1 : 0; const ic = row.querySelector(".cdico"); if (ic) ic.hidden = !b.c; }   // [FIX] countdown checkbox, [V63] icon of the card follows
+    else if (f === "c") { b.c = e.target.checked ? 1 : 0; const ic = row.querySelector(".cdico"); if (ic) ic.hidden = !b.c; row.classList.toggle("cd", !!b.c); }   // [FIX] countdown checkbox, [V63] icon of the card follows
     else b[f] = Number(e.target.value);
+    const info = row.querySelector(".bdinfo"); if (info) info.textContent = xBdInfo(b);   // [227.5] days left follow the input
     if (f === "k") xRenderList();   // [V63] the countdown is kept when the type changes   // [V45] the colour bar of the card follows the type
   });
   $("#xBdayList").addEventListener("click", async e => {
