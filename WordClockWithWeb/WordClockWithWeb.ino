@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V240] V6.4.1.240: WEATHER on ESP32: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). WEB PAGE: WLED state row (LED and Network tabs), 4 pills at most on the mini dashboard, decimal comma. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V240] V6.4.1.240: WEATHER on ESP32: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). ONLINE UPDATE on ESP32: check at start, install after a restart when the memory is too small. WEB PAGE: WLED state row (LED and Network tabs), 4 pills at most on the mini dashboard, decimal comma. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V239 update] [WLED] FIX 14 x 14 plate (200 LEDs): the layout "LED order (1D)" now follows the serpentine wiring of the letters (it was read row by row, left to right). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V239] V6.4.1.239: NEW PLATE French 14 x 14 + 4 (200 LEDs): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. The program keeps the 256 LED numbering of the 16 x 16 matrix, only the data sent to the strip changes (plate200, txPlate()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V238 update] WEB PAGE: the sleep symbol (ZZZ) of a waiting snooze blinks (tile and dashboard). Files changed: index.html (-> rebuild webpage.h).
@@ -1845,6 +1845,7 @@ bool sigVibLoop = false;        // [V92] true = the VIBRATION of the signal repe
 unsigned long sigVibT0 = 0;     // [V92] start of the current second of the countdown (the vibration pattern restarts here: pulse = 1 s)
 uint8_t triggerNyCdNow = 0;          // [V85] set by the web page: test of the New Year countdown. [V88] 15 s; 1 = countdown only, 2 = countdown + the New Year greeting
 void nyCountdownRun(int testSecs);  // [V85] defined behind alColor()
+bool readhttpfile(String& errorMessage);
 void bootUpdateCheck();  // [V94] explicit prototype (defined at the end of the file; the automatic one was missing)
 void nyCountdownTick();
 void sigStart(uint8_t mel, uint8_t vib);  // [V82] sound + vibration of a notification (defined behind alBzTick)
@@ -2864,6 +2865,13 @@ void setup() {
   bootStage(STAGE_WIFI);
   obBootStep(OB_WIFI);              // [V236]
   WIFI_login();  // WiFiManager: connect to the saved WiFi or open the setup hotspot - both without stopping the clock
+#if defined(ESP32)
+  if (useupdate == 2 && WiFi.status() == WL_CONNECTED) {  // update check while the memory is still free (web server not started yet)
+    String err;
+    if (!readhttpfile(err)) Serial.println("Update check at start failed (" + err + ")");
+    bootStage(STAGE_WIFI);
+  }
+#endif
   obBootStep(OB_NTP);  // [V236]
   // wait up to 5 s for the first NTP answer, so that its date and time are printed during the boot
   for (unsigned long t0 = millis(); WiFi.status() == WL_CONNECTED && !ntpSyncPending && lastNtpSync == 0 && millis() - t0 < 5000UL;) {
@@ -18102,28 +18110,45 @@ struct PendingUpdate {
 };
 const uint32_t PENDING_UPDATE_MAGIC = 0x57435550;  // "WCUP"
 
+#if defined(ESP32)
+RTC_NOINIT_ATTR PendingUpdate rtcPending;  // survives ESP.restart(), checked with the magic number
+#endif
+static bool pendingRead(PendingUpdate& pu) {
+#if defined(ESP32)
+  pu = rtcPending;
+  return true;
+#else
+  return ESP.rtcUserMemoryRead(0, (uint32_t*)&pu, sizeof(pu));
+#endif
+}
+static void pendingWrite(PendingUpdate& pu) {
+#if defined(ESP32)
+  rtcPending = pu;
+#else
+  ESP.rtcUserMemoryWrite(0, (uint32_t*)&pu, sizeof(pu));
+#endif
+}
+
 void installRelease(const String& tag) {
 #if defined(ESP32)
-  installReleaseNow(tag);
-#else
+  if (ESP.getMaxAllocHeap() >= 40000) { installReleaseNow(tag); return; }
+#endif
   PendingUpdate pu;
   pu.magic = PENDING_UPDATE_MAGIC;
   memset(pu.tag, 0, sizeof(pu.tag));
   strlcpy(pu.tag, tag.c_str(), sizeof(pu.tag));
-  ESP.rtcUserMemoryWrite(0, (uint32_t*)&pu, sizeof(pu));
+  pendingWrite(pu);
   Serial.println("Update: restarting to install " + tag + " with free memory...");
   delay(500);
   ESP.restart();
-#endif
 }
 
 void bootUpdateCheck() {  // called from setup() right after the LEDs are initialised
-#if !defined(ESP32)
   PendingUpdate pu;
-  if (!ESP.rtcUserMemoryRead(0, (uint32_t*)&pu, sizeof(pu))) return;
+  if (!pendingRead(pu)) return;
   if (pu.magic != PENDING_UPDATE_MAGIC) return;
   pu.magic = 0;  // clear first, so a failed update can never end in a restart loop
-  ESP.rtcUserMemoryWrite(0, (uint32_t*)&pu, sizeof(pu));
+  pendingWrite(pu);
   pu.tag[sizeof(pu.tag) - 1] = 0;
   String tag = String(pu.tag);
   Serial.println("Update: boot update of " + tag + ", connecting to the WiFi...");
@@ -18139,9 +18164,14 @@ void bootUpdateCheck() {  // called from setup() right after the LEDs are initia
     xt.updErr = -201; xt.updRssi = 0; writeXtConfig();  // [V16 CHANGE 3]
     return;
   }
-  Serial.printf("Update: WiFi connected, free heap %u, largest block %u\n", ESP.getFreeHeap(), (unsigned)ESP.getMaxFreeBlockSize());
-  installReleaseNow(tag);
+  Serial.printf("Update: WiFi connected, free heap %u, largest block %u\n", ESP.getFreeHeap(), (unsigned)
+#if defined(ESP32)
+                ESP.getMaxAllocHeap()
+#else
+                ESP.getMaxFreeBlockSize()
 #endif
+               );
+  installReleaseNow(tag);
 }
 
 
@@ -18157,6 +18187,7 @@ bool readhttpfile(String& errorMessage) {
   bool enoughMemory = ESP.getMaxFreeBlockSize() > 16000;  // [V10 FIX] with the small buffers about 12-14 KB in one block are enough
 #endif
   if (!enoughMemory) {
+    if (AvailableVersion != "-") { errorMessage = ""; return true; }  // answer read at start (memory was still free)
     errorMessage = "memory";
     Serial.println(F("AUTOMATIC UPDATE: not enough free memory for the HTTPS connection to GitHub"));
     return false;
