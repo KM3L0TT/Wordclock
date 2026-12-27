@@ -5971,11 +5971,12 @@ const BAT_LOW = [3500, 2200, 2300];
 const BAT_LOW_TXT = { fr: ["Seuil d'alerte", "sous {a} V (fin à partir de {b} V)"], en: ["Alert threshold", "below {a} V (ends above {b} V)"], de: ["Warnschwelle", "unter {a} V (endet über {b} V)"] };
 function batLow(type) {
   const [label, txt] = BAT_LOW_TXT[L] || BAT_LOW_TXT.en, mv = BAT_LOW[type] || BAT_LOW[0];
-  return [label, txt.replace("{a}", (mv / 1000).toFixed(1)).replace("{b}", ((mv + 100) / 1000).toFixed(1))];
+  return [label, txt.replace("{a}", dec((mv / 1000).toFixed(1))).replace("{b}", dec(((mv + 100) / 1000).toFixed(1)))];
 }
 // a voltage was received but cannot be right (wiring of the divider, wrong pin ...)
 const BAT_BAD_TXT = { fr: "Mesure de batterie improbable ({v} V) : vérifier le capteur extérieur.", en: "Implausible battery reading ({v} V): check the outside sensor.", de: "Unplausibler Batteriewert ({v} V): Außensensor prüfen." };
-const batBad = mv => (BAT_BAD_TXT[L] || BAT_BAD_TXT.en).replace("{v}", (mv / 1000).toFixed(2));
+const dec = v => L === "en" ? String(v) : String(v).replace(".", ",");   // decimal comma (not in English)
+const batBad = mv => (BAT_BAD_TXT[L] || BAT_BAD_TXT.en).replace("{v}", dec((mv / 1000).toFixed(2)));
 // alert name / scrolling text of bit 0 when the reading is implausible (same text as wcalerts.h)
 const BAT_CHECK = { fr: "Vérifier capteur ext. : mesure batterie", en: "Check outside sensor: battery reading", de: "Aussensensor pruefen: Batteriemessung" };
 const batCheck = () => !!(st && st.ext && st.ext.vbatBad);
@@ -5995,7 +5996,7 @@ function batRow(title = (WA_T[L] || WA_T.en)[14] + " · " + t("gExt")) {
   const col = e.vbat < BAT_LOW[type] ? "var(--bad)" : p < 35 ? "var(--warn)" : "var(--ok)";
   const gauge = `<div class="lumgauge grad" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span class="gr" style="background:linear-gradient(90deg,var(--bad) ${low}%,var(--warn) ${low}% 35%,var(--ok) 35%)"></span><u class="fl" style="left:${low}%" title="${batLow(type).join(" : ")}"></u><u style="left:${p}%"></u></div>` +
     `<small class="muted" style="display:block;margin-top:8px">┆ ${batLow(type).join(" : ")}${e.live ? "" : " · " + t("extLost")}</small>`;
-  return barRow(title, `<span class="mono">${(e.vbat / 1000).toFixed(2)} V · ${p} %</span>`, gauge, col);
+  return barRow(title, `<span class="mono">${dec((e.vbat / 1000).toFixed(2))} V · ${p} %</span>`, gauge, col);
 }
 async function wxCitySearch() {   // place search (geocoding of Open-Meteo, called from the browser, nothing goes through the clock)
   const q = $("#wxCity").value.trim(), box = $("#wxCityList"), msg = $("#wxCityMsg");
@@ -6754,7 +6755,7 @@ function waSet(el) {   // one changed control
 function waHelp(i) {
   const e = (st && st.ext) || {}, l = WA_T[L] ? L : "en", T = (fr, en, de) => ({ fr, en, de })[l];
   if (i === 0) return batCheck() ? T("La mesure de la batterie est impossible : vérifiez le montage.", "The battery reading is implausible: check the wiring.", "Die Batteriemessung ist unplausibel: Verdrahtung prüfen.")
-    : (e.vbat ? T("Tension : ", "Voltage: ", "Spannung: ") + (e.vbat / 1000).toFixed(2) + " V. " : "") + T("Rechargez ou remplacez la batterie.", "Recharge or replace the battery.", "Batterie laden oder ersetzen.");
+    : (e.vbat ? T("Tension : ", "Voltage: ", "Spannung: ") + dec((e.vbat / 1000).toFixed(2)) + " V. " : "") + T("Rechargez ou remplacez la batterie.", "Recharge or replace the battery.", "Batterie laden oder ersetzen.");
   if (i === 1) {
     if (!e.heard) return T("Aucun signal depuis le démarrage de l'horloge.", "No signal since the clock started.", "Kein Signal seit dem Start der Uhr.");
     const m = Math.round((Number(e.age) || 0) / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
@@ -6784,7 +6785,7 @@ function waRender() {
   // corrections of the outside sensor (System > Hardware)
   const mv = st.ext && st.ext.vbat;
   [["#extTOff", c.toff.toFixed(1)], ["#waBat", c.bat], ["#waOff", (c.off / 1000).toFixed(2)]].forEach(([id, v]) => { const e = $(id); if (document.activeElement !== e) e.value = v; });
-  $("#waVbatHint").textContent = mv ? t("waVbatVal", { v: ((mv - w.off + c.off) / 1000).toFixed(2), m: ((mv - w.off) / 1000).toFixed(2) }) : st.ext && st.ext.vbatBad ? batBad(st.ext.vbatBad) : t("waVbatNone");
+  $("#waVbatHint").textContent = mv ? t("waVbatVal", { v: dec(((mv - w.off + c.off) / 1000).toFixed(2)), m: dec(((mv - w.off) / 1000).toFixed(2)) }) : st.ext && st.ext.vbatBad ? batBad(st.ext.vbatBad) : t("waVbatNone");
   $("#waVbatHint").textContent += " " + batLow(c.bat).join(" : ") + ".";
   corr.onchange = e => { if (!e.target.dataset.wa) return; waSet(e.target); e.target.blur(); waRender(); };
 
@@ -7101,7 +7102,7 @@ function renderDeps() {
     sh.textContent = t(kind + "Hint" + cfg.txt[k + "Style"]);
   });
   $("#pressStyleHint").textContent = t("pressHint" + (((cfg.press || {}).style | 0) % 4));   // [V172] short hint of the barometer style, like the temperature / humidity
-  $("#holdOut").textContent = (cfg.txt.hold / 1000).toFixed(1) + " s";
+  $("#holdOut").textContent = dec((cfg.txt.hold / 1000).toFixed(1)) + " s";
   renderDateFmt();   // [V53] the list shows the date of TODAY in every format
   renderSunTxt();    // [V54]
   renderWx();        // [V225]
@@ -7293,7 +7294,7 @@ function renderClockSensors() {
   const v = st.snsVal || {}, sn = st.sns || { seen: 0, ok: 0 }, rows = [];
   const add = (bit, name, vals) => {
     if (!(sn.seen & bit)) return;
-    const m = vals.filter(x => x[0] != null).map(x => x[0] + " " + x[1]).join(" · ");
+    const m = vals.filter(x => x[0] != null).map(x => dec(x[0]) + " " + x[1]).join(" · ");
     if ((sn.ok & bit) && !m) return;   // detected but no value yet: nothing to show
     rows.push(`<dt>${name}</dt><dd>${sn.ok & bit ? m : t("clkNo")}</dd>`);
   };
