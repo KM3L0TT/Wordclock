@@ -141,12 +141,9 @@ static void waTick() {
   static const char* const txt[3][WA_N] = {
     { "Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler", "Update" },
     { "Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure", "Update" },
-    { "Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP", "MAJ" } };
+    { "Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP", "MAJ dispo" } };
   static const char* const bad[3] = { "Aussensensor pruefen: Batteriemessung", "Check outside sensor: battery reading", "Vérifier capteur ext. : mesure batterie" };
   const int l = switchLangWeb == 0 ? 0 : switchLangWeb == 3 ? 2 : 1;
-  String upd = l == 2 ? "MAJ" : "Update";
-  if (UpdateAvailable) upd += " " + AvailableVersion;
-  upd += l == 2 ? " dispo" : l == 1 ? " available" : " verfügbar";
   scrMsgWords = waWords | (waBlink ? 8 : 0);
   // one cycle of the sound / vibration when the texts start (sigStart() stays silent at night and while an alarm rings)
   const bool sig = waSnd != 4 || waVib < VB_NPAT;
@@ -156,7 +153,7 @@ static void waTick() {
     sigStart(waSnd == AL_SND_FWC ? (uint8_t)4 : waSnd, waVib);
   }
   for (int i = 0; i < WA_N && !animAbortReq; i++)
-    if (m & (1 << i)) scrollMsg(i == 6 ? upd.c_str() : i == 0 && waBatBad && sel < 0 ? bad[l] : txt[l][i], false, pixels.Color(255, 110, 0), waSpeed);
+    if (m & (1 << i)) scrollMsg(i == 0 && waBatBad && sel < 0 ? bad[l] : txt[l][i], false, pixels.Color(255, 110, 0), waSpeed);
   scrMsgWords = 0;
   if (sig) sigStop();
 }
