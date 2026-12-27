@@ -8,11 +8,13 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.240
+### Version actuelle : V6.4.1.241
 
-**Nouveau (240) :** météo et mises à jour en ligne plus fiables quand la mémoire manque, état WLED sur sa propre ligne dans les onglets LED et Réseau, virgule décimale sur la page web. Détails dans [RELEASE.md](./RELEASE.md).
+**Nouveau (241) :** nouveau câblage des LED des minutes sur la plaque française 11 x 11 (121 en bas à droite, 122 en bas à gauche, 123 en haut à gauche, 124 en haut à droite). Détails dans [RELEASE.md](./RELEASE.md).
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.9, avec la météo en HTTP quand la mémoire manque ; la 227.8 a apporté la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
+**Version 240 :** météo et mises à jour en ligne plus fiables quand la mémoire manque, état WLED sur sa propre ligne dans les onglets LED et Réseau, virgule décimale sur la page web. Détails dans [RELEASE.md](./RELEASE.md).
+
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.10 : nouveau câblage des minutes en 11 x 11 ; la météo passe en HTTP quand la mémoire manque ; la 227.8 a apporté la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -643,7 +645,7 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 ### Plaque française 11 x 11
 
-121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
+121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED) : 121 (bas droite), 122 (bas gauche), 123 (haut gauche) et 124 (haut droite), à partir de la V6.4.1.241. Schéma vu de face : si vous soudez par l'arrière, la gauche et la droite sont inversées.
 
 <img src="./Images/cablage/cablage_FR_11x11.png">
 
@@ -685,7 +687,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.240), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.241), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -715,6 +717,7 @@ Les points marquants du fork :
 | 238 | Confirmations des alarmes et rappels, snooze sur la page web |
 | 239 | Grande plaque française 14x14 (200 LED) |
 | 240 | Météo ESP32 en HTTP quand la mémoire manque pour le HTTPS ; mises à jour en ligne : recherche au démarrage, installation après redémarrage si besoin ; état WLED sur sa propre ligne (onglets LED et Réseau) ; 4 badges au plus ; virgule décimale |
+| 241 | Plaque française 11 x 11 : nouveau câblage des LED des minutes |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |

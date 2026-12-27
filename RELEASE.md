@@ -1,11 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.240, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.241, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Plaque 11×11 (241)
+
+- **241 – Plaque FR 11×11 :** nouveau câblage des LED des minutes (121 en bas à droite, 122 en bas à gauche, 123 en haut à gauche, 124 en haut à droite). Une plaque câblée à l’ancienne manière doit être recâblée avant cette mise à jour.
 
 ## Météo et page web (240)
 
 - **240 – Météo (ESP32) :** quand la mémoire manque pour le HTTPS, la météo est demandée en HTTP simple au lieu d'échouer (erreur « memory »). La position circule alors en clair.
-- **241 – Plaque FR 11×11 :** nouveau câblage des LED des minutes (121 en bas à droite, 122 en bas à gauche, 123 en haut à gauche, 124 en haut à droite). Une plaque câblée à l’ancienne manière doit être recâblée avant cette mise à jour.
 - **240 – Mises à jour en ligne (ESP32) :** recherche de version au démarrage ; installation après un redémarrage quand la mémoire manque.
 - **240 – Alerte de mise à jour (ESP32) :** « MAJ dispo » défile sur l'horloge quand une version plus récente est détectée (onglet Textes défilants → Texte d'alerte).
 - **240 – Place mémoire (ESP32) :** police de l’aperçu réduite aux caractères des plaques françaises (environ 13 Ko gagnés).
