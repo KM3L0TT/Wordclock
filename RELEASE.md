@@ -1,6 +1,17 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.237, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.238, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Confirmations des alarmes et rappels (238)
+
+- **238 – Enregistrement :** ALARME ou RAPPEL + OK + heure pour une entrée activée, même si la confirmation à l'enregistrement est désactivée. Entrée désactivée ou supprimée : rien.
+- **238 – Snooze :** l'heure de la prochaine sonnerie s'affiche avec la confirmation, y compris pour le snooze automatique.
+- **238 – Arrêt :** OK quand une sonnerie est arrêtée (appui de 1 s, page web ou `cmd=stop`).
+- **238 – Annulation du snooze :** (ALARME +) RAPPEL + NOK, par double appui ou `cmd=stop`.
+- **238 – Page web :** pendant un snooze, la tuile reste active (même « 1 fois ») avec l'heure de reprise, le temps restant et un bouton « Annuler » ; le mini tableau de bord affiche le snooze à la place de la prochaine alarme ou du prochain rappel.
+- **238 – Plaques :** les mots concernent la plaque française 16x16. Les autres affichent un ✓ vert ou un ✗ rouge (y compris pour les réglages, le Wi-Fi et la mise à jour locale), suivi de la cloche et de l'heure pour un enregistrement ou un snooze.
+- **238 (correctif) – WLED, saccades :** les mesures des capteurs I2C (AHT20, BMP280 / BME280, GY-21) n'arrêtent plus l'animation pendant la réception ; leur rythme n'est pas réduit.
+- **227.7 (ESP8266), avec la release 238 :** les mêmes confirmations et le même affichage du snooze sur la page web ; le numéro de version ne change pas.
 
 ## API de commande (237)
 

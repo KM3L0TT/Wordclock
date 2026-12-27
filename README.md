@@ -8,9 +8,9 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.237
+### Version actuelle : V6.4.1.238
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -146,6 +146,7 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 - Mot de passe facultatif pour la mise à jour locale, code PIN facultatif pour verrouiller les réglages de la page.
 - Tableau de bord : graphiques, jauges, mini / maxi, tendances, historique de 48 h conservé après un redémarrage, qualité du Wi-Fi, état des capteurs et des modules RTC.
 - Boutons Snooze / Arrêter pendant une sonnerie.
+- Snooze en attente : heure de reprise, temps restant et bouton « Annuler ».
 
 ### Couleurs, luminosité et mode nuit
 
@@ -179,8 +180,38 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 
 - Alarmes et rappels (8 entrées), snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
 - Rappels répétés : de toutes les 15 min à toutes les 4 h (ou durée personnalisée), jusqu'à une heure de fin.
+- Confirmations sur l'horloge : enregistrement, snooze, arrêt et annulation du snooze (voir « Confirmations des alarmes et rappels » ci-dessous).
 - Minuteur, pomodoro et chronomètre ; son et vibration de fin au choix.
 - Buzzer (actif ou passif) et vibreur indépendants, nombreux sons, mélodies et motifs, volume et puissance réglables.
+
+### Confirmations des alarmes et rappels
+
+| Action | Affichage (plaque française 16x16) |
+|---|---|
+| Enregistrement d'une alarme activée | ALARME + OK + son heure |
+| Enregistrement d'un rappel activé | RAPPEL + OK + son heure |
+| Alarme ou rappel désactivé ou supprimé | rien |
+| Snooze d'une alarme (manuel ou automatique) | ALARME + RAPPEL + OK + heure de la prochaine sonnerie |
+| Snooze d'un rappel | RAPPEL + OK + heure de la prochaine sonnerie |
+| Arrêt pendant la sonnerie (appui de 1 s, bouton « Arrêter » ou `cmd=stop`) | OK |
+| Annulation du snooze d'une alarme (double appui ou `cmd=stop`) | ALARME + RAPPEL + NOK |
+| Annulation du snooze d'un rappel (double appui ou `cmd=stop`) | RAPPEL + NOK |
+
+Ces confirmations s'affichent même si l'option « Confirmation à l'enregistrement » est désactivée. Quand une alarme ou un rappel est enregistré désactivé, ou supprimé, rien ne s'affiche (toutes les plaques).
+
+**Autres plaques :** un ✓ vert ou un ✗ rouge remplace les mots. Pour un enregistrement ou un snooze : ✓, puis la cloche, puis l'heure. Pour un arrêt : ✓ seul ; pour une annulation de snooze : ✗ seul. Les autres confirmations (réglages, Wi-Fi, mise à jour locale) utilisent aussi ✓ / ✗ ; la mise à jour depuis GitHub ne change pas.
+
+Rien ne s'affiche quand les LED sont éteintes ou pendant un jeu.
+
+### Snooze affiché sur la page web
+
+Tant qu'un snooze est en attente :
+
+- **Tuile :** elle reste active (non grisée), même pour une alarme « 1 fois », avec l'heure de reprise et le temps restant. Un rappel affiche « Rappel → 14h39 ».
+- **Mini tableau de bord :** la ligne du snooze remplace la prochaine alarme ou le prochain rappel.
+- **Bouton « Annuler » :** il annule le snooze (`cmd=stop`) ; l'horloge affiche NOK ou ✗.
+
+À la fin du snooze, le bandeau disparaît et les boutons Snooze / Arrêter reviennent pendant la sonnerie.
 
 ### Fêtes et dates spéciales
 
@@ -350,7 +381,7 @@ Dans les exemples, remplacez `192.168.178.50` par l'adresse de votre horloge (ou
 - La même clé figure dans **Extras → Notifications (MacroDroid)**.
 - Après « Nouvelle clé », toutes vos adresses sont à mettre à jour.
 
-| Commandes | ESP32 (237) | ESP8266 (227.6) |
+| Commandes | ESP32 (238) | ESP8266 (227.7) |
 |---|---|---|
 | `btn`, `led`, `rappel` | clé obligatoire | clé obligatoire |
 | `timer`, `alarm`, `notify` | clé obligatoire | clé facultative sur le réseau local |
@@ -569,6 +600,8 @@ Un second petit serveur, sans clé, pour les domotiques simples (Homebridge, etc
 
 **WLED par une adresse :** `/api/wled?key=VOTRE_CLE&mode=0` à `3` (désactivé, mots, plein écran, fond).
 
+**WLED plus fluide :** pendant la réception WLED, les capteurs I2C (AHT20, BMP280 / BME280, GY-21) sont mesurés sans mettre l'animation en attente, à un rythme au moins aussi élevé.
+
 La page web utilise aussi `/api/state`, `/api/hist`, `/api/lum`, `/api/config`, `/api/extras`, `/api/shownow`, `/api/lamp`, `/api/time`, `/api/emoji`, `/api/play` et d'autres. Elles servent à l'interface et peuvent changer d'une version à l'autre : ne vous appuyez pas dessus dans vos automatisations.
 
 ---
@@ -613,7 +646,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.237), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.238), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -640,6 +673,7 @@ Les points marquants du fork :
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
+| 238 | Confirmations des alarmes et rappels sur l'horloge (enregistrement, snooze, arrêt, annulation) ; animations WLED plus fluides avec des capteurs I2C ; snooze en attente affiché sur la page web |
 
 <details>
 <summary>Historique de la version d'origine (1.0 à 6.4.1)</summary>
