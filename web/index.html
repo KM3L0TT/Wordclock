@@ -930,6 +930,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <div class="cards" role="radiogroup">
               <label class="card" for="ly0"><input type="radio" name="layout" id="ly0" value="0" data-k="layout"><b data-t="layoutStd"></b><small data-t="layoutStdSub"></small></label>
               <label class="card" for="ly1"><input type="radio" name="layout" id="ly1" value="1" data-k="layout"><b data-t="layoutBig"></b><small data-t="layoutBigSub"></small></label>
+              <label class="card" for="ly2" hidden><input type="radio" name="layout" id="ly2" value="2" data-k="layout"><b data-t="layoutFr14"></b><small data-t="layoutFr14Sub"></small></label>
             </div>
             <p class="hint" data-t="layoutHint"></p>
           </div>
@@ -2712,6 +2713,8 @@ const T = {
     layoutStdSub: "Original-Buchstabenplatte (ESKISTAFÜNF …)",
     layoutBig: "Groß",
     layoutBigSub: "Große Uhr mit neuer Anordnung (ESMISTEFÜNF …)",
+    layoutFr14: "Groß 14 × 14",
+    layoutFr14Sub: "Platte 14 × 14 + 4 Minuten-LEDs (196 bis 199)",
     rowMirror: "Zeilen spiegeln",
     rowMirrorSub: "Nur wenn der LED-Streifen andersherum verlötet ist (oberste Reihe beginnt links).",
     maxMA: "Strombegrenzung (mA)",
@@ -3299,6 +3302,8 @@ const T = {
     layoutStdSub: "Original letter plate (ESKISTAFÜNF …)",
     layoutBig: "Big",
     layoutBigSub: "Big clock with the new letter arrangement (ESMISTEFÜNF …)",
+    layoutFr14: "Big 14 × 14",
+    layoutFr14Sub: "14 × 14 plate + 4 minute LEDs (196 to 199)",
     rowMirror: "Mirror rows",
     rowMirrorSub: "Only if the LED strip was soldered the other way round (top row starts on the left).",
     maxMA: "Current limit (mA)",
@@ -3966,6 +3971,8 @@ const T = {
     layoutFr16Sub: "Matrice DotStar 16 × 16 (256 LED), les 4 coins sont les LED des minutes",
     layoutFr11: "Grande 11 × 11",
     layoutFr11Sub: "Plaque 11 × 11 + 4 LED de minutes (121 à 124)",
+    layoutFr14: "Grande 14 × 14",
+    layoutFr14Sub: "Plaque 14 × 14 + 4 LED de minutes (196 à 199)",
     rowMirror: "Inverser les lignes",
     rowMirrorSub: "Uniquement si la bande de LED est soudée à l'envers (la ligne du haut commence à gauche).",
     maxMA: "Limite de courant (mA)",
@@ -7078,7 +7085,8 @@ function renderDeps() {
     [["ly0", fr ? "layoutFr16" : "layoutStd"], ["ly1", fr ? "layoutFr11" : "layoutBig"]].forEach(([id, k]) => {
       const lb = $("#" + id).closest("label"), b = lb.querySelector("b"), sm = lb.querySelector("small");
       b.dataset.t = k; sm.dataset.t = k + "Sub"; b.textContent = t(k); sm.textContent = t(k + "Sub");
-    }); }
+    });
+    $("#ly2").closest("label").hidden = !fr; }   // 14 x 14 + 4: French only
   $("#maxMAOut").textContent = cfg.maxMA > 0 ? "" : t("off");
   const pd = st.pinDefaults || {};
   $("#pinHint").textContent = t("pinHint", { chip: st.chip, l: pinShort(pd.led), d: pinShort(pd.sda), c: pinShort(pd.scl) });
