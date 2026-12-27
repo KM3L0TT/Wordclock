@@ -2132,7 +2132,7 @@ const mock = {
     dhtFound: true, dhtTemp: 21.5, dhtHum: 48, sns: { seen: 15, ok: 15 },
     // demo: outside sensor with a low battery, so that the alert tile and its settings are shown
     ext: { heard: true, live: true, t: 12.1, h: 79, p: 1008.6, vbat: 3420, age: 95, rssi: -64, fw: "1.0.2", chip: "ESP32-C3 (rev. 0.4)", mac: "A4:CF:12:00:00:01" },
-    warn: { on: 1, ver: "", ton: true, txt: 67, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
+    warn: { on: 1, ton: true, txt: 67, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
   },
   custom: ["", "", "", ""]
 };
@@ -5375,9 +5375,9 @@ function pvMinMax(out, x, [mn, mx]) {
 }
 // alert text: same texts as waTick() (wcalerts.h), orange, words of the plate chosen in the alert tile
 const AL_SCROLL = {
-  de: ["Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler"],
-  en: ["Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure"],
-  fr: ["Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP"]
+  de: ["Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler", "Update"],
+  en: ["Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure", "Update"],
+  fr: ["Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP", "MAJ dispo"]
 };
 function pvAlertList() {
   const w = { on: (st && st.warn && st.warn.on) | 0, txt: cfg.warn ? cfg.warn.txt : 67 };
@@ -5406,7 +5406,7 @@ function pvBuild() {
     if (!pvAlertList().length) pvScrollText(out, " ", w.spd || 80);   // no alert: empty plate
     pvAlertList().forEach(i => {
       const f = [];
-      pvScrollText(f, i === 0 && batCheck() && $("#pvManual").hidden ? BAT_CHECK[["de", "en", "en", "fr"][cfg.lang | 0]] || BAT_CHECK.en : i === 6 ? updText(["de", "en", "en", "fr"][cfg.lang | 0] || "en") : texts[i], w.spd || 80);
+      pvScrollText(f, i === 0 && batCheck() && $("#pvManual").hidden ? BAT_CHECK[["de", "en", "en", "fr"][cfg.lang | 0]] || BAT_CHECK.en : texts[i], w.spd || 80);
       f.forEach(([b]) => { b.forEach(r => r.forEach((v, c) => { if (v) r[c] = "#ff6e00"; })); b.alWords = (w.words | 0) & (w.blink && Math.floor(ms0 / 250) % 2 ? ~4 : ~0); ms0 += w.spd || 80; });
       f[f.length - 1][0].alWords = 0;
       out.push(...f);
@@ -6739,10 +6739,6 @@ const WA_T = {
 const WA_TAB = ["sys", "sys", "sys", "sys", "time", "net", "sys"];
 const WA_UPD = { fr: "Mise à jour disponible", en: "Update available", de: "Update verfügbar" };
 const waName = i => i === 6 ? WA_UPD[L] || WA_UPD.en : (WA_T[L] || WA_T.en)[i + 1];
-function updText(l) {   // same text as waTick() (wcalerts.h)
-  const v = st && st.warn && st.warn.on & 64 ? " " + st.warn.ver : "";
-  return l === "fr" ? "MAJ" + v + " dispo" : "Update" + v + (l === "de" ? " verfügbar" : " available");
-}
 const WA_EVERY = [[1, "1 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [240, "4 h"], [360, "6 h"], [720, "12 h"], [1440, "24 h"]];
 const WA_WORDS = ["", "INFO", "MESSAGE", "MESSAGE + INFO", "ALARME", "ALARME + INFO", "ALARME + MESSAGE", "ALARME + MESSAGE + INFO"];
 // The settings live in cfg.warn: saved with "Save" / undone with "Discard" like all the others.
@@ -6760,7 +6756,7 @@ function waSet(el) {   // one changed control
 // [V231] one plain sentence under each alert of the tile
 function waHelp(i) {
   const e = (st && st.ext) || {}, l = WA_T[L] ? L : "en", T = (fr, en, de) => ({ fr, en, de })[l];
-  if (i === 6) return "Version " + ((st.warn && st.warn.ver) || "?") + T(" : à installer depuis l'onglet Système.", ": install it from the System tab.", ": im Tab System installieren.");
+  if (i === 6) return "";
   if (i === 0) return batCheck() ? T("La mesure de la batterie est impossible : vérifiez le montage.", "The battery reading is implausible: check the wiring.", "Die Batteriemessung ist unplausibel: Verdrahtung prüfen.")
     : (e.vbat ? T("Tension : ", "Voltage: ", "Spannung: ") + dec((e.vbat / 1000).toFixed(2)) + " V. " : "") + T("Rechargez ou remplacez la batterie.", "Recharge or replace the battery.", "Batterie laden oder ersetzen.");
   if (i === 1) {
