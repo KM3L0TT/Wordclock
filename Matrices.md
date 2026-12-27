@@ -28,7 +28,9 @@ Ce document décrit les fichiers des matrices de l'horloge : **11×11**, **14×1
 
 Chaînage en **serpentin** : DIN entre sur la LED 0, la première rangée va de 0 à 10, la suivante revient de 11 à 21, et ainsi de suite.
 
-Points minutes : 121 (+1, haut gauche), 122 (+2, haut droite), 123 (+3, bas droite), 124 (+4, bas gauche).
+Points minutes (firmware ESP32 V6.4.1.241 et ESP8266 227.10, et suivants), dans l'ordre de la chaîne : la sortie de la LED 120 va à 121 (bas droite), puis 122 (bas gauche), 123 (haut gauche) et 124 (haut droite). L'affichage ne change pas : +1 = 123 (haut gauche), +2 = 124 (haut droite), +3 = 121 (bas droite), +4 = 122 (bas gauche).
+
+Les gabarits PDF et le schéma indiquent le sens des données par des flèches vertes, qui restent visibles une fois les LED collées.
 
 ![Câblage 11×11](https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_FR_11x11.png?raw=true)
 

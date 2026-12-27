@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.9), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.10), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -23,6 +23,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.7** | Confirmations des alarmes et rappels sur l'horloge ; ✓ / ✗ à la place de OK / NOK hors plaque française 16x16 ; snooze en attente affiché sur la page web |
 | **227.8** | Grande plaque française **14x14** (200 LED) |
 | **227.9** | Météo en HTTP quand la mémoire manque pour le HTTPS (position alors envoyée en clair) ; virgule sur la durée de pause des textes |
+| **227.10** | Plaque française 11x11 : nouveau câblage des LED des minutes ; page web plus légère |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -519,6 +520,8 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
 
+Depuis la 227.10, les LED des minutes sont, vues de face : 121 (bas droite), 122 (bas gauche), 123 (haut gauche) et 124 (haut droite). Si vous soudez par l'arrière, la gauche et la droite sont inversées.
+
 <img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_FR_11x11.png?raw=true">
 
 ### Plaque française 16 x 16
@@ -557,7 +560,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.9), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.10), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 

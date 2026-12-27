@@ -1,6 +1,11 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.9 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.10 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Câblage 11x11 et page web (227.10)
+
+- **227.10 – Plaque française 11x11 :** les LED des minutes changent d’ordre : 121 en bas à droite, 122 en bas à gauche, 123 en haut à gauche, 124 en haut à droite. L’affichage ne change pas.
+- **227.10 – Page web :** police de l’aperçu réduite aux caractères des plaques françaises.
 
 ## Météo et virgule décimale (227.9)
 
