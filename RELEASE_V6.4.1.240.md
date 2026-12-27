@@ -6,6 +6,12 @@ Quand la mémoire manquait pour le HTTPS, la météo échouait avec l'erreur « 
 
 **À savoir :** en HTTP, la latitude et la longitude circulent en clair et la réponse n'est pas protégée.
 
+## Mises à jour en ligne (ESP32)
+
+L'horloge cherche la nouvelle version au démarrage, quand la mémoire est libre. Si la mémoire manque au moment d'installer, elle redémarre puis télécharge la mise à jour. La recherche au démarrage demande le mode de mise à jour **Automatique** (onglet Système).
+
+**Première installation :** si votre horloge affiche « Mémoire libre insuffisante » à la connexion à GitHub, installez la 240 par USB, ou choisissez la mise à jour locale puis `http://<IP-de-l-horloge>:2022/update`. Repassez ensuite en Automatique.
+
 ## Page web
 
 - **WLED :** ligne « État » avec pastille dans les onglets LED et Réseau.

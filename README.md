@@ -10,7 +10,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ### Version actuelle : V6.4.1.240
 
-**Nouveau (240) :** météo plus fiable quand la mémoire manque, état WLED sur sa propre ligne dans les onglets LED et Réseau, virgule décimale sur la page web. Détails dans [RELEASE.md](./RELEASE.md).
+**Nouveau (240) :** météo et mises à jour en ligne plus fiables quand la mémoire manque, état WLED sur sa propre ligne dans les onglets LED et Réseau, virgule décimale sur la page web. Détails dans [RELEASE.md](./RELEASE.md).
 
 **ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.9, avec la météo en HTTP quand la mémoire manque ; la 227.8 a apporté la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
 
@@ -287,7 +287,7 @@ Les classeurs contiennent un simulateur, le plan de la matrice, le câblage des 
 
 - LED d'état (facultatif, Système → Matériel : interrupteur, GPIO, type RGB WS2812 ou LED simple, inversée ou non ; par défaut la LED intégrée de l'ESP32-S3) : cause du redémarrage, étapes du démarrage, réseau / heure, mise à jour, alarme, rappel, snooze, fin du minuteur et bouton maintenu.
 - Diagnostic : cause du dernier redémarrage (mise sous tension, plantage, watchdog, baisse de tension...), nombre de démarrages, et si l'heure du RTC était utilisable au démarrage (révèle une pile vide).
-- Mise à jour automatique sans ordinateur : l'interface web consulte les releases GitHub de ce dépôt et installe une version plus récente en un clic. La progression s'affiche sur l'horloge. La mise à jour locale par fichier `.bin` reste possible.
+- Mise à jour automatique sans ordinateur : l'interface web consulte les releases GitHub de ce dépôt et installe une version plus récente en un clic. La progression s'affiche sur l'horloge. La mise à jour locale par fichier `.bin` reste possible. Sur ESP32 (depuis la 240), la version est cherchée au démarrage et, si la mémoire manque, l'horloge redémarre avant d'installer.
 - Les réglages sont conservés lors des mises à jour (chaque nouveau réglage est stocké dans un nouvel enregistrement EEPROM placé derrière les autres).
 
 ---
@@ -713,7 +713,7 @@ Les points marquants du fork :
 | 237 | API de commande, rien ne s'affiche quand l'horloge est éteinte |
 | 238 | Confirmations des alarmes et rappels, snooze sur la page web |
 | 239 | Grande plaque française 14x14 (200 LED) |
-| 240 | Météo ESP32 en HTTP quand la mémoire manque pour le HTTPS ; état WLED sur sa propre ligne (onglets LED et Réseau) ; 4 badges au plus ; virgule décimale |
+| 240 | Météo ESP32 en HTTP quand la mémoire manque pour le HTTPS ; mises à jour en ligne : recherche au démarrage, installation après redémarrage si besoin ; état WLED sur sa propre ligne (onglets LED et Réseau) ; 4 badges au plus ; virgule décimale |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
