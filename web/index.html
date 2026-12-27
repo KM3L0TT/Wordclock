@@ -396,6 +396,11 @@ select option.pinused,select option:disabled{color:#9a9a9a}
 .alcards{display:grid;gap:10px}
 .alcard{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--sunken);min-width:0}
 .alcard.rem{border-left-color:var(--ok)}
+.alsnz{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--accent);border-radius:var(--r-s);background:var(--accent-soft);font-weight:650;font-variant-numeric:tabular-nums}
+#nextEvt .snz{color:var(--accent);font-weight:650}
+.alcard.rem .alsnz{border-color:var(--ok);color:var(--ok);background:transparent;background:color-mix(in srgb,var(--ok) 14%,transparent)}
+#nextEvt .snz.rem{color:var(--ok)}
+.zzz{font-style:normal}
 .alcard.bday{--kc:var(--bday);border-left-color:var(--kc)}
 .alcard.sdate{--kc:var(--sdate);border-left-color:var(--kc)}
 .alcard.cd{border-left-color:transparent;background:linear-gradient(180deg,var(--kc) 35%,var(--cdown) 65%) left/4px 100% no-repeat border-box,var(--sunken) border-box}
@@ -4166,6 +4171,55 @@ function renderRing() {
   const lbl = `${rem ? "\uD83D\uDD14" : "\u23F0"} ${h ? `${alHM(h.h, h.m)} · ${(h.t || "").trim() || t(h.k ? "alK1" : "alK0")}` : t(rem ? "alK1" : "alK0")}`;
   if ($("#ringLbl").textContent !== lbl) $("#ringLbl").textContent = lbl;
 }
+// SNOOZE: the clock says which entry waits (alSnzH / M / K) and for how many seconds (alSnzLeft)
+let snzT0 = 0, snzSeen = null;
+function snzList() {
+  if (!st || !Number(st.alSnz) || !st.alSnzL) { snzSeen = null; return []; }
+  const sig = JSON.stringify(st.alSnzL);
+  if (sig !== snzSeen) { snzSeen = sig; snzT0 = Date.now(); }
+  const w = { fr: ["Snooze", "dans {n} min", "Annuler", "Rappel"], de: ["Schlummern", "in {n} Min.", "Abbrechen", "Erinnerung"] }[L] || ["Snooze", "in {n} min", "Cancel", "Reminder"];
+  return st.alSnzL.map(([i, h, m, k, left]) => {
+    const end = snzT0 + left * 1000, at = new Date(end + clockOff), min = Math.max(1, Math.ceil((end - Date.now()) / 60000));
+    return { i, h, m, k, end, at: alHM(at.getHours(), at.getMinutes()), left: w[1].replace("{n}", min), word: w[k ? 3 : 0], cancel: w[2] };
+  }).sort((a, b) => a.end - b.end);
+}
+function renderSnzTile() {
+  if (typeof AL === "undefined" || !AL.list) return;
+  const same = (a, s) => !!a && a.h === s.h && a.m === s.m && (a.k ? 1 : 0) === s.k, by = {};
+  for (const s of snzList()) {
+    const idx = same(AL.list[s.i], s) ? s.i : AL.list.findIndex(a => same(a, s));
+    if (idx < 0) continue;
+    by[idx] = s;
+    // the clock has switched a snoozed once-only entry off: the page takes it over, so that the next save does not arm it again
+    const e = AL.list[idx], b = ((X && X.d && X.d.alarm && X.d.alarm.list) || [])[idx];
+    if (b && !e.d && !e.rep && b.on && same(b, s)) {
+      e.on = 0; b.on = 0;
+      const c = $(`#xAlList > .alcard[data-i="${idx}"] [data-f="on"]`); if (c) c.checked = false;
+    }
+  }
+  $$("#xAlList > .alcard").forEach(card => {
+    const s = by[Number(card.dataset.i)], on = !!s;
+    let box = card.querySelector(".alsnz");
+    const sw = card.querySelector('[data-f="on"]');
+    card.classList.toggle("off", !on && !!sw && !sw.checked);   // a once-only entry is switched off while it is snoozed: not greyed
+    if (!on) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("div"); box.className = "alsnz";
+      box.innerHTML = '<span><i class="zzz">\uD83D\uDCA4</i> <span></span></span><button type="button" class="btn sm" data-snzstop></button>';
+      card.querySelector(".alhead").after(box);
+    }
+    const txt = `${s.word} \u2192 ${s.at} \u00B7 ${s.left}`;
+    if (box.firstChild.lastChild.textContent !== txt) box.firstChild.lastChild.textContent = txt;
+    if (box.lastChild.textContent !== s.cancel) box.lastChild.textContent = s.cancel;
+    box.lastChild.dataset.snzstop = s.i;
+  });
+}
+setInterval(() => { if (!st || document.hidden || userScrolling()) return; renderSnzTile(); renderNextEvt(); }, 1000);
+// the ZZZ of a waiting snooze blinks in step with the A / R of the preview: same clock and same 500 ms phase as alIndTick()
+setInterval(() => {
+  const o = Math.floor(performance.now() / 500) % 2 === 0 ? "1" : "0.15";
+  $$(".zzz").forEach(e => { if (e.style.opacity !== o) e.style.opacity = o; });
+}, 40);
 function renderNextEvt() {
   const box = $("#nextEvt"); if (!box) return;
   let out = [];
@@ -4187,7 +4241,13 @@ function renderNextEvt() {
     }
     out.push(...today);
     // next alarm (k = 0) and next reminder (k = 1), one line each
+    const snz = snzList();
     for (const k of [0, 1]) {
+      const mine = snz.filter(s => s.k === k);   // the waiting snoozes take the line of the next alarm / reminder
+      if (mine.length) {
+        for (const s of mine) out.push(`<span class="snz${k ? " rem" : ""}"><i class="zzz">\uD83D\uDCA4</i> ${k ? "\uD83D\uDD14" : "\u23F0"} ${s.word} \u2192 ${s.at} (${s.left})</span>`);
+        continue;
+      }
       let best = null;
       for (const a of ((xd.alarm && xd.alarm.list) || []).flatMap(alOcc)) {
         if (!a.on || !alValid(a) || (a.k ? 1 : 0) !== k) continue;
@@ -8114,6 +8174,7 @@ function xAlRender() {   // [V44] one card per entry
   $("#xAlCount").textContent = AL.list.length + " / " + AL_MAX;
   $("#xAlAdd").disabled = $("#xAlAddR").disabled = AL.list.length >= AL_MAX;
   $("#xAlEmpty").hidden = AL.list.length > 0;
+  renderSnzTile();
   updateDirty();   // [V42]
 }
 async function xPost(body, quiet) {
@@ -8301,6 +8362,11 @@ function wireExtras() {
   $("#xBzTest").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0, vol: Number($("#xBzVol").value) || 100 }).catch(() => toast(t("xErr"))));   // [V57] live test: the values on screen are sent with the command, nothing is saved
   $("#xVbTest").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "vib", pat: Number($("#xVbPat").value) || 0, pow: Number($("#xVbPow").value) || 100 }).catch(() => toast(t("xErr"))));   // [V57] live test: pattern + strength on screen are sent with the command, nothing is saved
   $("#ringSnz").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "snooze" }).catch(() => toast(t("xErr"))));   // [V142]
+  $("#xAlList").addEventListener("click", e => {
+    const btn = e.target.closest("[data-snzstop]"); if (!btn) return;
+    const i = Number(btn.dataset.snzstop);
+    post("/api/alarm?" + key(), { cmd: "stop", i }).then(() => { if (st && st.alSnzL) st.alSnzL = st.alSnzL.filter(x => x[0] !== i); renderSnzTile(); renderNextEvt(); }).catch(() => toast(t("xErr")));
+  });
   $("#ringStop").addEventListener("click", () => post("/api/alarm?" + key(), { cmd: "stop" }).then(() => { ringStopAt = clockNow().getTime(); if (st) st.alSnz = 0; renderRing(); }).catch(() => toast(t("xErr"))));
   // [V94] STOP next to EVERY test button (class tstop): ends the running test on the clock (text, animation, greeting, countdown, sound, vibration, corners). The test of an alarm / reminder card (data-al) also stops the ringing.
   document.addEventListener("click", async e => {
@@ -10103,6 +10169,7 @@ async function init() {
       const r = await call("/api/lum"), v = Number(r.alSnz) || 0, g = r.alRing == null ? null : Number(r.alRing) || 0;   // [V143] alRing: the clock tells when it rings
       let ch = false;
       if (v !== (Number(st.alSnz) || 0)) { st.alSnz = v; ch = true; }
+      st.alSnzL = r.alSnzL;
       if (g !== null && g !== (st.alRing == null ? null : Number(st.alRing) || 0)) { st.alRing = g; ch = true; }
       if (ch) { renderFace(); renderRing(); }
     } catch (e) {} finally { snzBusy = false; }
