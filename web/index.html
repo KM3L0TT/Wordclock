@@ -7230,12 +7230,14 @@ function statusPills() {
   const si = hasR ? sigInfo(rssi) : { w: "", c: "" }, sig = si.w, sigCls = si.c;
   const rtcBad = st.rtcOk === false || st.rtcStart === "invalid", rtcBatt = !!st.rtc && st.rtcStart === "lostpower";
   const e = st.ext;   // outside sensor (ESP-NOW), only sent by ESP32 clocks
+  const wl = wlPill(pill), ext = e && e.heard ? extPill(e, pill) : "";   // never heard = no pill
+  const full = !!(wl && ext), noNtp = full && !st.ntpOk && !!st.rtc && !rtcBad, noRtc = full && !noNtp;   // [WLED] no room for 5 pills: NTP only, or RTC in its place when NTP is down and the RTC is usable
   setHTML(box,
     pill("Wi-Fi", hasR ? sigCls : "", hasR ? `${st.ssid || ""} · ${wifiQ(rssi)} %, ${rssi} dBm, ${sig}` : "Wi-Fi", hasR ? wifiQ(rssi) + "\u00a0%" : "–", true) +
-    (e && e.heard ? extPill(e, pill) : "") +   // never heard = no pill
-    pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun"), !st.rtc ? pillWord("none") : rtcBad ? pillWord("err") : rtcBatt ? pillWord("batt") : "OK") +
-    pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail"), st.ntpOk ? "OK" : pillWord("err")) +
-    wlPill(pill));
+    ext +
+    (noRtc ? "" : pill("RTC", !st.rtc ? "" : rtcBad || rtcBatt ? "warn" : "ok", !st.rtc ? t("rtcMissing") : rtcBad ? t("rtcBad") : rtcBatt ? t("rtcStart_lostpower") : t("rtcRun"), !st.rtc ? pillWord("none") : rtcBad ? pillWord("err") : rtcBatt ? pillWord("batt") : "OK")) +
+    (noNtp ? "" : pill("NTP", st.ntpOk ? "ok" : "warn", st.ntpOk ? t("ntpSynced", { n: st.ntpAgoMin }) : t("ntpFail"), st.ntpOk ? "OK" : pillWord("err"))) +
+    wl);
 }
 // [WLED] badge: hidden while the effect is off. state: 1 = waiting, 2 = receiving, 3 = wrong number of LEDs, 4 = port 4048 not opened
 const WL_WORDS = { fr: ["Attente", "Reçu", "LED ≠", "Port"], en: ["Waiting", "OK", "LEDs ≠", "Port"], de: ["Wartet", "OK", "LEDs ≠", "Port"] };
