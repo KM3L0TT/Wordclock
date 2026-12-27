@@ -30,7 +30,7 @@ Chaînage en **serpentin** : DIN entre sur la LED 0, la première rangée va de 
 
 Points minutes : 121 (+1, haut gauche), 122 (+2, haut droite), 123 (+3, bas droite), 124 (+4, bas gauche).
 
-![Câblage 11×11](./Images/cablage_FR_11x11.png)
+![Câblage 11×11](./Images/cablage/cablage_FR_11x11.png)
 
 En soudant par l'arrière, la gauche et la droite sont inversées.
 
@@ -80,7 +80,7 @@ Les deux versions ont les mêmes 196 caractères (14×14) et 4 points minutes au
 
 LED 0 à 195 en **serpentin** sur les lettres, puis les points minutes 196 (+1, haut gauche), 197 (+2, haut droite), 198 (+3, bas droite) et 199 (+4, bas gauche).
 
-![Câblage 14×14](./Images/cablage_FR_14x14.png)
+![Câblage 14×14](./Images/cablage/cablage_FR_14x14.png)
 
 En soudant par l'arrière, la gauche et la droite sont inversées.
 
@@ -88,7 +88,7 @@ En soudant par l'arrière, la gauche et la droite sont inversées.
 
 La matrice 14×14 est centrée dans une dalle 16×16. **Sans serpentin** : chaque rangée va de gauche à droite, et la sortie de la fin d'une rangée revient au début de la suivante. Les points minutes sont les LED 0, 15, 255 et 240. La bordure doit rester dans la chaîne, sinon la numérotation est décalée.
 
-![Câblage 16×16](./Images/cablage_FR_16x16.png)
+![Câblage 16×16](./Images/cablage/cablage_FR_16x16.png)
 
 En soudant par l'arrière, la gauche et la droite sont inversées.
 
