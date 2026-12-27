@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V240 update] ALERT "update available" (Texts tab > Alert text): scrolls about 1 min after the start, then at the alert interval, within the alert hours. Files changed: WordClockWithWeb.ino, wcalerts.h, index.html (-> rebuild webpage.h).
 // # [FORK] [V240] V6.4.1.240: WEATHER on ESP32: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). ONLINE UPDATE on ESP32: check at start, install after a restart when the memory is too small. WEB PAGE: WLED state row (LED and Network tabs), 4 pills at most on the mini dashboard, decimal comma. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V239 update] [WLED] FIX 14 x 14 plate (200 LEDs): the layout "LED order (1D)" now follows the serpentine wiring of the letters (it was read row by row, left to right). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V239] V6.4.1.239: NEW PLATE French 14 x 14 + 4 (200 LEDs): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. The program keeps the 256 LED numbering of the 16 x 16 matrix, only the data sent to the strip changes (plate200, txPlate()). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -16398,6 +16399,7 @@ void handleApiState() {
       {
         JsonObject a = s["warn"].to<JsonObject>();
         a["on"] = waActive();
+        a["ver"] = AvailableVersion;  // newest release on GitHub ("-" = not checked)
         a["had"] = waHadExt;
         a["ton"] = waTxtOn;
         a["spd"] = waSpeed;
@@ -17928,7 +17930,7 @@ void handleApiAlerts() {
   waVol = constrain(doc["vol"] | (int)waVol, 5, 100);
   waPow = constrain(doc["pow"] | (int)waPow, 10, 100);
   if (!doc["toff"].isNull()) extTOff = (int16_t)lroundf(constrain(doc["toff"].as<float>(), -10.0f, 10.0f) * 100.0f);
-  waCfg.txt = (doc["txt"] | (int)waCfg.txt) & 0x3F;
+  waCfg.txt = (doc["txt"] | (int)waCfg.txt) & 0x7F;
   waCfg.bat = constrain(doc["bat"] | (int)waCfg.bat, 0, 2);
   waCfg.from = constrain(doc["from"] | (int)waCfg.from, 0, 24);
   waCfg.to = constrain(doc["to"] | (int)waCfg.to, 0, 24);

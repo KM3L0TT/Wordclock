@@ -1,11 +1,11 @@
-// Alerts (outside sensor battery, silent sensor, failed sensors, RTC, NTP): web tile + optional scrolling text (with sound / vibration). ESP32 only.
+// Alerts (outside sensor battery, silent sensor, failed sensors, RTC, NTP, firmware update available): web tile + optional scrolling text (with sound / vibration). ESP32 only.
 #pragma once
 #include <Preferences.h>
 
-#define WA_N 6  // bits: 0 battery, 1 outside sensor silent, 2 sensor of the clock, 3 light sensor, 4 RTC, 5 NTP
+#define WA_N 7  // bits: 0 battery, 1 outside sensor silent, 2 sensor of the clock, 3 light sensor, 4 RTC, 5 NTP, 6 update available
 
 struct WaCfg {
-  uint8_t tile = 0x3F, txt = 0x03;  // tile: unused (the web page shows every alert); txt: alerts that scroll on the clock
+  uint8_t tile = 0x3F, txt = 0x43;  // tile: unused (the web page shows every alert); txt: alerts that scroll on the clock
   uint8_t bat = 0;                  // 0 = Li-ion / LiPo, 1 = 2 x AAA / AA NiMH, 2 = 2 x AAA / AA alkaline
   uint8_t from = 7, to = 22;        // hours of the scrolling text (from == to: all day)
   uint16_t every = 60;              // minutes between two texts
@@ -36,6 +36,7 @@ static void waLoad() {
   waSpeed = p.getUShort("spd", 80);
   waWords = p.getUChar("words", 0);
   waBlink = p.getBool("blink", false);
+  if (!p.isKey("updb")) waCfg.txt |= 0x40;  // settings saved before the update alert: ticked
   extTOff = p.getShort("toff", 0);
   waSnd = p.getUChar("snd", 4);
   waVib = p.getUChar("vib", VB_NPAT);
@@ -49,6 +50,7 @@ static void waSave() {
   if (!p.begin("wcalerts", false)) return;
   p.putBytes("cfg", &waCfg, sizeof(waCfg));
   p.putBool("ext", waHadExt);
+  p.putBool("updb", true);
   p.putBool("ton", waTxtOn);
   p.putUShort("spd", waSpeed);
   p.putUChar("words", waWords);
@@ -110,6 +112,7 @@ static uint8_t waActive() {
   if (lum.on && (lumRaw < 0 || lumRaw >= 1022)) m |= 8;
   if (rtcStarted != 0 && (!rtcTimeValid || rtcStartRead == 2 || rtcStartRead == 3)) m |= 16;  // 2 lost power, 3 invalid
   if (lastNtpSync ? millis() - lastNtpSync >= 3UL * 3600UL * 1000UL : millis() > 600000UL) m |= 32;
+  if (UpdateAvailable) m |= 64;
   return m;
 }
 
@@ -121,8 +124,10 @@ static void waTick() {
   waNow = false;
   const int8_t sel = waNowSel;
   waNowSel = -1;
+  static bool updShown = false;  // update available: announced once about 1 min after the start, without waiting for the interval
   if (!now) {
-    if (!waTxtOn || millis() - last < (unsigned long)waCfg.every * 60000UL) return;
+    const bool first = !updShown && UpdateAvailable && (waCfg.txt & 64) && millis() > 60000UL;
+    if (!waTxtOn || (!first && millis() - last < (unsigned long)waCfg.every * 60000UL)) return;
     if (!hourInWin(waCfg.from, waCfg.to)) return;
   }
   uint8_t m = waActive() & waCfg.txt;
@@ -132,12 +137,16 @@ static void waTick() {
   }
   if (!m) return;
   last = millis();
+  if (m & 64) updShown = true;
   static const char* const txt[3][WA_N] = {
-    { "Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler" },
-    { "Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure" },
-    { "Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP" } };
+    { "Aussensensor: Batterie schwach", "Aussensensor stumm", "Sensorfehler", "Lichtsensorfehler", "RTC-Batterie pruefen", "NTP-Fehler", "Update" },
+    { "Outside sensor: low battery", "Outside sensor silent", "Sensor failure", "Light sensor failure", "Check RTC battery", "NTP failure", "Update" },
+    { "Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP", "MAJ" } };
   static const char* const bad[3] = { "Aussensensor pruefen: Batteriemessung", "Check outside sensor: battery reading", "Vérifier capteur ext. : mesure batterie" };
   const int l = switchLangWeb == 0 ? 0 : switchLangWeb == 3 ? 2 : 1;
+  String upd = l == 2 ? "MAJ" : "Update";
+  if (UpdateAvailable) upd += " " + AvailableVersion;
+  upd += l == 2 ? " dispo" : l == 1 ? " available" : " verfügbar";
   scrMsgWords = waWords | (waBlink ? 8 : 0);
   // one cycle of the sound / vibration when the texts start (sigStart() stays silent at night and while an alarm rings)
   const bool sig = waSnd != 4 || waVib < VB_NPAT;
@@ -147,7 +156,7 @@ static void waTick() {
     sigStart(waSnd == AL_SND_FWC ? (uint8_t)4 : waSnd, waVib);
   }
   for (int i = 0; i < WA_N && !animAbortReq; i++)
-    if (m & (1 << i)) scrollMsg(i == 0 && waBatBad && sel < 0 ? bad[l] : txt[l][i], false, pixels.Color(255, 110, 0), waSpeed);
+    if (m & (1 << i)) scrollMsg(i == 6 ? upd.c_str() : i == 0 && waBatBad && sel < 0 ? bad[l] : txt[l][i], false, pixels.Color(255, 110, 0), waSpeed);
   scrMsgWords = 0;
   if (sig) sigStop();
 }
