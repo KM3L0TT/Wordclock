@@ -500,6 +500,10 @@ typedef NeoEsp32I2s1Ws2812xMethod WCMethod;
 #include "Adafruit_HTU21DF.h"         // Used to read temperature and humidity from the GY-21 / HTU21D sensor board (I2C, shares the bus with the RTC)
 #include "RTClib.h"                   // Date and time functions using a DS3231 RTC connected via I2C and Wire lib
 // [FORK] Type declared up here: the Arduino preprocessor puts the auto-generated prototypes (scFind) before the code, so the struct must come first.
+struct PendingUpdate {  // declared here: the Arduino prototype generator needs the type first
+  uint32_t magic;
+  char tag[24];
+};
 struct ScSlot { char id[9]; uint16_t top[5]; char ini[5][4]; };   // 3 initials per score
 // [WXICON] drawing area of the weather icon (declared up here: the Arduino builder puts its function prototypes further down)
 struct WxCanvas { char px[12][14]; };
@@ -18104,10 +18108,6 @@ void installReleaseNow(const String& tag) {  // Download and install the update 
 // [V10 FIX 3] ESP8266: during normal operation only ~27 KB of heap are free, not enough for the TLS download (error -1).
 // So the update is done right after a restart: the version is remembered in the RTC memory (survives the restart), the clock restarts,
 // and bootUpdateCheck() (called early in setup(), before the web server etc. are started) connects to the WiFi and installs it.
-struct PendingUpdate {
-  uint32_t magic;
-  char tag[24];
-};
 const uint32_t PENDING_UPDATE_MAGIC = 0x57435550;  // "WCUP"
 
 #if defined(ESP32)
