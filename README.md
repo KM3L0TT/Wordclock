@@ -12,7 +12,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 **Nouveau :** la grande plaque française **14x14** (200 LED). Voir [Plaque française 14 x 14](#plaque-française-14-x-14).
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.8, avec la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -238,9 +238,13 @@ Tant qu'un snooze est en attente :
 - Alertes (batterie faible, capteur extérieur muet, capteur en panne, capteur de lumière incohérent, pile RTC, NTP) : une tuile sur le mini tableau de bord les affiche toutes ; le texte défilant « Texte d'alerte » (onglet Textes défilants) a son interrupteur, son intervalle, sa vitesse, ses heures, le choix des alertes et les mots de la plaque (INFO, MESSAGE, ALARME, clignotant au choix), avec aperçu et test. Son et vibration au choix, avec volume (buzzer passif), puissance et test ; muets par défaut. Un seul cycle au début de la série d'alertes. Sans alerte active, « Afficher maintenant » ne fait rien défiler.
 - Niveau de la batterie sur les tableaux de bord et le mini tableau de bord : tension, pourcentage estimé, jauge et repère du seuil d'alerte. La même jauge figure dans la section « Capteur extérieur » des onglets Météo et Système.
 - Signal du capteur : indicateur « EXT » sur le mini tableau de bord ; signal et adresse MAC dans l'onglet Réseau.
+- Badges du mini tableau de bord : quand le badge WLED et le badge EXT sont affichés, il n'y a place que pour 4 badges (Wi-Fi, EXT, NTP, WLED). Si le NTP tombe et que le RTC est utilisable, le badge RTC prend la place du NTP.
 - Mesure de batterie improbable (sous 1,5 V en Li-ion / LiPo, sous 0,5 V en NiMH / alcalines, ou au-dessus de 5 V) : alerte « Vérifier capteur ext. : mesure batterie ».
 - Corrections (Système → Correction des capteurs) : température des capteurs de l'horloge ; température, type de batterie et tension du capteur extérieur.
 - Un capteur retiré volontairement s'efface avec le bouton « Retirer », dans la liste des capteurs (onglet Système).
+
+<img src="./Images/captures/capteurext1.png" alt="Section Capteur extérieur : état, dernier envoi et mesures" width="100%"><br>**Capteur extérieur** : état, dernier envoi, température, humidité, pression<br><br>
+<img src="./Images/captures/capteurext2.png" alt="Badges Wi-Fi, EXT, NTP et WLED avec les versions des firmwares"><br>**Mini tableau de bord** : badges et versions des firmwares de l'horloge et du capteur<br><br>
 
 ### Météo par Internet
 
@@ -405,7 +409,7 @@ Dans les exemples, remplacez `192.168.178.50` par l'adresse de votre horloge (ou
 - La même clé figure dans **Extras → Notifications (MacroDroid)**.
 - Après « Nouvelle clé », toutes vos adresses sont à mettre à jour.
 
-| Commandes | ESP32 (238) | ESP8266 (227.7) |
+| Commandes | ESP32 (238) | ESP8266 (227.8) |
 |---|---|---|
 | `btn`, `led`, `rappel` | clé obligatoire | clé obligatoire |
 | `timer`, `alarm`, `notify` | clé obligatoire | clé facultative sur le réseau local |
