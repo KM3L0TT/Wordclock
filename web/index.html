@@ -783,13 +783,13 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           <div class="group" id="wlBox">
             <h3>WLED</h3>
             <div class="rows">
-              <div class="row" id="wlStRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b></span><span id="wlStV" aria-live="polite"></span></div><div class="row"><span class="rt"><b data-t="wlMode"></b><small data-t="wlSub"></small></span><select id="wlM"><option value="0" data-t="wl0"></option><option value="1" data-t="wl1"></option><option value="2" data-t="wl2"></option><option value="3" data-t="wl3"></option></select></div>
+              <div class="row" id="wlStRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b><small class="wlStSub"></small></span><span id="wlStV" aria-live="polite"></span></div><div class="row"><span class="rt"><b data-t="wlMode"></b><small data-t="wlSub"></small></span><select id="wlM"><option value="0" data-t="wl0"></option><option value="1" data-t="wl1"></option><option value="2" data-t="wl2"></option><option value="3" data-t="wl3"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlOrd"></b></span><select id="wlO"><option value="0" data-t="wlO0"></option><option value="1" data-t="wlO1"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlBr"></b><small data-t="wlBrSub"></small></span><select id="wlL"><option value="0" data-t="wlBr0"></option><option value="1" data-t="wlBr1"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlMin"></b></span><span class="inline"><input type="range" id="wlN" min="0" max="100" step="5"><output id="wlNo"></output></span></div>
               <div class="row"><span class="rt"><b data-t="wlBg"></b></span><span class="inline"><input type="range" id="wlB" min="0" max="100" step="5"><output id="wlBo"></output></span></div>
             </div>
-            <p class="hint" id="wlSt" aria-live="polite"></p>
+            
           </div>
           <div class="group" data-lockicon>
             <h3 data-t="gBright">Helligkeit</h3>
@@ -1589,12 +1589,12 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           <div class="group" id="wlNet" hidden>
             <h3>WLED (DDP)</h3>
             <div class="rows">
-              <div class="row" id="wlNsRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b></span><span id="wlNsV" aria-live="polite"></span></div><div class="row" id="wlNpRow"><span class="rt"><b data-t="wlNetPort"></b></span><span class="mono" id="wlNp"></span></div>
+              <div class="row" id="wlNsRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b><small class="wlStSub"></small></span><span id="wlNsV" aria-live="polite"></span></div><div class="row" id="wlNpRow"><span class="rt"><b data-t="wlNetPort"></b></span><span class="mono" id="wlNp"></span></div>
               <div class="row" id="wlNiRow"><span class="rt"><b data-t="wlNetIp"></b></span><span class="mono" id="wlNi"></span></div>
               <div class="row" id="wlNlRow"><span class="rt"><b data-t="wlNetLeds"></b></span><span class="mono" id="wlNl"></span></div>
               <div class="row" id="wlNmRow"><span class="rt"><b data-t="wlNetMx"></b></span><span class="mono" id="wlNm"></span></div>
             </div>
-            <p class="hint" id="wlNs" aria-live="polite"></p>
+            
           </div>
           <div class="group" id="mqttGroup" data-lock>
             <h3 data-t="gMqtt">Home Assistant (MQTT)</h3>
@@ -10246,7 +10246,11 @@ init();
       document.querySelectorAll(".wlStLbl").forEach(e => { e.textContent = { fr: "État", en: "Status", de: "Status" }[l]; });
       setHTML($("#wlStV"), wlDot(d) + word); setHTML($("#wlNsV"), wlDot(d) + word);
       $("#wlStRow").classList.toggle("dep-off", off);
-      $("#wlSt").textContent = off || s === 2 ? "" : wlText(d);   // sentence only when something has to be checked
+      // detail under the title of the state row, no sentence below the block
+      const bad = s === 4 ? "UDP 4048" : s === 3 ? { fr: `${d.rx} LED reçues, ${d.leds} attendues`, en: `${d.rx} LEDs received, ${d.leds} expected`, de: `${d.rx} LEDs empfangen, ${d.leds} erwartet` }[l] : "";
+      const sub = s === 1 ? { fr: `Sortie DDP · port 4048 · ${d.leds} LED`, en: `DDP output · port 4048 · ${d.leds} LEDs`, de: `DDP-Ausgang · Port 4048 · ${d.leds} LEDs` }[l] : bad;
+      $("#wlStRow .wlStSub").textContent = sub; $("#wlNsRow .wlStSub").textContent = bad;   // Network tab: port and LED count already have their own rows
+      
     // Network tab: what has to be entered in WLED, only while the port is open
     $("#wlNet").hidden = off;
     const mx = !Number(d.order);   // 2D: size of the matrix, 1D: number of LEDs
@@ -10254,7 +10258,7 @@ init();
     $("#wlNi").textContent = (st && st.ip) || location.hostname;
     $("#wlNl").textContent = d.leds; $("#wlNlRow").classList.remove("dep-off");
     $("#wlNm").textContent = plate16() ? "14 × 14" : cfg && cfg.lang === 3 ? "11 × 11" : "11 × 10"; $("#wlNmRow").classList.toggle("dep-off", !mx);
-    $("#wlNs").textContent = s === 3 || s === 4 ? wlText(d) : "";
+    
   };
   const get = () => call("/api/wled").then(show).catch(() => {});
   for (const k in ids) $("#" + ids[k]).addEventListener("change", e => post("/api/wled", { [k]: Number(e.target.value) }).then(show).catch(err => toast(err.message)));
