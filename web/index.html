@@ -2122,7 +2122,7 @@ const mock = {
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
   },
   status: {
-    version: "V6.4.1.237", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
+    version: "V6.4.1.240", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
     now: (() => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(), timeSrc: "ntp",
     rtcNow: (() => { const d = new Date(Date.now() - 3000), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(),   // [V190] demo: the RTC is 3 s behind the clock
     wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, hmin: 62, hmax: 94, pmin: 1009.4, pmax: 1018.1, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
@@ -2132,7 +2132,7 @@ const mock = {
     dhtFound: true, dhtTemp: 21.5, dhtHum: 48, sns: { seen: 15, ok: 15 },
     // demo: outside sensor with a low battery, so that the alert tile and its settings are shown
     ext: { heard: true, live: true, t: 12.1, h: 79, p: 1008.6, vbat: 3420, age: 95, rssi: -64, fw: "1.0.2", chip: "ESP32-C3 (rev. 0.4)", mac: "A4:CF:12:00:00:01" },
-    warn: { on: 1, ton: true, txt: 3, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
+    warn: { on: 1, ver: "", ton: true, txt: 67, spd: 80, words: 0, blink: false, snd: 4, vib: 14, vol: 100, pow: 100, bat: 0, from: 7, to: 22, every: 60, off: 0, toff: 0 }
   },
   custom: ["", "", "", ""]
 };
@@ -2185,7 +2185,7 @@ const api = {
   async action(name, body) {
     if (MOCK) {
       await sleep(name === "updatecheck" ? 1200 : 300);
-      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.237", available: false };
+      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.240", available: false };
       return { ok: true };
     }
     return post("/api/" + name, body);
@@ -5380,10 +5380,10 @@ const AL_SCROLL = {
   fr: ["Capteur ext. : batterie faible", "Capteur ext. muet", "Capteur en panne", "Capteur de lumière en panne", "Vérifier la pile RTC", "Échec NTP"]
 };
 function pvAlertList() {
-  const w = { on: (st && st.warn && st.warn.on) | 0, txt: cfg.warn ? cfg.warn.txt : 3 };
+  const w = { on: (st && st.warn && st.warn.on) | 0, txt: cfg.warn ? cfg.warn.txt : 67 };
   if (!$("#pvManual").hidden) return [Number($("#pvAlIn").value) || 0];
   let m = w.on & w.txt;
-  return [0, 1, 2, 3, 4, 5].filter(i => m >> i & 1);
+  return [0, 1, 2, 3, 4, 5, 6].filter(i => m >> i & 1);
 }
 function pvAlertWords(bits) {   // INFO (L14), MESSAGE (L14), ALARME (L03), like scrollMsg()
   if (!plate16()) return [];
@@ -5406,7 +5406,7 @@ function pvBuild() {
     if (!pvAlertList().length) pvScrollText(out, " ", w.spd || 80);   // no alert: empty plate
     pvAlertList().forEach(i => {
       const f = [];
-      pvScrollText(f, i === 0 && batCheck() && $("#pvManual").hidden ? BAT_CHECK[["de", "en", "en", "fr"][cfg.lang | 0]] || BAT_CHECK.en : texts[i], w.spd || 80);
+      pvScrollText(f, i === 0 && batCheck() && $("#pvManual").hidden ? BAT_CHECK[["de", "en", "en", "fr"][cfg.lang | 0]] || BAT_CHECK.en : i === 6 ? updText(["de", "en", "en", "fr"][cfg.lang | 0] || "en") : texts[i], w.spd || 80);
       f.forEach(([b]) => { b.forEach(r => r.forEach((v, c) => { if (v) r[c] = "#ff6e00"; })); b.alWords = (w.words | 0) & (w.blink && Math.floor(ms0 / 250) % 2 ? ~4 : ~0); ms0 += w.spd || 80; });
       f[f.length - 1][0].alWords = 0;
       out.push(...f);
@@ -5744,7 +5744,7 @@ function pvSync() {
   { const fe = $("#pvFeelIn"), xo = wxOut() || {}; fe.closest("label").hidden = !(pv.out && pv.kind === "temp"); fe.placeholder = xo.fl != null ? String(xo.fl) : ""; fe.oninput = () => $("#pvReplay").click(); }
   $("#pvPressIn").closest("label").hidden = !isP;
   { const al = $("#pvAlIn"); al.closest("label").hidden = pv.kind !== "alert";
-    if (al.dataset.l !== L) { al.dataset.l = L; const cur = al.value; al.innerHTML = (WA_T[L] || WA_T.en).slice(1, 7).map((n, i) => `<option value="${i}">${n}</option>`).join(""); al.value = cur || "0"; }
+    if (al.dataset.l !== L) { al.dataset.l = L; const cur = al.value; al.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(waName).map((n, i) => `<option value="${i}">${n}</option>`).join(""); al.value = cur || "0"; }
     al.onchange = () => $("#pvReplay").click(); }
   {   // [V229] name of the source really used for the "live" preview
     const e = st && st.ext, live = !!(e && e.live);
@@ -5793,7 +5793,7 @@ function pvSync() {
     $("#pvSrcInfo").innerHTML = line("pvNow", has ? now || "–" : none) + (day ? line("pvDayMm", day) : "");
     if (pv.kind === "alert") {
       const on = ((st && st.warn && st.warn.on) & (cfg.warn && cfg.warn.txt)) | 0, x = WA_T[L] || WA_T.en;
-      $("#pvSrcInfo").innerHTML = line("pvSrcAl", on ? [0, 1, 2, 3, 4, 5].filter(i => on >> i & 1).map(i => i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]).join(", ") : t("pvAlNone"));
+      $("#pvSrcInfo").innerHTML = line("pvSrcAl", on ? [0, 1, 2, 3, 4, 5, 6].filter(i => on >> i & 1).map(i => i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : waName(i)).join(", ") : t("pvAlNone"));
     }
     if (pv.kind === "wx" && xw) {   // weather text: every value received, not only the sky
       const one = (k, v, f, u) => v != null ? line(k, `${f(Number(v))} ${u}`) : "";
@@ -6736,7 +6736,13 @@ const WA_T = {
   en: ["Alerts", "Outside sensor battery low", "Outside sensor silent", "Sensor of the clock failed", "Light sensor implausible", "RTC battery / invalid time", "NTP failure", "Alert text", "Show the alerts", "Alerts to show", "From (h)", "To (h)", "Words lit on the plate during this text: INFO, MESSAGE, ALARME, alone or together.", "Blink ALARME", "Battery"],
   de: ["Warnungen", "Batterie des Außensensors schwach", "Außensensor stumm", "Sensor der Uhr ausgefallen", "Lichtsensor unplausibel", "RTC-Batterie / Zeit ungültig", "NTP-Fehler", "Warntext", "Warnungen anzeigen", "Angezeigte Warnungen", "Von (h)", "Bis (h)", "Wörter auf der Platte während dieses Texts: INFO, MESSAGE, ALARME, einzeln oder zusammen.", "ALARME blinken lassen", "Batterie"]
 };
-const WA_TAB = ["sys", "sys", "sys", "sys", "time", "net"];
+const WA_TAB = ["sys", "sys", "sys", "sys", "time", "net", "sys"];
+const WA_UPD = { fr: "Mise à jour disponible", en: "Update available", de: "Update verfügbar" };
+const waName = i => i === 6 ? WA_UPD[L] || WA_UPD.en : (WA_T[L] || WA_T.en)[i + 1];
+function updText(l) {   // same text as waTick() (wcalerts.h)
+  const v = st && st.warn && st.warn.on & 64 ? " " + st.warn.ver : "";
+  return l === "fr" ? "MAJ" + v + " dispo" : "Update" + v + (l === "de" ? " verfügbar" : " available");
+}
 const WA_EVERY = [[1, "1 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [240, "4 h"], [360, "6 h"], [720, "12 h"], [1440, "24 h"]];
 const WA_WORDS = ["", "INFO", "MESSAGE", "MESSAGE + INFO", "ALARME", "ALARME + INFO", "ALARME + MESSAGE", "ALARME + MESSAGE + INFO"];
 // The settings live in cfg.warn: saved with "Save" / undone with "Discard" like all the others.
@@ -6754,6 +6760,7 @@ function waSet(el) {   // one changed control
 // [V231] one plain sentence under each alert of the tile
 function waHelp(i) {
   const e = (st && st.ext) || {}, l = WA_T[L] ? L : "en", T = (fr, en, de) => ({ fr, en, de })[l];
+  if (i === 6) return "Version " + ((st.warn && st.warn.ver) || "?") + T(" : à installer depuis l'onglet Système.", ": install it from the System tab.", ": im Tab System installieren.");
   if (i === 0) return batCheck() ? T("La mesure de la batterie est impossible : vérifiez le montage.", "The battery reading is implausible: check the wiring.", "Die Batteriemessung ist unplausibel: Verdrahtung prüfen.")
     : (e.vbat ? T("Tension : ", "Voltage: ", "Spannung: ") + dec((e.vbat / 1000).toFixed(2)) + " V. " : "") + T("Rechargez ou remplacez la batterie.", "Recharge or replace the battery.", "Batterie laden oder ersetzen.");
   if (i === 1) {
@@ -6778,8 +6785,8 @@ function waRender() {
   const on = w ? w.on : 0;   // every anomaly is shown on the tile
   card.hidden = !on;
   if (!w || !c) return;
-  setHTML(card, `<dl class="kv">` + [0, 1, 2, 3, 4, 5].filter(i => on >> i & 1).map(i =>
-    `<dt><a href="#" data-watab="${WA_TAB[i]}" style="color:inherit"><span class="dot ${i === 1 || i === 2 ? "bad" : "warn"}"></span>${i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : x[i + 1]}</a><br><small class="muted">${waHelp(i)}</small></dt><dd></dd>`).join("") + `</dl>`);
+  setHTML(card, `<dl class="kv">` + [0, 1, 2, 3, 4, 5, 6].filter(i => on >> i & 1).map(i =>
+    `<dt><a href="#" data-watab="${WA_TAB[i]}" style="color:inherit"><span class="dot ${i === 1 || i === 2 ? "bad" : "warn"}"></span>${i === 0 && batCheck() ? BAT_CHECK[L] || BAT_CHECK.en : waName(i)}</a><br><small class="muted">${waHelp(i)}</small></dt><dd></dd>`).join("") + `</dl>`);
   card.onclick = e => { const a = e.target.closest("[data-watab]"); if (!a) return; e.preventDefault(); const b = $("#t-" + a.dataset.watab); if (b) b.click(); };
 
   // corrections of the outside sensor (System > Hardware)
@@ -6807,7 +6814,7 @@ function waRender() {
     `<div class="rows">${row(t("interval"), sel("every", every, c.every) + `<button type="button" class="btn sm" data-wanow>${t("showNow")}</button>`)}</div>` +
     `<div class="slider w"><label for="waSpd">${t("speed")}</label><input type="range" id="waSpd" data-wa="spd" min="40" max="400" step="10" value="${c.spd}"><output for="waSpd">${c.spd} ms</output></div>` +
     (sig ? `<div class="rows">${sig}</div>` : "") +
-    `<div class="rows">${row(x[9], "")}${[0, 1, 2, 3, 4, 5].map(i => sw(x[i + 1], "txt", c.txt >> i & 1, i)).join("")}${row(x[10], hour("from", c.from))}${row(x[11], hour("to", c.to))}</div>` +
+    `<div class="rows">${row(x[9], "")}${[0, 1, 2, 3, 4, 5, 6].map(i => sw(waName(i), "txt", c.txt >> i & 1, i)).join("")}${row(x[10], hour("from", c.from))}${row(x[11], hour("to", c.to))}</div>` +
     (plate16() ? `<div class="rows">${row(t("wordsTitle"), sel("words", WA_WORDS.map((n, i) => [i, i ? n : t("wordsNone")]), c.words), x[12])}${c.words & 4 ? sw(x[13], "blink", c.blink) : ""}</div>` : "") + `</div></details>`));
   txt.oninput = e => { const k = e.target.dataset.wa; if (k === "spd" || k === "vol" || k === "pow") e.target.nextElementSibling.textContent = e.target.value + (k === "spd" ? " ms" : ""); };
   txt.onchange = e => { if (!e.target.dataset.wa) return; waSet(e.target); e.target.blur(); waRender(); if (pv.kind === "alert") pvPlay(); };
