@@ -6698,7 +6698,7 @@ function renderDeps() {
     sh.textContent = t(kind + "Hint" + cfg.txt[k + "Style"]);
   });
   $("#pressStyleHint").textContent = t("pressHint" + (((cfg.press || {}).style | 0) % 4));   // [V172] short hint of the barometer style, like the temperature / humidity
-  $("#holdOut").textContent = (cfg.txt.hold / 1000).toFixed(1) + " s";
+  $("#holdOut").textContent = (cfg.txt.hold / 1000).toFixed(1).replace(".", L === "en" ? "." : ",") + " s";
   renderDateFmt();   // [V53] the list shows the date of TODAY in every format
   renderSunTxt();    // [V54]
   renderWx();        // [V225]
