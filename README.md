@@ -32,7 +32,7 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 *Plaque 16x16 ou 14x14 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
 
-<img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
+<img src="./Images/photos/WordClockDE.jpeg" alt="Variante allemande" width="360">
 
 *Variante allemande (d'origine) : 07:43 ou 19:43. La variante anglaise existe aussi.*
 
@@ -631,13 +631,13 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
 
-<img src="./Images/cablage_FR_11x11.png">
+<img src="./Images/cablage/cablage_FR_11x11.png">
 
 ### Plaque française 14 x 14
 
 196 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes : 196 (haut gauche), 197 (haut droite), 198 (bas droite) et 199 (bas gauche), soit 200 LED. Schéma vu de face : si vous soudez par l'arrière, la gauche et la droite sont inversées.
 
-<img src="./Images/cablage_FR_14x14.png">
+<img src="./Images/cablage/cablage_FR_14x14.png">
 
 Dans l'interface web, en français : **Affichage → Type d'horloge → Grande 14 × 14**.
 
@@ -645,17 +645,17 @@ Dans l'interface web, en français : **Affichage → Type d'horloge → Grande 1
 
 256 LED, toutes les lignes de gauche à droite (pas de serpentin). Les points des minutes sont les 4 coins de la matrice. Schéma vu de face.
 
-<img src="./Images/cablage_FR_16x16.png">
+<img src="./Images/cablage/cablage_FR_16x16.png">
 
 ### Plaques DE / EN (10 x 11)
 
-<img src="./Images/wiring1.PNG">
+<img src="./Images/cablage/wiring1.PNG">
 
-<img src="./Images/wiring2.PNG">
+<img src="./Images/cablage/wiring2.PNG">
 
 110 LED en serpentin, départ en haut à droite, puis les 4 LED des minutes (114 LED). Schéma vu de face, minutes dans l’ordre par défaut du firmware.
 
-<img src="./Images/cablage_DE_EN_10x11.png">
+<img src="./Images/cablage/cablage_DE_EN_10x11.png">
 
 Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas droite, bas gauche, haut gauche), réglez l’ordre des LED des minutes sur `4,1,2,3`.
 
@@ -663,7 +663,7 @@ Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas d
 
 **Remarque :** respectez le sens du ruban de LED comme sur les images. Les LED portent de petites flèches qui indiquent leur sens :
 
-<img src="./Images/wiring3.PNG">
+<img src="./Images/cablage/wiring3.PNG">
 
 Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D1 mini) est aussi affiché dans l'interface web, sous Système → Matériel.
 
@@ -803,11 +803,11 @@ Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine trava
 
 - Une fois installé, le plugin s'affiche :
 
-<img src="./Images/IMG_1647.PNG">
+<img src="./Images/homebridge/IMG_1647.PNG">
 
 - Ouvrez ses « Paramètres » et ajoutez la WordClock comme nouvel « Accessoire » :
 
-<img src="./Images/IMG_1648.PNG">
+<img src="./Images/homebridge/IMG_1648.PNG">
 
 - Ajoutez le code suivant à l'accessoire, après avoir remplacé « WordClockIP » par l'adresse IP de votre WordClock et adapté la valeur « name » :
 
@@ -835,7 +835,7 @@ Aucune nouvelle fonction n'est prévue pour l'instant. Le projet d'origine trava
 
 - Après le redémarrage, vous pouvez éteindre et allumer les LED depuis Homebridge, HomeKit, des scénarios d'automatisation et Siri :
 
-<img src="./Images/IMG_1649.PNG">
+<img src="./Images/homebridge/IMG_1649.PNG">
 
 ---
 
