@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.8] NEW PLATE French 14 x 14 + 4 (200 LEDs) on the ESP8266 (back-port from V239): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb_1.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] WEB PAGE: the sleep symbol (ZZZ) of a waiting snooze blinks (tile and dashboard). Files changed: index_1.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] WEB PAGE: the waiting snooze of a REMINDER is green (tile and dashboard), like the reminder tiles. Files changed: index_1.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] FIX one snooze per alarm / reminder: snoozing or stopping a reminder no longer cancels the snooze of an alarm. cmd=stop while ringing stops only that one; &i= cancels one snooze. JSON alSnzL replaces alSnzI / H / M / K / Left. Files changed: WordClockWithWeb_1.ino, index_1.html (-> rebuild webpage.h).
@@ -663,6 +664,8 @@ bool layoutBig = false;       // false = standard panel (original letter plate) 
 inline bool plate16() { return switchLangWeb == 3 && !layoutBig; }
 inline int plateCols() { return plate16() ? 16 : 11; }
 inline int matrixEnd() { return plate16() ? 256 : MINUTE_LED_BASE; }  // LEDs below this number belong to the letter matrix
+// true = 14 x 14 plate with 200 LEDs (layout 2). The program keeps the 256 LED numbering of the 16 x 16 matrix, only the data sent to the strip changes (pack200()).
+bool plate200 = false;
 inline int p16(int row, int col) { return row * 16 + col; }  // LED index on the 16 x 16 progressive matrix (row and col 0-based from top-left, left-to-right)
 int minLed(int k) {
   if (plate16()) {
@@ -990,11 +993,27 @@ class WCPixels : public Adafruit_NeoPixel {
 #else
   void txRaw() { Adafruit_NeoPixel::show(); }
 #endif
+  // 256 LED picture -> order of the 200 LED chain, in place (no extra buffer: a source LED is never overwritten before it is read).
+  // The buffer is restored by showRaw() afterwards.
+  static void pack200(uint8_t* buf) {
+    static const int corner[4] = { 0, 15, 255, 240 };
+    uint8_t c4[4][3];  // the corners are saved first: LED 0 and 15 get overwritten
+    for (int k = 0; k < 4; k++) memcpy(c4[k], buf + 3 * corner[k], 3);
+    int led = 0;
+    for (int r = 1; r <= 14; r++)
+      for (int i = 0; i < 14; i++) {
+        const int c = (r % 2) ? 1 + i : 14 - i;
+        memcpy(buf + 3 * led++, buf + 3 * p16(r, c), 3);
+      }
+    memcpy(buf + 3 * led, c4, sizeof(c4));
+    memset(buf + 3 * 200, 0, 3 * (256 - 200));
+  }
   void show() { alBzShowPause(); showRaw(); alBzShowResume(); }
   void showRaw() {
     const float k = outFactor();
     const bool ov = (ovlN > 0 && (briReq > 0 || ovlNight));  // [V35] overlay LEDs (A / R / words of the alarms)
-    if (k >= 0.9999f && !ov) { txRaw(); return; }
+    const bool p200 = plate200 && plate16() && numPixels() >= 256;
+    if (k >= 0.9999f && !ov && !p200) { txRaw(); return; }
     static uint8_t bk[NUMPIXELS * 3];
     uint8_t *buf = getPixels();
     const int n = min((int)numPixels(), (int)NUMPIXELS) * 3;
@@ -1002,6 +1021,7 @@ class WCPixels : public Adafruit_NeoPixel {
     if (k < 0.9999f)
       for (int i = 0; i < n; i++) buf[i] = (uint8_t)(buf[i] * k + 0.5f);
     if (ov) ovlApply();
+    if (p200) pack200(buf);
     txRaw();
     memcpy(buf, bk, n);
   }
@@ -1941,6 +1961,7 @@ void layDefaults() {
 
 void applyLay() {
   layoutBig = (lay.layout == 1);
+  plate200 = (lay.layout == 2);
   ledMirror = (lay.mirror != 0);
   maxCurrentMA = lay.maxMA;
   applyPlate();
@@ -3546,7 +3567,7 @@ void readEEPROM() {
 
   // [V6 CHANGE 1] Layout settings first, the rest of the settings depends on them:
   EEPROM.get(LAY_OFFSET, lay);
-  if (lay.magic != LAY_MAGIC || lay.layout > 1 || lay.maxMA > 10000) layDefaults();
+  if (lay.magic != LAY_MAGIC || lay.layout > 2 || lay.maxMA > 10000) layDefaults();
   applyLay();
 
   // Copy bytes from EEPROM
@@ -16102,7 +16123,8 @@ void handleApiConfig() {
   bool showIp = c["showIp"] | (useshowip != 0);
   bool verOn = c["verOn"] | (bvCfg.on != 0);  // [V33]
   String verTxt = c["verTxt"].is<const char*>() ? cleanBootText(c["verTxt"].as<const char*>()) : String(bvCfg.txt);  // [V33]
-  int layLayout = constrain((int)(c["layout"] | (int)lay.layout), 0, 1);  // [V6]
+  int layLayout = constrain((int)(c["layout"] | (int)lay.layout), 0, 2);  // [V6]
+  if (lang != 3 && layLayout == 2) layLayout = 0;  // the 14 x 14 plate only exists in French
   bool layMirror = c["rowMirror"] | (lay.mirror != 0);
   int layMaxMA = constrain((int)(c["maxMA"] | (int)lay.maxMA), 0, 10000);
   JsonObjectConst fxc = c["fx"].as<JsonObjectConst>();  // [V5]
