@@ -9,6 +9,8 @@ Ce document décrit les fichiers des deux matrices de l'horloge : **11×11** et 
 | `WordClock_WS2812_SpaceAge_FondNoir_540x540mm__visible500mm__entraxe_40-40_Matrice_11x11.svg` | 11×11 | Plan 540×540 mm, entraxe 40 mm : lettres, LED, câblage, trous, cotes |
 | `Gabarit_Horloge_11x11_A4_taille_reelle.pdf` | 11×11 | Gabarit à l'échelle 1:1 sur 6 feuilles A4 |
 | `Gabarit_Horloge_11x11_A4_taille_reelle + entraxe.pdf` | 11×11 | Même gabarit, avec les cotes d'entraxe sur la feuille 1 |
+| `cablage_FR_11x11.png` | 11×11 | Schéma de câblage vu de face |
+| `cablage_FR_16x16.png` | 16×16 | Schéma de câblage vu de face |
 | `WordClock_11x11.xlsx` | 11×11 | Simulateur, plan de la matrice et planche d'impression |
 | `WordClock_WS2812_SpaceAge_FondNoir_540x540mm__visible500mm__entraxe_33-33mm_Matrice_16x16_v8.svg` | 16×16 | Façade 540×540 mm (zone visible 500×500 mm), entraxe 33,33 mm |
 | `WordClock_WS2812_SpaceAge_FondNoir_115x115mm_Matrice_16x16_v8.svg` | 16×16 | Version compacte, cadre PCB 115×115 mm (page A4) |
@@ -23,6 +25,10 @@ Ce document décrit les fichiers des deux matrices de l'horloge : **11×11** et 
 Chaînage en **serpentin** : DIN entre sur la LED 0, la première rangée va de 0 à 10, la suivante revient de 11 à 21, et ainsi de suite.
 
 Points minutes : 121 (+1, haut gauche), 122 (+2, haut droite), 123 (+3, bas droite), 124 (+4, bas gauche).
+
+![Câblage 11×11](cablage_FR_11x11.png)
+
+En soudant par l'arrière, la gauche et la droite sont inversées.
 
 ### Lettres (dans l'orientation du gabarit)
 
@@ -59,6 +65,14 @@ La signature **SEB** (dernières lettres des rangées 7, 9 et 11) s'allume au d�
 ## Matrice 16×16 V8
 
 Matrice de 14×14 lettres (196 caractères) centrée dans une grille 16×16, avec 4 points minutes aux coins.
+
+### Câblage
+
+**256 LED**, sans serpentin : chaque rangée va de gauche à droite, et la sortie de la fin d'une rangée revient au début de la suivante. Les points minutes sont les LED 0, 15, 255 et 240. La bordure doit rester dans la chaîne, sinon la numérotation est décalée.
+
+![Câblage 16×16](cablage_FR_16x16.png)
+
+En soudant par l'arrière, la gauche et la droite sont inversées.
 
 | L \ Contenu | Lettres (colonnes 2 à 15) | Mots principaux |
 |---|---|---|
