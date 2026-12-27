@@ -42,13 +42,13 @@ Points minutes : 121 (+1, haut gauche), 122 (+2, haut droite), 123 (+3, bas droi
 
 ### Classeur Excel
 
-`WordClock_11x11.xlsx` reprend la mise en page du classeur 16×16. La disposition des mots vient du firmware `WordClockWithWeb.ino` (table `FR_TAB[0]`).
+Dans `WordClock_11x11.xlsx`, la disposition des mots vient du firmware `WordClockWithWeb.ino` (table `FR_TAB[0]`).
 
 - **Simulateur 11x11** : heure réelle ou manuelle, couleurs, test des mots, points minutes et phrase affichée (F9 pour actualiser).
 - **Matrice 11x11 & Casse** : légende par ligne, chaîne des 121 caractères et numéros des LED.
 - **Matrice 11x11 impression** : deux exemplaires côte à côte (ajustage à l'échelle non garanti, utiliser le gabarit PDF pour le perçage).
 
-La signature **SEB** utilise les dernières lettres des rangées 7, 9 et 11. Elle est sur OFF par défaut dans le simulateur : allumée à l'heure pile, le S ferait lire « UNE HEURES ».
+La signature **SEB** (dernières lettres des rangées 7, 9 et 11) s'allume au démarrage de l'horloge. Dans le simulateur 11×11, elle se règle sur « Toujours ON » ou « OFF ».
 
 ### Imprimer le gabarit
 
@@ -84,6 +84,8 @@ Les lignes 1 et 16 sont des bordures avec les points minutes `*` aux coins.
 - **Simulateur 16x16** : heure réelle ou manuelle, phrase affichée et test des mots spéciaux (F9 pour actualiser).
 - **Matrice 16x16 & Casse** : légende détaillée de chaque case et règle de casse « Space Age ».
 - **Matrice 16x16 impression** : planche à imprimer.
+
+La signature **KM3L0TT** (rangée 12) s'allume au démarrage de l'horloge. Dans le simulateur 16×16, elle se règle sur « Toujours ON » ou « OFF ».
 
 ## Police
 
