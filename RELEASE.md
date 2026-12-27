@@ -1,6 +1,11 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.8 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.9 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Météo et virgule décimale (227.9)
+
+- **227.9 – Météo :** quand la mémoire manque pour le HTTPS, la météo est demandée en HTTP simple au lieu d'échouer (erreur « memory »). La position circule alors en clair et la réponse n'est pas protégée.
+- **227.9 – Page web :** la durée de pause des textes défilants s'affiche avec une virgule (sauf en anglais).
 
 ## Plaque française 14x14 (227.8)
 

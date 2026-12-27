@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.8), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.9), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -22,6 +22,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » ; `show`, `lamp` et `night` avec la clé |
 | **227.7** | Confirmations des alarmes et rappels sur l'horloge ; ✓ / ✗ à la place de OK / NOK hors plaque française 16x16 ; snooze en attente affiché sur la page web |
 | **227.8** | Grande plaque française **14x14** (200 LED) |
+| **227.9** | Météo en HTTP quand la mémoire manque pour le HTTPS (position alors envoyée en clair) ; virgule sur la durée de pause des textes |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -556,7 +557,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.8), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.9), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
