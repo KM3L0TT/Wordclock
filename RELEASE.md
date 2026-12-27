@@ -1,6 +1,11 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.7 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.8 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Plaque française 14x14 (227.8)
+
+- **227.8 – Nouvelle plaque :** grande plaque française 14x14 + 4, soit 200 LED, à choisir dans Affichage → « Grande 14 × 14 » (en français uniquement). Reprise de la 239.
+- **227.8 – Câblage :** lettres en serpentin (LED 0 à 195), puis les minutes 196 (haut gauche), 197 (haut droite), 198 (bas droite) et 199 (bas gauche).
 
 ## Confirmations des alarmes et rappels (227.7)
 

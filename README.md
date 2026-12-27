@@ -2,13 +2,13 @@
 
 Logiciel de l'horloge à mots **WordClock**, d'après le projet Thingiverse : [Wordclock Wortuhr](https://www.thingiverse.com/thing:4693081). Également disponible sur [Prusa Printables](https://www.printables.com/de/model/311949-wordclock-2022).
 
-Ce dépôt est un fork de [N1cls](https://github.com/N1cls) / [AWSW-de](https://github.com/AWSW-de), fusionné avec le fork de jffbbb2011 (V6.2.0.8). Il ajoute notamment les plaques françaises 11x11 (police Space Age) et 16x16, des alarmes, des jeux, des capteurs et un tableau de bord web.
+Ce dépôt est un fork de [N1cls](https://github.com/N1cls) / [AWSW-de](https://github.com/AWSW-de), fusionné avec le fork de jffbbb2011 (V6.2.0.8). Il ajoute notamment les plaques françaises 11x11 (police Space Age), 14x14 et 16x16, des alarmes, des jeux, des capteurs et un tableau de bord web.
 
 N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce projet à grandir !
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.7), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.8), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -21,6 +21,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » ; `show`, `lamp` et `night` avec la clé |
 | **227.7** | Confirmations des alarmes et rappels sur l'horloge ; ✓ / ✗ à la place de OK / NOK hors plaque française 16x16 ; snooze en attente affiché sur la page web |
+| **227.8** | Grande plaque française **14x14** (200 LED) |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -28,19 +29,19 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 ## Aperçu
 
-<img src="./Images/captures/plaque-11x11-fr.png" alt="WordClock plaque française 11x11" width="480">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/plaque-11x11-fr.png?raw=true" alt="WordClock plaque française 11x11" width="480">
 
 *Plaque française 11x11 : « il est huit heures moins vingt », soit 19h40 (aperçu de l'interface web).*
 
-<img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/plaque-16x16-fr.png?raw=true" alt="WordClock plaque 16x16" width="480">
 
 *Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3 », soit 19h43 (aperçu de l'interface web).*
 
-<img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/plaque-16x16-fr_mots.png?raw=true" alt="WordClock plaque 16x16" width="480">
 
 *Plaque 16x16 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
 
-<img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/photos/WordClockDE.jpeg?raw=true" alt="Variante allemande" width="360">
 
 *Variante allemande (d'origine) : 07:43 ou 19:43. La variante anglaise existe aussi.*
 
@@ -58,7 +59,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 - Une carte ESP8266 (NodeMCU V3 ou D1 mini)
 - Un module RTC (DS3231 ou PCF8563, seuls ou ensemble) : facultatif mais recommandé, l'horloge affiche alors l'heure même sans Wi-Fi
-- Des LED WS2812B : 114 (plaque 11x11) ou une matrice 16x16
+- Des LED WS2812B : 114 (plaque 11x11), 200 (plaque française 14x14) ou une matrice 16x16
 - Une alimentation 5 V / ≥ 3 A
 - Facultatif : capteur de température / humidité (DHT22, AHT20), capteur de pression (BMP280 / BME280), capteur de lumière, buzzer, vibreur, bouton
 - Facultatif : un accès Internet pour la météo (Open-Meteo, sans compte ni clé)
@@ -173,7 +174,7 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 
 ### Confirmations des alarmes et rappels
 
-| Action | Plaque française 16x16 | Autres plaques |
+| Action | Plaques françaises 16x16 et 14x14 | Autres plaques |
 |---|---|---|
 | Enregistrement d'une alarme activée | ALARME + OK + son heure | ✓, puis cloche, puis heure |
 | Enregistrement d'un rappel activé | RAPPEL + OK + son heure | ✓, puis cloche, puis heure |
@@ -213,7 +214,9 @@ Tant qu'un snooze est en attente :
 - Bulletin météo : il enchaîne les textes cochés (conditions, température, hygrométrie, vent, lever / coucher du soleil en option) sans répéter un texte déjà affiché dans le même créneau.
 - Historique de 48 h des valeurs extérieures dans le tableau de bord ; aperçu et test avec valeurs manuelles dans les textes défilants.
 
-### Plaque 16x16 : matrice V8
+### Plaques 16x16 et 14x14 : matrice V8
+
+La plaque **14x14** (200 LED) a les mêmes lettres et les mêmes fonctions que la 16x16 : seuls les numéros des LED changent. Réglage : **Affichage → Grande 14 × 14** (en français).
 
 La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots METEO, KM/H, MIN, MAX et EXT allumés avec les valeurs météo. **La V8 a évolué pendant la version 225** (KM/H en colonne C15, SEPT, HPA, CINQ et TIMER décalés, T de remplissage en L10 C15, SEB retiré de la 16x16) : comparez votre façade avec le fichier à jour. Détails dans [RELEASE.md](./RELEASE.md).
 
@@ -253,26 +256,26 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 ## Interface web
 
 <!-- CAPTURE : interface complète sur ordinateur -->
-<img src="./Images/captures/webui-bureau.png" alt="Interface web sur ordinateur">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/webui-bureau.png?raw=true" alt="Interface web sur ordinateur">
 
 <!-- CAPTURE : interface sur téléphone -->
-<img src="./Images/captures/webui-telephone.png" alt="Interface web sur téléphone" width="320">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/webui-telephone.png?raw=true" alt="Interface web sur téléphone" width="320">
 
 <!-- Thème sombre -->
-<img src="./Images/captures/webui-sombre.png" alt="Interface web, thème sombre">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/webui-sombre.png?raw=true" alt="Interface web, thème sombre">
 
 ### Quelques écrans
 
-<img src="./Images/captures/tableau-de-bord.png" alt="Tableau de bord" width="100%"><br>**Tableau de bord** : jauges, graphiques, historique 48 h<br><br>
-<img src="./Images/captures/onglet-led.png" alt="Onglet LED" width="100%"><br>**LED** : mode de couleur, couleur, luminosité<br><br>
-<img src="./Images/captures/minidash.png" alt="Mini Tableau de bord"><br>**Mini Tableau de bord** : jauges, capteurs<br><br>
-<img src="./Images/captures/capteur-luminosité-courbe.png" alt="Mini Dash" width="100%"><br>**LED** : Capteur de luminosité, graphique et courbe<br><br>
-<img src="./Images/captures/onglet-alarmes.png" alt="Alarmes et rappels" width="100%"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous<br><br>
-<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
-<img src="./Images/captures/onglet-textes.png" alt="Textes" width="100%"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre...<br><br>
-<img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="100%"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés...<br><br>
-<img src="./Images/captures/onglet-materiel.png" alt="Matériel" width="100%"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton<br><br>
-<img src="./Images/captures/mise-a-jour.png" alt="Mise à jour" width="100%"><br>**Système → Mise à jour** : locale ou automatique<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/tableau-de-bord.png?raw=true" alt="Tableau de bord" width="100%"><br>**Tableau de bord** : jauges, graphiques, historique 48 h<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-led.png?raw=true" alt="Onglet LED" width="100%"><br>**LED** : mode de couleur, couleur, luminosité<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/minidash.png?raw=true" alt="Mini Tableau de bord"><br>**Mini Tableau de bord** : jauges, capteurs<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/capteur-luminosit%C3%A9-courbe.png?raw=true" alt="Mini Dash" width="100%"><br>**LED** : Capteur de luminosité, graphique et courbe<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-alarmes.png?raw=true" alt="Alarmes et rappels" width="100%"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-nuit.png?raw=true" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-textes.png?raw=true" alt="Textes" width="100%"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre...<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-jeux.png?raw=true" alt="Jeux" width="100%"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés...<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/onglet-materiel.png?raw=true" alt="Matériel" width="100%"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton<br><br>
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/captures/mise-a-jour.png?raw=true" alt="Mise à jour" width="100%"><br>**Système → Mise à jour** : locale ou automatique<br><br>
 
 ---
 
@@ -515,23 +518,29 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
 
-<img src="./Images/cablage_FR_11x11.png">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_FR_11x11.png?raw=true">
 
 ### Plaque française 16 x 16
 
 256 LED, toutes les lignes de gauche à droite (pas de serpentin). Les points des minutes sont les 4 coins de la matrice. Schéma vu de face.
 
-<img src="./Images/cablage_FR_16x16.png">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_FR_16x16.png?raw=true">
+
+### Plaque française 14 x 14
+
+196 LED en serpentin, départ en haut à gauche, puis les minutes 196 (haut gauche), 197 (haut droite), 198 (bas droite) et 199 (bas gauche).
+
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_FR_14x14.png?raw=true">
 
 ### Plaques DE / EN (10 x 11)
 
-<img src="./Images/wiring1.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/wiring1.PNG?raw=true">
 
-<img src="./Images/wiring2.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/wiring2.PNG?raw=true">
 
 110 LED en serpentin, départ en haut à droite, puis les 4 LED des minutes (114 LED). Schéma vu de face, minutes dans l’ordre par défaut du firmware.
 
-<img src="./Images/cablage_DE_EN_10x11.png">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/cablage_DE_EN_10x11.png?raw=true">
 
 Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas droite, bas gauche, haut gauche), réglez l’ordre des LED des minutes sur `4,1,2,3`.
 
@@ -539,7 +548,7 @@ Si les minutes sont câblées comme sur les images ci-dessus (haut droite, bas d
 
 **Remarque :** respectez le sens du ruban de LED comme sur les images. Les LED portent de petites flèches qui indiquent leur sens :
 
-<img src="./Images/wiring3.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/cablage/wiring3.PNG?raw=true">
 
 Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D1 mini) est aussi affiché dans l'interface web, sous Système → Matériel.
 
@@ -547,7 +556,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.7), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.8), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -651,11 +660,11 @@ Les points marquants du fork :
 
 - Une fois installé, le plugin s'affiche :
 
-<img src="./Images/IMG_1647.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/homebridge/IMG_1647.PNG?raw=true">
 
 - Ouvrez ses « Paramètres » et ajoutez la WordClock comme nouvel « Accessoire » :
 
-<img src="./Images/IMG_1648.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/homebridge/IMG_1648.PNG?raw=true">
 
 - Ajoutez le code suivant à l'accessoire, après avoir remplacé « WordClockIP » par l'adresse IP de votre WordClock et adapté la valeur « name » :
 
@@ -683,7 +692,7 @@ Les points marquants du fork :
 
 - Après le redémarrage, vous pouvez éteindre et allumer les LED depuis Homebridge, HomeKit, des scénarios d'automatisation et Siri :
 
-<img src="./Images/IMG_1649.PNG">
+<img src="https://github.com/KM3L0TT/Wordclock/blob/master/Images/homebridge/IMG_1649.PNG?raw=true">
 
 ---
 
