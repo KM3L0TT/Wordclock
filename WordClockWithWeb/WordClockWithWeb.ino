@@ -16399,7 +16399,6 @@ void handleApiState() {
       {
         JsonObject a = s["warn"].to<JsonObject>();
         a["on"] = waActive();
-        a["ver"] = AvailableVersion;  // newest release on GitHub ("-" = not checked)
         a["had"] = waHadExt;
         a["ton"] = waTxtOn;
         a["spd"] = waSpeed;
