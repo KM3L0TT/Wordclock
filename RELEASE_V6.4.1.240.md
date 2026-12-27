@@ -23,6 +23,7 @@ Quand une version plus récente est détectée, l'horloge fait défiler « MAJ d
 - **WLED :** ligne « État » avec pastille dans les onglets LED et Réseau.
 - **Mini tableau de bord :** avec WLED et le capteur extérieur, 4 badges au plus ; le RTC prend la place du NTP quand celui-ci tombe.
 - **Virgule décimale :** capteurs de l'horloge, tensions de batterie et durée de pause des textes (sauf en anglais).
+- **Page plus légère :** la police de l’aperçu ne garde que les caractères des plaques françaises (environ 13 Ko gagnés dans le firmware).
 
 # ESP8266 - V6.4.1.227.9 : météo en HTTP quand la mémoire manque
 
