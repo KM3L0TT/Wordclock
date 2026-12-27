@@ -10,6 +10,15 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V238 update] WEB PAGE: the sleep symbol (ZZZ) of a waiting snooze blinks (tile and dashboard). Files changed: index.html (-> rebuild webpage.h).
+// # [FORK] [V238 update] WEB PAGE: the waiting snooze of a REMINDER is green (tile and dashboard), like the reminder tiles. Files changed: index.html (-> rebuild webpage.h).
+// # [FORK] [V238 update] FIX one snooze per alarm / reminder: snoozing or stopping a reminder no longer cancels the snooze of an alarm. cmd=stop while ringing stops only that one; &i= cancels one snooze. JSON alSnzL replaces alSnzI / H / M / K / Left. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V238 update] FIX alarm "once" saved again during its snooze: a web page that did not know it had switched itself off armed it again (next day) when another alarm / reminder was saved. It stays off. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V238 update] FIX background animations during the confirmations (OK / NOK, time): WLED and the snow / sparkles keep moving (delay() froze them). Files changed: WordClockWithWeb.ino.
+// # [FORK] [V238 update] SNOOZE ON THE WEB PAGE: /api/lum and /api/state send alSnzI / H / M / K / Left; the tile stays active with the resume time, the time left and a cancel button, the dashboard shows the snooze. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V238 update] [WLED] while WLED pictures arrive, AHT20 / BMP280 / GY-21 are measured without waiting (each read stopped the animation); sensor rhythm not reduced.
+// # [FORK] [V238 update] Plates other than the French 16 x 16: OK / NOK = green check mark / red cross instead of the arrows + "UPD OK". Alarm / reminder saved or snoozed: check mark, bell, time. Saved switched off or deleted: nothing (all plates). GitHub update unchanged. Files changed: WordClockWithWeb.ino.
+// # [FORK] [V238] V6.4.1.238: FEEDBACK OF ALARMS / REMINDERS on the clock. Stopped while ringing (1 s hold or cmd=stop) = OK. Recall cancelled (double press or cmd=stop) = (ALARME +) RAPPEL + NOK. Snooze, also automatic = words + OK + time of the next ringing. Saving an alarm / reminder = ALARME / RAPPEL + OK + its time, even if "Confirmation when saving" is off. Files changed: WordClockWithWeb.ino.
 // # [FORK] [V237 update 4] [WLED] NEW: GET /api/wled?key=..&mode=0..3 (key mandatory). FIX flicker between the WLED picture and the clock: the time of the last DDP packet (millis() | 1) could be 1 ms in the future, so wledActive() answered false. FIX jerky effect: the new WLED pictures are now also shown during the waits (serviceDelay, serviceDelayMin, textDelay, scrollDelay), not only once per pass of loop(). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V237 update 3] API: show (temp / date / hum / sun / stop), lamp and night mode also by a simple address with the key (GET /api/show, /api/lamp, /api/night); the POST routes without key are unchanged. API tile rewritten, with a POST example. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V237 update 2] UPDATE BANNER: after a firmware update, a "What's new" button opens the GitHub release of the installed version. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -632,6 +641,44 @@ int alScrollWord = -1;            // [V35] word (W_RAPPEL / W_ALARME) that blink
 #define AL_AUTO_MAX 3                // [V36] number of automatic snoozes of an alarm nobody stopped, then it stops by itself
 uint8_t alAutoCnt = 0;            // [V36] automatic snoozes already done for the alarm that rings now
 bool alAgain = false;             // [V36] the alarm rings AGAIN after a snooze: the word RAPPEL blinks too (besides ALARME)
+// [FIX] one snooze PER ENTRY (a single one before: snoozing / stopping a reminder lost the waiting alarm). alSnoozeIdx / alSnoozeUntil = the next one to ring.
+uint16_t alSnzMask = 0;            // bit i = entry i waits
+unsigned long alSnzAt[AL_MAX];
+uint8_t alSnzCnt[AL_MAX];          // its automatic snoozes
+bool alSnzHas(int i) { return i >= 0 && i < AL_MAX && (alSnzMask & (1 << i)); }
+void alSnzSync() {
+  alSnoozeIdx = -1;
+  for (int i = 0; i < AL_MAX; i++)
+    if (alSnzHas(i) && (alSnoozeIdx < 0 || (long)(alSnzAt[i] - alSnoozeUntil) < 0)) { alSnoozeIdx = i; alSnoozeUntil = alSnzAt[i]; }
+}
+void alSnzSet(int i, unsigned long at) { alSnzMask |= 1 << i; alSnzAt[i] = at; alSnzCnt[i] = alAutoCnt; alSnzSync(); }
+void alSnzClear(int i) { if (i >= 0 && i < AL_MAX) alSnzMask &= ~(1 << i); alSnzSync(); }
+void alSnzClearAll() { alSnzMask = 0; alSnzSync(); }
+bool alSnzKind(int k) {
+  for (int i = 0; i < alCfg.n; i++)
+    if (alSnzHas(i) && (alCfg.e[i].kind == 1) == (k == 1)) return true;
+  return false;
+}
+// after a save: every waiting snooze follows its entry (moved in the list), it is dropped if the entry was changed / switched off / deleted
+void alSnzRemap(const void* list, int oldN) {
+  const alEntry* old = (const alEntry*)list;
+  uint16_t mask = 0;
+  unsigned long at[AL_MAX];
+  uint8_t cnt[AL_MAX];
+  for (int k = 0; k < oldN; k++) {
+    if (!alSnzHas(k) || (!old[k].on && old[k].days)) continue;
+    for (int i = 0; i < alCfg.n; i++) {
+      const alEntry& e = alCfg.e[i];
+      if (!(mask & (1 << i)) && (e.on || !old[k].days) && e.h == old[k].h && e.m == old[k].m && e.days == old[k].days && e.kind == old[k].kind) {
+        mask |= 1 << i; at[i] = alSnzAt[k]; cnt[i] = alSnzCnt[k]; break;
+      }
+    }
+  }
+  alSnzMask = mask;
+  memcpy(alSnzAt, at, sizeof(at));
+  memcpy(alSnzCnt, cnt, sizeof(cnt));
+  alSnzSync();
+}
 int alBzIdx = -1;                 // [V35] entry whose sound plays right now (alarm: while it rings, reminder: during its pictures), -1 = none
 bool alBzTestReq = false;         // "test the buzzer" from the web page (runs in alTick(), not in the web handler)
 bool alIndReady = false;          // the buffer holds the picture of the clock (the A may fade / blink live)
@@ -849,7 +896,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.237"
+#define WC_VERSION_STR "V6.4.1.238"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -890,6 +937,7 @@ void wledPoll();                              // [WLED]
 bool wledActive();
 void wledMix(uint8_t* buf, int n, float k);
 void wledTick();
+void wledSensTick();                          // [WLED] sensor measurements without waiting
 class WCPixels : public Adafruit_NeoPixel {
  public:
   using Adafruit_NeoPixel::Adafruit_NeoPixel;
@@ -2816,20 +2864,25 @@ inline void otaSetBar(int i, uint32_t col) {
 }
 
 // [V32] OK / NOK feedback on the clock. 16 x 16 French plate: the words W_OKWORD (green) / W_NOK (red) of the word table (line L04).
-// [V32] Other plates / languages: the arrows + "OK" picture of the automatic update (update_msg_LEDs). Only draws: dunkel() before, showLimited() after.
+// Other plates / languages (not the French 16 x 16): a big check mark (green) or cross (red) in the 11 x 10 block of the alarm pictures.
+// Only draws: dunkel() before, showLimited() after. The GitHub update keeps "UPD": it calls update_msg_LEDs() itself.
+int alLed(int x, int line);  // defined with the alarm pictures (below)
 void drawOkNok(bool ok) {
   if (plate16() && switchLangWeb == 3) {
     const FrWord w = frW(ok ? W_OKWORD : W_NOK);
     const uint32_t col = ok ? pixels.Color(0, 255, 80) : pixels.Color(255, 0, 0);
     for (int c = w.c0; c <= w.c1; c++) setPx(p16(w.row, c), col);
-  } else {
-    const int r = redVal, g = greenVal, b = blueVal, rb = switchRainBow;  // update_msg_LEDs() changes the colour: put it back afterwards
-    switchRainBow = 0;
-    update_msg_LEDs(ok ? 0 : 255, ok ? 255 : 0, 0);
-    redVal = r;
-    greenVal = g;
-    blueVal = b;
-    switchRainBow = rb;
+    return;
+  }
+  static const uint8_t TICK[9] = { 5, 6, 7, 6, 5, 4, 3, 2, 1 };  // upper line of the check mark (2 LEDs thick), columns 1..9
+  const uint32_t col = ok ? pixels.Color(0, 255, 80) : pixels.Color(255, 0, 0);
+  for (int i = 0; i < 9; i++) {
+    const int l1 = ok ? TICK[i] : 1 + i;      // cross: the two diagonals, lines 1..9
+    const int l2 = ok ? TICK[i] + 1 : 9 - i;
+    int led = alLed(1 + i, l1);
+    if (led >= 0) setPx(led, col);
+    led = alLed(1 + i, l2);
+    if (led >= 0) setPx(led, col);
   }
 }
 
@@ -2839,30 +2892,64 @@ void drawOkNok(bool ok) {
 int frWordUnits(const FrWord& w, int u0);  // defined with the texts (below)
 // [FIX] snooze confirmation (button / web page): nothing is saved, the OK is only a visual confirmation. On the French 16 x 16 plate the words say WHAT was snoozed:
 // snoozeWords = 3: ALARME + RAPPEL + OK (an alarm: it rings again, like the blinking words while it waits), 2: RAPPEL + OK (a reminder), 0: plain OK (as before).
-void flashSaveOk(bool withConfig = false, uint8_t snoozeWords = 0, bool force = false) {  // [V80] force = test button of the web page: flashes even if the option is switched off
+void alPaintHM(uint8_t h, uint8_t m, int tick);  // time of an alarm / reminder, hours over minutes
+void alPaintBell(int dx);                        // bell of the alarm pictures
+// [FIX] waits of the confirmations: the background animations keep moving (a plain delay() froze them)
+void confFesHide();
+void confFesShow();
+void confWait(unsigned long ms) {
+  const unsigned long t0 = millis();
+  while (millis() - t0 < ms) {
+    wledTick();     // WLED: every new picture
+    festiveTick();  // snow / sparkles
+    delay(5);
+  }
+}
+
+void flashSaveOk(bool withConfig = false, uint8_t snoozeWords = 0, bool force = false, int hh = -1, int mm = 0) {  // hh >= 0: the time is shown too (16 x 16: with the words; other plates: check mark, bell, time)  // [V80] force = test button of the web page: flashes even if the option is switched off
   if (withConfig && blinkCol.saveOff && !force) return;  // [V78] option "Confirmation when saving" switched off (the snooze / recall confirmations are not affected)
   if (!LEDsON || !RESTmanLEDsON || playActive) return;  // LEDs switched off (ping monitor / REST) or a game is running: stay quiet
   static uint8_t backup[NUMPIXELS * 3];
   uint8_t* buf = pixels.getPixels();
   const int n = min((int)pixels.numPixels(), (int)NUMPIXELS) * 3;
+  confFesHide();  // the saved picture is kept without flakes
   memcpy(backup, buf, n);
-  for (int k = 0; k < 2; k++) {
-    dunkel();
-    drawOkNok(snoozeWords != 4);  // [V51] snoozeWords = 4: RAPPEL + NOK (red) = recall of the alarms / reminders cancelled (double press of the button)
-    if (withConfig && plate16() && switchLangWeb == 3) frWordUnits(frW(W_CONFIG), 20);  // [V46] CONFIG + OK
-    if (snoozeWords && plate16() && switchLangWeb == 3) {  // [FIX] ALARME + RAPPEL + OK (alarm) / RAPPEL + OK (reminder), in the colour style of the clock
-      int u = 20;
-      if (snoozeWords & 1) u = frWordUnits(frW(W_ALARME), u);
-      frWordUnits(frW(W_RAPPEL), u);
+  const bool withTime = hh >= 0 && plate16() && switchLangWeb == 3;  // the digits start below the words and OK
+  if (hh >= 0 && !plate16()) {  // other plates: one picture after the other = check mark, bell, time (for a snooze: the new time)
+    for (int step = 0; step < 3; step++) {
+      dunkel();
+      if (step == 0) drawOkNok(snoozeWords < 4);
+      else if (step == 1) alPaintBell(0);
+      else alPaintHM((uint8_t)hh, (uint8_t)mm, 0);
+      confFesShow();
+      showLimited();
+      confWait(step == 2 ? 1500 : 800);
+      ESP_WDT_FEED();
     }
-    showLimited();
-    delay(300);
-    dunkel();
-    showLimited();
-    delay(150);
-    ESP_WDT_FEED();
+  } else {
+    for (int k = 0; k < (withTime ? 4 : 2); k++) {  // with the time: only the words / OK blink, the time stays lit
+      dunkel();
+      drawOkNok(snoozeWords < 4);  // 4 = RAPPEL + NOK, 5 = ALARME + RAPPEL + NOK (recall cancelled: double press or cmd=stop)
+      if (withConfig && plate16() && switchLangWeb == 3) frWordUnits(frW(W_CONFIG), 20);  // [V46] CONFIG + OK
+      if (snoozeWords && plate16() && switchLangWeb == 3) {  // [FIX] ALARME + RAPPEL + OK (alarm) / RAPPEL + OK (reminder), in the colour style of the clock
+        int u = 20;
+        if (snoozeWords & 1) u = frWordUnits(frW(W_ALARME), u);
+        if (snoozeWords != 1) frWordUnits(frW(W_RAPPEL), u);  // 1 = ALARME alone
+      }
+      if (withTime) alPaintHM((uint8_t)hh, (uint8_t)mm, 0);
+      confFesShow();
+      showLimited();
+      confWait(300);
+      dunkel();
+      if (withTime) alPaintHM((uint8_t)hh, (uint8_t)mm, 0);  // off phase: the time stays
+      confFesShow();
+      showLimited();
+      confWait(withTime ? 200 : 150);
+      ESP_WDT_FEED();
+    }
   }
   memcpy(buf, backup, n);
+  confFesShow();
   showLimited();
 }
 
@@ -4611,6 +4698,7 @@ void wledTick() {  // called from loop(): shows every new picture, and the norma
   static unsigned long shown = 0;
   static bool was = false;
   wledPoll();
+  wledSensTick();
   const bool on = wledActive();
   if ((on && wlFresh && millis() - shown >= 25) || (was && !on)) {
     wlFresh = false;
@@ -7245,15 +7333,14 @@ int checkAHT() {  // looks for the AHT20 only while NO temperature / humidity se
   }
   return ahtFound ? 1 : 0;
 }
-static bool ahtRead(float& t, float& h) {
-  if (!checkAHT()) return false;
-  if (!isnan(ahtTc) && millis() - ahtT < 2000UL) { t = ahtTc; h = ahtH; return true; }
+static bool ahtStart() {  // starts a measurement (ready after 80 ms)
   Wire.beginTransmission(AHT_ADDR);
   Wire.write(0xAC);
   Wire.write(0x33);
   Wire.write(0x00);
-  if (Wire.endTransmission() != 0) return false;
-  delay(80);
+  return Wire.endTransmission() == 0;
+}
+static bool ahtFinish() {  // reads the measurement into ahtTc / ahtH
   uint8_t b[7];
   bool ok = false;
   for (int i = 0; i < 5 && !ok; i++) {
@@ -7277,6 +7364,14 @@ static bool ahtRead(float& t, float& h) {
   ahtTc = tt;
   ahtH = hh > 100.0f ? 100.0f : hh;
   ahtT = millis() | 1;
+  return true;
+}
+static bool ahtRead(float& t, float& h) {
+  if (!checkAHT()) return false;
+  if (!isnan(ahtTc) && millis() - ahtT < (wledActive() ? 3000UL : 2000UL)) { t = ahtTc; h = ahtH; return true; }  // [WLED] wledSensTick() renews it every 2 s
+  if (!ahtStart()) return false;
+  delay(80);
+  if (!ahtFinish()) return false;
   t = ahtTc;
   h = ahtH;
   return true;
@@ -7318,12 +7413,11 @@ int checkBMP() {  // looks for a BMP280 / BME280 until one answers ONCE (then ne
   }
   return bmpAddr ? 1 : 0;
 }
-static bool bmpRead(float& hpa) {  // pressure as measured (hPa)
-  if (!checkBMP()) return false;
-  if (!isnan(bmpHpa) && millis() - bmpMs < 5000UL) { hpa = bmpHpa; return true; }
+static bool bmpStart() {  // starts one measurement (ready after about 30 ms)
   i2cWrite8(bmpAddr, 0xF5, 0x00);  // no filter
-  if (!i2cWrite8(bmpAddr, 0xF4, 0x51)) return false;  // temperature x2, pressure x8, forced mode (one measurement)
-  delay(30);
+  return i2cWrite8(bmpAddr, 0xF4, 0x51);  // temperature x2, pressure x8, forced mode (one measurement)
+}
+static bool bmpFinish() {  // reads the measurement into bmpHpa / bmpTemp
   uint8_t st = 0;
   for (int i = 0; i < 10; i++) {  // bit 3 = measuring
     if (i2cReadRegs(bmpAddr, 0xF3, &st, 1) && !(st & 0x08)) break;
@@ -7355,9 +7449,69 @@ static bool bmpRead(float& hpa) {  // pressure as measured (hPa)
   if (h < 300.0f || h > 1100.0f) return false;
   bmpHpa = h;
   bmpMs = millis() | 1;
-  hpa = h;
   return true;
 }
+static bool bmpRead(float& hpa) {  // pressure as measured (hPa)
+  if (!checkBMP()) return false;
+  if (!isnan(bmpHpa) && millis() - bmpMs < 5000UL) { hpa = bmpHpa; return true; }
+  if (!bmpStart()) return false;
+  delay(30);
+  if (!bmpFinish()) return false;
+  hpa = bmpHpa;
+  return true;
+}
+// [WLED] While WLED pictures arrive, the sensors are measured WITHOUT waiting: start, go on with the animation, fetch the result later.
+// Same rhythm as before or faster (AHT20 2 s, BMP280 4 s, GY-21 temperature + humidity 2 s): the callers find a fresh value and never wait.
+static float htuTc = NAN, htuH = NAN;
+static unsigned long htuTms = 0, htuHms = 0;
+static float htuReadT() { return (wledActive() && !isnan(htuTc) && millis() - htuTms < 3000UL) ? htuTc : htu.readTemperature(); }
+static float htuReadH() { return (wledActive() && !isnan(htuH) && millis() - htuHms < 3000UL) ? htuH : htu.readHumidity(); }
+static bool htuStart(uint8_t cmd) {  // "no hold master" commands: the bus stays free while the sensor measures
+  Wire.beginTransmission(0x40);
+  Wire.write(cmd);
+  return Wire.endTransmission() == 0;
+}
+static bool htuFetch(uint16_t& raw) {
+  if (Wire.requestFrom(0x40, 3) != 3) return false;
+  const uint8_t b0 = Wire.read(), b1 = Wire.read(), sum = Wire.read();
+  uint8_t crc = 0;  // CRC-8, polynomial 0x31
+  for (int i = 0; i < 2; i++) {
+    crc ^= i ? b1 : b0;
+    for (int k = 0; k < 8; k++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
+  }
+  if (crc != sum) return false;
+  raw = (uint16_t)(((b0 << 8) | b1) & 0xFFFC);
+  return true;
+}
+void wledSensTick() {  // called by wledTick(); each sensor: start, then fetch on a later call
+  if (!wledActive()) return;
+  const unsigned long now = millis();
+  static unsigned long ahtAt = 0, bmpAt = 0, htuAt = 0, htuLast = 0;  // start of the running measurement (0 = none)
+  static uint8_t htuStep = 0;
+  if (ahtFound && !SNS_DEAD(SN_AHT)) {
+    if (ahtAt && now - ahtAt >= 90UL) { ahtFinish(); ahtAt = 0; }
+    else if (!ahtAt && now - ahtT >= 2000UL && ahtStart()) ahtAt = now | 1;
+  }
+  if (bmpAddr && !SNS_DEAD(SN_BMP)) {
+    if (bmpAt && now - bmpAt >= 45UL) { bmpFinish(); bmpAt = 0; }
+    else if (!bmpAt && now - bmpMs >= 4000UL && bmpStart()) bmpAt = now | 1;
+  }
+  if (htuStarted && !SNS_DEAD(SN_HTU)) {
+    uint16_t raw;
+    if (htuStep && now - htuAt >= 60UL) {
+      if (htuFetch(raw)) {
+        if (htuStep == 1) { htuTc = raw * 175.72f / 65536.0f - 46.85f; htuTms = now; }
+        else { htuH = raw * 125.0f / 65536.0f - 6.0f; htuHms = now; }
+      }
+      if (htuStep == 1 && htuStart(0xF5)) { htuStep = 2; htuAt = now; }
+      else htuStep = 0;
+    } else if (!htuStep && now - htuLast >= 2000UL && htuStart(0xF3)) {
+      htuStep = 1;
+      htuAt = htuLast = now;
+    }
+  }
+}
+
 // Pressure shown / reported: converted to sea level when an altitude is set (like the weather report), else as measured.
 // [V229] Source of the barometer: 1 = sensor on the clock, 2 = outside sensor, 3 = Open-Meteo, 0 = none.
 uint8_t pressSource() {
@@ -7453,9 +7607,9 @@ bool readTempHum(float& t, float& h) {
     return true;
   }
   if (!SNS_DEAD(SN_HTU) && checkHTU()) {  // [V116] a failed sensor is skipped
-    t = htu.readTemperature();
+    t = htuReadT();
     if (!isnan(t)) t += tempCfg.tOff / 10.0f;  // [V23] the same correction for the GY-21 / HTU21D
-    h = htu.readHumidity();
+    h = htuReadH();
     return !(isnan(t) && isnan(h));
   }
   if (ahtRead(t, h)) {  // [V99] AHT20: same temperature correction
@@ -9528,6 +9682,16 @@ void festiveTick() {
   showLimited();
 }
 
+// [FIX] used by the confirmations: take the flakes / sparkles off the picture, put them on a new one (without moving them)
+void confFesHide() {
+  if (!fesReady) return;
+  for (int i = 0; i < fesN; i++) pixels.setPixelColor(fesIdx[i], 0);
+  fesN = 0;
+}
+void confFesShow() {
+  if (fesReady) festiveFrame(true);
+}
+
 
 // ###########################################################################################################################################
 // # DS3231 aging offset: fine-tune lookup (calibration table of this unit, checked against the date of the RTC).
@@ -11238,15 +11402,23 @@ void handleApiExtrasPost() {
     hsCfg.pow = (uint8_t)constrain((int)(g["pow"] | (int)hsCfg.pow), 10, 100);
     hsWrite();
   }
+  uint8_t alSaved = 0;  // what this save changed in the list: bit 0 = an alarm, bit 1 = a reminder
+  int savH[2] = { -1, -1 }, savM[2] = { 0, 0 };  // time shown for the alarm [0] / the reminder [1]
+  uint8_t alShow = 0;  // bits as alSaved: what is shown on the clock (an entry saved switched off: nothing)
   if (!d["alarm"].isNull()) {  // [V34] alarms / reminders: snooze, ringing time and the list (up to AL_MAX)
     JsonObject al = d["alarm"];
     if (!al["snooze"].isNull()) alCfg.snooze = (uint8_t)constrain((int)(al["snooze"] | 9), 1, 60);
     if (!al["ring"].isNull()) alCfg.ring = (uint8_t)constrain((int)(al["ring"] | 60), 10, 240);
     if (!al["list"].isNull()) {
       JsonArray a = al["list"];
-      alEntry snz = {};  // [V36] the entry that waits for the end of its snooze (kept while it is unchanged)
-      const bool hadSnz = (alSnoozeIdx >= 0 && alSnoozeIdx < alCfg.n);
-      if (hadSnz) snz = alCfg.e[alSnoozeIdx];
+      static alEntry oldE[AL_MAX];  // list before the save, to see which entries change
+      static rpRec oldRp;
+      static uint8_t oldMel[AL_MAX], oldVib[AL_MAX];
+      const int oldN = min((int)alCfg.n, AL_MAX);
+      memcpy(oldE, alCfg.e, sizeof(oldE));
+      oldRp = rpCfg;
+      memcpy(oldMel, al2.mel, sizeof(oldMel));
+      memcpy(oldVib, vbCfg.ep, sizeof(oldVib));
       memset(alCfg.e, 0, sizeof(alCfg.e));
       memset(al2.mel, 0, sizeof(al2.mel));
       memset(rpCfg.every, 0, sizeof(rpCfg.every));  // [V236]
@@ -11270,17 +11442,45 @@ void handleApiExtrasPost() {
         String tx = ntfClean(String((const char*)(o["t"] | "")), sizeof(e.txt) - 1);
         strlcpy(e.txt, tx.c_str(), sizeof(e.txt));
       }
-      alCfg.n = (uint8_t)n;
+      // [FIX] snooze in progress: a once-only entry has switched itself off, a page that does not know it yet sends it back "on". It stays off.
+      for (int k = 0; k < oldN; k++) {
+        const alEntry& o = oldE[k];
+        if (!alSnzHas(k) || o.days || o.on) continue;
+        for (int i = 0; i < n; i++) {
+          alEntry& e = alCfg.e[i];
+          if (e.on && e.h == o.h && e.m == o.m && !e.days && e.kind == o.kind && !strcmp(e.txt, o.txt)) { e.on = 0; break; }
+        }
+      }
+      // every new entry looks for an identical old one (a deletion moves the following entries): what stays alone has been added / changed / deleted
+      bool used[AL_MAX] = { false };
+      uint8_t added = 0, removed = 0;
+      for (int i = 0; i < n; i++) {
+        const alEntry& e = alCfg.e[i];
+        int j = 0;
+        for (; j < oldN; j++) {
+          const alEntry& o = oldE[j];
+          if (!used[j] && e.on == o.on && e.h == o.h && e.m == o.m && e.days == o.days && e.kind == o.kind && !strcmp(e.txt, o.txt)
+              && rpCfg.every[i] == oldRp.every[j] && rpCfg.until[i] == oldRp.until[j] && al2.mel[i] == oldMel[j] && vbCfg.ep[i] == oldVib[j]) break;
+        }
+        if (j < oldN) used[j] = true;
+        else {
+          const int t = e.kind ? 1 : 0;
+          added |= 1 << t;
+          if (e.on && savH[t] < 0) { savH[t] = e.h; savM[t] = e.m; }  // switched off: no time
+        }
+      }
+      for (int j = 0; j < oldN; j++)
+        if (!used[j]) {
+          const int t = oldE[j].kind ? 1 : 0;
+          removed |= 1 << t;
+        }
+      alSaved = added ? added : removed;
+      alShow = (savH[0] >= 0 ? 1 : 0) | (savH[1] >= 0 ? 2 : 0);  // only an entry added / changed AND switched on; switched off or deleted: nothing
       // [V36] Saving ANY setting sends the whole list: the waiting snooze is only cancelled if its entry has been changed / switched off / deleted
       // (before, every save cancelled it and the blinking A / R stopped). The entry may have moved in the list: it is searched again.
       // [V46] A once-only entry (days == 0) switches ITSELF off when it fires (alFire), so it is "off" while it is snoozed: it must still be recognised, otherwise every save
       // (f.e. a change of the A / R display settings) cancelled the snooze and the blinking stopped.
-      const bool snzOnce = (snz.days == 0);
-      int keep = -1;
-      if (hadSnz && (snz.on || snzOnce))
-        for (int i = 0; i < n; i++)
-          if ((alCfg.e[i].on || snzOnce) && alCfg.e[i].h == snz.h && alCfg.e[i].m == snz.m && alCfg.e[i].days == snz.days && alCfg.e[i].kind == snz.kind) { keep = i; break; }
-      alSnoozeIdx = keep;
+      alSnzRemap(oldE, oldN);
     }
     alWrite();
     vbWrite();  // [V57] vibration of each entry
@@ -11422,7 +11622,9 @@ void handleApiExtrasPost() {
     delay(300);
     ClockRestart();
   } else {
-    flashSaveOk(true);  // [V32] [V46] OK + CONFIG
+    for (int t = 0; t < 2; t++)  // ALARME + OK + time, then RAPPEL + OK + time, also when "Confirmation when saving" is off
+      if (alShow & (1 << t)) flashSaveOk(false, 1 << t, false, savH[t], savM[t]);
+    if (!alSaved) flashSaveOk(true);  // [V32] [V46] OK + CONFIG
   }
 }
 
@@ -12623,15 +12825,14 @@ void alDrawIndicators() {
   const bool noR = alNightOff() || txtFeelPulse;  // [V219] no reminder letter at night (the button shows the time). [FEELPULSE] never while the feels-like owns that R
   pixels.ovlFollow = !al2.rsv[AL2_MANUAL];  // [V188]
   const bool snz = (alSnoozeIdx >= 0);
-  const bool remS = snz && (alSnoozeIdx < alCfg.n && alCfg.e[alSnoozeIdx].kind == 1);
+  const bool almS = alSnzKind(0), remS = alSnzKind(1);
   // [V46] dither only while fading (not for steady / blinking); during a snooze also while the OTHER (armed, not snoozed) letter fades
-  pixels.ovlDither = (al2.aMode == 1 && (!snz || (!al2.indOff && alArmedKind(remS ? 0 : 1))));
+  pixels.ovlDither = (al2.aMode == 1 && (!snz || (!al2.indOff && ((!almS && alArmedKind(0)) || (!remS && alArmedKind(1))))));
   const float f = alAFactor();
   if (snz) {  // [V36] an entry waits for the end of its snooze: a snoozed ALARM blinks the A, a snoozed REMINDER blinks the R (the other letter keeps its look, if armed)
-    const bool rem = remS;
     const float st = alAFactor(false);  // [V46] was the steady maximum: with the FADE mode the other letter jumped to "steady" during a snooze, now it keeps fading
-    if ((alArmedKind(0) && !al2.indOff) || !rem) alOvlWord(frW(W_ALARM_A), rem ? st : f);   // [FORK] indOff: only the letter of the snoozed entry blinks, the steady one is hidden
-    if (!noR && ((alArmedKind(1) && !al2.indOff) || rem)) alOvlWord(frW(W_RAPPEL_R), rem ? f : st);
+    if ((alArmedKind(0) && !al2.indOff) || almS) alOvlWord(frW(W_ALARM_A), almS ? f : st);   // [FORK] indOff: only the letter of the snoozed entry blinks, the steady one is hidden
+    if (!noR && ((alArmedKind(1) && !al2.indOff) || remS)) alOvlWord(frW(W_RAPPEL_R), remS ? f : st);
     return;
   }
   if (al2.indOff) return;  // [FORK] A / R of armed alarms / reminders switched off
@@ -12644,7 +12845,7 @@ void alDrawIndicators() {
 // Nothing while the LEDs are switched off by hand / by the ping monitor.
 void alNightIndicator() {
   if (!al2.rsv[AL2_NIGHT_A] || !plate16() || !LEDsON || !RESTmanLEDsON) return;
-  const bool snzA = alSnoozeIdx >= 0 && alSnoozeIdx < alCfg.n && alCfg.e[alSnoozeIdx].kind == 0;
+  const bool snzA = alSnzKind(0);
   if (!alArmedKind(0) && !snzA) return;
   const bool dark = snzA && ((millis() / 500UL) % 2UL != 0);
   const FrWord w = frW(W_ALARM_A);
@@ -13540,10 +13741,10 @@ void nyCountdownTick() {  // called once per loop pass
   if (iMonth == 12 && iDay == 31 && iHour == 23 && iMinute == 59) nyCountdownRun(0);
 }
 
-void alPaintTime(int idx, int tick) {  // hours over minutes. [V36] tick 0: hours left / minutes one column to the right, tick 1: the other way round (flip)
+void alPaintHM(uint8_t h, uint8_t m, int tick) {  // hours over minutes. [V36] tick 0: hours left / minutes one column to the right, tick 1: the other way round (flip)
   char hh[4], mm[4];
-  snprintf(hh, sizeof(hh), "%02d", alCfg.e[idx].h);
-  snprintf(mm, sizeof(mm), "%02d", alCfg.e[idx].m);
+  snprintf(hh, sizeof(hh), "%02d", h);
+  snprintf(mm, sizeof(mm), "%02d", m);
   int x0 = alNumX();
   const int xh = x0 + tick, xm = x0 + 1 - tick;
   // [V36] hours and minutes have their OWN colour (hours: 0 = orange; minutes: 0 = grey; 1..7 as for the text)
@@ -13560,6 +13761,10 @@ void alPaintTime(int idx, int tick) {  // hours over minutes. [V36] tick 0: hour
     d[0] = mm[0]; alDrawNum(d, xm, 5, tmrUnitColor(colPerLetter() ? 2 : 1));
     d[0] = mm[1]; alDrawNum(d, xm + 4, 5, tmrUnitColor(colPerLetter() ? 3 : 1));
   } else alDrawNum(mm, xm, 5, mc);
+}
+
+void alPaintTime(int idx, int tick) {
+  alPaintHM(alCfg.e[idx].h, alCfg.e[idx].m, tick);
 }
 
 // One picture: phase 0 = bell, 1 = time of the entry (same place). 16 x 16: the word ALARME (reminder: RAPPEL) blinks (lit) above the steady
@@ -13625,6 +13830,13 @@ void alButton() {  // called from checkResetButton() while an alarm rings
   }
 }
 
+// snooze confirmation: the words + OK + the time at which the entry rings again
+void alFlashSnooze(uint8_t words) {
+  handleTime();  // the loop was blocked while ringing: read the time again
+  const int t = (iHour * 60 + iMinute + alCfg.snooze) % 1440;
+  flashSaveOk(false, words, false, timeValid ? t / 60 : -1, t % 60);
+}
+
 void alRingRun(int idx, bool once = false) {  // blocking: rings until stop / snooze / the ringing time is over. [V36] once = test: ONE cycle (bell, time, text once)
   alRing = idx;
   alStopReq = false;
@@ -13658,17 +13870,17 @@ void alRingRun(int idx, bool once = false) {  // blocking: rings until stop / sn
   showLimited();
   if (alDblReq) {  // [V51] double press: the recall (snooze) is cancelled, RAPPEL + NOK
     alDblReq = false;
-    alSnoozeIdx = -1;
+    alSnzClear(idx);
     alAutoCnt = 0;
-    flashSaveOk(false, 4);
+    flashSaveOk(false, alCfg.e[idx].kind ? 4 : 5);  // recall cancelled: (ALARME +) RAPPEL + NOK
   } else if ((alSnoozeReq || autoSnz) && !once) {  // [V36] a test is never snoozed
-    alSnoozeIdx = idx;
-    alSnoozeUntil = millis() + (unsigned long)alCfg.snooze * 60000UL;
     if (autoSnz) alAutoCnt++;
-    else alAutoCnt = 0;  // somebody snoozed it by hand: the count starts again
-    if (alSnoozeReq) flashSaveOk(false, alCfg.e[idx].kind ? 2 : 3);  // short confirmation (button / web page), [FIX] ALARME + RAPPEL + OK: the alarm rings again after the snooze time (the A blinks meanwhile)
+    else alAutoCnt = 0;  // snoozed by hand: the count starts again
+    alSnzSet(idx, millis() + (unsigned long)alCfg.snooze * 60000UL);
+    alFlashSnooze(alCfg.e[idx].kind ? 2 : 3);  // short confirmation (button / web page / automatic snooze), [FIX] ALARME + RAPPEL + OK: the alarm rings again after the snooze time (the A blinks meanwhile)
   } else {
-    alSnoozeIdx = -1;
+    if (!once) alSnzClear(idx);  // only its own snooze
+    if (alStopReq) flashSaveOk(false, 0);  // stopped by hand (1 s hold) or by cmd=stop: OK
   }
 }
 
@@ -13702,6 +13914,7 @@ void alRemind(int idx, bool once = false) {  // reminder, twice (once = test: on
   }
   const bool snz = alSnoozeReq && !once && !alDblReq;  // [V36] short press = snooze (like an alarm), hold 1 s / web page = stop
   const bool dbl = alDblReq;  // [V51] double press: cancel the recall
+  const bool stp = alStopReq;  // read before the reset below
   alDblReq = false;
   alBzIdx = -1;
   alSoundOff();  // [V55] buzzer + vibrator
@@ -13711,15 +13924,15 @@ void alRemind(int idx, bool once = false) {  // reminder, twice (once = test: on
   dunkel();
   showLimited();
   if (dbl) {  // [V51] RAPPEL + NOK
-    alSnoozeIdx = -1;
+    alSnzClear(idx);
     alAutoCnt = 0;
     flashSaveOk(false, 4);
   } else if (snz) {
-    alSnoozeIdx = idx;
-    alSnoozeUntil = millis() + (unsigned long)alCfg.snooze * 60000UL;
-    flashSaveOk(false, 2);  // short confirmation (RAPPEL + OK), the reminder comes again after the snooze time (the R blinks meanwhile)
+    alSnzSet(idx, millis() + (unsigned long)alCfg.snooze * 60000UL);
+    alFlashSnooze(2);  // short confirmation (RAPPEL + OK + time), the reminder comes again after the snooze time (the R blinks meanwhile)
   } else {
-    alSnoozeIdx = -1;
+    if (!once) alSnzClear(idx);  // only its own snooze
+    if (stp) flashSaveOk(false, 0);  // stopped by hand (1 s hold) or by cmd=stop: OK
   }
 }
 
@@ -13815,7 +14028,8 @@ void alTick() {  // called from loop()
   }
   if (alSnoozeIdx >= 0 && (long)(millis() - alSnoozeUntil) >= 0) {  // end of a snooze: rings again
     int i = alSnoozeIdx;
-    alSnoozeIdx = -1;
+    alAutoCnt = alSnzCnt[i];
+    alSnzClear(i);
     alAgain = true;  // [V36] rings again after a snooze: RAPPEL blinks besides ALARME
     alFire(i, true);
     alAgain = false;
@@ -13856,10 +14070,14 @@ void handleApiAlarm() {
       if (!d["pow"].isNull()) tstVbPow = (int)(d["pow"] | -1);
     }
   }
-  if (cmd == "stop") {  // also cancels a waiting snooze
-    alStopReq = true;
-    alSnoozeIdx = -1;
-    return sendOk();
+  if (cmd == "stop") {  // ringing: stops it, the other snoozes stay. Else cancels the snooze of entry i, or all without i
+    int k = -1;  // entry whose snooze is cancelled (for the NOK)
+    if (alSnzHas(i)) { k = i; alSnzClear(i); }
+    else if (alRing >= 0) alStopReq = true;
+    else if (i < 0) { k = alSnoozeIdx; alSnzClearAll(); }
+    sendOk();  // answer first, the display takes about 1 s
+    if (alRing < 0 && k >= 0 && k < alCfg.n) flashSaveOk(false, alCfg.e[k].kind ? 4 : 5);
+    return;
   }
   if (cmd == "snooze") {
     if (alRing >= 0) alSnoozeReq = true;
@@ -14107,11 +14325,12 @@ void checkResetButton() {  // Called every ~5 ms from serviceDelay()
         if (alIdleRelT != 0 && buttonDownSince - alIdleRelT < AL_DBL_MS) {  // [FIX] gap between 1st release and 2nd PRESS (like while ringing)
           alIdleRelT = 0;
           alIdleInfoPend = false;  // [V223] double press: the recall is cancelled, no information
-          alSnoozeIdx = -1;
+          const uint8_t nok = (alSnoozeIdx < alCfg.n && alCfg.e[alSnoozeIdx].kind) ? 4 : 5;
+          alSnzClearAll();
           alAutoCnt = 0;
           buttonDown = false;
           buttonCorners = 0;
-          flashSaveOk(false, 4);
+          flashSaveOk(false, nok);
           return;
         }
         alIdleRelT = nowR | 1;
@@ -15492,7 +15711,7 @@ void handleApiRappel() {
       if (alCfg.e[i].kind != 1) continue;
       if (only >= 0 ? i != only : alCfg.e[i].days != 0) continue;
       alCfg.e[i].on = 0;
-      if (alSnoozeIdx == i) alSnoozeIdx = -1;
+      alSnzClear(i);
       if (alRing == i) alStopReq = true;
     }
     alWrite();
@@ -15512,7 +15731,7 @@ void handleApiRappel() {
   if (h < 0 || h > 23 || m < 0 || m > 59) return sendError(400, "time");
   int slot = -1;
   for (int i = 0; i < alCfg.n && slot < 0; i++)
-    if (alCfg.e[i].kind == 1 && alCfg.e[i].days == 0 && !alCfg.e[i].on && alSnoozeIdx != i && alRing != i) slot = i;
+    if (alCfg.e[i].kind == 1 && alCfg.e[i].days == 0 && !alCfg.e[i].on && !alSnzHas(i) && alRing != i) slot = i;
   if (slot < 0) {
     if (alCfg.n >= AL_MAX) return sendError(409, "full");
     slot = alCfg.n++;
@@ -15673,8 +15892,20 @@ int minModeValue() {  // 0 = clockwise, 1 = counter-clockwise, 2 = custom order
 // [V49] Only the live values of the light sensor (a few bytes instead of the whole state): the web page asks for them every second while the LED tab is open
 // [FORK] snooze state for the web page (preview of the blinking A / R): 0 = none, 1 = an alarm is snoozed (A blinks), 2 = a reminder is snoozed (R blinks)
 int alSnzBits() {
-  if (alSnoozeIdx < 0) return 0;
-  return (alSnoozeIdx < alCfg.n && alCfg.e[alSnoozeIdx].kind == 1) ? 2 : 1;
+  return (alSnzKind(0) ? 1 : 0) | (alSnzKind(1) ? 2 : 0);
+}
+
+// [FORK] waiting snooze for the web page (tile + dashboard): entry number, its time and kind, seconds left until it rings again. Nothing is sent without a snooze.
+void alSnzJson(JsonObject o) {
+  if (alSnoozeIdx < 0) return;
+  JsonArray l = o["alSnzL"].to<JsonArray>();  // one [entry, hour, minute, kind, seconds left] per waiting snooze
+  for (int i = 0; i < alCfg.n; i++) {
+    if (!alSnzHas(i)) continue;
+    const long ms = (long)(alSnzAt[i] - millis());
+    JsonArray x = l.add<JsonArray>();
+    x.add(i); x.add(alCfg.e[i].h); x.add(alCfg.e[i].m); x.add(alCfg.e[i].kind == 1 ? 1 : 0);
+    x.add(ms > 0 ? (ms + 999) / 1000 : 0);
+  }
 }
 
 // [FORK] ringing state for the web page (Snooze / Stop buttons): 0 = nothing rings, 1 = an alarm rings, 2 = a reminder rings
@@ -15688,6 +15919,7 @@ void handleApiLum() {
   JsonDocument doc;
   doc["alSnz"] = alSnzBits();  // [FORK] the page polls this small answer to blink the A / R in its preview
   doc["alRing"] = alRingBits();  // [FORK] [V143] 0 = none, 1 = alarm rings, 2 = reminder rings (Snooze / Stop buttons of the page)
+  alSnzJson(doc.as<JsonObject>());
   doc["lumRaw"] = lumRaw;
   doc["lumPos"] = (int)(lumPosF * 1000.0f + 0.5f);  // [V50] position in the range, per mille
   doc["lumTgt"] = lumTgtMil();    // [V75] target position, per mille
@@ -15993,6 +16225,7 @@ void handleApiState() {
   s["version"] = WORD_CLOCK_VERSION;
   s["alSnz"] = alSnzBits();  // [FORK] snooze state (see alSnzBits)
   s["alRing"] = alRingBits();  // [FORK] [V143] ringing state (see alRingBits)
+  alSnzJson(s);
   s["lumRaw"] = lumRaw;  // Light sensor: live values for the configuration page
   s["lumPos"] = (int)(lumPosF * 1000.0f + 0.5f);  // [V50]
   s["lumTgt"] = lumTgtMil();    // [V75]
@@ -16037,8 +16270,8 @@ void handleApiState() {
     JsonObject v = s["snsVal"].to<JsonObject>();
     float t, h;
     if (!SNS_DEAD(SN_HTU) && checkHTU()) {
-      t = htu.readTemperature() + tempCfg.tOff / 10.0f;
-      h = htu.readHumidity();
+      t = htuReadT() + tempCfg.tOff / 10.0f;
+      h = htuReadH();
       if (!isnan(t) && !isnan(h)) { v["htuT"] = serialized(String(t, 1)); v["htuH"] = (int)(h + 0.5f); }
     }
     if (!SNS_DEAD(SN_AHT) && ahtRead(t, h)) { v["ahtT"] = serialized(String(t + tempCfg.tOff / 10.0f, 1)); v["ahtH"] = (int)(h + 0.5f); }
