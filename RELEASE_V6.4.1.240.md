@@ -1,0 +1,24 @@
+# V6.4.1.240 : météo plus robuste et page web
+
+## Météo
+
+Quand la mémoire manquait pour le HTTPS, la météo échouait avec l'erreur « memory ». Elle est maintenant demandée en HTTP simple dans ce cas.
+
+**À savoir :** en HTTP, la latitude et la longitude circulent en clair et la réponse n'est pas protégée.
+
+## Page web
+
+- **WLED :** ligne « État » avec pastille dans les onglets LED et Réseau.
+- **Mini tableau de bord :** avec WLED et le capteur extérieur, 4 badges au plus ; le RTC prend la place du NTP quand celui-ci tombe.
+- **Virgule décimale :** capteurs de l'horloge, tensions de batterie et durée de pause des textes (sauf en anglais).
+
+# ESP8266 - V6.4.1.227.9 : météo en HTTP quand la mémoire manque
+
+**ESP8266 :** une horloge sur ESP8266 reste en V6.4.1.227. Une 227.9 est jointe à cette release ; installation par la mise à jour locale (port 2022) ou par USB. Son numéro de version ne change pas.
+
+- Même repli de la météo en HTTP que sur la 240.
+- Virgule sur la durée de pause des textes.
+
+## Fichiers
+
+`WordClockWithWeb.ino.<PUCE>.bin` (mise à jour) et `WordClockWithWeb.ino.<PUCE>.factory.bin` (première installation ESP32). Journal complet : [RELEASE.md](https://github.com/KM3L0TT/Wordclock/blob/HEAD/RELEASE.md).
