@@ -269,7 +269,7 @@ Les classeurs contiennent un simulateur, le plan de la matrice, le câblage des 
 
 ### Jeux
 
-- Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, Mastermind, dés, dessin, avec sons, vibreur et meilleurs scores conservés.
+- Snake, Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, Mastermind, dés, dessin, avec sons, vibreur et meilleurs scores conservés.
 
 ### Intégrations
 
@@ -374,13 +374,20 @@ Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie
 ### Quelques écrans
 
 <img src="./Images/captures/tableau-de-bord.png" alt="Tableau de bord" width="100%"><br>**Tableau de bord** : jauges, graphiques, historique 48 h<br><br>
-<img src="./Images/captures/onglet-led.png" alt="Onglet LED" width="100%"><br>**LED** : mode de couleur, couleur, luminosité<br><br>
-<img src="./Images/captures/minidash.png" alt="Mini Tableau de bord"><br>**Mini Tableau de bord** : jauges, capteurs<br><br>
-<img src="./Images/captures/capteur-luminosité-courbe.png" alt="Mini Dash" width="100%"><br>**LED** : Capteur de luminosité, graphique et courbe<br><br>
+<img src="./Images/captures/minidash.png" alt="Mini tableau de bord"><br>**Mini tableau de bord** : jauges, capteurs<br><br>
 <img src="./Images/captures/onglet-alarmes.png" alt="Alarmes et rappels" width="100%"><br>**Alarmes et rappels** : une alarme et un rappel (jusqu'à 8 entrées), anniversaires en dessous<br><br>
-<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
+<img src="./Images/captures/onglet-extras.png" alt="Onglet Extras" width="100%"><br>**Extras** : minuteur, pomodoro, chronomètre<br><br>
+<img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="100%"><br>**Jeux** : Snake (ici), Tetris, Simon, Pendu, solitaire, dés...<br><br>
+<img src="./Images/captures/onglet-emojis.png" alt="Onglet Emojis" width="100%"><br>**Emojis** : emojis, éditeur et import<br><br>
 <img src="./Images/captures/onglet-textes.png" alt="Textes" width="100%"><br>**Textes défilants** : aperçu, vitesse, date, température, hygrométrie, baromètre...<br><br>
-<img src="./Images/captures/onglet-jeux.png" alt="Jeux" width="100%"><br>**Jeux** : Snake, Tetris, Simon, Pendu (ici), solitaire, dés...<br><br>
+<img src="./Images/captures/onglet-led.png" alt="Onglet LED" width="100%"><br>**LED** : mode de couleur, couleur, luminosité<br><br>
+<img src="./Images/captures/capteur-luminosité-courbe.png" alt="Capteur de luminosité" width="100%"><br>**LED** : capteur de luminosité, graphique et courbe<br><br>
+<img src="./Images/captures/onglet-nuit.png" alt="Mode nuit" width="100%"><br>**Mode nuit** : comportement la nuit et heures de jour, jour par jour<br><br>
+<img src="./Images/captures/onglet-affichage.png" alt="Onglet Affichage" width="100%"><br>**Affichage** : type d'horloge, effets, flash de l'heure<br><br>
+<img src="./Images/captures/onglet-heure.png" alt="Onglet Heure" width="100%"><br>**Heure** : heure NTP et heure du module RTC<br><br>
+<img src="./Images/captures/onglet-meteo.png" alt="Onglet Météo" width="100%"><br>**Météo** : position, actualisation, capteurs<br><br>
+<img src="./Images/captures/onglet-reseau.png" alt="Onglet Réseau" width="100%"><br>**Réseau** : Wi-Fi, API, WLED<br><br>
+<img src="./Images/captures/onglet-systeme.png" alt="Onglet Système" width="100%"><br>**Système** : informations, sécurité, correction des capteurs<br><br>
 <img src="./Images/captures/onglet-materiel.png" alt="Matériel" width="100%"><br>**Système → Matériel** : broches de la bande LED, RTC, DHT22, buzzer, vibreur, bouton<br><br>
 <img src="./Images/captures/mise-a-jour.png" alt="Mise à jour" width="100%"><br>**Système → Mise à jour** : locale ou automatique<br><br>
 
