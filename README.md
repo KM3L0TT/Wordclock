@@ -2,13 +2,15 @@
 
 Logiciel de l'horloge à mots **WordClock**, d'après le projet Thingiverse : [Wordclock Wortuhr](https://www.thingiverse.com/thing:4693081). Également disponible sur [Prusa Printables](https://www.printables.com/de/model/311949-wordclock-2022).
 
-Ce dépôt est un fork de [N1cls](https://github.com/N1cls) / [AWSW-de](https://github.com/AWSW-de), fusionné avec le fork de jffbbb2011 (V6.2.0.8). Il ajoute notamment les plaques françaises 11x11 (police Space Age) et 16x16, des alarmes, des jeux, des capteurs et un tableau de bord web.
+Ce dépôt est un fork de [N1cls](https://github.com/N1cls) / [AWSW-de](https://github.com/AWSW-de), fusionné avec le fork de jffbbb2011 (V6.2.0.8). Il ajoute notamment les plaques françaises 11x11 (police Space Age), 14x14 et 16x16, des alarmes, des jeux, des capteurs et un tableau de bord web.
 
 N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce projet à grandir !
 
 ---
 
-### Version actuelle : V6.4.1.238
+### Version actuelle : V6.4.1.239
+
+**Nouveau :** la grande plaque française **14x14** (200 LED). Voir [Plaque française 14 x 14](#plaque-française-14-x-14).
 
 **ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version.** À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge.
 
@@ -22,13 +24,13 @@ Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
 *Plaque française 11x11 : « il est huit heures moins vingt », soit 19h40 (aperçu de l'interface web).*
 
-<img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16" width="480">
+<img src="./Images/captures/plaque-16x16-fr.png" alt="WordClock plaque 16x16 ou 14x14" width="480">
 
-*Plaque 16x16 (19h43) : « il est huit heures moins vingt + 3 », soit 19h43 (aperçu de l'interface web).*
+*Plaque 16x16 ou 14x14 (19h43) : « il est huit heures moins vingt + 3 », soit 19h43 (aperçu de l'interface web).*
 
-<img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16" width="480">
+<img src="./Images/captures/plaque-16x16-fr_mots.png" alt="WordClock plaque 16x16 ou 14x14" width="480">
 
-*Plaque 16x16 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
+*Plaque 16x16 ou 14x14 (19h43) : avec les mots RAPPEL, ALARME, MESSAGE et INFO...*
 
 <img src="./Images/WordClockDE.jpeg" alt="Variante allemande" width="360">
 
@@ -48,7 +50,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 - Une carte ESP32 (ESP32, ESP32-S3, ESP32-C3, ESP32-C6, par ex. Waveshare ESP32-S3-Zero)
 - Un module RTC (DS3231 ou PCF8563, seuls ou ensemble) : facultatif mais recommandé, l'horloge affiche alors l'heure même sans Wi-Fi
-- Des LED WS2812B : 114 (plaque 11x11) ou une matrice 16x16
+- Des LED WS2812B : 114 (plaque DE / EN), 125 (française 11x11), 200 (française 14x14) ou une matrice 16x16 (256 LED)
 - Une alimentation 5 V / ≥ 3 A
 - Facultatif : capteur de température / humidité (DHT22, AHT20), capteur de pression (BMP280 / BME280), capteur de lumière, buzzer, vibreur, bouton
 - Facultatif : un accès Internet pour la météo (Open-Meteo, sans compte ni clé)
@@ -186,7 +188,7 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 
 ### Confirmations des alarmes et rappels
 
-| Action | Affichage (plaque française 16x16) |
+| Action | Affichage (plaques françaises 16x16 et 14x14) |
 |---|---|
 | Enregistrement d'une alarme activée | ALARME + OK + son heure |
 | Enregistrement d'un rappel activé | RAPPEL + OK + son heure |
@@ -247,9 +249,23 @@ Tant qu'un snooze est en attente :
 - Bulletin météo : il enchaîne les textes cochés (conditions, température, hygrométrie, vent, lever / coucher du soleil en option) sans répéter un texte déjà affiché dans le même créneau.
 - Historique de 48 h des valeurs extérieures dans le tableau de bord ; aperçu et test avec valeurs manuelles dans les textes défilants.
 
-### Plaque 16x16 : matrice V8
+### Plaques 16x16 et 14x14 : matrice V8
+
+La plaque **14x14** a les mêmes lettres et les mêmes fonctions que la 16x16 (`WordClock_14x14-V8.xlsx`) : seuls les numéros des LED changent.
 
 La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots METEO, KM/H, MIN, MAX et EXT allumés avec les valeurs météo. **La V8 a évolué pendant la version 225** (KM/H en colonne C15, SEPT, HPA, CINQ et TIMER décalés, T de remplissage en L10 C15, SEB retiré de la 16x16) : comparez votre façade avec le fichier à jour. Détails dans [RELEASE.md](./RELEASE.md).
+
+### Fichiers des matrices
+
+Le détail de chaque matrice (lettres, numéros des LED, câblage, impression) est dans **[Matrices.md](./Matrices.md)**.
+
+| Plaque | Classeur Excel | Plan SVG | Gabarit A4 à l'échelle 1:1 |
+|--------|----------------|----------|----------------------------|
+| 11x11 | `WordClock_11x11.xlsx` | 540×540 mm | `Gabarit_Horloge_11x11_A4_taille_reelle.pdf` (avec ou sans entraxe) |
+| 14x14 | `WordClock_14x14-V8.xlsx` | 540×540 mm | `Gabarit_Horloge_14x14_A4_taille_reelle.pdf` (avec ou sans entraxe) |
+| 16x16 | `WordClock_16x16-V8.xlsx` | 115×115 mm | - |
+
+Les classeurs contiennent un simulateur, le plan de la matrice, le câblage des LED et une planche à imprimer. Les classeurs et les SVG utilisent la police **Space Age**.
 
 ### Jeux
 
@@ -329,12 +345,13 @@ Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie
 | Réglage | Choix |
 |---------|-------|
 | Effet WLED | Désactivé (par défaut), couleurs sur les mots, plein écran, ou fond (les mots gardent la couleur de l'horloge) |
-| Disposition | Matrice (2D) : l'image est lue ligne par ligne depuis le haut à gauche. Ordre des LED (1D) : elle suit le câblage de la bande. En 2D, déclarez dans WLED une matrice simple (sans serpentin), largeur x hauteur : 14x14 (plaque 16x16, départ en haut à gauche, horizontal ; une matrice 16x16 est aussi acceptée, son tour est alors coupé), 11x11 (plaque française) ou 11x10 (DE / EN) |
+| Disposition | Matrice (2D) : l'image est lue ligne par ligne depuis le haut à gauche. Ordre des LED (1D) : elle suit le câblage de la bande. En 2D, déclarez dans WLED une matrice simple (sans serpentin), largeur x hauteur : 14x14 (plaques 14x14 et 16x16, départ en haut à gauche, horizontal ; une matrice 16x16 est aussi acceptée, son tour est alors coupé), 11x11 (plaque française) ou 11x10 (DE / EN) |
 | Luminosité des couleurs WLED | **Horloge** (par défaut) : capteur et jour / nuit atténuent aussi les couleurs de WLED. **WLED seul** : elles sont affichées telles que reçues |
 | Luminosité minimale des lettres | Mode « couleurs sur les mots » : garde les lettres lisibles quand l'effet est sombre |
 | Luminosité du fond | Mode « fond » avec « Horloge » : abaisse le fond par rapport aux lettres. Masqué avec « WLED seul » : le fond est affiché tel que WLED l'envoie |
 
-- WLED pilote uniquement les lettres, en 2D comme en 1D : le 14x14 central de la plaque 16x16 (196 LED, bordure éteinte), 121 LED (11x11) ou 110 LED (DE / EN). Les 4 LED des minutes restent éteintes en « plein écran » et gardent la couleur de l'horloge en « fond ». En « couleurs sur les mots », elles gardent la couleur de l'horloge sur la plaque 16x16 (les coins ne reçoivent jamais WLED) et prennent celle de l'effet sur les autres plaques.
+- WLED pilote uniquement les lettres, en 2D comme en 1D : les 196 lettres de la plaque 14x14, le 14x14 central de la plaque 16x16 (bordure éteinte), 121 LED (11x11) ou 110 LED (DE / EN). Les 4 LED des minutes restent éteintes en « plein écran » et gardent la couleur de l'horloge en « fond ». En « couleurs sur les mots », elles gardent la couleur de l'horloge sur les plaques 14x14 et 16x16 (les coins ne reçoivent jamais WLED) et prennent celle de l'effet sur les autres plaques.
+- Plaque 14x14 : en « Ordre des LED (1D) », déclarez dans WLED une bande de 196 LED. L'effet suit le serpentin des lettres : ligne 1 de gauche à droite, ligne 2 de droite à gauche, etc.
 - Sans paquet pendant 2,5 s, l'horloge revient à son affichage normal.
 - Avec « Horloge », les deux luminosités se cumulent : mettez WLED à 100 % pour que seule l'horloge règle.
 - Avec « WLED seul », un affichage éteint reste éteint, et en mode « fond » les mots gardent la luminosité de l'horloge. La luminosité minimale des lettres s'applique toujours (0 % pour laisser WLED décider seul).
@@ -616,6 +633,14 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 <img src="./Images/cablage_FR_11x11.png">
 
+### Plaque française 14 x 14
+
+196 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes : 196 (haut gauche), 197 (haut droite), 198 (bas droite) et 199 (bas gauche), soit 200 LED. Schéma vu de face : si vous soudez par l'arrière, la gauche et la droite sont inversées.
+
+<img src="./Images/cablage_FR_14x14.png">
+
+Dans l'interface web, en français : **Affichage → Type d'horloge → Grande 14 × 14**.
+
 ### Plaque française 16 x 16
 
 256 LED, toutes les lignes de gauche à droite (pas de serpentin). Les points des minutes sont les 4 coins de la matrice. Schéma vu de face.
@@ -646,7 +671,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.238), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.239), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -670,6 +695,11 @@ Les points marquants du fork :
 | 232 | Couleurs étendues de l'arc-en-ciel, A / R dans le cercle de couleurs, page web plus légère |
 | 233 | Capteurs de l'horloge et leurs mesures dans l'onglet Météo, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN |
 | 234 | Double appui pendant un snooze, A / R et couleurs festives pendant les effets, neige de Noël fluide |
+| 235 | Liste des serveurs NTP et synchronisation manuelle |
+| 236 | WLED (DDP), rappels répétés, LED d'état |
+| 237 | API de commande, rien ne s'affiche quand l'horloge est éteinte |
+| 238 | Confirmations des alarmes et rappels, snooze sur la page web |
+| 239 | Grande plaque française 14x14 (200 LED) |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |

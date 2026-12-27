@@ -1,6 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.238, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.239, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Plaque française 14x14 (239)
+
+- **239 – Nouvelle plaque :** grande plaque française 14x14 + 4, soit 200 LED, à choisir dans Affichage → Type d'horloge → « Grande 14 × 14 » (en français uniquement).
+- **239 (correctif) – WLED en 1D sur la 14x14 :** la disposition « Ordre des LED (1D) » suit désormais le serpentin des lettres (l'image était lue ligne par ligne de gauche à droite).
+- **239 – Câblage :** lettres en serpentin (LED 0 à 195), puis les minutes 196 (haut gauche), 197 (haut droite), 198 (bas droite) et 199 (bas gauche). Schéma dans le [README](./README.md#plaque-française-14-x-14).
+- **239 – Fonctions :** mêmes lettres et mêmes affichages que la 16x16 (matrice V8).
+- **239 – Fichiers :** classeur, plan SVG et gabarits A4 de la 14x14, décrits dans [Matrices.md](./Matrices.md).
 
 ## Confirmations des alarmes et rappels (238)
 
