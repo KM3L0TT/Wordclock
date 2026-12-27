@@ -910,6 +910,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             <div class="cards" role="radiogroup">
               <label class="card" for="ly0"><input type="radio" name="layout" id="ly0" value="0" data-k="layout"><b data-t="layoutStd"></b><small data-t="layoutStdSub"></small></label>
               <label class="card" for="ly1"><input type="radio" name="layout" id="ly1" value="1" data-k="layout"><b data-t="layoutBig"></b><small data-t="layoutBigSub"></small></label>
+              <label class="card" for="ly2"><input type="radio" name="layout" id="ly2" value="2" data-k="layout"><b data-t="layoutFr14"></b><small data-t="layoutFr14Sub"></small></label>
             </div>
             <p class="hint" data-t="layoutHint"></p>
           </div>
@@ -2628,6 +2629,8 @@ const T = {
     layoutStdSub: "Original-Buchstabenplatte (ESKISTAFÜNF …)",
     layoutBig: "Groß",
     layoutBigSub: "Große Uhr mit neuer Anordnung (ESMISTEFÜNF …)",
+    layoutFr14: "Groß 14 × 14",
+    layoutFr14Sub: "Platte 14 × 14 + 4 Minuten-LEDs (200 LEDs), nur Französisch",
     rowMirror: "Zeilen spiegeln",
     rowMirrorSub: "Nur wenn der LED-Streifen andersherum verlötet ist (oberste Reihe beginnt links).",
     maxMA: "Strombegrenzung (mA)",
@@ -3208,6 +3211,8 @@ const T = {
     layoutStdSub: "Original letter plate (ESKISTAFÜNF …)",
     layoutBig: "Big",
     layoutBigSub: "Big clock with the new letter arrangement (ESMISTEFÜNF …)",
+    layoutFr14: "Big 14 × 14",
+    layoutFr14Sub: "14 × 14 plate + 4 minute LEDs (200 LEDs), French only",
     rowMirror: "Mirror rows",
     rowMirrorSub: "Only if the LED strip was soldered the other way round (top row starts on the left).",
     maxMA: "Current limit (mA)",
@@ -3861,6 +3866,8 @@ const T = {
     layoutStdSub: "Plaque de lettres d'origine (ESKISTAFÜNF …)",
     layoutBig: "Grande",
     layoutBigSub: "Grande horloge avec la nouvelle disposition des lettres (ESMISTEFÜNF …)",
+    layoutFr14: "Grande 14 × 14",
+    layoutFr14Sub: "Plaque 14 × 14 + 4 LED de minutes (196 à 199), 200 LED",
     layoutFr16: "Petite 16 × 16",
     layoutFr16Sub: "Matrice DotStar 16 × 16 (256 LED), les 4 coins sont les LED des minutes",
     layoutFr11: "Grande 11 × 11",
@@ -6670,7 +6677,8 @@ function renderDeps() {
   }
   // Display
   $("#quarterGroup").hidden = cfg.lang === 1 || cfg.lang === 3 || cfg.layout === 1;  // [V6] DREIVIERTEL only exists on the standard panel
-  { const fr = cfg.lang === 3;   // FR: the layout choice is the plate: big 11 x 11 / small 16 x 16 (DotStar)
+  { const fr = cfg.lang === 3;   // FR: the layout choice is the plate: big 11 x 11 / small 16 x 16 (DotStar) / big 14 x 14
+    $("#ly2").closest("label").style.display = fr ? "" : "none";
     [["ly0", fr ? "layoutFr16" : "layoutStd"], ["ly1", fr ? "layoutFr11" : "layoutBig"]].forEach(([id, k]) => {
       const lb = $("#" + id).closest("label"), b = lb.querySelector("b"), sm = lb.querySelector("small");
       b.dataset.t = k; sm.dataset.t = k + "Sub"; b.textContent = t(k); sm.textContent = t(k + "Sub");
