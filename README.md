@@ -243,7 +243,7 @@ Tant qu'un snooze est en attente :
 - Corrections (Système → Correction des capteurs) : température des capteurs de l'horloge ; température, type de batterie et tension du capteur extérieur.
 - Un capteur retiré volontairement s'efface avec le bouton « Retirer », dans la liste des capteurs (onglet Système).
 
-<img src="./Images/captures/capteurext1.png" alt="Section Capteur extérieur : état, dernier envoi et mesures" width="100%"><br>**Capteur extérieur** : état, dernier envoi, température, humidité, pression<br><br>
+<img src="./Images/captures/capteurext3.png" alt="Onglet Météo : source des données, capteurs de l'horloge et capteur extérieur" width="100%"><br>**Onglet Météo** : source des données, capteurs de l'horloge, capteur extérieur (état, dernier envoi et mesures)<br><br>
 <img src="./Images/captures/capteurext2.png" alt="Badges Wi-Fi, EXT, NTP et WLED avec les versions des firmwares"><br>**Mini tableau de bord** : badges et versions des firmwares de l'horloge et du capteur<br><br>
 
 ### Météo par Internet
