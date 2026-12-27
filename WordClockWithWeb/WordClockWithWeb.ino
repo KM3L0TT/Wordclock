@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.10] French 11 x 11 plate: new wiring of the 4 minute LEDs; lighter font in the web page. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.9] WEATHER: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). Files changed: WordClockWithWeb.ino.
 // # [FORK] [227.8] NEW PLATE French 14 x 14 + 4 (200 LEDs) on the ESP8266 (back-port from V239): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb_1.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] WEB PAGE: the sleep symbol (ZZZ) of a waiting snooze blinks (tile and dashboard). Files changed: index_1.html (-> rebuild webpage.h).
@@ -673,6 +674,8 @@ int minLed(int k) {
     static const int corner16[4] = { 0, 15, 255, 240 };  // Haut-Gauche, Haut-Droite, Bas-Droite, Bas-Gauche
     return corner16[k & 3];
   }
+  // [227.10] French 11 x 11 plate: 121 = bottom right, 122 = bottom left, 123 = top left, 124 = top right (minute +1 stays top left)
+  if (switchLangWeb == 3) return MINUTE_LED_BASE + ((k + 2) & 3);
   return MINUTE_LED_BASE + (k & 3);
 }
 
