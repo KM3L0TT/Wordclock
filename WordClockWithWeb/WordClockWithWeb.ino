@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.9] WEATHER: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). Files changed: WordClockWithWeb.ino.
 // # [FORK] [227.8] NEW PLATE French 14 x 14 + 4 (200 LEDs) on the ESP8266 (back-port from V239): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb_1.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] WEB PAGE: the sleep symbol (ZZZ) of a waiting snooze blinks (tile and dashboard). Files changed: index_1.html (-> rebuild webpage.h).
 // # [FORK] [227.7 update] WEB PAGE: the waiting snooze of a REMINDER is green (tile and dashboard), like the reminder tiles. Files changed: index_1.html (-> rebuild webpage.h).
@@ -6496,10 +6497,12 @@ bool wxFetch() {
   wxErr[0] = 0;
   if (WiFi.status() != WL_CONNECTED || !sunLocationSet()) return false;
 #if defined(ESP32)
-  if (ESP.getMaxAllocHeap() < 40000) { strlcpy(wxErr, "memory", sizeof(wxErr)); return false; }
+  const uint32_t block = ESP.getMaxAllocHeap(), needTls = 40000, needPlain = 12000;
 #else
-  if (ESP.getMaxFreeBlockSize() < 16000) { strlcpy(wxErr, "memory", sizeof(wxErr)); return false; }
+  const uint32_t block = ESP.getMaxFreeBlockSize(), needTls = 16000, needPlain = 6000;
 #endif
+  const bool plain = block < needTls;  // not enough room for TLS: plain HTTP (position sent unencrypted, answer not protected)
+  if (block < needPlain) { strlcpy(wxErr, "memory", sizeof(wxErr)); return false; }
   static const char* const WU[4] = { "kmh", "ms", "mph", "kn" };
   char url[420];
   snprintf(url, sizeof(url),
@@ -6514,9 +6517,16 @@ bool wxFetch() {
 #if !defined(ESP32)
     client.setBufferSizes(8192, 512);  // ESP8266: small buffers, otherwise out of memory
 #endif
+    WiFiClient plainClient;
+    WiFiClient *net = &client;
+    if (plain) {
+      memmove(url + 4, url + 5, strlen(url + 5) + 1);  // "https://" -> "http://"
+      net = &plainClient;
+      Serial.printf("Weather: plain HTTP (largest free block %u)\n", (unsigned)block);
+    }
     HTTPClient http;
     http.setTimeout(6000);
-    if (!http.begin(client, url)) { strlcpy(wxErr, "begin", sizeof(wxErr)); return false; }
+    if (!http.begin(*net, url)) { strlcpy(wxErr, "begin", sizeof(wxErr)); return false; }
     const int code = http.GET();
     if (code != 200) {
       if (code > 0) snprintf(wxErr, sizeof(wxErr), "http %d", code);
