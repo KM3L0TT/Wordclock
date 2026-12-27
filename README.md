@@ -643,7 +643,7 @@ Le câblage dépend de la plaque. Choisissez le schéma qui correspond à la vô
 
 ### Plaque française 11 x 11
 
-121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED). Schéma vu de face.
+121 LED en serpentin, départ en haut à gauche, puis les 4 LED des minutes (125 LED) : 121 (bas droite), 122 (bas gauche), 123 (haut gauche) et 124 (haut droite), à partir de la V6.4.1.241. Schéma vu de face : si vous soudez par l'arrière, la gauche et la droite sont inversées.
 
 <img src="./Images/cablage/cablage_FR_11x11.png">
 
