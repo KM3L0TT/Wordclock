@@ -6,6 +6,7 @@ De l'origine du fork à la version 6.4.1.240, la plus récente en premier. À pa
 
 - **240 – Météo (ESP32) :** quand la mémoire manque pour le HTTPS, la météo est demandée en HTTP simple au lieu d'échouer (erreur « memory »). La position circule alors en clair.
 - **240 – Mises à jour en ligne (ESP32) :** recherche de version au démarrage ; installation après un redémarrage quand la mémoire manque.
+- **240 – Alerte de mise à jour (ESP32) :** « MAJ Vx.x.x.x dispo » défile sur l'horloge quand une version plus récente est détectée (onglet Textes défilants → Texte d'alerte).
 - **240 – WLED :** ligne « État » avec pastille dans les onglets LED et Réseau.
 - **240 – Mini tableau de bord :** avec WLED et le capteur extérieur, 4 badges au plus ; le RTC prend la place du NTP quand celui-ci tombe.
 - **240 – Virgule décimale :** capteurs de l'horloge, tensions de batterie et durée de pause des textes (le point reste en anglais et pour les versions).

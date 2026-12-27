@@ -12,6 +12,12 @@ L'horloge cherche la nouvelle version au démarrage, quand la mémoire est libre
 
 **Première installation :** si votre horloge affiche « Mémoire libre insuffisante » à la connexion à GitHub, installez la 240 par USB, ou choisissez la mise à jour locale puis `http://<IP-de-l-horloge>:2022/update`. Repassez ensuite en Automatique.
 
+## Alerte « Mise à jour disponible » (ESP32)
+
+Quand une version plus récente est détectée, l'horloge fait défiler « MAJ Vx.x.x.x dispo » environ 1 minute après le démarrage, puis à l'intervalle des alertes, pendant leurs heures (7 h à 22 h par défaut). L'alerte est cochée par défaut dans l'onglet Textes défilants → Texte d'alerte ; l'interrupteur « Afficher les alertes » doit être activé.
+
+**Déjà en 240 ?** Le numéro ne change pas : la mise à jour en ligne ne proposera pas cette nouvelle 240. Installez-la par la mise à jour locale (port 2022) ou par USB.
+
 ## Page web
 
 - **WLED :** ligne « État » avec pastille dans les onglets LED et Réseau.
