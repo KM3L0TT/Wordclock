@@ -783,7 +783,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           <div class="group" id="wlBox">
             <h3>WLED</h3>
             <div class="rows">
-              <div class="row"><span class="rt"><b data-t="wlMode"></b><small data-t="wlSub"></small></span><select id="wlM"><option value="0" data-t="wl0"></option><option value="1" data-t="wl1"></option><option value="2" data-t="wl2"></option><option value="3" data-t="wl3"></option></select></div>
+              <div class="row" id="wlStRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b></span><span id="wlStV" aria-live="polite"></span></div><div class="row"><span class="rt"><b data-t="wlMode"></b><small data-t="wlSub"></small></span><select id="wlM"><option value="0" data-t="wl0"></option><option value="1" data-t="wl1"></option><option value="2" data-t="wl2"></option><option value="3" data-t="wl3"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlOrd"></b></span><select id="wlO"><option value="0" data-t="wlO0"></option><option value="1" data-t="wlO1"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlBr"></b><small data-t="wlBrSub"></small></span><select id="wlL"><option value="0" data-t="wlBr0"></option><option value="1" data-t="wlBr1"></option></select></div>
               <div class="row"><span class="rt"><b data-t="wlMin"></b></span><span class="inline"><input type="range" id="wlN" min="0" max="100" step="5"><output id="wlNo"></output></span></div>
@@ -1589,7 +1589,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
           <div class="group" id="wlNet" hidden>
             <h3>WLED (DDP)</h3>
             <div class="rows">
-              <div class="row" id="wlNpRow"><span class="rt"><b data-t="wlNetPort"></b></span><span class="mono" id="wlNp"></span></div>
+              <div class="row" id="wlNsRow" style="cursor:default"><span class="rt"><b class="wlStLbl"></b></span><span id="wlNsV" aria-live="polite"></span></div><div class="row" id="wlNpRow"><span class="rt"><b data-t="wlNetPort"></b></span><span class="mono" id="wlNp"></span></div>
               <div class="row" id="wlNiRow"><span class="rt"><b data-t="wlNetIp"></b></span><span class="mono" id="wlNi"></span></div>
               <div class="row" id="wlNlRow"><span class="rt"><b data-t="wlNetLeds"></b></span><span class="mono" id="wlNl"></span></div>
               <div class="row" id="wlNmRow"><span class="rt"><b data-t="wlNetMx"></b></span><span class="mono" id="wlNm"></span></div>
@@ -10241,7 +10241,12 @@ init();
     $("#wlNo").textContent = $("#wlN").value + " %"; $("#wlBo").textContent = $("#wlB").value + " %";
     const off = !Number(d.mode), hide = (id, h) => $("#" + id).closest(".row").classList.toggle("dep-off", h);   // only the options of the chosen mode
     hide("wlO", off); hide("wlL", off); hide("wlN", Number(d.mode) !== 1); hide("wlB", Number(d.mode) !== 3 || Number(d.bri) === 1);   // WLED alone: no background slider
-    setHTML($("#wlSt"), !d.mode ? "" : wlDot(d) + wlText(d));
+    const s = wlState(d), l = L === "fr" || L === "de" ? L : "en";   // dedicated state row (LED + Network tabs)
+      const word = s ? { fr: ["Aucun signal", "Réception en cours", "LED incorrectes", "Port indisponible"], en: ["No signal", "Receiving", "Wrong LED count", "Port not available"], de: ["Kein Signal", "Empfang läuft", "Falsche LED-Anzahl", "Port nicht verfügbar"] }[l][s - 1] : "";
+      document.querySelectorAll(".wlStLbl").forEach(e => { e.textContent = { fr: "État", en: "Status", de: "Status" }[l]; });
+      setHTML($("#wlStV"), wlDot(d) + word); setHTML($("#wlNsV"), wlDot(d) + word);
+      $("#wlStRow").classList.toggle("dep-off", off);
+      $("#wlSt").textContent = off || s === 2 ? "" : wlText(d);   // sentence only when something has to be checked
     // Network tab: what has to be entered in WLED, only while the port is open
     $("#wlNet").hidden = off;
     const mx = !Number(d.order);   // 2D: size of the matrix, 1D: number of LEDs
@@ -10249,7 +10254,7 @@ init();
     $("#wlNi").textContent = (st && st.ip) || location.hostname;
     $("#wlNl").textContent = d.leds; $("#wlNlRow").classList.remove("dep-off");
     $("#wlNm").textContent = plate16() ? "14 × 14" : cfg && cfg.lang === 3 ? "11 × 11" : "11 × 10"; $("#wlNmRow").classList.toggle("dep-off", !mx);
-    setHTML($("#wlNs"), wlDot(d) + (wlState(d) === 1 ? t("wlNetNo") : wlText(d)));
+    $("#wlNs").textContent = s === 3 || s === 4 ? wlText(d) : "";
   };
   const get = () => call("/api/wled").then(show).catch(() => {});
   for (const k in ids) $("#" + ids[k]).addEventListener("change", e => post("/api/wled", { [k]: Number(e.target.value) }).then(show).catch(err => toast(err.message)));
