@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.6), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.7), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -20,6 +20,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.4** | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | **227.5** | Rappels répétés, LED d'état (simple ou inversée), nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | **227.6** | API `btn`, `led`, `rappel`, tuile « API », clé protégée par le code PIN, marges de l'aperçu des textes défilants ; correctifs du mode éteint et de la tuile « API » ; `show`, `lamp` et `night` avec la clé |
+| **227.7** | Confirmations des alarmes et rappels sur l'horloge ; ✓ / ✗ à la place de OK / NOK hors plaque française 16x16 ; snooze en attente affiché sur la page web |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -134,6 +135,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 - Mot de passe facultatif pour la mise à jour locale, code PIN facultatif pour verrouiller les réglages de la page.
 - Tableau de bord : graphiques, jauges, mini / maxi, tendances, historique de 48 h conservé après un redémarrage, qualité du Wi-Fi, état des capteurs et des modules RTC.
 - Boutons Snooze / Arrêter pendant une sonnerie.
+- Snooze en attente : heure de reprise, temps restant et bouton « Annuler ».
 
 ### Couleurs, luminosité et mode nuit
 
@@ -168,6 +170,31 @@ Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un cl
 - Rappels répétés : de toutes les 15 min à toutes les 4 h (ou durée personnalisée), jusqu'à une heure de fin.
 - Minuteur, pomodoro et chronomètre ; son et vibration de fin au choix.
 - Buzzer (actif ou passif) et vibreur indépendants, nombreux sons, mélodies et motifs, volume et puissance réglables.
+
+### Confirmations des alarmes et rappels
+
+| Action | Plaque française 16x16 | Autres plaques |
+|---|---|---|
+| Enregistrement d'une alarme activée | ALARME + OK + son heure | ✓, puis cloche, puis heure |
+| Enregistrement d'un rappel activé | RAPPEL + OK + son heure | ✓, puis cloche, puis heure |
+| Alarme ou rappel désactivé ou supprimé | rien | rien |
+| Snooze d'une alarme (manuel ou automatique) | ALARME + RAPPEL + OK + heure de la prochaine sonnerie | ✓, puis cloche, puis nouvelle heure |
+| Snooze d'un rappel | RAPPEL + OK + heure de la prochaine sonnerie | ✓, puis cloche, puis nouvelle heure |
+| Arrêt pendant la sonnerie (appui de 1 s, page web ou `cmd=stop`) | OK | ✓ |
+| Annulation du snooze d'une alarme (double appui ou `cmd=stop`) | ALARME + RAPPEL + NOK | ✗ |
+| Annulation du snooze d'un rappel (double appui ou `cmd=stop`) | RAPPEL + NOK | ✗ |
+
+Le ✓ est vert et le ✗ rouge. Ces confirmations s'affichent même si l'option « Confirmation à l'enregistrement » est désactivée. Sur les autres plaques, les autres confirmations (réglages, Wi-Fi, mise à jour locale) utilisent aussi ✓ / ✗. Rien ne s'affiche quand les LED sont éteintes ou pendant un jeu.
+
+### Snooze affiché sur la page web
+
+Tant qu'un snooze est en attente :
+
+- **Tuile :** elle reste active (non grisée), même pour une alarme « 1 fois », avec l'heure de reprise et le temps restant. Un rappel affiche « Rappel → 14h39 ».
+- **Mini tableau de bord :** la ligne du snooze remplace la prochaine alarme ou le prochain rappel.
+- **Bouton « Annuler » :** il annule le snooze (`cmd=stop`) ; l'horloge affiche NOK ou ✗.
+
+À la fin du snooze, le bandeau disparaît et les boutons Snooze / Arrêter reviennent pendant la sonnerie.
 
 ### Fêtes et dates spéciales
 
@@ -520,7 +547,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.6), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.7), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 

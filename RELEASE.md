@@ -1,6 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.6 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.7 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Confirmations des alarmes et rappels (227.7)
+
+- **227.7 – Enregistrement :** confirmation avec l'heure pour une alarme ou un rappel activé. Entrée désactivée ou supprimée : rien.
+- **227.7 – Snooze :** l'heure de la prochaine sonnerie s'affiche, y compris pour le snooze automatique.
+- **227.7 – Arrêt et annulation :** OK à l'arrêt d'une sonnerie, NOK à l'annulation d'un snooze.
+- **227.7 – Page web :** pendant un snooze, la tuile reste active (même « 1 fois ») avec l'heure de reprise, le temps restant et un bouton « Annuler » ; le mini tableau de bord affiche le snooze à la place de la prochaine alarme ou du prochain rappel.
+- **227.7 – Plaques :** mots sur la plaque française 16x16 ; les autres affichent un ✓ vert ou un ✗ rouge, avec la cloche et l'heure pour un enregistrement ou un snooze.
 
 ## API de commande (227.6)
 
