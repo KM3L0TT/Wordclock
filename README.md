@@ -365,11 +365,11 @@ Un [WLED](https://kno.wled.ge), sur une autre carte, calcule l'effet et l'envoie
 <!-- CAPTURE : interface complète sur ordinateur -->
 <img src="./Images/captures/webui-bureau.png" alt="Interface web sur ordinateur">
 
-<!-- CAPTURE : interface sur téléphone -->
-<img src="./Images/captures/webui-telephone.png" alt="Interface web sur téléphone" width="320">
-
 <!-- Thème sombre -->
 <img src="./Images/captures/webui-sombre.png" alt="Interface web, thème sombre">
+
+<!-- CAPTURE : interface sur téléphone -->
+<img src="./Images/captures/webui-telephone.png" alt="Interface web sur téléphone" width="320">
 
 ### Quelques écrans
 
