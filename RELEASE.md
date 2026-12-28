@@ -1,6 +1,10 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.10 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.11 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Réveils et rappels (227.11)
+
+- **227.11 – Correction :** un réveil ou un rappel enregistré depuis la page web ne disparaît plus aussitôt.
 
 ## Câblage 11x11 et page web (227.10)
 
