@@ -122,7 +122,11 @@ struct txtSeg {
 // These are the defaults. They can be changed on the configuration page (System -> Hardware) and are kept during updates.
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
 #define CHIP_NAME "ESP32-S3"
+#if defined(BOARD_HAS_PSRAM) && defined(CONFIG_SPIRAM_MODE_OCT)
+#define CHIP_FILE_ID "ESP32S3N16R8"  // S3 with octal PSRAM: own update file, so that the PSRAM stays used after an update
+#else
 #define CHIP_FILE_ID "ESP32S3"
+#endif
 #define PIN 2
 #define SDA_PIN 8
 #define SCL_PIN 9
