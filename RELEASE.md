@@ -1,6 +1,16 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.241, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.242, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Réveils et rappels (242)
+
+- **242 – Correction :** un réveil ou un rappel enregistré depuis la page web disparaissait aussitôt. Toutes les puces étaient concernées.
+
+## ESP8266 (227.10 et 227.11)
+
+- **227.11 – Correction :** les réveils et rappels enregistrés depuis la page web ne disparaissent plus.
+- **227.10 – Plaque française 11x11 :** nouveau câblage des LED des minutes.
+- **227.10 – Page web :** police de l’aperçu allégée.
 
 ## Plaque 11×11 (241)
 
