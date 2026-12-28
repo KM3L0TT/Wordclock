@@ -83,6 +83,11 @@ jobs:
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,PartitionScheme=min_spiffs,FlashSize=4M
+          - chip: ESP32S3N16R8
+            core: esp32:esp32@3.0.7
+            index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB,FlashSize=16M,PSRAM=opi
+            partitions: tools/partitions_s3_16m.csv
           - chip: ESP32C3
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -105,6 +110,10 @@ jobs:
           arduino-cli core install "${{ matrix.core }}" --additional-urls "${{ matrix.index }}"
           arduino-cli lib install "Adafruit NeoPixel@1.12.3" "RTClib@2.1.4" "Adafruit BusIO@1.16.1" "WiFiManager@2.0.17" "ArduinoJson@7.2.1" "PubSubClient@2.8" "NeoPixelBus by Makuna" "Adafruit HTU21DF Library" "DHT sensor library" "Adafruit Unified Sensor"
           arduino-cli lib install --git-url https://github.com/dvarrel/ESPping.git#1.0.5
+
+      - name: Own partition table (LittleFS needs a partition named spiffs)
+        if: matrix.partitions
+        run: cp "${{ matrix.partitions }}" WordClockWithWeb/partitions.csv
 
       - name: Compile for ${{ matrix.chip }}
         run: arduino-cli compile --fqbn "${{ matrix.fqbn }}" --output-dir build --warnings default WordClockWithWeb
