@@ -10945,6 +10945,7 @@ void handleApiExtrasPost() {
         String tx = ntfClean(String((const char*)(o["t"] | "")), sizeof(e.txt) - 1);
         strlcpy(e.txt, tx.c_str(), sizeof(e.txt));
       }
+      alCfg.n = (uint8_t)n;  // [FIX] number of entries: without it the saved alarms / reminders vanished at once
       // [FIX] snooze in progress: a once-only entry has switched itself off, a page that does not know it yet sends it back "on". It stays off.
       for (int k = 0; k < oldN; k++) {
         const alEntry& o = oldE[k];
