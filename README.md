@@ -8,9 +8,11 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.242
+### Version actuelle : V6.4.1.243
 
-**Nouveau (242) :** correction des réveils et rappels qui disparaissaient juste après leur enregistrement depuis la page web.
+**Nouveau (243) :** capteur de lumière « Aucun » par défaut ; la luminosité automatique demande de choisir un capteur. Correction : les points des minutes s’allument de nouveau dans l’aperçu web des plaques 11x11 et DE / EN (243 et 227.12).
+
+**Version 242 :** correction des réveils et rappels qui disparaissaient juste après leur enregistrement depuis la page web.
 
 **Version 241 :** nouveau câblage des LED des minutes sur la plaque française 11 x 11 (121 en bas à droite, 122 en bas à gauche, 123 en haut à gauche, 124 en haut à droite). Détails dans [RELEASE.md](./RELEASE.md).
 
@@ -175,12 +177,54 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 
 ### Bouton : réinitialisation
 
-| Appui maintenu | Effet |
-|----------------|-------|
-| 3 à 10 s, puis relâché | Remet le Wi-Fi à zéro et supprime les mots de passe (mise à jour, hotspot) et le code PIN |
-| 10 s | Réinitialisation d'usine : efface le Wi-Fi, tous les réglages (les broches reviennent aux valeurs par défaut), les scores, l'historique et la ville météo |
+Rien n’est effacé tant que le bouton est maintenu : tout se décide au relâchement (depuis la 243 corrective, ESP32).
 
-Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un clignotement rapide (en rouge sur la 16x16) annonce la réinitialisation d'usine. Pendant qu'une alarme sonne, le bouton sert au snooze et à l'arrêt.
+#### 1. Appuyer et maintenir
+
+| Relâché | Coins | 11x11 | 16x16 / 14x14 | Effet |
+|---|---|---|---|---|
+| 0,6 à 3 s | orange, un à un | RZ clignote | RESET CONFIG WIFI clignote | Annulé |
+| 3 à 6 s | orange fixes | RZ | RESET CONFIG WIFI | **Réinitialisation du Wi-Fi** |
+| 6 à 9 s | verts | HEURE | HEURE | Annulé |
+| 9 à 12 s | rouges, un à un | RZ SEB clignotent | RESET CONFIG KM3L0TT clignote | Annulé |
+| 12 à 15 s | rouges fixes | RZ SEB | RESET CONFIG KM3L0TT | **Réinitialisation d’usine** |
+| après 15 s | verts | HEURE | HEURE | Annulé |
+
+Si un buzzer ou un vibreur est actif, chaque nouveau coin donne autant de signaux que son rang (1 à 4).
+
+#### 2. Relâcher
+
+- **Annulé :** ✗ rouge (NOK sur 16x16 / 14x14) pendant 1 s, puis l’heure revient.
+- **Validé :** ✓ vert (OK sur 16x16 / 14x14) pendant 1 s, puis les mots et les coins se rallument en orange (Wi-Fi) ou en rouge (usine) et l’horloge redémarre.
+
+Les mots (RZ, RESET, HEURE…) concernent les plaques françaises.
+
+#### 3. Ce que chaque réinitialisation efface
+
+- **Wi-Fi :** le réseau enregistré, les mots de passe (mise à jour, hotspot) et le code PIN.
+- **Usine :** le Wi-Fi, tous les réglages (les broches reviennent aux valeurs par défaut), les scores, l’historique et la ville météo.
+
+#### Quand le bouton sert à autre chose
+
+- **Information affichée par le bouton** (date, température…) : un appui de 0,5 s ramène l’heure, sans réinitialisation. Relâcher, puis rappuyer.
+- **Alarme qui sonne :** appui court = snooze, appui de 1 s = arrêt.
+
+#### Depuis la page web
+
+Les mots et les 4 coins s’affichent directement dans la couleur de l’action :
+
+| Action | Couleur | 11x11 | 16x16 / 14x14 |
+|---|---|---|---|
+| Redémarrage | vert | RZ | RESET |
+| Scores et historique | bleu | RZ | RESET INFO |
+| Configuration | violet | RZ | RESET CONFIG |
+| Wi-Fi | orange | RZ | RESET CONFIG WIFI |
+| Usine | rouge | RZ SEB | RESET CONFIG KM3L0TT |
+
+- **Scores et historique :** les réglages et le Wi-Fi sont conservés.
+- **Configuration :** les réglages reviennent par défaut ; le Wi-Fi, les broches LED / RTC, le type de plaque, les scores et l’historique sont conservés.
+
+La durée d’un palier (3 s) se règle avec `BUTTON_HOLD_MS` dans `settings.h` ; les durées ci-dessus changent en proportion.
 
 ### Alarmes, minuteur et sons
 
@@ -331,7 +375,7 @@ Réglage dans Système → Matériel.
 | Blanc rapide | Fin de minuterie |
 | Rose | Redémarrage |
 
-**Bouton maintenu :** blanc, puis orange rapide (remise à zéro du Wi-Fi), puis rouge rapide (réglages d'usine).
+**Bouton maintenu :** blanc, orange rapide de 3 à 6 s (remise à zéro du Wi-Fi), blanc, rouge rapide de 12 à 15 s (réglages d'usine), puis blanc.
 
 **LED simple (une seule couleur)**
 
@@ -689,7 +733,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.242), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.243), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -721,6 +765,7 @@ Les points marquants du fork :
 | 240 | Météo ESP32 en HTTP quand la mémoire manque pour le HTTPS ; mises à jour en ligne : recherche au démarrage, installation après redémarrage si besoin ; état WLED sur sa propre ligne (onglets LED et Réseau) ; 4 badges au plus ; virgule décimale |
 | 241 | Plaque française 11 x 11 : nouveau câblage des LED des minutes |
 | 242 | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
+| 243 | Capteur de lumière « Aucun » par défaut |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
