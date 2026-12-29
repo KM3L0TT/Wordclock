@@ -2122,7 +2122,7 @@ const mock = {
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
   },
   status: {
-    version: "V6.4.1.242", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
+    version: "V6.4.1.243", chip: "ESP32", psram: false, pinsBad: [6, 7, 8, 9, 10, 11], lumPins: [32, 33, 34, 35, 36, 39], ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
     now: (() => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(), timeSrc: "ntp",
     rtcNow: (() => { const d = new Date(Date.now() - 3000), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(),   // [V190] demo: the RTC is 3 s behind the clock
     wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, hmin: 62, hmax: 94, pmin: 1009.4, pmax: 1018.1, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
@@ -2185,7 +2185,7 @@ const api = {
   async action(name, body) {
     if (MOCK) {
       await sleep(name === "updatecheck" ? 1200 : 300);
-      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.242", available: false };
+      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.243", available: false };
       return { ok: true };
     }
     return post("/api/" + name, body);
@@ -2396,7 +2396,7 @@ const T = {
     ntfPEx: "Beispiel: …&type=whatsapp&text=MARIE&word=message&color=ff8800&fx=pulse&repeat=2",
     gSec: "Sicherheit",
     secDelShort: "Entfernen",
-    secForgot: "Passwort vergessen: Die Taste der Uhr lange gedrückt halten (WLAN-Reset) löscht alle drei Codes (Update-Passwort, Hotspot-Passwort und PIN-Code der Seite). Danach WLAN neu einrichten; der Hotspot ist dann offen.",
+    secForgot: "Passwort vergessen: Die Taste der Uhr gedrückt halten und nach 3 bis 6 s loslassen (WLAN-Reset): Das löscht alle drei Codes (Update-Passwort, Hotspot-Passwort und PIN-Code der Seite). Danach WLAN neu einrichten; der Hotspot ist dann offen.",
     pinHdr: "PIN-Code der Webseite",
     pinYes: "PIN-Code gesetzt: alle Tabs bleiben offen, aber die Optionen und Einstellungen sind mit einem Schloss ausgegraut, bis der Code eingegeben ist (frei bleiben z. B. Alarme, Timer, Stoppuhr, Spiele, Farbmodus).",
     pinNo: "Kein PIN-Code: die Seite ist nicht gesperrt.",
@@ -2742,10 +2742,10 @@ const T = {
     pinBuzErr: "Summer-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA und SCL.",
     pinVib: "Vibrator",
     pinVibErr: "Vibrator-Pin: -1 (keiner) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Taste.",
-    onbLed: "Status-LED", onbLedSub: "LED der Platine für die optische Diagnose.", pinOnb: "Status-LED", onbType: "LED-Typ", onbT0: "RGB (WS2812)", onbT1: "Einfache LED", onbT2: "Einfache LED, invertiert", onbHelp: "Beim Start: Neustartgrund (1× weiß: Einschalten, 2× weiß: Neustart, 5× rot: Absturz, 5× orange: Watchdog, 5× violett: Spannung zu niedrig), dann weiß: Start, türkis: Animationen, blau: WLAN, 3× grün: bereit.\nBetrieb: grünes Blinken jede Sekunde OK · orange NTP alt · orange blinkend keine Zeit · rot blinkend kein WLAN · blau blinkend Hotspot · violett Update · rot schnell Alarm · pink schnell Erinnerung · gelbes Blitzen Schlummern · weiß schnell Timer-Ende.\nTaste gehalten: weiß, orange schnell WLAN-Reset, rot schnell Werksreset. Pink: Neustart.\nEinfache LED: 1 Blitz pro Sekunde OK, 2 NTP alt / Schlummern, 3 keine Zeit, 4 kein WLAN, 5 Hotspot, Dauerlicht Start / Update / Neustart, schnell Alarm / Reset per Taste.",
+    onbLed: "Status-LED", onbLedSub: "LED der Platine für die optische Diagnose.", pinOnb: "Status-LED", onbType: "LED-Typ", onbT0: "RGB (WS2812)", onbT1: "Einfache LED", onbT2: "Einfache LED, invertiert", onbHelp: "Beim Start: Neustartgrund (1× weiß: Einschalten, 2× weiß: Neustart, 5× rot: Absturz, 5× orange: Watchdog, 5× violett: Spannung zu niedrig), dann weiß: Start, türkis: Animationen, blau: WLAN, 3× grün: bereit.\nBetrieb: grünes Blinken jede Sekunde OK · orange NTP alt · orange blinkend keine Zeit · rot blinkend kein WLAN · blau blinkend Hotspot · violett Update · rot schnell Alarm · pink schnell Erinnerung · gelbes Blitzen Schlummern · weiß schnell Timer-Ende.\nTaste gehalten: weiß, orange schnell von 3 bis 6 s (WLAN-Reset), weiß, rot schnell von 12 bis 15 s (Werksreset), dann weiß. Pink: Neustart.\nEinfache LED: 1 Blitz pro Sekunde OK, 2 NTP alt / Schlummern, 3 keine Zeit, 4 kein WLAN, 5 Hotspot, Dauerlicht Start / Update / Neustart, schnell Alarm / Reset per Taste.",
     pinBtn: "Taste",
     pinBtnErr: "Tasten-Pin: -1 (keine) oder eine GPIO-Nummer von 0 bis 48, verschieden von LED, SDA, SCL, Summer und Vibrator.",
-    pinBtnHint: "Kurzer Tastendruck: beendet die laufende Animation, den Lauftext, die Glückwünsche oder den Ton. Die wartenden Benachrichtigungen werden dabei verworfen. Bei einem Alarm oder einer Erinnerung gilt wie bisher: kurz = Schlummern, 1 s halten = Stopp. Sehr langes Halten setzt das WLAN zurück.",
+    pinBtnHint: "Kurzer Tastendruck: beendet die laufende Animation, den Lauftext, die Glückwünsche oder den Ton. Die wartenden Benachrichtigungen werden dabei verworfen. Bei einem Alarm oder einer Erinnerung gilt wie bisher: kurz = Schlummern, 1 s halten = Stopp. Langes Halten: Loslassen nach 3 bis 6 s setzt das WLAN zurück, nach 12 bis 15 s folgt der Werksreset; sonst passiert nichts.",
     gClear: "Punkte und Verlauf", clearSub: "Löscht Spielstände und Verlauf. Einstellungen und WLAN bleiben erhalten.", clearBtn: "Löschen", clearQ: "Spielstände und Verlauf wirklich löschen? Die Uhr startet neu.", clearDo: "Löschen und neu starten", clearDone: "Gelöscht. Die Uhr startet neu.", gCfgR: "Einstellungen zurücksetzen", cfgRSub: "Setzt die Einstellungen zurück. WLAN, LED-/RTC-Pins, Plattenlayout, Spielstände und Verlauf bleiben.", cfgRBtn: "Zurücksetzen", cfgRQ: "Einstellungen wirklich zurücksetzen? Auch Passwörter, PIN und die übrigen Pins (Summer, Taste, Sensoren) werden zurückgesetzt.", cfgRDo: "Zurücksetzen und neu starten", cfgRDone: "Einstellungen zurückgesetzt. Die Uhr startet neu.",
     gFactory: "Werkseinstellungen", factorySub: "Löscht alle Einstellungen, WLAN-Daten, Verlauf und Spielstände.", factoryQ: "Wirklich ALLES löschen? Dies kann nicht rückgängig gemacht werden.", factoryDo: "Alles löschen", factoryDone: "Zurücksetzen läuft. Bitte mit dem Hotspot „WordClock“ verbinden.", gRestart: "Neustart", restartSub: "Startet die Uhr neu. Einstellungen bleiben erhalten.", restartBtn: "Neu starten",
     restartQ: "Uhr jetzt neu starten?", cancel: "Abbrechen", restartDone: "Neustart läuft, die Seite ist in etwa 15 Sekunden wieder da.",
@@ -2985,7 +2985,7 @@ const T = {
     ntfPEx: "Example: …&type=whatsapp&text=MARIE&word=message&color=ff8800&fx=pulse&repeat=2",
     gSec: "Security",
     secDelShort: "Remove",
-    secForgot: "Forgot a password: holding the clock's button (WiFi reset) removes all three codes (update password, hotspot password and the PIN code of the page). Then set up the WiFi again; the hotspot is open until you set a new password.",
+    secForgot: "Forgot a password: holding the clock's button and releasing it after 3 to 6 s (WiFi reset) removes all three codes (update password, hotspot password and the PIN code of the page). Then set up the WiFi again; the hotspot is open until you set a new password.",
     pinHdr: "PIN code of the web page",
     pinYes: "PIN code set: all tabs stay open, but the options and settings are greyed out with a padlock until the code is entered (still free: alarms, timer, stopwatch, games, colour mode ...).",
     pinNo: "No PIN code: the page is not locked.",
@@ -3330,10 +3330,10 @@ const T = {
     pinBuzErr: "Buzzer pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA and SCL.",
     pinVib: "Vibrator",
     pinVibErr: "Vibrator pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and button.",
-    onbLed: "Status LED", onbLedSub: "LED of the board for a visual debug.", pinOnb: "Status LED", onbType: "LED type", onbT0: "RGB (WS2812)", onbT1: "Simple LED", onbT2: "Simple LED, inverted", onbHelp: "At startup: reason of the restart (1× white: power on, 2× white: restart, 5× red: crash, 5× orange: watchdog, 5× violet: power too low), then white: start, cyan: animations, blue: Wi-Fi, 3× green: ready.\nRunning: green flash every second OK · orange old NTP · blinking orange no time · blinking red no Wi-Fi · blinking blue hotspot · violet update · fast red alarm · fast pink reminder · yellow flash snooze · fast white end of timer.\nButton held: white, fast orange Wi-Fi reset, fast red factory reset. Pink: restart.\nSimple LED: 1 flash per second OK, 2 old NTP / snooze, 3 no time, 4 no Wi-Fi, 5 hotspot, steady startup / update / restart, fast alarm / button reset.",
+    onbLed: "Status LED", onbLedSub: "LED of the board for a visual debug.", pinOnb: "Status LED", onbType: "LED type", onbT0: "RGB (WS2812)", onbT1: "Simple LED", onbT2: "Simple LED, inverted", onbHelp: "At startup: reason of the restart (1× white: power on, 2× white: restart, 5× red: crash, 5× orange: watchdog, 5× violet: power too low), then white: start, cyan: animations, blue: Wi-Fi, 3× green: ready.\nRunning: green flash every second OK · orange old NTP · blinking orange no time · blinking red no Wi-Fi · blinking blue hotspot · violet update · fast red alarm · fast pink reminder · yellow flash snooze · fast white end of timer.\nButton held: white, fast orange from 3 to 6 s (Wi-Fi reset), white, fast red from 12 to 15 s (factory reset), then white. Pink: restart.\nSimple LED: 1 flash per second OK, 2 old NTP / snooze, 3 no time, 4 no Wi-Fi, 5 hotspot, steady startup / update / restart, fast alarm / button reset.",
     pinBtn: "Button",
     pinBtnErr: "Button pin: -1 (none) or a GPIO number from 0 to 48, different from LED, SDA, SCL, buzzer and vibrator.",
-    pinBtnHint: "Short press: stops the animation, scrolling text, greeting or sound that is running. The notifications that still wait are dropped too. During an alarm or a reminder nothing changes: short = snooze, hold 1 s = stop. A very long hold resets the WiFi.",
+    pinBtnHint: "Short press: stops the animation, scrolling text, greeting or sound that is running. The notifications that still wait are dropped too. During an alarm or a reminder nothing changes: short = snooze, hold 1 s = stop. Long hold: release after 3 to 6 s to reset the WiFi, after 12 to 15 s for a factory reset; at any other moment nothing happens.",
     gClear: "Scores and history", clearSub: "Erases the game scores and the history. Settings and Wi-Fi are kept.", clearBtn: "Erase", clearQ: "Really erase the scores and the history? The clock restarts.", clearDo: "Erase and restart", clearDone: "Erased. The clock is restarting.", gCfgR: "Reset settings", cfgRSub: "Resets the settings. Wi-Fi, LED / RTC pins, panel layout, scores and history are kept.", cfgRBtn: "Reset", cfgRQ: "Really reset the settings? Passwords, PIN and the other pins (buzzer, button, sensors) are reset too.", cfgRDo: "Reset and restart", cfgRDone: "Settings reset. The clock is restarting.",
     gFactory: "Factory reset", factorySub: "Erases all settings, Wi-Fi, history and scores.", factoryQ: "Really erase EVERYTHING? This cannot be undone.", factoryDo: "Erase all", factoryDone: "Resetting. Connect to the “WordClock” hotspot.", gRestart: "Restart", restartSub: "Restarts the clock. Settings are kept.", restartBtn: "Restart",
     restartQ: "Restart the clock now?", cancel: "Cancel", restartDone: "Restarting. The page will be back in about 15 seconds.",
@@ -3492,10 +3492,10 @@ const T = {
     pinBuzErr: "Broche du buzzer : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA et SCL.",
     pinVib: "Vibreur",
     pinVibErr: "Broche du vibreur : -1 (aucune) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et bouton.",
-    onbLed: "LED d’état", onbLedSub: "LED de la carte pour un debug visuel.", pinOnb: "LED d’état", onbType: "Type de LED", onbT0: "RGB (WS2812)", onbT1: "LED simple", onbT2: "LED simple, inversée", onbHelp: "Au démarrage : cause du redémarrage (1× blanc : mise sous tension, 2× blanc : redémarrage, 5× rouge : plantage, 5× orange : watchdog, 5× violet : tension trop faible), puis blanc : démarrage, cyan : animations, bleu : Wi-Fi, 3× vert : prêt.\nEn marche : éclat vert chaque seconde OK · orange NTP ancien · orange clignotant pas d’heure · rouge clignotant pas de Wi-Fi · bleu clignotant point d’accès · violet mise à jour · rouge rapide alarme · rose rapide rappel · éclat jaune répétition · blanc rapide fin de minuterie.\nBouton maintenu : blanc, orange rapide reset Wi-Fi, rouge rapide reset usine. Rose : redémarrage.\nLED simple : 1 éclat par seconde OK, 2 NTP ancien / répétition, 3 pas d’heure, 4 pas de Wi-Fi, 5 point d’accès, fixe démarrage / mise à jour / redémarrage, rapide alarme / reset au bouton.",
+    onbLed: "LED d’état", onbLedSub: "LED de la carte pour un debug visuel.", pinOnb: "LED d’état", onbType: "Type de LED", onbT0: "RGB (WS2812)", onbT1: "LED simple", onbT2: "LED simple, inversée", onbHelp: "Au démarrage : cause du redémarrage (1× blanc : mise sous tension, 2× blanc : redémarrage, 5× rouge : plantage, 5× orange : watchdog, 5× violet : tension trop faible), puis blanc : démarrage, cyan : animations, bleu : Wi-Fi, 3× vert : prêt.\nEn marche : éclat vert chaque seconde OK · orange NTP ancien · orange clignotant pas d’heure · rouge clignotant pas de Wi-Fi · bleu clignotant point d’accès · violet mise à jour · rouge rapide alarme · rose rapide rappel · éclat jaune répétition · blanc rapide fin de minuterie.\nBouton maintenu : blanc, orange rapide de 3 à 6 s (reset Wi-Fi), blanc, rouge rapide de 12 à 15 s (reset usine), puis blanc. Rose : redémarrage.\nLED simple : 1 éclat par seconde OK, 2 NTP ancien / répétition, 3 pas d’heure, 4 pas de Wi-Fi, 5 point d’accès, fixe démarrage / mise à jour / redémarrage, rapide alarme / reset au bouton.",
     pinBtn: "Bouton",
     pinBtnErr: "Broche du bouton : -1 (aucun) ou un GPIO de 0 à 48, différent de LED, SDA, SCL, buzzer et vibreur.",
-    pinBtnHint: "Appui court : arrête l'animation, le texte, les vœux ou le son en cours. Les notifications qui attendent encore sont aussi supprimées. Pendant une alarme ou un rappel rien ne change : appui court = répétition, 1 s = arrêt. Un appui très long réinitialise le WiFi.",
+    pinBtnHint: "Appui court : arrête l'animation, le texte, les vœux ou le son en cours. Les notifications qui attendent encore sont aussi supprimées. Pendant une alarme ou un rappel rien ne change : appui court = répétition, 1 s = arrêt. Appui long : relâché entre 3 et 6 s, il réinitialise le Wi-Fi ; entre 12 et 15 s, c’est la réinitialisation d’usine ; à tout autre moment, rien ne se passe.",
     gClear: "Scores et historique", clearSub: "Efface les scores des jeux et l'historique. Les réglages et le Wi-Fi sont conservés.", clearBtn: "Effacer", clearQ: "Vraiment effacer les scores et l'historique ? L'horloge redémarre.", clearDo: "Effacer et redémarrer", clearDone: "Effacé. L'horloge redémarre.", gCfgR: "Réinitialiser la configuration", cfgRSub: "Remet les réglages par défaut. Le Wi-Fi, les broches LED / RTC, la disposition de la plaque, les scores et l'historique sont conservés.", cfgRBtn: "Réinitialiser", cfgRQ: "Vraiment réinitialiser la configuration ? Les mots de passe, le code PIN et les autres broches (buzzer, bouton, capteurs) sont aussi remis par défaut.", cfgRDo: "Réinitialiser et redémarrer", cfgRDone: "Configuration réinitialisée. L'horloge redémarre.",
     gFactory: "Réinitialisation d'usine", factorySub: "Efface tous les réglages, le Wi-Fi, l'historique et les scores.", factoryQ: "Vraiment TOUT effacer ? Cette action est irréversible.", factoryDo: "Tout effacer", factoryDone: "Réinitialisation en cours. Connectez-vous au point d’accès « WordClock ».", gRestart: "Redémarrage", restartSub: "Redémarre l'horloge. Les paramètres sont conservés.", restartBtn: "Redémarrer",
     restartQ: "Redémarrer l'horloge maintenant ?", cancel: "Annuler", restartDone: "Redémarrage en cours.\nLa page sera de nouveau disponible dans environ 15 secondes.",
@@ -3707,7 +3707,7 @@ const T = {
     ntfPEx: "Exemple : …&type=whatsapp&text=MARIE&word=message&color=ff8800&fx=pulse&repeat=2",
     gSec: "Sécurité",
     secDelShort: "Supprimer",
-    secForgot: "Code oublié : un appui long sur le bouton de l'horloge (reset Wi-Fi) supprime les trois codes (mise à jour, hotspot et code PIN de la page). Il faudra ensuite reconfigurer le Wi-Fi ; le hotspot est ouvert tant que vous n'en définissez pas un nouveau.",
+    secForgot: "Code oublié : un appui sur le bouton de l'horloge, relâché entre 3 et 6 s (reset Wi-Fi), supprime les trois codes (mise à jour, hotspot et code PIN de la page). Il faudra ensuite reconfigurer le Wi-Fi ; le hotspot est ouvert tant que vous n'en définissez pas un nouveau.",
     pinHdr: "Code PIN de la page web",
     pinYes: "Code PIN défini : tous les onglets restent ouverts, mais les options et réglages sont grisés avec un cadenas tant que le code n'est pas saisi (restent libres : alarmes, minuteur, chronomètre, jeux, mode de couleur...).",
     pinNo: "Aucun code PIN : la page n'est pas verrouillée.",
@@ -4304,7 +4304,7 @@ function buildGrid() {
   $("#face").classList.toggle("lang-fr16", plate16());   // 16 x 16: the minute LEDs are the corner cells of the grid
   const kmap = cfg.lang === 3 ? { c112: 0, c113: 1, c110: 2, c111: 3 } : { c112: 2, c113: 3, c110: 0, c111: 1 };   // position on the plate -> LED offset
   if (plate16()) { cornerLeds().forEach(i => { if (cells[i]) cells[i].textContent = "*"; }); }
-  $$(".corner").forEach(c => { c.hidden = plate16(); if (plate16()) return; const pos = [...c.classList].find(n => n in kmap); c.dataset.led = cornerBase() + kmap[pos]; c.textContent = cfg.lang === 3 ? "*" : ""; cells[+c.dataset.led] = c; });
+  $$("#face .corner").forEach(c => { c.hidden = plate16(); if (plate16()) return; const pos = [...c.classList].find(n => n in kmap); c.dataset.led = cornerBase() + kmap[pos]; c.textContent = cfg.lang === 3 ? "*" : ""; cells[+c.dataset.led] = c; });
   gridLang = cfg.lang; gridBig = cfg.layout;
 }
 
@@ -6150,7 +6150,7 @@ function buildPinSelects() {
   $$("select[data-pin]").forEach(el => {
     const cur = getPath(cfg, el.dataset.k);
     const base = el.dataset.pin === "adc" && st && Array.isArray(st.lumPins) && st.lumPins.length ? [...st.lumPins] : [...list];   // [V6.4.1.66] light sensor: ADC1 pins only
-    const vals = el.dataset.pin === "none" ? [-1, ...base] : base;
+    const vals = el.dataset.pin === "none" || el.id === "lumPin" ? [-1, ...base] : base;   // [V243] light sensor: "None"
     if (Number.isInteger(cur) && !vals.includes(cur)) vals.push(cur);   // value saved earlier that is not in the list: keep it visible
     el.innerHTML = vals.map(g => `<option value="${g}">${g === -1 ? t("pinNone") : pinOptionLabel(g)}</option>`).join("");
   });
@@ -7029,6 +7029,13 @@ function renderDeps() {
     $("#lumFields").hidden = !cfg.lum.on;
     $("#manualBright").hidden = !!cfg.lum.on;
     $("#lumPinField").hidden = st && st.chip === "ESP8266";  // the ESP8266 has only one analog input (A0)
+    // [V243] no light sensor chosen: automatic brightness cannot be switched on
+    const noLum = !!st && st.chip !== "ESP8266" && Number(cfg.lum.pin) < 0;
+    if (noLum) { cfg.lum.on = false; $("#lumOn").checked = false; $("#lumFields").hidden = true; $("#manualBright").hidden = false; }
+    $("#lumOn").disabled = noLum;
+    $("#lumOn").closest("label").querySelector("small").textContent = noLum
+      ? ({ fr: "Choisir d’abord le capteur : Système → Matériel", de: "Zuerst den Sensor wählen: System → Hardware" }[L] || "Choose the sensor first: System → Hardware")
+      : t("lumAutoSub");
     renderLum();
   }
   $("#colorHex").value = cfg.color.toUpperCase();
