@@ -1,6 +1,12 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.11 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.12 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Capteur de lumière (227.12)
+
+- **227.12 :** choix « Aucun » pour le capteur de lumière, par défaut sur une installation neuve ; la luminosité automatique reste grisée tant que le capteur (A0) n’est pas choisi.
+- **227.12 (correctif) – Aperçu web :** les points des minutes s’allument de nouveau dans l’aperçu des plaques 11x11 et DE / EN.
+- **227.12 – Bouton et réinitialisations :** appui long en zones (rien n’est effacé avant le relâchement, zones d’annulation), une couleur par réinitialisation. Plaque 11x11 : 4 coins orange en attente du Wi-Fi.
 
 ## Réveils et rappels (227.11)
 

@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.11), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.12), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -25,6 +25,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.9** | Météo en HTTP quand la mémoire manque pour le HTTPS (position alors envoyée en clair) ; virgule sur la durée de pause des textes |
 | **227.10** | Plaque française 11x11 : nouveau câblage des LED des minutes ; page web plus légère |
 | **227.11** | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
+| **227.12** | Capteur de lumière « Aucun » par défaut (ou A0) ; la luminosité automatique demande de choisir le capteur. Correction : points des minutes dans l’aperçu web (11x11 et DE / EN) |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -145,7 +146,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 
 - Couleur des LED statique, ou mode arc-en-ciel aléatoire (changement chaque minute), éventuellement un mot par couleur.
 - Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels).
-- Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables.
+- Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables. Depuis la 227.12, le capteur est réglé par défaut sur « Aucun » (Système → Matériel) : choisissez A0 pour activer la luminosité automatique.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
 - Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
 - Mode lampe : allume toutes les LED dans la couleur et la luminosité réglées (aussi depuis Home Assistant).
@@ -161,12 +162,49 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 
 ### Bouton : réinitialisation
 
-| Appui maintenu | Effet |
-|----------------|-------|
-| 3 à 10 s, puis relâché | Remet le Wi-Fi à zéro et supprime les mots de passe (mise à jour, hotspot) et le code PIN |
-| 10 s | Réinitialisation d'usine : efface le Wi-Fi, tous les réglages (les broches reviennent aux valeurs par défaut), les scores, l'historique et la ville météo |
+Rien n’est effacé tant que le bouton est maintenu : tout se décide au relâchement (depuis la 227.12).
 
-Les LED des minutes s'allument une à une avec des bips. À partir de 7 s, un clignotement rapide (en rouge sur la 16x16) annonce la réinitialisation d'usine. Pendant qu'une alarme sonne, le bouton sert au snooze et à l'arrêt.
+#### 1. Appuyer et maintenir
+
+| Relâché | Coins | 11x11 | 16x16 / 14x14 | Effet |
+|---|---|---|---|---|
+| 0,6 à 3 s | orange, un à un | RZ clignote | RESET CONFIG WIFI clignote | Annulé |
+| 3 à 6 s | orange fixes | RZ | RESET CONFIG WIFI | **Réinitialisation du Wi-Fi** |
+| 6 à 9 s | verts | HEURE | HEURE | Annulé |
+| 9 à 12 s | rouges, un à un | RZ SEB clignotent | RESET CONFIG KM3L0TT clignote | Annulé |
+| 12 à 15 s | rouges fixes | RZ SEB | RESET CONFIG KM3L0TT | **Réinitialisation d’usine** |
+| après 15 s | verts | HEURE | HEURE | Annulé |
+
+Si un buzzer ou un vibreur est actif, chaque nouveau coin donne autant de signaux que son rang (1 à 4).
+
+#### 2. Relâcher
+
+- **Annulé :** ✗ rouge (NOK sur 16x16 / 14x14) pendant 1 s, puis l’heure revient.
+- **Validé :** ✓ vert (OK sur 16x16 / 14x14) pendant 1 s, puis les mots et les coins se rallument en orange (Wi-Fi) ou en rouge (usine) et l’horloge redémarre.
+
+Les mots (RZ, RESET, HEURE…) concernent les plaques françaises.
+
+#### 3. Ce que chaque réinitialisation efface
+
+- **Wi-Fi :** le réseau enregistré, les mots de passe (mise à jour, hotspot) et le code PIN.
+- **Usine :** le Wi-Fi, tous les réglages (les broches reviennent aux valeurs par défaut), les scores, l’historique et la ville météo.
+
+#### Quand le bouton sert à autre chose
+
+- **Information affichée par le bouton** (date, température…) : un appui de 0,5 s ramène l’heure, sans réinitialisation. Relâcher, puis rappuyer.
+- **Alarme qui sonne :** appui court = snooze, appui de 1 s = arrêt.
+
+#### Depuis la page web
+
+Les mots et les 4 coins s’affichent directement dans la couleur de l’action :
+
+| Action | Couleur | 11x11 | 16x16 / 14x14 |
+|---|---|---|---|
+| Redémarrage | vert | RZ | RESET |
+| Wi-Fi | orange | RZ | RESET CONFIG WIFI |
+| Usine | rouge | RZ SEB | RESET CONFIG KM3L0TT |
+
+La durée d’un palier (3 s) se règle avec `BUTTON_HOLD_MS` dans `settings.h` ; les durées ci-dessus changent en proportion.
 
 ### Alarmes, minuteur et sons
 
@@ -561,7 +599,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.11), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.12), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
