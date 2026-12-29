@@ -131,7 +131,7 @@ struct txtSeg {
 #define SDA_PIN 8
 #define SCL_PIN 9
 #define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
-#define LUM_PIN_DEFAULT 1   // Light sensor (ADC1)
+#define LUM_PIN_DEFAULT -1  // Light sensor: none by default, choose it in System > Hardware
 #define TEMP_PIN_DEFAULT 5  // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
 #define CHIP_NAME "ESP32-C3"
@@ -140,7 +140,7 @@ struct txtSeg {
 #define SDA_PIN 8
 #define SCL_PIN 9
 #define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
-#define LUM_PIN_DEFAULT 0   // Light sensor (ADC1)
+#define LUM_PIN_DEFAULT -1  // Light sensor: none by default, choose it in System > Hardware
 #define TEMP_PIN_DEFAULT 3  // AM2302 / DHT22 temperature sensor (data pin)
 #elif defined(CONFIG_IDF_TARGET_ESP32)
 #define CHIP_NAME "ESP32"
@@ -157,7 +157,7 @@ struct txtSeg {
 #define SDA_PIN 21
 #define SCL_PIN 22
 #define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
-#define LUM_PIN_DEFAULT 34  // Light sensor (ADC1, input only)
+#define LUM_PIN_DEFAULT -1  // Light sensor: none by default, choose it in System > Hardware
 #elif defined(ESP32)  // Other ESP32 variants: no ready-made update file in the releases
 #define CHIP_NAME CONFIG_IDF_TARGET
 #define CHIP_FILE_ID CONFIG_IDF_TARGET
@@ -165,7 +165,7 @@ struct txtSeg {
 #define SDA_PIN SDA
 #define SCL_PIN SCL
 #define BUTTON_PIN 4  // [FORK] WiFi reset button, see BUTTON_HOLD_MS below
-#define LUM_PIN_DEFAULT 1
+#define LUM_PIN_DEFAULT -1
 #define TEMP_PIN_DEFAULT 17
 #else  // ESP8266: NodeMCU or D1 mini
 #define CHIP_NAME "ESP8266"
@@ -188,11 +188,12 @@ struct txtSeg {
 #define ONBOARD_LED_BRI 12  // brightness of an RGB status LED (0..255)
 
 // [FORK] WiFi reset button (new in V6.1.0.2): connect a (SMD) push button between BUTTON_PIN and GND. No resistor is needed, the internal
-// [FORK] pull-up is used. Hold the button for BUTTON_HOLD_MS: the clock deletes the saved WiFi data and restarts, then it opens the
-// [FORK] hotspot "WordClock" so the WiFi can be configured again. While holding, the 4 corner LEDs light up one after another as a warning.
+// [FORK] pull-up is used. Nothing is reset while the button is held, only on release.
+// [FORK] With H = BUTTON_HOLD_MS: release between H and 2H = WiFi reset (the clock opens the hotspot "WordClock"), between 4H and 5H = factory reset,
+// [FORK] any other moment = cancelled. The corner LEDs show the zone (orange, green, red).
 // [V36] BUTTON_PIN is only the DEFAULT: the pin can be changed on the web page (System > Hardware, -1 = no button) and is kept during updates.
 // [FORK] BUTTON_PIN = -1 switches the button off. ESP8266: D5 (GPIO14). ESP32 / S3 / C3: GPIO 4. Avoid the boot pins (GPIO0, GPIO2, GPIO15 ...).
-#define BUTTON_HOLD_MS 5000  // [FORK] hold time in milliseconds
+#define BUTTON_HOLD_MS 3000  // [FORK] length of one hold step in milliseconds (WiFi reset 3..6 s, factory reset 12..15 s)
 
 // [V34] Optional buzzer for the alarms: + to this pin, - to GND. -1 = no buzzer (the alarm is only visual).
 // This is only the DEFAULT: the buzzer is switched on, its type (classic ACTIVE buzzer = own oscillator, or PASSIVE buzzer = melodies) and its GPIO are set on the
