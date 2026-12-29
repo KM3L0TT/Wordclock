@@ -10,6 +10,8 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.12] PUSH BUTTON / RESETS (from V243): nothing is reset while the button is held, only on release. Steps of BUTTON_HOLD_MS (3000): 0.6..3 s orange = cancelled, 3..6 s orange = WiFi reset, 6..9 s green = cancelled, 9..12 s red = cancelled, 12..15 s red = factory reset, after 15 s green = cancelled. Check mark / OK = confirmed, cross / NOK = cancelled. Resets from the web page: restart green, WiFi orange, factory red. 11 x 11 waiting for WiFi: 4 orange corners. Files changed: WordClockWithWeb.ino, settings.h (BUTTON_HOLD_MS 3000).
+// # [FORK] [227.12] light sensor "None" (new default); automatic brightness needs the sensor to be declared. Files changed: WordClockWithWeb.ino, settings.h, index.html (-> webpage.h).
 // # [FORK] [227.10] French 11 x 11 plate: new wiring of the 4 minute LEDs; lighter font in the web page. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.9] WEATHER: plain HTTP when the largest free block is too small for HTTPS (was: "memory" error). Files changed: WordClockWithWeb.ino.
 // # [FORK] [227.8] NEW PLATE French 14 x 14 + 4 (200 LEDs) on the ESP8266 (back-port from V239): web page Display > Type of clock > "Big 14 x 14" (layout 2, French only). Letters in serpentine = LED 0..195, minute corners 196..199. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb_1.ino, index.html (-> rebuild webpage.h).
@@ -508,8 +510,6 @@ struct ThSet {
 #undef BUTTON_HOLD_MS
 #define BUTTON_HOLD_MS 3000
 #endif
-#define FACTORY_WARN_MS 7000UL   // red warning while the button is still held
-#define FACTORY_HOLD_MS 10000UL  // factory reset
 #include "webpage.h"                  // Configuration page (gzipped), generated from web/index.html by tools/build_webpage.py  [V3 CHANGE 5] name reverted from webpage_V2.h (GitHub fork)
 
 // [V84c] FIX 'HbNote does not name a type': the Arduino IDE generates the function prototypes at the top of the file; the type must be declared before them (was declared at the Happy Birthday table, further down).
@@ -2428,6 +2428,7 @@ void lumRange(float &lo, float &hi) {
 // [V21] samples = ADC readings, alpha = smoothing of the sensor value, follow = how much of the distance to the target the brightness covers per call
 void lumCore(int samples, float alpha, float follow) {
   if (!lum.on) return;
+  if (lum.pin < 0) return;  // [227.12] no sensor
   int raw = lumReadAdc(samples);
   if (lum.invert) raw = 1023 - raw;
   lumRaw = raw;
@@ -3762,7 +3763,7 @@ void readEEPROM() {
   // Light sensor, switched off if none is stored yet:
   EEPROM.get(LUM_OFFSET, lum);
   if (lum.magic != LUM_MAGIC || lum.on > 1 || lum.invert > 1 || lum.bMin < 1 || lum.bMin > 255 || lum.bMax < 1 || lum.bMax > 255
-      || lum.pin < 0 || lum.pin > 48 || !lumPinOk(lum.pin) /* [V66] */ || !(lum.adcMin >= 0 && lum.adcMin <= 1023) || !(lum.adcMax >= 0 && lum.adcMax <= 1023)) {
+      || lum.pin < -1 || lum.pin > 48 || (lum.pin >= 0 && !lumPinOk(lum.pin)) /* [V66] [227.12] -1 = no sensor */ || !(lum.adcMin >= 0 && lum.adcMin <= 1023) || !(lum.adcMax >= 0 && lum.adcMax <= 1023)) {
     lumDefaults();
   }
   if (lum.curve1 > 4) lum.curve1 = 0;  // [V49] invalid -> treated as the default (square)
@@ -11963,19 +11964,60 @@ void frShowMinuteLEDs() {  // The 4 minute LEDs
   for (int k = 0; k < 4; k++) setLED(minLed(k), minLed(k), 1);
 }
 
-void frShowSetupText() {  // "CONFIG WIFI" sur 16x16, "SETUP" sur 11x11
+void frShowSetupText() {  // "CONFIG WIFI" sur 16x16, 4 coins orange sur 11x11
   if (plate16()) {
     FR_SET(frW(W_CONFIG), 1);
     FR_SET(frW(W_WIFI), 1);
     frShowMinuteLEDs();
     return;
   }
-  FR_LETTER(0, 4, 1);  // S
-  FR_LETTER(0, 3, 1);  // E
-  FR_LETTER(0, 5, 1);  // T
-  FR_LETTER(1, 2, 1);  // U
-  FR_LETTER(1, 4, 1);  // P
-  frShowMinuteLEDs();
+  // 11 x 11: no letters, only the 4 corners in orange (= Wi-Fi)
+  for (int k = 0; k < 4; k++) setPx(minLed(k), pixels.Color(255, 60, 0));
+}
+
+// Words and colour of every reset (French plates): restart green, WiFi orange, factory red.
+// 16 x 16 / 14 x 14: RESET, RESET CONFIG WIFI, RESET CONFIG KM3L0TT. 11 x 11: RZ, factory = RZ + SEB.
+#define RS_RESTART 0
+#define RS_WIFI 3
+#define RS_FACTORY 4
+static uint32_t resetColor(uint8_t what) {
+  switch (what) {
+    case RS_RESTART: return pixels.Color(0, 255, 80);   // green
+    case RS_WIFI: return pixels.Color(255, 60, 0);      // orange
+    default: return pixels.Color(255, 0, 0);            // red
+  }
+}
+
+static void resetWord(int id, uint32_t col) {  // 16 x 16 numbering
+  const FrWord w = frW(id);
+  for (int c = w.c0; c <= w.c1; c++) setPx(p16(w.row, c), col);
+}
+
+static void resetWords(uint8_t what, uint32_t col) {
+  if (switchLangWeb != 3) return;
+  if (plate16()) {
+    resetWord(W_RESET, col);
+    if (what >= RS_WIFI) resetWord(W_CONFIG, col);
+    if (what == RS_WIFI) resetWord(W_WIFI, col);
+    if (what == RS_FACTORY) resetWord(W_KM3L0TT, col);
+    return;
+  }
+  setPx(FR_LED(0, 6), col);  // R
+  setPx(FR_LED(0, 7), col);  // Z
+  if (what == RS_FACTORY) {
+    setPx(FR_LED(10, 3), col);   // S
+    setPx(FR_LED(10, 9), col);   // E
+    setPx(FR_LED(10, 10), col);  // B
+  }
+}
+
+static void resetScreen(uint8_t what) {  // words + 4 corners in the colour of the action
+  const uint32_t col = resetColor(what);
+  dunkel();
+  pixels.ovlClear();  // no A / R overlay on top of the words
+  resetWords(what, col);
+  for (int i = 0; i < 4; i++) setPx(minLed(i), col);
+  showLimited();
 }
 
 void frShowResetText() {  // "RESET" sur 16x16 ou 11x11
@@ -12078,7 +12120,7 @@ void ClockRestart() {  // Called by the REST function /clockrestart and by the c
       }
     case 3:  // FR:
       {
-        frShowResetText();
+        resetScreen(RS_RESTART);
         break;
       }
   }
@@ -12097,42 +12139,21 @@ void ClockRestart() {  // Called by the REST function /clockrestart and by the c
 void wifiResetPulse(bool on);  // buzzer + vibrator signal, defined behind the alarm code
 void ClockWifiReset() {  // Called by the REST function /clockwifireset and by the configuration page
   obBootStep(OB_RESTART);  // [V236] latched until the restart
-  if (plate16() && switchLangWeb == 3) {  // [FIX] French 16 x 16 plate: RESET blinks (the long press / the request is accepted), stays lit while the WiFi data is deleted, then RESET + OK, then restart
-    const FrWord wr = frW(W_RESET);
-    const FrWord wc = frW(W_CONFIG);  // RESET CONFIG WIFI: the three words are lit together
-    const FrWord ww = frW(W_WIFI);
-    const uint32_t red = pixels.Color(255, 0, 0);  // the words turn RED while the WiFi data is deleted
-    pixels.ovlClear();  // no A / R overlay on top of the words
-    for (int k = 0; k < 5; k++) {  // request accepted: 5 quick RED blinks (the warning while the button is held is ORANGE and slower)
-      dunkel();
-      for (int c = wr.c0; c <= wr.c1; c++) setPx(p16(wr.row, c), red);
-      for (int c = wc.c0; c <= wc.c1; c++) setPx(p16(wc.row, c), red);
-      for (int c = ww.c0; c <= ww.c1; c++) setPx(p16(ww.row, c), red);
-      showLimited();
-      wifiResetPulse(true);   // buzzer + vibrator with every red blink
+  if (switchLangWeb == 3) {  // French plates: orange words + corners, lit until the restart
+    resetScreen(RS_WIFI);
+    for (int k = 0; k < 5; k++) {  // request accepted: 5 quick pulses of the buzzer / vibrator
+      wifiResetPulse(true);
       delay(150);
       ESP_WDT_FEED();
-      dunkel();
-      showLimited();
       wifiResetPulse(false);
       delay(100);
       ESP_WDT_FEED();
     }
-    dunkel();
-    for (int c = wr.c0; c <= wr.c1; c++) setPx(p16(wr.row, c), red);
-    for (int c = wc.c0; c <= wc.c1; c++) setPx(p16(wc.row, c), red);
-    for (int c = ww.c0; c <= ww.c1; c++) setPx(p16(ww.row, c), red);
-    showLimited();
-    Serial.println(F("Show RESET..."));
     WiFi.disconnect(true);
     delay(1500);
     wifiManager.resetSettings();
     delay(500);
-    drawOkNok(true);  // RESET (orange) + OK (green) on the same line
-    showLimited();
-    Serial.println(F("####################################################################################################"));
     Serial.println(F("# WIFI SETTING WERE SET TO DEFAULT... WORDCLOCK WILL NOW RESTART... PLEASE CONFIGURE WIFI AGAIN... #"));
-    Serial.println(F("####################################################################################################"));
     histSaveNow();  // [V224]
     delay(3000);
     ESP.restart();
@@ -12201,8 +12222,9 @@ void ClockWifiReset() {  // Called by the REST function /clockwifireset and by t
 
 
 // ###########################################################################################################################################
-// # [FORK] WiFi reset button (V6.1.0.2): hold BUTTON_PIN to GND for BUTTON_HOLD_MS -> ClockWifiReset() (deletes the WiFi data, restarts,
-// # opens the hotspot). Wiring: push button between BUTTON_PIN and GND, no resistor (internal pull-up). Settings: see settings.h.
+// # [FORK] Push button (V6.1.0.2, hold zones since 227.12): steps of BUTTON_HOLD_MS (H), nothing is reset before the release.
+// # Release between H and 2H = WiFi reset, between 4H and 5H = factory reset, else cancelled (see holdWarning16()).
+// # Wiring: push button between BUTTON_PIN and GND, no resistor (internal pull-up). Settings: see settings.h.
 // ###########################################################################################################################################
 bool buttonEnabled = false;          // false if BUTTON_PIN = -1 or the pin is used for something else
 bool buttonDown = false;             // button is currently held
@@ -13598,14 +13620,7 @@ void ClockFactoryReset() {
   obBootStep(OB_RESTART);  // [V236] latched until the restart
   Serial.println(F("FACTORY RESET..."));
   dunkel();
-  if (plate16() && switchLangWeb == 3) {  // RESET CONFIG in red
-    const FrWord ws[2] = { frW(W_RESET), frW(W_CONFIG) };
-    for (int k = 0; k < 2; k++)
-      for (int c = ws[k].c0; c <= ws[k].c1; c++) setPx(p16(ws[k].row, c), pixels.Color(255, 0, 0));
-  } else {
-    for (int i = 0; i < 4; i++) setLED(minLed(i), minLed(i), 1);
-  }
-  showLimited();
+  resetScreen(RS_FACTORY);
   for (int k = 0; k < 3; k++) {
     wifiResetPulse(true);
     delay(300);
@@ -13637,7 +13652,7 @@ void ClockFactoryReset() {
   ESP.restart();  // no histSaveNow() here, it would write the history again
 }
 
-// Button released between BUTTON_HOLD_MS and FACTORY_HOLD_MS: WiFi reset (forgotten passwords and PIN are removed too).
+// Button released between BUTTON_HOLD_MS and 2 x BUTTON_HOLD_MS: WiFi reset (forgotten passwords and PIN are removed too).
 static void buttonWifiReset() {
   if (xt.pass[0] || xt.apPass[0]) {
     memset(xt.pass, 0, sizeof(xt.pass));
@@ -13669,66 +13684,79 @@ void setupResetButton() {
 // [FIX] 16 x 16: as soon as the first corner LED is lit, this function TAKES OVER the display until the button is released (or the reset starts):
 // nothing else (main loop, ambient effects, brightness) can repaint the clock meanwhile. The clock is erased, RESET CONFIG WIFI blinks in ORANGE.
 void wifiResetPulse(bool on);  // buzzer + vibrator, defined behind the alarm code
+// The press is divided into steps of BUTTON_HOLD_MS (H, default 3 s). NOTHING is reset while the button is held, only on release:
+//   0 .. H     orange corners 1-2-3-4, words blink       release = cancelled
+//   H .. 2H    orange corners and words steady           release = WiFi reset
+//   2H .. 3H   green corners + HEURE                     release = cancelled
+//   3H .. 4H   red corners 1-2-3-4, words blink          release = cancelled
+//   4H .. 5H   red corners and words steady              release = factory reset
+//   after 5H   green corners + HEURE                     release = cancelled
 static void holdWarning16() {
-  const uint32_t orange = pixels.Color(255, 60, 0);
-  int lastCorners = -1, lastPhase = -1;
-  // [FIX] buzzer + vibrator: every new corner LED gives that many beeps (corner 1 = 1 beep ... corner 4 = 4 beeps), then the 5 pulses of the validation.
-  // The beeps are short enough to fit in one step of BUTTON_HOLD_MS / 5 (max. 100 ms on / 100 ms off).
-  unsigned long beepUnit = (BUTTON_HOLD_MS / 5) * 9UL / 80UL;
+  const uint32_t orange = pixels.Color(255, 60, 0), red = pixels.Color(255, 0, 0), green = pixels.Color(0, 255, 80);
+  const unsigned long H = BUTTON_HOLD_MS;
+  int lastPic = -1, lastBeepKey = -1, step = 0;
+  // buzzer + vibrator: every new corner LED gives that many beeps (corner 1 = 1 beep ... corner 4 = 4 beeps)
+  unsigned long beepUnit = (H / 5) * 9UL / 80UL;
   if (beepUnit > 100UL) beepUnit = 100UL;
   if (beepUnit < 25UL) beepUnit = 25UL;
   int beepCount = 0;
   unsigned long beepStart = 0;
   bool beepOn = false;
   while (digitalRead(al2.btnPin) == LOW && alRing < 0) {
-    unsigned long held = millis() - buttonDownSince;
-    if (beepCount > 0) {  // beeps of the last corner LED
-      unsigned long idx = (millis() - beepStart) / beepUnit;
-      bool want = idx < (unsigned long)(2 * beepCount) && (idx % 2UL) == 0UL;
-      if (want != beepOn) { beepOn = want; wifiResetPulse(beepOn); }
-      if (idx >= (unsigned long)(2 * beepCount)) beepCount = 0;
-    }
-    if (held >= FACTORY_HOLD_MS) {  // held very long: factory reset (does not return)
-      if (beepOn) wifiResetPulse(false);
-      buttonDown = false;
-      ClockFactoryReset();
-      return;
-    }
-    int corners = (int)(held / (BUTTON_HOLD_MS / 5));
+    const unsigned long held = millis() - buttonDownSince;
+    step = held >= 5 * H ? 5 : (int)(held / H);
+    const bool counting = step == 0 || step == 3;  // corners light one by one, words blink
+    int corners = 4;
+    if (step == 0) corners = (int)(held / (H / 5));
+    if (step == 3) corners = 1 + (int)((held - 3 * H) / (H / 5));
     if (corners > 4) corners = 4;
-    const bool factorySoon = held >= FACTORY_WARN_MS;  // red, fast blinking
-    obLedShow(factorySoon ? OB_FACTORY : held >= BUTTON_HOLD_MS ? OB_WIFIRST : OB_BTN);  // [V236]
-    int phase = (int)((held / (factorySoon ? 100UL : 250UL)) & 1UL);
-    if (held >= BUTTON_HOLD_MS && !factorySoon) phase = 0;  // steady: releasing now resets the WiFi
-    if (corners != lastCorners && corners > 0) {  // a new corner LED: start its beeps
+    if (counting && corners > 0 && step * 10 + corners != lastBeepKey) {  // a new corner LED: start its beeps
+      lastBeepKey = step * 10 + corners;
       beepCount = corners;
       beepStart = millis();
     }
-    if (corners != lastCorners || phase != lastPhase) {
-      lastCorners = corners;
-      lastPhase = phase;
+    if (beepCount > 0) {
+      const unsigned long idx = (millis() - beepStart) / beepUnit;
+      const bool want = idx < (unsigned long)(2 * beepCount) && (idx % 2UL) == 0UL;
+      if (want != beepOn) { beepOn = want; wifiResetPulse(beepOn); }
+      if (idx >= (unsigned long)(2 * beepCount)) beepCount = 0;
+    }
+    obLedShow(step == 4 ? OB_FACTORY : step == 1 ? OB_WIFIRST : OB_BTN);  // [V236]
+    const bool wordsOn = !counting || ((held / 250UL) & 1UL) == 0UL;
+    const int pic = step * 100 + corners * 10 + (wordsOn ? 1 : 0);
+    if (pic != lastPic) {
+      lastPic = pic;
       dunkel();
-      for (int i = 0; i < corners; i++) setLED(minLed(i), minLed(i), 1);  // minute LEDs
-      if (plate16()) {
-        if (phase == 0)  // RESET CONFIG WIFI (orange) = release now; RESET CONFIG (red) = keep holding for the factory reset
-          for (int k = 0; k < (factorySoon ? 2 : 3); k++) {
-            const FrWord w = frW(k == 0 ? W_RESET : k == 1 ? W_CONFIG : W_WIFI);
-            for (int c = w.c0; c <= w.c1; c++) setPx(p16(w.row, c), factorySoon ? pixels.Color(255, 0, 0) : orange);
-          }
-      } else if (factorySoon && phase != 0) {
-        dunkel();  // 11 x 11: the four corner LEDs blink fast
+      const bool cancel = step == 2 || step == 5;
+      const uint32_t col = cancel ? green : step >= 3 ? red : orange;
+      for (int i = 0; i < corners; i++) setPx(minLed(i), col);
+      if (cancel) {  // HEURE: releasing brings the time back
+        if (switchLangWeb == 3) {
+          const FrWord w = FR_HEURE;
+          for (int c = w.c0; c <= w.c1; c++) setPx(FR_LED(w.row, c), green);
+        }
+      } else if (wordsOn) {
+        resetWords(step >= 3 ? RS_FACTORY : RS_WIFI, col);
       }
       showLimited();
     }
     ESP_WDT_FEED();
     delay(5);
   }
-  if (beepOn) wifiResetPulse(false);  // released early: buzzer + vibrator off
-  const bool doWifi = alRing < 0 && millis() - buttonDownSince >= BUTTON_HOLD_MS;
+  if (beepOn) wifiResetPulse(false);
   buttonDown = false;  // released (or an alarm started): the main loop draws the clock again
   buttonCorners = 0;
   alIdleRelT = 0;
-  if (doWifi) buttonWifiReset();
+  if (alRing >= 0) return;  // an alarm started: nothing is reset
+  const bool doWifi = step == 1, doFactory = step == 4;
+  dunkel();
+  drawOkNok(doWifi || doFactory);  // check mark / OK, or cross / NOK
+  showLimited();
+  delay(1000);
+  ESP_WDT_FEED();
+  if (!doWifi && !doFactory) return;
+  if (doFactory) ClockFactoryReset();
+  else buttonWifiReset();
 }
 
 void checkResetButton() {  // Called every ~5 ms from serviceDelay()
@@ -16234,10 +16262,11 @@ void handleApiConfig() {
     int lmax = constrain((int)(lc["max"] | (int)lum.bMax), 1, maxIntensity);
     int lmin = constrain((int)(lc["min"] | (int)lum.bMin), 1, lmax);
     int lpin = lc["pin"] | (int)lum.pin;
-    if (lpin < 0 || lpin > 48 || !lumPinOk(lpin)) return sendError(400, "lum.pin");  // [V66] ADC1 pins only
+    if (lpin < -1 || lpin > 48 || (lpin >= 0 && !lumPinOk(lpin))) return sendError(400, "lum.pin");  // [V66] ADC1 pins only
     newLum.bMin = lmin;
     newLum.bMax = lmax;
     newLum.pin = lpin;
+    if (lpin < 0) newLum.on = 0;  // [227.12] no sensor: no automatic brightness
     int lcurve = lc["curve"] | lumCurveIdx();  // [V49] absent = unchanged
     if (lcurve < 0 || lcurve > 3) return sendError(400, "lum.curve");
     newLum.curve1 = lcurve + 1;
