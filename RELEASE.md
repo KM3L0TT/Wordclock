@@ -1,6 +1,10 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.13 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 227.14 (ESP8266), la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version. Les mises à jour 227.x ne changent pas le numéro affiché par l'horloge.
+
+## Mode TEST : correctifs
+
+- **227.14 (correctif) Mode TEST (onglet Affichage) ** : chenillard, lignes, colonnes, LED avec numéro
 
 ## Plaque 11x11 : voyants, styles compacts, son et vibration (227.13)
 
