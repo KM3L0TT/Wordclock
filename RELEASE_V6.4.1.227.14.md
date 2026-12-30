@@ -4,7 +4,7 @@ Mise à jour pour ESP8266 (NodeMCU, D1 mini). Elle reprend toutes les mises à j
 
 ## Nouveau : arc-en-ciel au démarrage
 
-**Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Désactivé : signature arc-en-ciel, comme avant. Le test « signature » joue la même animation.
+**Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage.
 
 ## Arc-en-ciel « par mot » : des couleurs plus contrastées
 
