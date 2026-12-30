@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [227.14 update] LIGHT SENSOR: the learned range is saved 1 minute after the learning is finished (before: up to 30 minutes, lost on a restart). Later changes are saved every 30 minutes at most, as before. WC_VERSION_STR unchanged.
+// # [FORK] [227.14 update] LIGHT SENSOR: the learned range is saved 1 minute after the learning is finished (before: up to 30 minutes, lost on a restart). A range that widens by 20 points or more is also saved after 1 minute; smaller changes every 30 minutes at most, as before. The web page shows the state of the save (JSON lumSaveIn / lumSavedAgo). WC_VERSION_STR unchanged.
 // # [FORK] [227.14 update] RAINBOW AT START (web page, At start, under the LED test; off by default): 3 s rainbow alone, then SEB / KM3L0TT arrives in sparkling white while the rainbow dims, then the rainbow goes and the sparkle stays. Off: rainbow signature as before. TEST MODE: "classic signature" and "rainbow signature" (n = 9) are both listed, whatever the switch. Stored in the free padding byte of msRec (rbStart), no saved setting moves. JSON fx.bootRainbow. Brightness: max of the auto brightness, else day brightness. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.14 update] FIX TEST MODE, start signature: the web page is served during the animation (STOP or another test ends it at once), 2 s pause between two runs in auto, step counter no longer "2/1", number of steps of the selected test sent at once. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [227.14 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group; wave from left to right for KM3L0TT, from top to bottom S -> E -> B for SEB). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
@@ -2402,7 +2402,12 @@ void writeMqttConfig() {
   EEPROM.commit();
 }
 
+static float lumSavedMin = -1, lumSavedMax = -1;  // range as it is in the flash (-1 = not taken over yet)
+static unsigned long lumWroteMs = 0;  // millis() of the last save since the start
 void writeLumConfig() {
+  lumWroteMs = millis() | 1UL;
+  lumSavedMin = lum.adcMin;
+  lumSavedMax = lum.adcMax;
   lum.magic = LUM_MAGIC;
   EEPROM.put(LUM_OFFSET, lum);
   EEPROM.commit();
@@ -2481,6 +2486,7 @@ void lumCore(int samples, float alpha, float follow) {
     lum.adcMin = lum.adcMax = lumFilt;
     changed = true;
   }
+  if (lumSavedMin < 0) { lumSavedMin = lum.adcMin; lumSavedMax = lum.adcMax; }  // first pass after the start: the loaded range
   if (lumFilt < lum.adcMin) { lum.adcMin = lumFilt; changed = true; }
   if (lumFilt > lum.adcMax) { lum.adcMax = lumFilt; changed = true; }
   if (!lum.learned && lum.adcMax - lum.adcMin >= LUM_GAP_START) {  // a whole day / night range was seen
@@ -2489,6 +2495,9 @@ void lumCore(int samples, float alpha, float follow) {
     changed = true;
   }
   if (changed) lumDirty = true;
+  // range clearly wider than the saved one (20 points or more): save in 1 minute (never postpones a save already due)
+  if ((lumSavedMin - lum.adcMin >= 20 || lum.adcMax - lumSavedMax >= 20) && millis() - lumLastSave < LUM_SAVE_MS - 60000UL)
+    lumLastSave = millis() - LUM_SAVE_MS + 60000UL;
 
   // 2. Slow forgetting: every 6 hours 1 % of the range from both sides (summer sun is forgotten when the winter comes)
   if (millis() - lumLastDecay >= LUM_DECAY_MS) {
@@ -15815,6 +15824,8 @@ void handleApiLum() {
   doc["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
   doc["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
   doc["lumLearned"] = lum.learned != 0;
+  doc["lumSaveIn"] = lumDirty ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
+  doc["lumSavedAgo"] = lumWroteMs ? (long)((millis() - lumWroteMs) / 1000UL) : -1L;          // seconds since the last save, -1 = none since the start
   { float rl, rh; lumRange(rl, rh); doc["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); doc["lumRLo"] = (int)(rl + 0.5f); doc["lumRHi"] = (int)(rh + 0.5f); }  // [V50] the smoothed value and the range the clock really uses (with the minimum gap)
   sendJson(200, doc);
 }
@@ -16107,6 +16118,8 @@ void handleApiState() {
   s["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
   s["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
   s["lumLearned"] = lum.learned != 0;
+  s["lumSaveIn"] = lumDirty ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
+  s["lumSavedAgo"] = lumWroteMs ? (long)((millis() - lumWroteMs) / 1000UL) : -1L;          // seconds since the last save, -1 = none since the start
   { float rl, rh; lumRange(rl, rh); s["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); s["lumRLo"] = (int)(rl + 0.5f); s["lumRHi"] = (int)(rh + 0.5f); }  // [V50] same as /api/lum
   s["dhtFound"] = tempFound;  // AM2302: detected automatically
   if (tempFound) {
