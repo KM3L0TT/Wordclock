@@ -57,6 +57,7 @@
 :root{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.sw:disabled,[data-gs]:disabled{opacity:.4;cursor:not-allowed}
 .dep-off{display:none!important}   /* [V58] options of a text that is switched off are folded away */
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* [V224] no automatic text inflation of the mobile browser: it enlarged the long brightness value (and its arrow) but not the shorter temperature / humidity ones */
@@ -325,6 +326,11 @@ dl.kv dd{text-align:right;overflow-wrap:anywhere}
 [data-t],.hint,.toast{white-space:pre-line}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
 .rows{display:grid}
+#bkView{display:grid;gap:8px;padding-block:8px;overflow-x:auto}
+#bkView table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+#bkView th,#bkView td{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-top:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.bkemo{width:56px;max-width:100%;display:block}
+#bkView tr.diff td:nth-child(2){font-weight:600;color:var(--accent)}
 .rows>.row{padding-block:11px}
 .rows>.row+.row{border-top:1px solid var(--line)}
 .rows>.row:first-child{padding-top:2px}.rows>.row:last-child{padding-bottom:2px}
@@ -1058,6 +1064,13 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             </div>
           </div>
           <div class="group" data-lock>
+            <h3 data-ms="tm"></h3>
+            <div class="field">
+              <div class="inline" style="flex-wrap:wrap"><select id="tmTest"><option value="0" data-ms="t0"></option><option value="1" data-ms="t1"></option><option value="2" data-ms="t2"></option><option value="3" data-ms="t3"></option><option value="4" data-ms="t4"></option><option value="5" data-ms="t5"></option><option value="6" data-ms="t6"></option><option value="7" data-ms="t7"></option><option value="8" data-ms="t8"></option></select><select id="tmAuto"><option value="1" data-ms="ta"></option><option value="0" data-ms="tn"></option></select><select id="tmSpeed"><option value="1500">1,5 s</option><option value="800">0,8 s</option><option value="400" selected>0,4 s</option><option value="100">0,1 s</option></select></div>
+              <div class="inline" style="flex-wrap:wrap"><button type="button" class="btn sm" data-tm="start" data-ms="go"></button><button type="button" class="btn sm" data-tm="prev">&#9664;</button><button type="button" class="btn sm" data-tm="next">&#9654;</button><button type="button" class="btn sm" data-tm="stop" data-ms="stop"></button><output id="tmInfo"></output></div>
+              <small data-ms="th"></small></div>
+          </div>
+          <div class="group" data-lock>
             <h3 data-t="gStart">Beim Einschalten</h3>
             <div class="rows">
               <label class="row" for="ledTest"><span class="rt"><b data-t="ledTest"></b><small data-t="ledTestSub"></small></span><input type="checkbox" class="sw" id="ledTest" data-k="ledTest"></label>
@@ -1704,7 +1717,10 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <div class="field"><label for="pinBuz" data-t="pinBuz">Buzzer</label><select id="pinBuz" data-k="pins.buz" data-type="num" data-pin="none"></select></div>
               <div class="field" id="xBzTypeRow"><label for="xBzType" data-t="alBzType">Buzzer type</label><select id="xBzType"><option value="0" data-t="alBzT0"></option><option value="1" data-t="alBzT1"></option></select></div>
               <div class="field"><label for="pinVib" data-t="pinVib">Vibrator</label><select id="pinVib" data-k="pins.vib" data-type="num" data-pin="none"></select></div>
+              <div class="field" id="xMstBz" hidden><label for="xMstMode" data-ms="bz"></label><select id="xMstMode"><option value="0" data-ms="m0"></option><option value="1" data-ms="m1"></option><option value="2" data-ms="m2"></option></select><span class="inline"><input type="range" id="xMstVol" min="5" max="100" step="5" value="100"><output id="xMstVolOut"></output></span><small id="xMstHelp"></small></div>
+              <div class="field" id="xMstVb" hidden><label for="xVbGen" data-ms="vb"></label><select id="xVbGen"><option value="0" data-ms="m0"></option><option value="1" data-ms="m1"></option></select><span class="inline"><input type="range" id="xVbGPow" min="10" max="100" step="5" value="100"><output id="xVbGPowOut"></output></span><small id="xVbHelp"></small></div>
               <div class="field"><label for="pinBtn" data-t="pinBtn">Button</label><select id="pinBtn" data-k="pins.btn" data-type="num" data-pin="none"></select></div>
+              <label class="row" for="btnWifi"><span class="rt"><b data-ms="bw"></b><small data-ms="bws"></small></span><input type="checkbox" class="sw" id="btnWifi" data-k="fx.btnWifi"></label>
               <p class="hint" data-t="pinBtnHint"></p>
             </div>
             <div class="rows">
@@ -1743,6 +1759,12 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <button type="button" class="btn sm" data-cancel="wifireset" data-t="cancel"></button>
               <button type="button" class="btn sm danger solid" data-do="wifireset" data-t="wresetDo"></button>
             </div>
+          </div>
+          <div class="group" data-lock>
+            <h3 data-ms="bk"></h3>
+            <p class="hint" data-ms="bks"></p>
+            <div class="inline" style="flex-wrap:wrap"><button type="button" class="btn sm" data-bk="save" data-ms="bsv"></button><button type="button" class="btn sm" data-bk="get" data-ms="bdl"></button><label class="btn sm" for="bkFile" data-ms="bim"></label><input type="file" id="bkFile" accept=".wcbak" hidden></div>
+            <div class="rows" id="bkList"></div>
           </div>
           <div class="group" data-lock>
             <div class="actionrow">
@@ -1794,6 +1816,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             </div>
             <div class="alsec">
               <h4 class="sub" data-t="alSecBz"></h4>
+              <p class="hint" id="xBzNoHw" data-t="alBzNoPin" hidden></p>
               <div class="rows">
               <label class="row" for="xBzOn"><span class="rt"><b data-t="alBzOn"></b><small data-t="alBzOnSub"></small></span><input type="checkbox" class="sw" id="xBzOn"></label>
               <div class="row" id="xBzMelRow"><span class="rt"><b data-t="alBzMel"></b></span><select id="xBzMel"></select></div>
@@ -1803,6 +1826,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
             </div>
             <div class="alsec">
               <h4 class="sub" data-t="alSecVb"></h4>
+              <p class="hint" id="xVbNoHw" data-t="alVbNoPin" hidden></p>
               <div class="rows">
               <label class="row" for="xVbOn"><span class="rt"><b data-t="alVbOn"></b><small data-t="alVbOnSub"></small></span><input type="checkbox" class="sw" id="xVbOn"></label>
               <div class="row" id="xVbPatRow"><span class="rt"><b data-t="alVbPat"></b></span><select id="xVbPat"></select></div>
@@ -1810,7 +1834,7 @@ body.pinlocked [data-lock]>h3,body.pinlocked [data-lockicon]>h3,body.pinlocked [
               <div class="row" id="xVbTestRow"><span class="rt"><small id="xVbPinTxt"></small></span><span class="inline"><button type="button" class="btn sm" id="xVbTest" data-t="alVbTest"></button><button type="button" class="btn sm tstop" data-t="testStop"></button></span></div>
               </div>
             </div>
-            <div class="alsec">
+            <div class="alsec" id="xARSec">
               <h4 class="sub" data-t="alSecInd"></h4>
               <div class="rows">
               <label class="row" for="xAOn"><span class="rt"><b data-t="alAOn"></b><small data-t="alAOnSub"></small></span><input type="checkbox" class="sw" id="xAOn"></label>
@@ -2049,7 +2073,7 @@ const mock = {
     mqtt: { on: false, host: "", port: 1883, user: "", passSet: false }
   },
   status: {
-    version: "V6.4.1.227.12", chip: "ESP8266", ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
+    version: "V6.4.1.227.13", chip: "ESP8266", ip: "192.168.178.50", mac: "A4:CF:12:3B:7E:01",
     now: (() => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(), timeSrc: "ntp",
     rtcNow: (() => { const d = new Date(Date.now() - 3000), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; })(),   // [V190] demo: the RTC is 3 s behind the clock
     wx: { en: true, ok: true, t: 12.4, fl: 9.7, h: 81, wind: 18, tmax: 14.3, tmin: 7.9, wid: 2, age: 140, wu: 0 }, ssid: "Heimnetz", rssi: -58, updErr: 0, updRssi: 0, ntpOk: true, ntpAgoMin: 12, rtc: true, rtcDs: true, rtcPcf: false, aht: true, bmp: true, pressVal: 1013.2, baro: { n: 144, ok: true, full: true, lvl: -1, d: -2.4, wx: 5, h: Array.from({ length: 144 }, (_, i) => 10130 + Math.round(22 * Math.sin((i - 40) / 23))) }, rtcOk: true, rtcStart: "ok", htu: true, timeOk: true,
@@ -2105,7 +2129,7 @@ const api = {
   async action(name, body) {
     if (MOCK) {
       await sleep(name === "updatecheck" ? 1200 : 300);
-      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.227.12", available: false };
+      if (name === "updatecheck") return { ok: true, latest: "V6.4.1.227.13", available: false };
       return { ok: true };
     }
     return post("/api/" + name, body);
@@ -2136,7 +2160,7 @@ const T = {
     wxCredit: "Wetterdaten von Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Wetter-Bulletin", wxTxtOn: "Wetter als Lauftext anzeigen",
     wxTxtOnSub: "Läuft im eingestellten Intervall über die Uhr.",
-    wxWhat: "Inhalt", wxW1: "Außentemperatur", wxW2: "Wetter (Wort)", wxW2Sub: "Lauftext oder mit Pausen: Symbol + Text. Kompakt oder Balken: nur das Symbol.", wxW4: "Gefühlte Temperatur", wxW8: "Außenluftfeuchte", wxWCmf: "Empfinden in Worten", wxWCmfSub: "Wort in Klammern hinter der Temperatur.", wxWTr: "Trend anzeigen", wxWTrSub: "Außentemperatur und Luftfeuchte, Trend über 1 h.", wxW16: "Wind", wxW32: "Min / Max des Tages", wxMmW: "Min / Max mit Wörtern", wxMmWSub: "Aus: Symbol − (Min) und + (Max) auf der 16 x 16 Platte, Pfeil nach unten / oben auf den anderen Platten. An: „Min : 4°C, Max : 12°C“.",
+    wxWhat: "Inhalt", wxW1: "Außentemperatur", wxW2: "Wetter (Wort)", wxW2Sub: "Lauftext oder mit Pausen: Symbol + Text. Kompakt oder Balken: nur das Symbol.", wxW4: "Gefühlte Temperatur", wxW8: "Außenluftfeuchte", wxWCmf: "Empfinden in Worten", wxWCmfSub: "Wort in Klammern hinter der Temperatur.", wxWTr: "Trend anzeigen", wxWTrSub: "Außentemperatur und Luftfeuchte, Trend über 1 h.", wxW16: "Wind", wxW32: "Min / Max des Tages", wxMmW: "Min / Max mit Wörtern", wxMmWSub: "Aus: Wörter MIN / MAX auf der 16 x 16 Platte, im Lauftext Pfeil nach unten / oben auf den anderen Platten. An: „Min : 4°C, Max : 12°C“.\n11 x 11 kompakt: Animation in Spalte 11, MAX auf den Buchstaben STQT (aufwärts), MIN auf TSUE (abwärts).",
     txtOpts: "Optionen",
     gSky: "Wetterlage", skSub: "Das Wetter am Himmel (Symbol und / oder Wort) als eigener Text.", skOn: "Wetterlage anzeigen", skSty0: "Lauftext", skSty2: "Kompakt", skIcon: "Symbol", skWord: "Wort (z. B. Bewölkt)", skHint0: "Symbol und / oder Wort laufen nacheinander.", skHint2: "Nur das Symbol, ohne Lauftext.", wxUniHint: "Das Bulletin zeigt die gewählten Texte nacheinander: Wetterlage, Außentemperatur, Außenfeuchte, Wind, Sonnenauf- / -untergang. Jeder nutzt seine eigenen Einstellungen, auch wenn er einzeln ausgeschaltet ist.", wxUniOwn: "Diese Einstellungen gelten auch, wenn der Wert Teil des Wettertextes ist (auch bei ausgeschaltetem eigenem Text).", wxFmt: "Darstellung", wxFmt0: "Mit Wörtern", wxFmt1: "Nur Werte", wxFmtSub: "Mit Wörtern: „Außen : 12°C, Gefühlt : 10°C, Wind : 18 km/h“. Nur Werte: „12°C 10°C 18 km/h“.",
     wxNoData: "Noch keine Wetterdaten. Bitte einige Sekunden warten und erneut versuchen.",
@@ -2211,6 +2235,7 @@ const T = {
     alAU0: "Farbe der Uhr",
     alAU1: "Eigene Farbe",
     alAIndep: "unabhängig von der Helligkeit der Uhr",
+    alSecInd11: "Anzeigen (11 x 11 Platte)", alAOn11: "Anzeigen einblenden", alAOnSub11: "Unten links = Wecker, unten rechts = Erinnerung (das Blinken beim Schlummern bleibt)", alANight11: "Wecker nachts anzeigen", alANightSub11: "Nachtmodus „Display aus“: der linke Punkt leuchtet ganz schwach, wenn ein Wecker scharf ist; Blinken beim Schlummern", alASub11: "Blinken beim Schlummern", alAMax11: "Anzeigen: Helligkeit (max.) %", alAMin11: "Anzeigen: Helligkeit (min.) %", alAUse11: "Anzeigen: Farbe",
     alTCol: "Stunden: Farbe",
     alTC0: "Orange (Standard)",
     alMCol: "Minuten: Farbe",
@@ -2443,14 +2468,14 @@ const T = {
     pvXTemp: "Temp. außen",
     pvHum: "Feuchte innen",
     pvXHum: "Feuchte außen",
-    xtemp: "Außentemperatur anzeigen", xtempSub: "Außentemperatur aus dem Wetter (Open-Meteo), als Lauftext.", xhum: "Außenfeuchte anzeigen", xhumSub: "Außenluftfeuchte aus dem Wetter (Open-Meteo), als Lauftext.",
+    xtemp: "Außentemperatur anzeigen", xtempSub: "Außentemperatur aus dem Wetter (Open-Meteo), als Lauftext.\n11 x 11 kompakt: das E in L11 blinkt (außen).", xhum: "Außenfeuchte anzeigen", xhumSub: "Außenluftfeuchte aus dem Wetter (Open-Meteo), als Lauftext.\n11 x 11 kompakt: das E in L11 blinkt (außen).",
     pvSun: "Sonne",
     pvMsg: "Testnachricht",
     pvTempVal: "Temperatur (°C)",
     pvHumVal: "Feuchte (%)",
     pvPressVal: "Barometer (hPa)",
     pvReplay: "Neu starten",
-    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Wind anzeigen", pvSrcWx: "Open-Meteo-Daten", xfeelSub: "Folgt auf die Außentemperatur, mit eigener Pause.",
+    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Wind anzeigen", pvSrcWx: "Open-Meteo-Daten", xfeelSub: "Folgt auf die Außentemperatur, mit eigener Pause.\n11 x 11 kompakt: das E in L11 blinkt schnell.",
     pvSrcSensor: "Sensor (aktuell)",
     pvSrcManual: "Manuell",
     cusMode: "Reihenfolge",
@@ -2465,7 +2490,7 @@ const T = {
     gTxtDate: "Datum",
     gTxtTemp: "Temperatur",
     gTxtHum: "Luftfeuchtigkeit",
-    gTxtPress: "Barometer", trendOn: "Trend anzeigen", trendOnSub: "Trend über 1 h. Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt (nur 16 x 16): Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). In der ersten Stunde nach dem Start: kein Trend.", unitOnSub: "Zeigt die Einheit (°C, %, hPa …) auf der Uhr. Aus: nur die Zahl.", pressUnitOn: "Einheit anzeigen", pressUnitOnSub: "Auf der 16 x 16 leuchten die Buchstaben der Einheit (hPa, mmHg, inHg), sonst läuft sie als Text. Aus: nur die Zahl.", pressHint0: "Die Zahl und die Einheit laufen in einem Block durch.", pressHint1: "Die Zahl kommt herein, bleibt stehen und geht; dann die Einheit.", pressHint2: "Die Zahl auf zwei Zeilen, ohne Bewegung.", pressHint3: "Wie « Kompakt », zusätzlich mit einer Leiste links, deren Höhe und Farbe vom Luftdruck abhängen.", pressNoSensor: "Kein Drucksensor (BMP280 / BME280) gefunden: Der Text kann erst nach dem Anschließen eines Sensors eingeschaltet werden.", press: "Barometer anzeigen", pressSub: "Luftdruck des BMP280 (I²C) mit Trend und Wettervorhersage: als Lauftext oder kompakt.", pressUnit: "Einheit", pressAlt: "Höhe über dem Meer (m)", pressAltSub: "Rechnet den Druck auf Meereshöhe um (wie der Wetterbericht). 0 = gemessener Druck.", pressErr: "Kein Drucksensor (BMP280) gefunden.", pressWx: "Wetter anzeigen", pressWxSub: "Lauftext: das Vorhersagewort nach dem Wert (z. B. 1013 hPa Verschlechterung). Nur in den Lauftext-Stilen.", pressTrendSub: "Trend über 3 h. Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt (nur 16 x 16): Symbol + − = auf der Platte (das Wort MESSAGE ist dann nicht verfügbar). In der ersten Stunde nach dem Start: kein Trend.", cmfOn: "Empfinden anzeigen", cmfOnSub: "Lauftext: das Wort des Dashboards nach dem Wert (z. B. 21,5 °C Angenehm). Nur in den Lauftext-Stilen.", wordsBar: "Kompakt + Leiste: Das Wort MESSAGE ist nicht verfügbar (es liegt in der Leiste).", cmfBar: "Nicht verfügbar in Kompakt und Kompakt + Leiste (nur Lauftext).", baroTrend: "Trend über 3 h", baroForecast: "Vorhersage", baroGraph: "Letzte 3 Stunden", baroNone: "Noch kein Trend (verfügbar in {m} min)", baroPartial: "Teiltrend, {m} min Verlauf",
+    gTxtPress: "Barometer", trendOn: "Trend anzeigen", trendOnSub: "Trend über 1 h. Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt (nur 16 x 16): Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). In der ersten Stunde nach dem Start: kein Trend.", unitOnSub: "Zeigt die Einheit (°C, %, hPa …) auf der Uhr. Aus: nur die Zahl.", pressUnitOn: "Einheit anzeigen", pressUnitOnSub: "Auf der 16 x 16 leuchten die Buchstaben der Einheit (hPa, mmHg, inHg), sonst läuft sie als Text. Aus: nur die Zahl.", pressHint0: "Die Zahl und die Einheit laufen in einem Block durch.", pressHint1: "Die Zahl kommt herein, bleibt stehen und geht; dann die Einheit.", pressHint2: "Die Zahl auf zwei Zeilen, ohne Bewegung.", pressHint3: "Wie « Kompakt », zusätzlich mit einer Leiste links, deren Höhe und Farbe vom Luftdruck abhängen.", pressNoSensor: "Kein Drucksensor (BMP280 / BME280) gefunden: Der Text kann erst nach dem Anschließen eines Sensors eingeschaltet werden.", press: "Barometer anzeigen", pressSub: "Luftdruck des BMP280 (I²C) mit Trend und Wettervorhersage: als Lauftext oder kompakt.", pressUnit: "Einheit", pressAlt: "Höhe über dem Meer (m)", pressAltSub: "Rechnet den Druck auf Meereshöhe um (wie der Wetterbericht). 0 = gemessener Druck.", pressErr: "Kein Drucksensor (BMP280) gefunden.", pressWx: "Wetter anzeigen", pressWxSub: "Lauftext: das Vorhersagewort nach dem Wert (z. B. 1013 hPa Verschlechterung). Nur in den Lauftext-Stilen.", pressTrendSub: "Trend über 3 h. Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt, 16 x 16: Symbol + − = auf der Platte (das Wort MESSAGE ist dann nicht verfügbar). Kompakt, 11 x 11: mit Balken läuft ein weißer Punkt auf oder ab; ohne Balken ein Lauflicht in Spalte 1. In der ersten Stunde nach dem Start: kein Trend.", cmfOn: "Empfinden anzeigen", cmfOnSub: "Lauftext: das Wort des Dashboards nach dem Wert (z. B. 21,5 °C Angenehm). Nur in den Lauftext-Stilen.", wordsBar: "Kompakt + Leiste: Das Wort MESSAGE ist nicht verfügbar (es liegt in der Leiste).", cmfBar: "Nicht verfügbar in Kompakt und Kompakt + Leiste (nur Lauftext).", baroTrend: "Trend über 3 h", baroForecast: "Vorhersage", baroGraph: "Letzte 3 Stunden", baroNone: "Noch kein Trend (verfügbar in {m} min)", baroPartial: "Teiltrend, {m} min Verlauf",
     gTxtSun: "Sonnenaufgang / Sonnenuntergang",
     sunTxt: "Sonnenaufgang und -untergang als Lauftext",
     sunTxtSub: "Die Uhrzeiten von Sonnenauf- und -untergang laufen im eingestellten Intervall über die Uhr.",
@@ -2490,7 +2515,7 @@ const T = {
     dateHint0: "Das ganze Datum läuft in einem Stück durch, wie bisher.",
     dateHint1: "Tag, Monat und Jahr laufen nacheinander ein, bleiben kurz stehen und laufen wieder hinaus. Das Jahr ist zu breit zum Stehenbleiben und läuft durch.",
     dateHint2: "Tag und Monat erscheinen nacheinander als feste Seite, ohne Bewegung. Das Jahr läuft anschließend durch, weil es nicht auf die Uhr passt.",
-    tempHint0: "Zahl und °C laufen in einem Stück durch.", tempHint1: "Die Zahl läuft ein, bleibt stehen und läuft wieder hinaus, danach °C.", tempHint2: "Kleine Zahl oben, °C darunter, alles in einem Fenster und ohne Bewegung. Auch −12 °C passt noch.", tempHint3: "Wie „Kompakt“, dazu links ein Balken, dessen Höhe und Farbe von der Temperatur abhängen, mit Farbverlauf zwischen 5 Stufen (Farben des Barometers, umgekehrt): dunkelblau (kalt) – türkis (kühl) – grün (angenehm) – orange (warm) – rot (heiß). Auf der 16 x 16 zeigt die Legende einen Farbpunkt pro Stufe. Bei drei Zeichen (z. B. −10 °C) entfällt der Balken, außer auf der 16 x 16.", humHint0: "Zahl und % laufen in einem Stück durch.", humHint1: "Die Zahl läuft ein, bleibt stehen und läuft wieder hinaus, danach %.", humHint2: "Kleine Zahl oben, % darunter, alles in einem Fenster und ohne Bewegung. Auch 100 % passt noch.", humHint3: "Wie „Kompakt“, dazu links ein Balken, dessen Höhe und Farbe von der Feuchte abhängen: orange (trocken) – grün (angenehm) – blau (feucht). Bei 100 % entfällt der Balken, außer auf der 16 x 16.", tUnitSub: "Zeigt °C auf der Uhr. Aus: nur die Zahl.", hUnitSub: "Zeigt % auf der Uhr. Aus: nur die Zahl.", tTrendSub: "Trend über 1 h (stabil unter 0,3 °C/h, schnell ab 1,5 °C/h). Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt (nur 16 x 16): Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). In der ersten Stunde nach dem Start: kein Trend.", hTrendSub: "Trend über 1 h (stabil unter 2 %/h, schnell ab 8 %/h). Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt (nur 16 x 16): Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). In der ersten Stunde nach dem Start: kein Trend.", tCmfSub: "Lauftext: Kalt, Kühl, Angenehm, Warm oder Heiß nach dem Wert (z. B. 21,5 °C Angenehm). Nur in den Lauftext-Stilen.", hCmfSub: "Lauftext: Trocken, Angenehm oder Feucht nach dem Wert (z. B. 48 % Angenehm). Nur in den Lauftext-Stilen.", 
+    tempHint0: "Zahl und °C laufen in einem Stück durch.", tempHint1: "Die Zahl läuft ein, bleibt stehen und läuft wieder hinaus, danach °C.", tempHint2: "Kleine Zahl oben, °C darunter, alles in einem Fenster und ohne Bewegung. Auch −12 °C passt noch.\n11 x 11: unter null blinken die Buchstaben M I D (L6) statt des −.", tempHint3: "Wie „Kompakt“, dazu links ein Balken, dessen Höhe und Farbe von der Temperatur abhängen, mit Farbverlauf zwischen 5 Stufen (Farben des Barometers, umgekehrt): dunkelblau (kalt) – türkis (kühl) – grün (angenehm) – orange (warm) – rot (heiß). Auf der 16 x 16 zeigt die Legende einen Farbpunkt pro Stufe. Auf der 11 x 11: Anzeige in Spalte 2, 3 Legendenpunkte in Spalte 1. Bei drei Ziffern entfällt der Balken, außer auf der 16 x 16 (11 x 11: das − zählt nicht, −10 °C behält den Balken).", humHint0: "Zahl und % laufen in einem Stück durch.", humHint1: "Die Zahl läuft ein, bleibt stehen und läuft wieder hinaus, danach %.", humHint2: "Kleine Zahl oben, % darunter, alles in einem Fenster und ohne Bewegung. Auch 100 % passt noch.", humHint3: "Wie „Kompakt“, dazu links ein Balken, dessen Höhe und Farbe von der Feuchte abhängen: orange (trocken) – grün (angenehm) – blau (feucht). Auf der 11 x 11: Anzeige in Spalte 2, 3 Legendenpunkte in Spalte 1. Bei 100 % entfällt der Balken, außer auf der 16 x 16.", tUnitSub: "Zeigt °C auf der Uhr (franz. 11 x 11, „Kompakt“: nur °). Aus: nur die Zahl.", hUnitSub: "Zeigt % auf der Uhr. Aus: nur die Zahl.", tTrendSub: "Trend über 1 h (stabil unter 0,3 °C/h, schnell ab 1,5 °C/h). Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt, 16 x 16: Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). Kompakt, 11 x 11: mit Balken läuft ein weißer Punkt auf oder ab; ohne Balken pulsiert ein Pfeil in L8-L9 (Spalten 1 bis 3), bei schneller Änderung blinkt er. In der ersten Stunde nach dem Start: kein Trend.", hTrendSub: "Trend über 1 h (stabil unter 2 %/h, schnell ab 8 %/h). Lauftext: Pfeil nach dem Wert (↑ ↗ → ↘ ↓). Kompakt, 16 x 16: Symbol + − = auf der Platte (fest, pulsierend oder blinkend je nach Tempo). Kompakt, 11 x 11: mit Balken läuft ein weißer Punkt auf oder ab; ohne Balken pulsiert ein Pfeil in L8-L9 (Spalten 1 bis 3), bei schneller Änderung blinkt er. In der ersten Stunde nach dem Start: kein Trend.", tCmfSub: "Lauftext: Kalt, Kühl, Angenehm, Warm oder Heiß nach dem Wert (z. B. 21,5 °C Angenehm). Nur in den Lauftext-Stilen.", hCmfSub: "Lauftext: Trocken, Angenehm oder Feucht nach dem Wert (z. B. 48 % Angenehm). Nur in den Lauftext-Stilen.", 
     
     
     
@@ -2511,7 +2536,7 @@ const T = {
     yearSub: "Zeigt nach Tag und Monat auch das Jahr.",
     wordsTitle: "Angezeigte Wörter", wordsSub: "Wörter, die während dieses Textes auf der Platte leuchten: keins, INFO, MESSAGE oder beide.", wordsNone: "Keins",
     dec: "Nachkommastelle",
-    decSub: "Zeigt z. B. 21,5 statt 22 (bei „Kompakt“ nur auf der 16 x 16). Ist die Dezimalstelle 0, wird nichts angezeigt: 21 statt 21,0.", decSep: "Dezimaltrennzeichen", decSepSub: "Lauftext: bei schnellem Lauf ist der einzelne Punkt kaum zu sehen. Kompakt: unverändert.", decSep0: "Punkt (21.5)", decSep1: "Komma (21,5)", decSep2: "Komma mit Leerzeichen (21 , 5)", decSep3: "Punkt mit Leerzeichen (21 . 5)",
+    decSub: "Zeigt z. B. 21,5 statt 22 (bei „Kompakt“: 16 x 16 und franz. 11 x 11). Ist die Dezimalstelle 0, wird nichts angezeigt: 21 statt 21,0.", decSep: "Dezimaltrennzeichen", decSepSub: "Lauftext: bei schnellem Lauf ist der einzelne Punkt kaum zu sehen. Kompakt: unverändert.", decSep0: "Punkt (21.5)", decSep1: "Komma (21,5)", decSep2: "Komma mit Leerzeichen (21 , 5)", decSep3: "Punkt mit Leerzeichen (21 . 5)",
     gTest: "Auf der Uhr testen",
     testHint: "Zeigt den Text mit den gespeicherten Einstellungen. Änderungen vorher speichern.",
     mock: "Demo: alle Werte sind Beispiele, Speichern wirkt nur auf dieser Seite.",
@@ -2689,7 +2714,7 @@ const T = {
     wxCredit: "Weather data by Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Weather bulletin", wxTxtOn: "Show the weather as scrolling text",
     wxTxtOnSub: "Scrolls across the clock at the set interval.",
-    wxWhat: "Content", wxW1: "Outside temperature", wxW2: "Sky (word)", wxW2Sub: "Scrolling or with stops: icon + text. Compact or bar: icon only.", wxW4: "Feels-like temperature", wxW8: "Outside humidity", wxWCmf: "Feels in words", wxWCmfSub: "Word between parentheses behind the temperature.", wxWTr: "Show the trend", wxWTrSub: "Outside temperature and humidity, trend over 1 h.", wxW16: "Wind", wxW32: "Min / max of the day", wxMmW: "Min / max with words", wxMmWSub: "Off: symbol − (min) and + (max) on the 16 x 16 plate, arrow down / up on the other plates. On: \"Min: 4°C, Max: 12°C\".",
+    wxWhat: "Content", wxW1: "Outside temperature", wxW2: "Sky (word)", wxW2Sub: "Scrolling or with stops: icon + text. Compact or bar: icon only.", wxW4: "Feels-like temperature", wxW8: "Outside humidity", wxWCmf: "Feels in words", wxWCmfSub: "Word between parentheses behind the temperature.", wxWTr: "Show the trend", wxWTrSub: "Outside temperature and humidity, trend over 1 h.", wxW16: "Wind", wxW32: "Min / max of the day", wxMmW: "Min / max with words", wxMmWSub: "Off: words MIN / MAX on the 16 x 16 plate, arrow down / up when scrolling on the other plates. On: \"Min: 4°C, Max: 12°C\".\n11 x 11 compact: animation in column 11, MAX on the letters STQT (upwards), MIN on TSUE (downwards).",
     txtOpts: "Options",
     gSky: "Conditions", skSub: "The sky of the weather (icon and / or word) as a text of its own.", skOn: "Show the conditions", skSty0: "Scrolling", skSty2: "Compact", skIcon: "Icon", skWord: "Word (e.g. Cloudy)", skHint0: "Icon and / or word one after the other.", skHint2: "The icon only, no scrolling text.", wxUniHint: "The bulletin shows the chosen texts one after the other: conditions, outside temperature, outside humidity, wind, sunrise / sunset. Each one uses its own settings, even when it is switched off on its own.", wxUniOwn: "These settings also apply when the value is part of the weather text (even with this text switched off).", wxFmt: "Presentation", wxFmt0: "With words", wxFmt1: "Values only", wxFmtSub: "With words: \"Outside: 12°C, Feels like: 10°C, Wind: 18 km/h\". Values only: \"12°C 10°C 18 km/h\".",
     wxNoData: "No weather data yet. Please wait a few seconds and try again.",
@@ -2793,6 +2818,7 @@ const T = {
     alAU0: "Colour of the clock",
     alAU1: "Own colour",
     alAIndep: "independent of the clock intensity",
+    alSecInd11: "Indicators (11 x 11 plate)", alAOn11: "Show the indicators", alAOnSub11: "Bottom left = alarm, bottom right = reminder (the blinking while snoozed stays)", alANight11: "Show the alarm at night", alANightSub11: "Night mode “Display off”: the left dot stays very dimly lit while an alarm is armed; blinking while snoozed", alASub11: "Blinking while snoozed", alAMax11: "Indicators: intensity (max.) %", alAMin11: "Indicators: intensity (min.) %", alAUse11: "Indicators: colour",
     alTCol: "Hours: colour",
     alTC0: "Orange (default)",
     alMCol: "Minutes: colour",
@@ -3025,14 +3051,14 @@ const T = {
     pvXTemp: "Temp. out",
     pvHum: "Humidity in",
     pvXHum: "Humidity out",
-    xtemp: "Show the outside temperature", xtempSub: "Outside temperature from the weather (Open-Meteo), as scrolling text.", xhum: "Show the outside humidity", xhumSub: "Outside humidity from the weather (Open-Meteo), as scrolling text.",
+    xtemp: "Show the outside temperature", xtempSub: "Outside temperature from the weather (Open-Meteo), as scrolling text.\n11 x 11 compact: the E of L11 blinks (outside).", xhum: "Show the outside humidity", xhumSub: "Outside humidity from the weather (Open-Meteo), as scrolling text.\n11 x 11 compact: the E of L11 blinks (outside).",
     pvSun: "Sun",
     pvMsg: "Test message",
     pvTempVal: "Temperature (°C)",
     pvHumVal: "Humidity (%)",
     pvPressVal: "Barometer (hPa)",
     pvReplay: "Restart",
-    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Show the wind", pvSrcWx: "Open-Meteo data", xfeelSub: "Follows the outside temperature, with its own pause.",
+    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Show the wind", pvSrcWx: "Open-Meteo data", xfeelSub: "Follows the outside temperature, with its own pause.\n11 x 11 compact: the E of L11 blinks fast.",
     pvSrcSensor: "Sensor (current)",
     pvSrcManual: "Manual",
     cusMode: "Display order",
@@ -3047,7 +3073,7 @@ const T = {
     gTxtDate: "Date",
     gTxtTemp: "Temperature",
     gTxtHum: "Humidity",
-    gTxtPress: "Barometer", trendOn: "Show the trend", trendOnSub: "Trend over 1 h. Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact (16 x 16 only): + − = symbol lit on the plate (steady, fading or blinking with the speed). No trend during the first hour after a start.", unitOnSub: "Shows the unit (°C, %, hPa …) on the clock. Off: the number only.", pressUnitOn: "Show the unit", pressUnitOnSub: "On the 16 x 16 the letters of the unit (hPa, mmHg, inHg) light up, otherwise it scrolls as text. Off: the number only.", pressHint0: "The number and the unit scroll in one block.", pressHint1: "The number comes in, stops and leaves; then the unit.", pressHint2: "The number on two lines, without movement.", pressHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the pressure.", pressNoSensor: "No pressure sensor (BMP280 / BME280) found: the text can only be switched on once a sensor is connected.", press: "Show the barometer", pressSub: "Pressure of the BMP280 (I²C) with trend and forecast: as scrolling text or compact.", pressUnit: "Unit", pressAlt: "Altitude above sea level (m)", pressAltSub: "Converts the pressure to sea level (like the weather report). 0 = measured pressure.", pressErr: "No pressure sensor (BMP280) found.", pressWx: "Show the weather", pressWxSub: "Scrolling: the forecast word after the value (e.g. 1013 hPa Worsening). Scroll styles only.", pressTrendSub: "Trend over 3 h. Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact (16 x 16 only): + − = symbol lit on the plate (the word MESSAGE is then not available). No trend during the first hour after a start.", cmfOn: "Show the comfort word", cmfOnSub: "Scrolling: the word of the dashboard after the value (e.g. 21.5 °C Comfortable). Scroll styles only.", wordsBar: "Compact + bar: the word MESSAGE is not available (it is inside the bar).", cmfBar: "Not available in Compact and Compact + bar (scrolling styles only).", baroTrend: "Trend over 3 h", baroForecast: "Forecast", baroGraph: "Last 3 hours", baroNone: "No trend yet (available in {m} min)", baroPartial: "partial trend, {m} min of history",
+    gTxtPress: "Barometer", trendOn: "Show the trend", trendOnSub: "Trend over 1 h. Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact (16 x 16 only): + − = symbol lit on the plate (steady, fading or blinking with the speed). No trend during the first hour after a start.", unitOnSub: "Shows the unit (°C, %, hPa …) on the clock. Off: the number only.", pressUnitOn: "Show the unit", pressUnitOnSub: "On the 16 x 16 the letters of the unit (hPa, mmHg, inHg) light up, otherwise it scrolls as text. Off: the number only.", pressHint0: "The number and the unit scroll in one block.", pressHint1: "The number comes in, stops and leaves; then the unit.", pressHint2: "The number on two lines, without movement.", pressHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the pressure.", pressNoSensor: "No pressure sensor (BMP280 / BME280) found: the text can only be switched on once a sensor is connected.", press: "Show the barometer", pressSub: "Pressure of the BMP280 (I²C) with trend and forecast: as scrolling text or compact.", pressUnit: "Unit", pressAlt: "Altitude above sea level (m)", pressAltSub: "Converts the pressure to sea level (like the weather report). 0 = measured pressure.", pressErr: "No pressure sensor (BMP280) found.", pressWx: "Show the weather", pressWxSub: "Scrolling: the forecast word after the value (e.g. 1013 hPa Worsening). Scroll styles only.", pressTrendSub: "Trend over 3 h. Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact, 16 x 16: + − = symbol lit on the plate (the word MESSAGE is then not available). Compact, 11 x 11: with the bar a white dot runs up or down the gauge; without the bar a running light moves in column 1. No trend during the first hour after a start.", cmfOn: "Show the comfort word", cmfOnSub: "Scrolling: the word of the dashboard after the value (e.g. 21.5 °C Comfortable). Scroll styles only.", wordsBar: "Compact + bar: the word MESSAGE is not available (it is inside the bar).", cmfBar: "Not available in Compact and Compact + bar (scrolling styles only).", baroTrend: "Trend over 3 h", baroForecast: "Forecast", baroGraph: "Last 3 hours", baroNone: "No trend yet (available in {m} min)", baroPartial: "partial trend, {m} min of history",
     gTxtSun: "Sunrise / sunset",
     sunTxt: "Sunrise and sunset as scrolling text",
     sunTxtSub: "The times of sunrise and sunset scroll across the clock at the set interval.",
@@ -3072,7 +3098,7 @@ const T = {
     dateHint0: "The whole date scrolls through in one piece, as before.",
     dateHint1: "Day, month and year scroll in one after the other, stop briefly and scroll out. The year is too wide to stop and scrolls through.",
     dateHint2: "Day and month appear one after the other as a fixed page, without movement. The year then scrolls through because it does not fit on the clock.",
-    tempHint0: "Number and °C scroll through in one piece.", tempHint1: "The number scrolls in, stops and scrolls out, then °C.", tempHint2: "Small number on top, °C below, all in one window and without movement. Even −12 °C still fits.", tempHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the temperature, with a gradient between 5 levels (the barometer colours, reversed): dark blue (cold) – cyan (cool) – green (comfortable) – orange (warm) – red (hot). On the 16 x 16 the legend shows one coloured dot per level. With three characters (f.e. −10 °C) the bar is left out, except on the 16 x 16.", humHint0: "Number and % scroll through in one piece.", humHint1: "The number scrolls in, stops and scrolls out, then %.", humHint2: "Small number on top, % below, all in one window and without movement. Even 100 % still fits.", humHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the humidity: orange (dry) – green (comfortable) – blue (humid). At 100 % the bar is left out, except on the 16 x 16.", tUnitSub: "Shows °C on the clock. Off: the number only.", hUnitSub: "Shows % on the clock. Off: the number only.", tTrendSub: "Trend over 1 h (steady below 0.3 °C/h, rapid from 1.5 °C/h). Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact (16 x 16 only): + − = symbol lit on the plate (steady, fading or blinking with the speed). No trend during the first hour after a start.", hTrendSub: "Trend over 1 h (steady below 2 %/h, rapid from 8 %/h). Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact (16 x 16 only): + − = symbol lit on the plate (steady, fading or blinking with the speed). No trend during the first hour after a start.", tCmfSub: "Scrolling: Cold, Cool, Comfortable, Warm or Hot after the value (e.g. 21.5 °C Comfortable). Scroll styles only.", hCmfSub: "Scrolling: Dry, Comfortable or Humid after the value (e.g. 48 % Comfortable). Scroll styles only.", 
+    tempHint0: "Number and °C scroll through in one piece.", tempHint1: "The number scrolls in, stops and scrolls out, then °C.", tempHint2: "Small number on top, °C below, all in one window and without movement. Even −12 °C still fits.\n11 x 11: below zero the letters M I D (L6) blink instead of the − sign.", tempHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the temperature, with a gradient between 5 levels (the barometer colours, reversed): dark blue (cold) – cyan (cool) – green (comfortable) – orange (warm) – red (hot). On the 16 x 16 the legend shows one coloured dot per level. On the 11 x 11: gauge in column 2, 3 legend dots in column 1. With three digits the bar is left out, except on the 16 x 16 (11 x 11: the − sign does not count, −10 °C keeps the bar).", humHint0: "Number and % scroll through in one piece.", humHint1: "The number scrolls in, stops and scrolls out, then %.", humHint2: "Small number on top, % below, all in one window and without movement. Even 100 % still fits.", humHint3: "Like “Compact”, plus a bar on the left whose height and colour depend on the humidity: orange (dry) – green (comfortable) – blue (humid). On the 11 x 11: gauge in column 2, 3 legend dots in column 1. At 100 % the bar is left out, except on the 16 x 16.", tUnitSub: "Shows °C on the clock (French 11 x 11, “Compact”: ° only). Off: the number only.", hUnitSub: "Shows % on the clock. Off: the number only.", tTrendSub: "Trend over 1 h (steady below 0.3 °C/h, rapid from 1.5 °C/h). Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact, 16 x 16: + − = symbol lit on the plate (steady, fading or blinking with the speed). Compact, 11 x 11: with the bar a white dot runs up or down the gauge; without the bar an arrow on L8-L9 (columns 1 to 3) breathes, or blinks if the change is rapid. No trend during the first hour after a start.", hTrendSub: "Trend over 1 h (steady below 2 %/h, rapid from 8 %/h). Scrolling: arrow after the value (↑ ↗ → ↘ ↓). Compact, 16 x 16: + − = symbol lit on the plate (steady, fading or blinking with the speed). Compact, 11 x 11: with the bar a white dot runs up or down the gauge; without the bar an arrow on L8-L9 (columns 1 to 3) breathes, or blinks if the change is rapid. No trend during the first hour after a start.", tCmfSub: "Scrolling: Cold, Cool, Comfortable, Warm or Hot after the value (e.g. 21.5 °C Comfortable). Scroll styles only.", hCmfSub: "Scrolling: Dry, Comfortable or Humid after the value (e.g. 48 % Comfortable). Scroll styles only.", 
     
     
     
@@ -3093,7 +3119,7 @@ const T = {
     yearSub: "Shows the year after day and month.",
     wordsTitle: "Words shown", wordsSub: "Words lit on the plate while this text runs: none, INFO, MESSAGE or both.", wordsNone: "None",
     dec: "Decimal",
-    decSub: "Shows f.e. 21.5 instead of 22 (with “Compact”: 16 x 16 only). When the decimal is 0, nothing is shown: 21 instead of 21.0.", decSep: "Decimal separator", decSepSub: "Scrolling: the single dot is hard to see in a fast scroll. Compact styles: unchanged.", decSep0: "Point (21.5)", decSep1: "Comma (21,5)", decSep2: "Spaced comma (21 , 5)", decSep3: "Spaced point (21 . 5)",
+    decSub: "Shows f.e. 21.5 instead of 22 (with “Compact”: 16 x 16 and French 11 x 11). When the decimal is 0, nothing is shown: 21 instead of 21.0.", decSep: "Decimal separator", decSepSub: "Scrolling: the single dot is hard to see in a fast scroll. Compact styles: unchanged.", decSep0: "Point (21.5)", decSep1: "Comma (21,5)", decSep2: "Spaced comma (21 , 5)", decSep3: "Spaced point (21 . 5)",
     gTest: "Test on the clock",
     testHint: "Shows the text with the saved settings. Save your changes first.",
     mock: "Demo: all values are examples, saving only affects this page.",
@@ -3270,7 +3296,7 @@ const T = {
     wxCredit: "Données météo : Open-Meteo.com (CC BY 4.0).",
     gWxTxt: "Bulletin météo", wxTxtOn: "Afficher le bulletin météo",
     wxTxtOnSub: "Défile sur l'horloge à l'intervalle réglé.",
-    wxWhat: "Contenu", wxW1: "Température extérieure", wxW2: "Ciel (mot)", wxW2Sub: "En texte défilant ou avec pauses : icône + texte. En compact ou barre : icône seulement.", wxW4: "Température ressentie", wxW8: "Hygrométrie extérieure", wxWCmf: "Ressenti en mot", wxWCmfSub: "(Froid), (Frais), (Confortable)… derrière la température.", wxWTr: "Afficher la tendance", wxWTrSub: "Température extérieure et hygrométrie, tendance sur 1 h.", wxW16: "Vent", wxW32: "Min / max du jour", wxMmW: "Min / max avec les mots", wxMmWSub: "Désactivé : symbole − (min) et + (max) sur la plaque 16 x 16, flèche vers le bas / le haut sur les autres plaques. Activé : « Mini : 4°C, Maxi : 12°C ».",
+    wxWhat: "Contenu", wxW1: "Température extérieure", wxW2: "Ciel (mot)", wxW2Sub: "En texte défilant ou avec pauses : icône + texte. En compact ou barre : icône seulement.", wxW4: "Température ressentie", wxW8: "Hygrométrie extérieure", wxWCmf: "Ressenti en mot", wxWCmfSub: "(Froid), (Frais), (Confortable)… derrière la température.", wxWTr: "Afficher la tendance", wxWTrSub: "Température extérieure et hygrométrie, tendance sur 1 h.", wxW16: "Vent", wxW32: "Min / max du jour", wxMmW: "Min / max avec les mots", wxMmWSub: "Désactivé : mots MIN / MAX sur la plaque 16 x 16, flèche vers le bas / le haut en défilement sur les autres plaques. Activé : « Mini : 4°C, Maxi : 12°C ».\n11 x 11 en compact : animation en colonne 11, MAX sur les lettres STQT (vers le haut), MIN sur TSUE (vers le bas).",
     txtOpts: "Options",
     gSky: "Conditions", skSub: "Le ciel de la météo (icône et / ou mot) comme texte à part.", skOn: "Afficher les conditions", skSty0: "Défilant", skSty2: "Compact", skIcon: "Icône", skWord: "Mot (ex. Nuageux)", skHint0: "L'icône et / ou le mot l'un après l'autre.", skHint2: "L'icône seule, sans texte défilant.", wxUniHint: "Le bulletin affiche à la suite les textes cochés : conditions, température extérieure, humidité extérieure, vent, lever / coucher du soleil. Chacun garde ses propres réglages, même s’il est désactivé individuellement.", wxUniOwn: "Ces réglages s'appliquent aussi quand la valeur fait partie du texte météo (même si ce texte est désactivé).", wxFmt: "Présentation", wxFmt0: "Avec des mots", wxFmt1: "Valeurs seules", wxFmtSub: "Avec des mots : « Température extérieure : 12°C, Ressentie : 10°C, Hygrométrie : 65 %, Vent : 18 Km/h ». Valeurs seules : « 12°C 10°C 18 km/h ».",
     wxNoData: "Pas encore de données météo. Patientez quelques secondes puis réessayez.",
@@ -3505,6 +3531,7 @@ const T = {
     alAU0: "Couleur de l'horloge",
     alAU1: "Couleur perso",
     alAIndep: "indépendante de l'intensité de l'horloge",
+    alSecInd11: "Voyants (plaque 11 x 11)", alAOn11: "Afficher les voyants", alAOnSub11: "En bas à gauche = alarme, à droite = rappel (le clignotement pendant la répétition reste)", alANight11: "Voyant alarme la nuit", alANightSub11: "Mode nuit « Affichage éteint » : le point de gauche reste allumé au minimum si une alarme est active ; il clignote en répétition", alASub11: "Clignotement pendant la répétition", alAMax11: "Voyants : intensité (max.) %", alAMin11: "Voyants : intensité (min.) %", alAUse11: "Voyants : couleur",
     alTCol: "Heures : couleur",
     alTC0: "Orange (défaut)",
     alMCol: "Minutes : couleur",
@@ -3737,14 +3764,14 @@ const T = {
     pvXTemp: "Temp. ext.",
     pvHum: "Hygro int.",
     pvXHum: "Hygro ext.",
-    xtemp: "Afficher la température extérieure", xtempSub: "Température extérieure de la météo (Open-Meteo), sous forme de texte défilant.", xhum: "Afficher l'hygrométrie extérieure", xhumSub: "Humidité extérieure de la météo (Open-Meteo), sous forme de texte défilant.",
+    xtemp: "Afficher la température extérieure", xtempSub: "Température extérieure de la météo (Open-Meteo), sous forme de texte défilant.\n11 x 11 en compact : le E de L11 clignote (extérieur).", xhum: "Afficher l'hygrométrie extérieure", xhumSub: "Humidité extérieure de la météo (Open-Meteo), sous forme de texte défilant.\n11 x 11 en compact : le E de L11 clignote (extérieur).",
     pvSun: "Soleil",
     pvMsg: "Message test",
     pvTempVal: "Température (°C)",
     pvHumVal: "Hygrométrie (%)",
     pvPressVal: "Baromètre (hPa)",
     pvReplay: "Relancer",
-    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Afficher le vent", pvSrcWx: "Données Open-Meteo", xfeelSub: "S’enchaîne après la température extérieure, avec sa propre pause.",
+    pvMin: "Min (°C)", pvMax: "Max (°C)", wsOn: "Afficher le vent", pvSrcWx: "Données Open-Meteo", xfeelSub: "S’enchaîne après la température extérieure, avec sa propre pause.\n11 x 11 en compact : le E de L11 clignote vite.",
     pvSrcSensor: "Capteur (actuel)",
     pvSrcManual: "Manuel",
     cusMode: "Ordre d'affichage",
@@ -3759,7 +3786,7 @@ const T = {
     gTxtDate: "Date",
     gTxtTemp: "Température",
     gTxtHum: "Hygrométrie",
-    gTxtPress: "Baromètre", trendOn: "Afficher la tendance", trendOnSub: "Tendance sur 1 h. Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact (16 x 16 uniquement) : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Pas de tendance pendant la première heure après un démarrage.", unitOnSub: "Affiche l'unité (°C, %, hPa …) sur l'horloge. Désactivé : seulement le nombre.", pressUnitOn: "Afficher l'unité", pressUnitOnSub: "Sur la 16 x 16 les lettres de l'unité (hPa, mmHg, inHg) s'allument, sinon elle défile en texte. Désactivé : seulement le nombre.", pressHint0: "Le nombre et l'unité défilent d'un seul bloc.", pressHint1: "Le nombre entre, s'arrête et sort ; puis l'unité.", pressHint2: "Le nombre sur deux lignes, sans mouvement.", pressHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de la pression.", pressNoSensor: "Aucun capteur de pression (BMP280 / BME280) détecté : le texte ne peut être activé qu'une fois un capteur branché.", press: "Afficher le baromètre", pressSub: "Pression du BMP280 (I²C) avec tendance et prévision : en texte défilant ou compact.", pressUnit: "Unité", pressAlt: "Altitude au-dessus de la mer (m)", pressAltSub: "Ramène la pression au niveau de la mer (comme la météo). 0 = pression mesurée.", pressErr: "Aucun capteur de pression (BMP280) détecté.", pressWx: "Afficher la météo", pressWxSub: "Défilement : le mot de prévision après la valeur (ex. 1013 hPa Dégradation). Styles défilants seulement.", pressTrendSub: "Tendance sur 3 h. Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact (16 x 16 uniquement) : symbole + − = allumé sur la plaque (le mot MESSAGE n'est alors pas disponible). Pas de tendance pendant la première heure après un démarrage.", cmfOn: "Afficher le ressenti", cmfOnSub: "Défilement : le mot du tableau de bord après la valeur (ex. 21,5 °C Confortable). Styles défilants seulement.", wordsBar: "Compact + barre : le mot MESSAGE n'est pas disponible (il se trouve dans la barre).", cmfBar: "Non disponible en Compact et Compact + barre (défilement uniquement).", baroTrend: "Tendance sur 3 h", baroForecast: "Prévision", baroGraph: "3 dernières heures", baroNone: "Pas encore de tendance (disponible dans {m} min)", baroPartial: "tendance partielle, {m} min d'historique",
+    gTxtPress: "Baromètre", trendOn: "Afficher la tendance", trendOnSub: "Tendance sur 1 h. Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact (16 x 16 uniquement) : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Pas de tendance pendant la première heure après un démarrage.", unitOnSub: "Affiche l'unité (°C, %, hPa …) sur l'horloge. Désactivé : seulement le nombre.", pressUnitOn: "Afficher l'unité", pressUnitOnSub: "Sur la 16 x 16 les lettres de l'unité (hPa, mmHg, inHg) s'allument, sinon elle défile en texte. Désactivé : seulement le nombre.", pressHint0: "Le nombre et l'unité défilent d'un seul bloc.", pressHint1: "Le nombre entre, s'arrête et sort ; puis l'unité.", pressHint2: "Le nombre sur deux lignes, sans mouvement.", pressHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de la pression.", pressNoSensor: "Aucun capteur de pression (BMP280 / BME280) détecté : le texte ne peut être activé qu'une fois un capteur branché.", press: "Afficher le baromètre", pressSub: "Pression du BMP280 (I²C) avec tendance et prévision : en texte défilant ou compact.", pressUnit: "Unité", pressAlt: "Altitude au-dessus de la mer (m)", pressAltSub: "Ramène la pression au niveau de la mer (comme la météo). 0 = pression mesurée.", pressErr: "Aucun capteur de pression (BMP280) détecté.", pressWx: "Afficher la météo", pressWxSub: "Défilement : le mot de prévision après la valeur (ex. 1013 hPa Dégradation). Styles défilants seulement.", pressTrendSub: "Tendance sur 3 h. Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact, 16 x 16 : symbole + − = allumé sur la plaque (le mot MESSAGE n'est alors pas disponible). Compact, 11 x 11 : avec barre, un point blanc monte ou descend dans la jauge ; sans barre, un point lumineux défile en colonne 1. Pas de tendance pendant la première heure après un démarrage.", cmfOn: "Afficher le ressenti", cmfOnSub: "Défilement : le mot du tableau de bord après la valeur (ex. 21,5 °C Confortable). Styles défilants seulement.", wordsBar: "Compact + barre : le mot MESSAGE n'est pas disponible (il se trouve dans la barre).", cmfBar: "Non disponible en Compact et Compact + barre (défilement uniquement).", baroTrend: "Tendance sur 3 h", baroForecast: "Prévision", baroGraph: "3 dernières heures", baroNone: "Pas encore de tendance (disponible dans {m} min)", baroPartial: "tendance partielle, {m} min d'historique",
     gTxtSun: "Lever / coucher du soleil",
     sunTxt: "Lever et coucher du soleil en texte défilant",
     sunTxtSub: "Les heures du lever et du coucher du soleil défilent sur l'horloge à l'intervalle réglé.",
@@ -3790,7 +3817,7 @@ const T = {
     dateHint0: "Toute la date défile d'un seul bloc, comme jusqu'à présent.",
     dateHint1: "Le jour, le mois et l'année entrent l'un après l'autre, s'arrêtent un instant puis sortent.\nL'année est trop large pour s'arrêter et défile sans pause.",
     dateHint2: "Le jour et le mois apparaissent l'un après l'autre comme une page fixe, sans mouvement.\nEnsuite, l'année défile car elle ne tient pas sur l'horloge.",
-    tempHint0: "Le nombre et °C défilent d'un seul bloc.", tempHint1: "Le nombre entre, s'arrête et sort ; puis °C.", tempHint2: "Petit nombre en haut et °C en bas, le tout dans une seule fenêtre et sans mouvement.\nMême −12 °C tient.", tempHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de la température, avec un dégradé entre 5 niveaux (couleurs du baromètre, à l'envers) : bleu foncé (froid) – cyan (frais) – vert (confortable) – orange (chaud) – rouge (très chaud).\nSur la 16 x 16, la légende affiche un point de couleur par niveau.\nAvec trois caractères (p. ex. −10 °C), la barre n'est pas affichée, sauf sur la 16 x 16.", humHint0: "Le nombre et % défilent d'un seul bloc.", humHint1: "Le nombre entre, s'arrête et sort ; puis %.", humHint2: "Petit nombre en haut et % en bas, le tout dans une seule fenêtre et sans mouvement.\nMême 100 % tient.", humHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de l'hygrométrie : orange (sec) – vert (agréable) – bleu (humide).\nÀ 100 %, la barre n'est pas affichée, sauf sur la 16 x 16.", tUnitSub: "Affiche °C sur l'horloge. Désactivé : seulement le nombre.", hUnitSub: "Affiche % sur l'horloge. Désactivé : seulement le nombre.", tTrendSub: "Tendance sur 1 h (stable sous 0,3 °C/h, rapide dès 1,5 °C/h). Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact (16 x 16 uniquement) : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Pas de tendance pendant la première heure après un démarrage.", hTrendSub: "Tendance sur 1 h (stable sous 2 %/h, rapide dès 8 %/h). Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact (16 x 16 uniquement) : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Pas de tendance pendant la première heure après un démarrage.", tCmfSub: "Défilement : Froid, Frais, Confortable, Chaud ou Très chaud après la valeur (ex. 21,5 °C Confortable). Styles défilants seulement.", hCmfSub: "Défilement : Sec, Confortable ou Humide après la valeur (ex. 48 % Confortable). Styles défilants seulement.", 
+    tempHint0: "Le nombre et °C défilent d'un seul bloc.", tempHint1: "Le nombre entre, s'arrête et sort ; puis °C.", tempHint2: "Petit nombre en haut et °C en bas, le tout dans une seule fenêtre et sans mouvement.\nMême −12 °C tient.\n11 x 11 : sous zéro, les lettres M I D (L6) clignotent à la place du signe −.", tempHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de la température, avec un dégradé entre 5 niveaux (couleurs du baromètre, à l'envers) : bleu foncé (froid) – cyan (frais) – vert (confortable) – orange (chaud) – rouge (très chaud).\nSur la 16 x 16, la légende affiche un point de couleur par niveau.\nSur la 11 x 11 : jauge en colonne 2, 3 points de légende en colonne 1.\nAvec trois chiffres, la barre n'est pas affichée, sauf sur la 16 x 16 (11 x 11 : le signe − ne compte pas, −10 °C garde la barre).", humHint0: "Le nombre et % défilent d'un seul bloc.", humHint1: "Le nombre entre, s'arrête et sort ; puis %.", humHint2: "Petit nombre en haut et % en bas, le tout dans une seule fenêtre et sans mouvement.\nMême 100 % tient.", humHint3: "Comme « Compact », avec en plus une barre à gauche dont la hauteur et la couleur dépendent de l'hygrométrie : orange (sec) – vert (agréable) – bleu (humide).\nSur la 11 x 11 : jauge en colonne 2, 3 points de légende en colonne 1.\nÀ 100 %, la barre n'est pas affichée, sauf sur la 16 x 16.", tUnitSub: "Affiche °C sur l'horloge (11 x 11 en « Compact » : le ° seul). Désactivé : seulement le nombre.", hUnitSub: "Affiche % sur l'horloge. Désactivé : seulement le nombre.", tTrendSub: "Tendance sur 1 h (stable sous 0,3 °C/h, rapide dès 1,5 °C/h). Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact, 16 x 16 : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Compact, 11 x 11 : avec barre, un point blanc monte ou descend dans la jauge ; sans barre, une flèche en L8-L9 (colonnes 1 à 3) respire, ou clignote si la variation est rapide. Pas de tendance pendant la première heure après un démarrage.", hTrendSub: "Tendance sur 1 h (stable sous 2 %/h, rapide dès 8 %/h). Défilement : flèche après la valeur (↑ ↗ → ↘ ↓). Compact, 16 x 16 : symbole + − = allumé sur la plaque (fixe, en fondu ou clignotant selon la vitesse). Compact, 11 x 11 : avec barre, un point blanc monte ou descend dans la jauge ; sans barre, une flèche en L8-L9 (colonnes 1 à 3) respire, ou clignote si la variation est rapide. Pas de tendance pendant la première heure après un démarrage.", tCmfSub: "Défilement : Froid, Frais, Confortable, Chaud ou Très chaud après la valeur (ex. 21,5 °C Confortable). Styles défilants seulement.", hCmfSub: "Défilement : Sec, Confortable ou Humide après la valeur (ex. 48 % Confortable). Styles défilants seulement.", 
     
     
     
@@ -3811,7 +3838,7 @@ const T = {
     yearSub: "Affiche l'année après le jour et le mois.",
     wordsTitle: "Mots affichés", wordsSub: "Mots allumés sur la plaque pendant ce texte : aucun, INFO, MESSAGE ou les deux.", wordsNone: "Aucun",
     dec: "Décimale",
-    decSub: "Affiche p. ex. 21,5 au lieu de 22 (avec « Compact » : 16 x 16 uniquement). Si la décimale vaut 0, rien n'est affiché : 21 au lieu de 21,0.", decSep: "Séparateur décimal", decSepSub: "Défilement : le point seul se voit à peine en défilement rapide. Styles compacts : inchangés.", decSep0: "Point (21.5)", decSep1: "Virgule (21,5)", decSep2: "Virgule espacée (21 , 5)", decSep3: "Point espacé (21 . 5)",
+    decSub: "Affiche p. ex. 21,5 au lieu de 22 (avec « Compact » : 16 x 16 et 11 x 11). Si la décimale vaut 0, rien n'est affiché : 21 au lieu de 21,0.", decSep: "Séparateur décimal", decSepSub: "Défilement : le point seul se voit à peine en défilement rapide. Styles compacts : inchangés.", decSep0: "Point (21.5)", decSep1: "Virgule (21,5)", decSep2: "Virgule espacée (21 , 5)", decSep3: "Point espacé (21 . 5)",
     gTest: "Tester sur l'horloge",
     testHint: "Affiche le texte avec les réglages enregistrés.\nEnregistrer les modifications au préalable.",
     sOk: "détecté", sNo: "non détecté", sOff: "désactivé",
@@ -4269,6 +4296,38 @@ function alOwnCol(ai) { return Number(ai.use) === 1 && /^#[0-9a-f]{6}$/i.test(ai
 
 // A / R intensity in the preview: fixed = "max" %, fade = breathing between "min" and "max" % (own intensity, independent of the clock brightness)
 let alIndEls = [], alIndTimer = null;
+// A / R section of the Alarms page: texts and "Steady" (greyed out on the 11 x 11 plate) follow the plate. The stored mode is kept for the 16 x 16.
+function xAlPlate() {
+  if (!cfg) return;
+  const p11 = pv11(), s = $("#xAMode");
+  $("#xARSec").hidden = !p11 && !plate16();
+  $$("#xARSec [data-t]").forEach(e => {
+    const base = e.dataset.t.replace(/11$/, "");
+    if (!["alSecInd", "alAOn", "alAOnSub", "alANight", "alANightSub", "alASub", "alAMax", "alAMin", "alAUse"].includes(base)) return;
+    const key = base + (p11 ? "11" : "");
+    if (e.dataset.t !== key) { e.dataset.t = key; e.textContent = t(key); }
+  });
+  s.options[0].disabled = p11;
+  if (p11) { if (!s.dataset.p11) { s.dataset.want = s.value; s.dataset.p11 = "1"; } s.value = "1"; }
+  else if (s.dataset.p11) { s.value = s.dataset.want; s.dataset.p11 = ""; }
+  $("#xAMinRow").hidden = !$("#xAOn").checked || !$("#xAMan").checked || Number(s.value) !== 1;
+}
+// 11 x 11 plate in the preview, same rules as al11Draw() of the firmware. Called after the minute LEDs have their final colour.
+function al11Cells(dark, lamp, clockColor) {
+  const al = alSaved();
+  if (!pv11() || !al || lamp) return;
+  const ai = al.a || {}, snz = Number(st.alSnz) || 0, armed = (al.list || []).filter(a => a.on && alValid(a));
+  if (dark && !(st.ledsOn && ai.night)) return;
+  [[122, 1, false, 14 * 16 + 1], [121, 2, true, 14 * 16 + 14]].forEach(([i, bit, rem, ref]) => {
+    const el = cells[i], isArmed = armed.some(a => !!a.k === rem);
+    if (!el || (dark && rem) || !((snz & bit) || (isArmed && (dark || !ai.off)))) return;
+    const col = alOwnCol(ai) || clockColor(ref);
+    let base = !dark && el.classList.contains("on") ? el.style.getPropertyValue("--c") : null;
+    if (base && base.toLowerCase() === col.toLowerCase()) base = `color-mix(in srgb, ${col} 30%, transparent)`;
+    el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", col);
+    alIndEls.push({ el, bit, col, base, d11: true, night: dark });
+  });
+}
 function alIndTick() {
   if (!alIndEls.length) { if (alIndTimer) { clearInterval(alIndTimer); alIndTimer = null; } return; }
   if (!alIndTimer) alIndTimer = setInterval(alIndTick, 40);
@@ -4281,11 +4340,21 @@ function alIndTick() {
     lv = Math.pow(lo + (1 - lo) * tri, 2.2);
   }
   const blinkLv = Math.floor(now / 500) % 2 === 0 ? 1 : 0;
-  alIndEls.forEach(o => o.el.style.setProperty("--lvl", ((snz & o.bit) ? blinkLv * (o.night ? 0.8 : 1) : o.night ? 0.8 : lv).toFixed(3)));
+  const p11 = (now % 4000) / 4000, t0 = p11 < 0.5 ? p11 * 2 : (1 - p11) * 2, tri11 = t0 * t0 * (3 - 2 * t0), lo11 = Math.pow(0.3, 1 / 2.2);
+  alIndEls.forEach(o => {
+    const s = snz & o.bit;
+    let l = s ? blinkLv * (o.night ? 0.8 : 1) : o.night ? 0.8 : lv;
+    if (o.d11 && !o.night) {
+      if (o.base) { o.el.style.setProperty("--c", `color-mix(in srgb, ${o.col} ${Math.round((s ? blinkLv : tri11) * 100)}%, ${o.base})`); l = 1; }
+      else if (!s) l = Math.pow(lo11 + (1 - lo11) * tri11, 2.2);
+    }
+    o.el.style.setProperty("--lvl", l.toFixed(3));
+  });
 }
 function renderFace() {
   if (!cfg) return;
   syncRows();
+  xAlPlate();   // the Alarms menu follows the plate
   if (gridLang !== cfg.lang || gridBig !== cfg.layout) buildGrid();
   const now = clockNow();
   const total = simMin ?? now.getHours() * 60 + now.getMinutes();
@@ -4366,6 +4435,7 @@ function renderFace() {
       el.style.setProperty("--c", halOn ? HAL_PAL[k % 3] : cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[k % 3] : xmasPal4[(xmasSeed + k) % 4]);
     });
   }
+  al11Cells(dark, lamp, alClockColor); alIndTick();
   if (cornerTestLed !== null) cornerLeds().forEach((i, k) => {
     const el = cells[i], hit = i === cornerTestLed;
     el.classList.toggle("on", hit); el.classList.toggle("num", hit);
@@ -4522,6 +4592,7 @@ const pvCells = [];
 // [V4] date separators = placeholder characters \u0001 dot, \u0002 comma, \u0003 hyphen, \u0004 slash (same as in the firmware)
 const pvAdv = c => c === " " ? 2 : c === "\u0001" ? 2 : c === "\u0002" || c === "\u0005" || c === "," ? 3 : c === "\u0007" ? 4 : c === "\u0006" ? 2 : (c === "\u0003" || c === "\u0004") ? 4 : c === "." ? 1 : c === "C" ? 5 : "HPAMGIN".includes(c) ? 4 : 6;   // [V156] small 3 x 5 capitals of the barometer unit
 const pvWidth = s => { let w = 0; for (const c of s) w += pvAdv(c); return w ? w - 1 : 0; };
+const pv11 = () => cfg.lang === 3 && !plate16();   // French 11 x 11 plate
 const PW = () => (plate16() ? 14 : 11);   // columns of the text panel
 const PH = () => (plate16() || cfg.lang === 3 ? 11 : 10);   // [V37] rows of the text window: 11 on the 16 x 16 and the French 11 x 11 plate (like ledXY(): y 0..10), 10 on the others
 const pvBlank = () => Array.from({ length: PH() }, () => new Array(PW()).fill(0));
@@ -4650,6 +4721,22 @@ function pvStops(out, segs, speed, hold) {
     if (g.kind === 2) { const n = g.cells.length; return n ? (pl ? n : g.un[n - 1] - g.base + 1) + g.base : 0; } }
 }
 // [V2] colour of the bar, same rules as txtBarColor() in the firmware (the preview uses plain hsl instead of the strip's gamma table)
+// same as txt11Paint() of the firmware (approximation: the breathing arrow blinks slowly here)
+function pv11Paint(f, e, lvl, mm, withBar, press, n, u) {
+  const trail = "hsl(0 0% 100% / 0.3)", at = (x, y, v) => { f[10 - y][x] = v; };
+  if (mm) { const s = Math.floor(e / 150) % 4, head = mm > 0 ? 5 + s : 5 - s; at(10, head, u); if (s) at(10, head - mm, trail); }
+  if (!lvl) return;
+  const dir = lvl > 0 ? 1 : -1, ms = Math.abs(lvl) >= 2 ? 80 : 220;
+  if (withBar) {
+    const from = dir > 0 ? Math.min(6, Math.max(0, n - 1)) : Math.min(9, Math.max(3, n - 1)), len = dir > 0 ? 10 - from : from + 1;
+    at(1, 1 + from + dir * (Math.floor(e / ms) % len), "hsl(0 0% 100%)");
+  } else if (press) {
+    const s = Math.floor(e / ms) % 5, head = dir > 0 ? 3 + s : 7 - s; at(0, head, u); if (s) at(0, head - dir, trail);
+  } else if (Math.floor(e / (Math.abs(lvl) >= 2 ? 150 : 1200)) % 2 === 0) {
+    at(1, dir > 0 ? 3 : 2, u); [0, 1, 2].forEach(x => at(x, dir > 0 ? 2 : 3, u));
+  }
+}
+const pvWind11 = (k, a) => `hsl(${[120, 120, 75, 30, 15, 0, 0][k]} 100% 50%${a === undefined ? "" : " / " + a})`;   // txtWind11Color() of the firmware
 function pvBarColor(isTemp, v, alpha) {
   let hue;
   if (pv.kind === "wind" || pv.windNow) hue = v < 30 ? 120 : v < 60 ? 30 : 0;   // [WINDBAR] txtWindColor() of the firmware
@@ -4670,11 +4757,13 @@ function pvTx() {
 const pvNoUnit = unit => !!pv.noU || !pv.wxc && ((unit === "C" && pvTx().tempUnit === false) || (unit === "%" && pvTx().humUnit === false));   // [V105] option "Show the unit" OFF
 const PV_FLAG = [[1, 0], [2, 0], [3, 0], [1, 1], [2, 1], [3, 1], [2, 2]];   // [WINDFLAG] [plate row, x of the text picture]
 function pvCompact(out, numInt, unit, withBar, raw, hold, dec, pre) {   // [V80] dec = decimal digit (16 x 16 only), undefined = none
+  const neg11 = pv11() && unit === "C" && String(numInt)[0] === "-";   // minus sign = M I D (L6)
+  if (neg11) numInt = String(numInt).slice(1);
   const windTri = (pv.kind === "wind" || pv.windNow) && plate16();   // [WINDBAR]
   const split = windTri && numInt.length === 3;   // [V225 update] wind of 100 or more: hundreds on top, tens + units below (KM/H stays visible)
   const barAsked = withBar;
   const w = split ? 7 : numInt.length ? numInt.length * 4 - 1 : 0;
-  let areaX = withBar || windTri ? 3 : 0, areaW = PW() - areaX;   // [V37] the thermometer uses the 3 left columns
+  let areaX = withBar || windTri ? (pv11() ? 2 : 3) : 0, areaW = PW() - areaX;   // [V37] the thermometer uses the 3 left columns
   if (w > areaW && withBar) { withBar = false; areaX = 0; areaW = PW(); }
   if (w > areaW) return false;
   const b = pvBlank();
@@ -4687,13 +4776,21 @@ function pvCompact(out, numInt, unit, withBar, raw, hold, dec, pre) {   // [V80]
     const pl = pvPerLetter();
     pvPut(b, areaX + Math.floor((areaW - 3) / 2) + dx, PH() - 5, FONT35[numInt[0]], 0);
     [1, 2].forEach(k => pvPut(b, x + (k - 1) * 4, PH() - 10, FONT35[numInt[k]], pl ? k : 0));
-  } else { const pl = pvPerLetter(); let k = 0; for (const c of numInt) { pvPut(b, x, PH() - 5, FONT35[c], pl ? k : 0); x += 4; k++; } }   // [V100] digits against the top: rows 6..10 (11-row window) / 5..9   // [V47] colour units like txtDrawSmall(): per letter every digit, per word the number            // digits in rows 5..9
+  } else { const pl = pvPerLetter(); let k = 0; for (const c of numInt) { pvPut(b, x, pv11() && (pv.kind === "wind" || pv.windNow) ? 3 : PH() - 5, FONT35[c], pl ? k : 0); x += 4; k++; } }   // [V100] digits against the top: rows 6..10 (11-row window) / 5..9   // [V47] colour units like txtDrawSmall(): per letter every digit, per word the number            // digits in rows 5..9
   if (dec !== undefined && plate16()) {   // [V80] decimal point = T of QUART (L13 C07), decimal digit = L09-L13, C09-C11 (same as txtDrawDec16() of the firmware; text window: x = column - 1, y = 0 is L13)
     const pl = pvPerLetter(), n = numInt.length;
     pvPut(b, 5 + dx, 1, ["X"], pl ? n : 0);   // [V101] the whole block is one row higher: point and digit on L12 (y = 1)
     pvPut(b, 7 + dx, 1, FONT35[String(dec)], pl ? n + 1 : 0);
   }
-  if (SMALL_UNIT[unit] && !pvNoUnit(unit) && !(plate16() && (unit === "C" || unit === "%"))) pvPut(b, areaX + Math.floor((areaW - 5) / 2), 1, SMALL_UNIT[unit], pvPerLetter() ? 10 : 1);   // [V99] no unit sign for the pressure   // unit in rows 1..3 (16 x 16: the lit C of the plate is the unit)
+  if (pv11() && dec !== undefined) {   // same as txtDrawDec11()
+    const pl = pvPerLetter(), n = numInt.length, xd = numInt.length >= 3 ? areaX + Math.floor((areaW - 3) / 2) : areaX + Math.floor((areaW - w) / 2) + w - 3;
+    pvPut(b, xd - 2, 0, ["X"], pl ? n : 0);
+    pvPut(b, xd, 0, FONT35[String(dec)], pl ? n + 1 : 0);
+  }
+  const degO = pv11() && unit === "C";   // degree sign = O of ZERO (L1 C11)
+  if (degO && !pvNoUnit(unit) && areaX + Math.floor((areaW - w) / 2) + w <= 10) b[0][10] = 2 + (pvPerLetter() ? 10 : 1);
+  const arrow11 = pv11() && !withBar && !!pv.lvl11;
+  if (SMALL_UNIT[unit] && !degO && !pvNoUnit(unit) && !(plate16() && (unit === "C" || unit === "%"))) pvPut(b, areaX + Math.floor((areaW - 5) / 2) + (arrow11 ? 1 : 0), 1, SMALL_UNIT[unit], pvPerLetter() ? 10 : 1);   // [V99] no unit sign for the pressure   // unit in rows 1..3 (16 x 16: the lit C of the plate is the unit)
   // [WINDBAR] 16 x 16: orange triangle L02-L04 C03 + L03 C04; with the bar, gauge L13-L03, up to the A of the triangle and dots C02 on the cells 2 / 6 / 10 (green L13, orange L09, red L05), gradient between the dots
   if (windTri) {
     b.unshift(new Array(PW()).fill(0)); b.push(new Array(PW()).fill(0), new Array(PW()).fill(0)); b.top = 1;
@@ -4707,6 +4804,21 @@ function pvCompact(out, numInt, unit, withBar, raw, hold, dec, pre) {   // [V80]
       [0, 1, 2].forEach(c => { b[at(14)][c] = "hsl(0 0% 100% / 0.6)"; });   // [V225 update] foot of the flag: 3 white pixels on L15 (C02 - C04)
       for (let k = 0; k < 12; k++) { const row = 13 - k; if (k < n) b[at(row)][1] = wc(k); else if (row > 3) b[at(row)][1] = "hsl(0 0% 100% / 0.2)"; }
       [[12, 1], [8, 5], [4, 9]].forEach(([row, k]) => { b[at(row)][0] = wc(k, 0.4); });   // [V225 update] orange and red dots one pixel lower (L09 / L05)
+    }
+  } else if (withBar && pv11()) {   // 11 x 11: no bulb, same as txtDrawBar()
+    const isWind = pv.kind === "wind" || pv.windNow, isP = pv.kind === "press", isTemp = unit === "C";
+    const lo = isP ? 960 : isTemp ? BAR_TEMP_MIN : 20, hi = isP ? 1060 : isTemp ? BAR_TEMP_MAX : 80;
+    const T = [1, 20, 35, 50, 65, 85, 100];
+    const n = Math.min(10, Math.max(0, Math.round(3 + 6 * (raw - lo) / (hi - lo))));
+    b.n11 = n;
+    if (isWind) {   // white base on L11, 7 cells L10 .. L4, flag above
+      b[10][1] = "hsl(0 0% 100% / 0.6)";
+      T.forEach((t, k) => { b[9 - k][1] = raw >= t ? pvWind11(k) : "hsl(0 0% 100% / 0.2)"; });
+      [1, 3, 5].forEach(k => { b[9 - k][0] = pvWind11(k, 0.4); });
+    } else {
+      b[10][1] = "hsl(0 0% 100% / 0.6)";
+      for (let k = 0; k < 10; k++) b[9 - k][1] = k >= n ? "hsl(0 0% 100% / 0.2)" : pvBarColor(isTemp, isTemp && !isP ? lo + (k - 2) * (hi - lo) / 6 : raw);
+      [0, 1, 2].forEach(i => { const k = 2 + 3 * i; b[9 - k][0] = pvBarColor(isTemp, lo + (hi - lo) * i / 2, 0.4); });
     }
   } else if (withBar) {
     const isTemp = unit === "C", isP = pv.kind === "press", frac = Math.min(1, Math.max(0, isP ? (raw - 960) / 100 : isTemp ? (raw - BAR_TEMP_MIN) / (BAR_TEMP_MAX - BAR_TEMP_MIN) : raw / 100));
@@ -4753,12 +4865,28 @@ function pvCompact(out, numInt, unit, withBar, raw, hold, dec, pre) {   // [V80]
     for (let i = 0, nb = Math.max(2, Math.round(hold / 400)); i < nb; i++) out.push([i % 2 ? b2 : b, 400]);
   } else if (pv.pulse && plate16()) {   // [FEELPULSE] feels-like: EXT + R breathe (txtFeelBri() of the firmware)
     for (let e = 0; e < hold; e += 40) { const c = b.slice(); c.top = b.top; c.pulse = (20 + Math.floor(235 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (e % 1600) / 1600)))) / 255; out.push([c, 40]); }
+  } else if (pv11() && (pv.mm11 || pv.lvl11 || neg11 || pv.kind === "wind" || pv.windNow || ((pv.out || pv.wxc) && (unit === "C" || unit === "%")))) {   // 11 x 11: E (outside) or flag + V (wind)
+    const isWind = pv.kind === "wind" || pv.windNow, eMs = pv.pulse ? 150 : 500, u = 2 + (pvPerLetter() ? 10 : 1);
+    for (let e = 0; e < hold; e += 50) {
+      const f = b.map(r => r.slice());
+      if (isWind) {
+        const fOn = pv.windRaw <= 100 || Math.floor(e / 400) % 2 === 0, col = !fOn ? 0 : pvWind11(pv.windRaw > 100 ? 6 : Math.max(0, [1, 20, 35, 50, 65, 85, 100].filter(t => pv.windRaw >= t).length - 1));
+        [[0, 1], [1, 1], [2, 1], [1, 2]].forEach(([r, c]) => { f[r][c] = col; });
+        if (Math.floor(e / 500) % 2 === 0) f[9][0] = u;
+      } else if (pv.out || pv.wxc) {
+        if (Math.floor(e / eMs) % 2) f[10][1] = 0;
+        else if (!withBar || cfg.rainbow === 1) f[10][1] = u;
+      }
+      pv11Paint(f, e, pv.lvl11 || 0, pv.mm11 || 0, withBar, pv.kind === "press", b.n11 || 0, u);
+      if (neg11 && Math.floor(e / 500) % 2 === 0) [0, 1, 2].forEach(c => { f[5][c] = pvPerLetter() ? u : 2; });
+      out.push([f, 50]);
+    }
   } else { b.symDx = !barAsked && !windTri && plate16() ? 1 : 0; out.push([b, hold]); }
   out.push([pvBlank(), 150]);
   return true;
 }
 function pvPressCompact(out, l1, l2, withBar, hpa, hold, point, lvl) {   // [V99g] same as txtShowPressCompact(): the number on TWO lines (normal digits), thermometer on the left with the bar
-  const areaX = withBar ? 3 : 0, areaW = PW() - areaX, w1 = l1.length ? l1.length * 4 - 1 : 0, w2 = l2.length ? l2.length * 4 - 1 : 0;
+  const areaX = withBar ? (pv11() ? 2 : 3) : 0, areaW = PW() - areaX, w1 = l1.length ? l1.length * 4 - 1 : 0, w2 = l2.length ? l2.length * 4 - 1 : 0;
   if (w1 > areaW || w2 > areaW) return false;
   const draw = b => {
     const pl = pvPerLetter(), R = PH(), shift = !withBar && plate16();   // [FEELPULSE] [SUNSHIFT] digits 1 pixel to the right (barometer without bar, sunrise / sunset)
@@ -4771,14 +4899,19 @@ function pvPressCompact(out, l1, l2, withBar, hpa, hold, point, lvl) {   // [V99
   };
   const sym = plate16() && lvl !== undefined;   // [V114] trend symbol (16 x 16 only)
   if (withBar) {   // thermometer + number
+    pv.lvl11 = lvl || 0;
     const ok = pvCompact(out, "", "", true, hpa, hold, undefined, draw);
+    pv.lvl11 = 0;
     if (ok && sym) { const [b0, h0] = out[out.length - 2]; out.splice(out.length - 2, 1, ...pvSymFrames(b0, h0, lvl)); }
     return ok;
   }
   const b = pvBlank(); draw(b);
   b.symDx = plate16() ? 1 : 0;   // [SUNSHIFT] barometer and sunrise / sunset: + / - 1 pixel to the left
   b.symArrow = pv.kind === "sun";   // [SUNARROW]
-  out.push(...(sym ? pvSymFrames(b, hold, lvl) : [[b, hold]])); out.push([pvBlank(), 150]);
+  if (pv11() && (pv.mm11 || lvl)) {
+    for (let e = 0; e < hold; e += 40) { const f = b.map(r => r.slice()); pv11Paint(f, e, lvl || 0, pv.mm11 || 0, false, true, 0, 2 + (pvPerLetter() ? 10 : 1)); out.push([f, 40]); }
+  } else out.push(...(sym ? pvSymFrames(b, hold, lvl) : [[b, hold]]));
+  out.push([pvBlank(), 150]);
   return true;
 }
 // [V114] frames of the trend symbol during the hold time (same rhythm as baroSymbolBri() of the firmware): steady (=) one picture, slow / moderate (+ -) breathing fade, rapid (> 3 hPa / 3 h) fast blink
@@ -4794,7 +4927,9 @@ function pvValue(out, style, speed, hold, numScroll, numInt, unit, raw, dec, lvl
   if (cmf) cmf = "(" + cmf + ")";   // [V162] comfort word between parentheses (firmware: thCmfWord())   // [V145] lvl = trend level -2..+2 (undefined = no symbol). [V149] cmf = comfort word scrolled after the value (scroll styles), "" = none
   if (style === 2 || style === 3) {
     pv.symNow = lvl !== undefined;   // [BULBSYM] a trend symbol will be lit with this value
+    pv.lvl11 = lvl || 0;
     const okC = pvCompact(out, numInt, unit, style === 3, raw, hold, dec);
+    pv.lvl11 = 0;
     pv.symNow = false;
     if (okC) {
       if (plate16() && lvl !== undefined) { const [b0, h0] = out[out.length - 2]; out.splice(out.length - 2, 1, ...pvSymFrames(b0, h0, lvl)); }   // [V145] trend symbol
@@ -5227,11 +5362,11 @@ function pvMinMax(out, x, [mn, mx]) {
   if (s >= 2) {
     [[mn, -1], [mx, 1]].forEach(([v, lv]) => {
       v = Number(v);
-      const n0 = out.length, x10 = Math.round(v * 10), cdec = plate16() && x.tempDec && Math.abs(x10) % 10 !== 0;
+      const n0 = out.length, x10 = Math.round(v * 10), cdec = (plate16() || pv11()) && x.tempDec && Math.abs(x10) % 10 !== 0;
       const num = cdec ? (x10 < 0 ? "-" : "") + Math.floor(Math.abs(x10) / 10) : String(Math.round(v));
-      pv.wxc = true; pv.wxSym = true; pv.noU = !unitOn;
+      pv.wxc = true; pv.wxSym = true; pv.noU = !unitOn; pv.mm11 = lv;
       pvValue(out, s, sp, x.hold, num, num, "C", v, cdec ? Math.abs(x10) % 10 : undefined);
-      pv.wxc = pv.wxSym = pv.noU = false;
+      pv.wxc = pv.wxSym = pv.noU = false; pv.mm11 = 0;
       for (let i = n0; i < out.length; i++) {
         const f = out[i][0];
         f.decorN = pl ? num.length + (cdec ? 2 : 0) : 1;
@@ -5401,15 +5536,15 @@ function pvBuild() {
     const tx10 = rnd(pv.temp * 10), numInt = String(rnd(pv.temp));
     const numDec = (tx10 < 0 ? "-" : "") + Math.floor(Math.abs(tx10) / 10) + [".", "\u0005", " \u0005 ", " \u0006 "][x.tempStyle < 2 ? (x.tempDecSep | 0) % 4 : 0] + (Math.abs(tx10) % 10);   // [V153] txt.tempDecSep: 0 point, 1 comma, 2 spaced comma, 3 spaced point (\u0005 = comma glyph, \u0006 = isolated dot, like the firmware; scroll styles only)
     const useDec = x.tempDec && Math.abs(tx10) % 10 !== 0;   // [V158] decimal 0 = integer text in the scroll styles too ("21", not "21.0"; no stop on the decimal part)
-    const cdec = plate16() && x.tempDec && (x.tempStyle === 2 || x.tempStyle === 3) && Math.abs(tx10) % 10 !== 0;
-    pv.decorN = pvPerLetter() ? (useDec && !(plate16() && (x.tempStyle === 2 || x.tempStyle === 3) && !cdec) ? numDec : numInt).length : 1;   // [V47] the degree sign / C continue after the digits   // [V80] compact + decimal: integer part truncated
+    const cdec = (plate16() || pv11()) && x.tempDec && (x.tempStyle === 2 || x.tempStyle === 3) && Math.abs(tx10) % 10 !== 0;
+    pv.decorN = pvPerLetter() ? (useDec && !((plate16() || pv11()) && (x.tempStyle === 2 || x.tempStyle === 3) && !cdec) ? numDec : numInt).length : 1;   // [V47] the degree sign / C continue after the digits   // [V80] compact + decimal: integer part truncated
     { const tr = x.tempTrend ? trend1h(pv.out ? "ot" : "t", pv.temp, pv.src === "manual" && pvSensor() ? pvSensor().t : undefined) : null; pv.thLvl = tr ? tr.lvl : undefined; }   // [V145] [V146] only with the switch, every style
     pvValue(out, x.tempStyle, x.tempSpeed, x.hold, useDec ? numDec : numInt, cdec ? (tx10 < 0 ? "-" : "") + Math.floor(Math.abs(tx10) / 10) : numInt, "C", pv.temp, cdec ? Math.abs(tx10) % 10 : undefined, pv.thLvl, x.tempCmf ? tCmfWord(pv.temp).replace(" ", "\u0010") : "");   // [V149]
     const inWx = pv.wxSub === "w", feMan = inWx ? pv.wxFeel : pvFeelMan();
     if (pv.out && ((!inWx && feMan !== null) || (cfg.wx && (cfg.wx.what & 4)))) {   // feels-like: chained like showCurrentOutTemp() (own text), alone for the weather text ([WXUNI] thShowFeels())
       const xo = wxOut() || {}, f = feMan !== null ? feMan : Number(xo.fl != null ? xo.fl : pv.temp), f10 = rnd(f * 10), dg = Math.abs(f10) % 10;
       const fi = String(rnd(f)), fd = (f10 < 0 ? "-" : "") + Math.floor(Math.abs(f10) / 10) + [".", "\u0005", " \u0005 ", " \u0006 "][x.tempStyle < 2 ? (x.tempDecSep | 0) % 4 : 0] + dg;
-      const fc = plate16() && x.tempDec && (x.tempStyle === 2 || x.tempStyle === 3) && dg !== 0;   // compact: integer part truncated + decimal digit, like thShowTemp()
+      const fc = (plate16() || pv11()) && x.tempDec && (x.tempStyle === 2 || x.tempStyle === 3) && dg !== 0;   // compact: integer part truncated + decimal digit, like thShowTemp()
       pv.pulse = true;   // [FEELPULSE]
       const nF = out.length;
       pvValue(out, x.tempStyle, x.tempSpeed, x.hold, x.tempDec && dg ? fd : fi, fc ? (f10 < 0 ? "-" : "") + Math.floor(Math.abs(f10) / 10) : fi, "C", f, fc ? dg : undefined, undefined, t("wxFeels").replace(" ", "\u0010"));
@@ -6610,7 +6745,10 @@ function renderLumGraph() {
   copyLumGraph();
 }
 
+let xHwKey = "";   // [227.13]
 function renderDeps() {
+  { const { bz, vb } = xSgHw(), k = bz + "," + vb;
+    if (k !== xHwKey) { try { xAlRefresh(); xAlRender(); xSgRefresh(); fgRefresh(); gSoundUi(); xHwKey = k; } catch (e) { console.error(e); } } }
   $$(".info16").forEach(e => { e.hidden = !plate16(); });   // [V6.4.1.77] the words INFO / MESSAGE exist on the 16 x 16 plate only: no option on the other plates
   // LEDs
   const max = cfg.psu ? 255 : 128;
@@ -6653,7 +6791,7 @@ function renderDeps() {
   // Night
   { const ls = !!(cfg.lum && cfg.lum.on);   // [V6.4.1.62] light sensor on: the night brightness is the MIN value of the sensor
     const lim = cfg.psu ? 255 : 128, mx = Number(cfg.lum && cfg.lum.max) || lim;   // [V6.4.1.79d] hints depend on the light sensor (unchanged: automatic range Min..Max)
-    $("#nightQuietRow").hidden = !cfg.night;
+    $("#nightQuietRow").hidden = !cfg.night || !(xSgHw().bz || xSgHw().vb);
     $("#nightHint").textContent = t(ls && cfg.night !== 1 ? "nHint" + cfg.night + "L" : "nHint" + cfg.night, { v: ls ? cfg.lum.min : cfg.brightNight, a: ls ? cfg.lum.min : "", b: mx }); }
   $("#nightWeek").classList.toggle("off", cfg.night === 0);
   $("#sunGroup").classList.toggle("off", cfg.night === 0);
@@ -7116,12 +7254,12 @@ function changedKeys() {
 function updateDirty() {
   const ch = changedKeys(), xn = xChanged().length;   // [V42] + the Extras sections (alarms, birthdays, timer text, pomodoro)
   const n = ch.length + xn;
-  const xs = xAll(), bzT = (xs.alarm || []).includes("v.buz.type"), xnA = (xs.alarm || []).length - (bzT ? 1 : 0) + (xs.bday || []).length, xnE = xn - xnA - (bzT ? 1 : 0);   // buzzer type lives in System > Hardware: its dot goes on the System tab   // [V48] dot of the Alarms tab / of the Extras tab
+  const xs = xAll(), bzT = (xs.alarm || []).includes("v.buz.type"), xnA = (xs.alarm || []).length - (bzT ? 1 : 0) + (xs.bday || []).length, xnH = (xs.hsig || []).length, xnE = xn - xnA - xnH - (bzT ? 1 : 0);   // buzzer type lives in System > Hardware: its dot goes on the System tab   // [V48] dot of the Alarms tab / of the Extras tab
   $("#savebar").hidden = n === 0;
   $("#dirtyText").textContent = n === 1 ? t("dirty1") : t("dirtyN", { n });
   const tabOf = { led: ["color","rainbow","amb","rbSub","rbExt","rndEvery","bright","brightNight","psu","lum"], night: ["night","nightQuiet","nightDays","nightMin","sun.on","sun.rise","sun.set"], wx: ["wx.en","wx.refresh","sun.lat","sun.lon","sun.city"], disp: ["fx.fgSOn","fx.fgVOn","fx.fgCdSv","fx.fgS3","fx.fgV3","fx.fgVol","fx.fgPow","fx.fgMid","fx.fgCd","fx.fgS0","fx.fgS1","fx.fgS2","fx.fgV0","fx.fgV1","fx.fgV2","lang","deSpecial","blink","blinkMode","blinkRb","blinkColor","saveOk","bootText","boot1","layout","minMode","minOrder","ledTest","setWlan","showIp","verOn","verTxt"], txt: ["txt","sunTxt","press","wx.wind","wx.on","wx.int","wx.what","wx.fmt","wx.dec","wx.speed","fx.greet","fx.xmasOn","fx.xmasStyle","fx.xmasUnit","fx.xmasAll","fx.xmasColor","fx.halOn","fx.halUnit","date","dateInt","temp","tempInt","hum","humInt","xtemp","xtempInt","xhum","xhumInt","cusOn","cusInt","cusSpeed","cusText","cusText2","cusText3","cusText4","cusText5","cusMode"], time: ["ntp","tz"], net: ["hostNum","ping","rest","mqtt"], sys: ["onb","update","pins","dht","rowMirror","maxMA"], emoji: ["fx.emoji","fx.emojiInt","fx.emojiMode","fx.mask"], play: [], extra: [] };
   $$("#tabs button").forEach(b => {
-    const has = (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
+    const has = (b.dataset.tab === "disp" && xnH > 0) || (b.dataset.tab === "sys" && bzT) || (b.dataset.tab === "extra" ? xnE > 0 : b.dataset.tab === "alarm" ? xnA > 0 || ch.includes("txt.wordsCnt") : ch.some(k => k !== "txt.wordsCnt" && ((tabOf[b.dataset.tab] || []).includes(k) || (tabOf[b.dataset.tab] || []).includes(k.split(".")[0]))));
     let d = b.querySelector(".tdot");
     if (has && !d) { d = document.createElement("span"); d.className = "tdot"; d.setAttribute("aria-hidden", "true"); b.appendChild(d); }
     if (!has && d) d.remove();
@@ -7362,10 +7500,10 @@ const X = { d: null, list: [] };
 // xSnap = what the clock has (taken after every load / save); the difference to the form = the unsaved changes. The security group keeps its own button.
 const XS = { warn: "" };
 let xSnap = null;
-const X_SECS = ["alarm", "bday", "ttxt", "pomo"];
+const X_SECS = ["alarm", "bday", "ttxt", "pomo", "tsig", "hsig"];
 function xCur() {
   if (!XS.alBody || !XS.bdayBody || !XS.pomoBody) return null;   // wireExtras() has not run yet
-  return { alarm: XS.alBody().alarm, bday: XS.bdayBody(), ttxt: $("#xTmrTxt").value.trim(), pomo: XS.pomoBody() };
+  return { alarm: XS.alBody().alarm, bday: XS.bdayBody(), ttxt: $("#xTmrTxt").value.trim(), pomo: XS.pomoBody(), tsig: tsRead(), hsig: hsRead() };
 }
 function xTake() { const c = xCur(); xSnap = c ? clone(c) : null; }
 function xFillHours(sel, lo, hi) { const e = $(sel); if (e.options.length) return; for (let h = lo; h <= hi; h++) e.add(new Option(String(h).padStart(2, "0") + ":00", String(h))); }   // [V58]
@@ -7386,10 +7524,10 @@ const xDirtySections = () => Object.keys(xAll());
 function xMultiDeps() { $("#xMultiPauseRow").classList.toggle("dep-off", $("#xMultiMode").value === "1"); }   // [MULTI] no pause in rotation mode (one text per interval)
 // [V82] Sound + vibration of the message of the day and of the countdown: the lists are the ones of the alarms; the rows only exist while the buzzer / vibrator is switched on in the alarm options.
 const SG_DEF = { bd: 14, sd: 4, dv: 14, sv: 14, cs: 4, cv: 14, sOn: 1, vOn: 1, vol: 100, pow: 100 };   // birthday: Happy Birthday, the rest silent / no vibration; dOn / cOn = switches (1 = sound + vibration allowed) of the message on the day / of the countdown
-// [V213] sound + vibration at the end of the timer: saved at once, like the end colour
+// [V213] sound + vibration at the end of the timer: saved by the bar at the bottom
 const TS_DEF = { snd: 4, vib: 14, vol: 100, pow: 100 };
-function tsFill() {
-  const g = { ...TS_DEF, ...((X.d && X.d.tsig) || {}) };
+function tsFill(v) {
+  const g = { ...TS_DEF, ...(v || (X.d && X.d.tsig) || {}) };
   let s = g.snd; if (!AL_SND.includes(s) || s === 84) s = 4;
   $("#xTsSnd").innerHTML = alMelOpts(s, true, "sd").replace(/<option value="84"[^<]*<\/option>/, ""); $("#xTsSnd").value = String(s);
   $("#xTsVib").innerHTML = alVbOpts(g.vib); $("#xTsVib").value = String(g.vib);
@@ -7407,11 +7545,11 @@ function tsRefresh() {
   $("#xTsHint").hidden = bz || vb;
   $("#xTsVolOut").textContent = $("#xTsVol").value; $("#xTsPowOut").textContent = $("#xTsPow").value;
 }
-// [V226] sound + vibration of the hourly flash (Display > Effects): saved at once, like the end of the timer; only shown with the flash switched on and a buzzer / vibrator declared
+// [V226] sound + vibration of the hourly flash (Display > Effects): saved by the bar at the bottom; only shown with the flash switched on and a buzzer / vibrator declared
 const HS_DEF = { snd: 4, vib: 14, vol: 100, pow: 100 };
-function hsFill() {
+function hsFill(v) {
   if (!$("#xHsSnd")) return;
-  const g = { ...HS_DEF, ...((X.d && X.d.hsig) || {}) };
+  const g = { ...HS_DEF, ...(v || (X.d && X.d.hsig) || {}) };
   let s = g.snd; if (!AL_SND.includes(s) || s === 84) s = 4;
   $("#xHsSnd").innerHTML = alMelOpts(s, true, "sd").replace(/<option value="84"[^<]*<\/option>/, ""); $("#xHsSnd").value = String(s);
   $("#xHsVib").innerHTML = alVbOpts(g.vib); $("#xHsVib").value = String(g.vib);
@@ -7435,8 +7573,9 @@ function xSgFill(sig) {
   [["#xSgBd", g.bd, "bd"], ["#xSgSd", g.sd, "sd"], ["#xSgCs", g.cs, "sd"]].forEach(([q, v, m]) => { const e = $(q); if (!AL_SND.includes(v) && v !== 4) v = 4; e.innerHTML = alMelOpts(v, true, m); e.value = String(v); });
   [["#xSgDv", g.dv], ["#xSgSv", g.sv == null ? g.dv : g.sv], ["#xSgCv", g.cv]].forEach(([q, v]) => { const e = $(q); if (!(v >= 0 && v <= VB_PATS)) v = VB_PATS; e.innerHTML = alVbOpts(v); e.value = String(v); });
   $("#xSgSndOn").checked = g.sOn == null ? true : !!g.sOn; $("#xSgVibOn").checked = g.vOn == null ? true : !!g.vOn;   // [V83] ONE switch for the sound, ONE for the vibration
-  tsFill();   // [V213]
-  hsFill();   // [V226]
+  const keep = !sig && $("#xTsSnd").options.length;   // no new data from the clock: keep the unsaved choices
+  tsFill(keep ? tsRead() : null);   // [V213]
+  hsFill(keep ? hsRead() : null);   // [V226]
   $("#xSgVol").value = Math.min(100, Math.max(5, g.vol || 100)); $("#xSgPow").value = Math.min(100, Math.max(10, g.pow || 100));   // [V82] own volume / strength (not the ones of the alarms)
 }
 function xSgRead() {
@@ -7475,7 +7614,7 @@ function fgRefresh() {
   const { bz, vb } = xSgHw();
   const passive = Number($("#xBzType").value) === 1;
   $("#fgBzGrp").hidden = !bz; $("#fgVbGrp").hidden = !vb; $("#fgHint").hidden = bz || vb;   // only what is declared in System > Hardware
-  const so = $("#fgSOn").checked, vo = $("#fgVOn").checked, co = $("#fgCdSv").checked;   // [V90] a main switch OFF = ALL its options are hidden (no dimmed rows); "cs" / "cv" = sound / vibration of the countdown: main switch AND own switch
+  const so = bz && $("#fgSOn").checked, vo = vb && $("#fgVOn").checked, co = $("#fgCdSv").checked;   // [V90] a main switch OFF = ALL its options are hidden (no dimmed rows); "cs" / "cv" = sound / vibration of the countdown: main switch AND own switch
   const vis = { s: so, v: vo, cs: so && co, cv: vo && co };
   $$("[data-fgdep]").forEach(e => { e.hidden = !vis[e.dataset.fgdep]; e.classList.remove("dep-off"); });
   $("#fgVolRow").hidden = !passive || !so;   // a volume only exists for a PASSIVE buzzer
@@ -7578,14 +7717,15 @@ function xAlLoad(d) {
   $("#xAlSnooze").value = a.snooze || 9; $("#xAlRing").value = a.ring || 60;
   AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", rep: o.rep ? Math.min(720, Math.max(5, o.rep | 0)) : 0, end: o.rep ? Math.min(1439, Math.max(0, o.end | 0)) : 1080, mel: Math.min(78, Math.max(0, o.mel | 0)), vib: Math.min(14, Math.max(0, o.vib | 0)) }));   // [V57] vib: 0..12 pattern, 13 = none
   //   // [V56] 0..3 + 5..12 sounds, 4 = silent, [V57] 13 = SOS
-  const bz = a.buz || {}, ai = a.a || {};   // buzzer + the A of the 16 x 16 plate
-  $("#xBzOn").checked = !!bz.on; $("#xBzType").value = bz.type ? 1 : 0; xAlFillMel(bz.mel | 0); $("#xBzVol").value = Math.min(100, Math.max(5, bz.vol || 100));
+  const bz = a.buz || {}, ai = a.a || {};
+  $("#xMstMode").value = bz.smode || 0; $("#xMstVol").value = bz.svol || 100; $("#xVbGen").value = (a.vib || {}).gen || 0; $("#xVbGPow").value = (a.vib || {}).gpow || 100;   // buzzer + the A of the 16 x 16 plate
+  $("#xBzOn").disabled = $("#xVbOn").disabled = false; $("#xBzOn").checked = !!bz.on; $("#xBzType").value = bz.type ? 1 : 0; xAlFillMel(bz.mel | 0); $("#xBzVol").value = Math.min(100, Math.max(5, bz.vol || 100));
   const vb = a.vib || {};   // [V55] vibrator, independent of the buzzer
   $("#xVbOn").checked = !!vb.on; xVbFill(vb.pat | 0); $("#xVbPow").value = Math.min(100, Math.max(10, vb.pow || 100));
   $("#xANight").checked = !!ai.night;
   $("#xAMan").checked = !!ai.man;
   $("#xAOn").checked = !ai.off;   // show the A / R of armed alarms / reminders (JSON a.off = inverse)
-  $("#xAMode").value = ai.mode ? 1 : 0; $("#xAMax").value = ai.max || 100; $("#xAMin").value = ai.min || 15;
+  $("#xAMode").value = ai.mode ? 1 : 0; $("#xAMode").dataset.p11 = ""; $("#xAMax").value = ai.max || 100; $("#xAMin").value = ai.min || 15;
   $("#xAUse").value = ai.use ? 1 : 0; $("#xACol").value = /^#[0-9a-f]{6}$/i.test(ai.col || "") ? ai.col : "#ff9600";
   const tc = a.tc || {}, mc = a.mc || {}, xc = a.xc || {};   // colour of the time / of the text (0 default, 1..5 fixed, 6 clock, 7 own)
   $("#xTMode").value = Math.min(7, Math.max(0, tc.mode | 0)); $("#xTCol").value = /^#[0-9a-f]{6}$/i.test(tc.col || "") ? tc.col : "#ff9600";
@@ -7594,12 +7734,195 @@ function xAlLoad(d) {
   xAlRefresh(bz);
   xAlRender();
 }
+function xHwLock() {   // [227.13] no pin declared: the switch shows OFF and cannot be used; the stored choice is kept for the day the hardware is declared
+  const { bz, vb } = xSgHw();
+  [["#xBzOn", "#xBzNoHw", bz], ["#xVbOn", "#xVbNoHw", vb]].forEach(([q, hint, has]) => {
+    const e = $(q);
+    if (!has && !e.disabled) { e.dataset.want = e.checked ? "1" : ""; e.checked = false; }
+    else if (has && e.disabled) e.checked = !!e.dataset.want;
+    e.disabled = !has; $(hint).hidden = has;
+  });
+}
+const xSwVal = q => { const e = $(q); return (e.disabled ? !!e.dataset.want : e.checked) ? 1 : 0; };   // value to save
+const MS = {
+  fr: { emo: "Emoji perso", nd: "Horaires de nuit", bd: "Anniversaires", al: "Alarmes / rappels", vw: "Voir", all: "Tout afficher", set: "Réglage", cp: "Dans la copie", cur: "Actuellement", same: "Aucune différence avec les réglages actuels.", nosum: "sans résumé", yes: "Oui", no: "Non", none: "Aucun", bz: "Volume du buzzer", vb: "Force du vibreur", m0: "Individuel", m1: "Général (identique partout)", m2: "Volume maximum", h1: "Ce réglage remplace ceux de chaque option.", h2: "Chaque option est un pourcentage de ce maximum.", off: "Réglage général activé (Système > Matériel)", of: "du max", bk: "Sauvegarde des réglages", bks: "3 copies sur l’horloge, la plus ancienne est remplacée. Sans le Wi-Fi. Le fichier téléchargé contient des mots de passe : ne le partagez pas.", bsv: "Sauvegarder", bdl: "Télécharger", bim: "Importer", bre: "Restaurer", bq: "Remplacer les réglages et les scores actuels, puis redémarrer ?", bok: "Réglages restaurés, redémarrage…", berr: "Sauvegarde impossible ou fichier incompatible.", bw: "Bouton : Wi-Fi seulement", bws: "L’appui long peut effacer le Wi-Fi, mais plus faire la réinitialisation d’usine.", tm: "Mode TEST", t8: "Une LED (numéro)", t6: "Rouge, vert, bleu, blanc", t7: "Mot par mot", ta: "Auto", tn: "Manuel", go: "Lancer", stop: "Arrêter", th: "Bouton de l\u2019horloge : appui court = suivant, 1,5 s = quitter.", t0: "Chenillard", t1: "Lignes", t2: "Colonnes", t3: "Diagonales", t4: "Arc-en-ciel", t5: "Signature KM3L0TT / SEB" },
+  en: { emo: "Own emoji", nd: "Night times", bd: "Birthdays", al: "Alarms / reminders", vw: "View", all: "Show all", set: "Setting", cp: "In the copy", cur: "Now", same: "No difference from the current settings.", nosum: "no summary", yes: "Yes", no: "No", none: "None", bz: "Buzzer volume", vb: "Vibrator strength", m0: "Individual", m1: "General (same everywhere)", m2: "Maximum volume", h1: "This setting replaces the one of each option.", h2: "Each option is a percentage of this maximum.", off: "General setting on (System > Hardware)", of: "of max", bk: "Settings backup", bks: "3 copies on the clock, the oldest is replaced. Wi-Fi not included. The downloaded file holds passwords: do not share it.", bsv: "Back up", bdl: "Download", bim: "Import", bre: "Restore", bq: "Replace the current settings and scores, then restart?", bok: "Settings restored, restarting…", berr: "Backup failed or incompatible file.", bw: "Button: Wi-Fi only", bws: "A long press can reset the Wi-Fi, but no longer do the factory reset.", tm: "TEST mode", t8: "One LED (number)", t6: "Red, green, blue, white", t7: "Word by word", ta: "Auto", tn: "Manual", go: "Start", stop: "Stop", th: "Clock button: short press = next, 1.5 s = leave.", t0: "LED chase", t1: "Rows", t2: "Columns", t3: "Diagonals", t4: "Rainbow", t5: "Signature KM3L0TT / SEB" },
+  de: { emo: "Eigenes Emoji", nd: "Nachtzeiten", bd: "Geburtstage", al: "Wecker / Erinnerungen", vw: "Ansehen", all: "Alle anzeigen", set: "Einstellung", cp: "In der Kopie", cur: "Aktuell", same: "Kein Unterschied zu den aktuellen Einstellungen.", nosum: "ohne Übersicht", yes: "Ja", no: "Nein", none: "Keine", bz: "Lautstärke Buzzer", vb: "Stärke Vibrator", m0: "Einzeln", m1: "Allgemein (überall gleich)", m2: "Maximale Lautstärke", h1: "Ersetzt die Einstellung jeder Option.", h2: "Jede Option ist ein Prozentsatz dieses Maximums.", off: "Allgemeine Einstellung aktiv (System > Hardware)", of: "vom Max.", bk: "Einstellungen sichern", bks: "3 Kopien auf der Uhr, die älteste wird ersetzt. Ohne WLAN. Die Datei enthält Passwörter: nicht weitergeben.", bsv: "Sichern", bdl: "Herunterladen", bim: "Importieren", bre: "Wiederherstellen", bq: "Aktuelle Einstellungen und Punktestände ersetzen und neu starten?", bok: "Wiederhergestellt, Neustart…", berr: "Sicherung fehlgeschlagen oder Datei unpassend.", bw: "Taste: nur WLAN", bws: "Langes Drücken löscht das WLAN, aber kein Werksreset mehr.", tm: "TEST-Modus", t8: "Eine LED (Nummer)", t6: "Rot, Grün, Blau, Weiß", t7: "Wort für Wort", ta: "Auto", tn: "Manuell", go: "Start", stop: "Stopp", th: "Taste der Uhr: kurz = weiter, 1,5 s = beenden.", t0: "Lauflicht", t1: "Zeilen", t2: "Spalten", t3: "Diagonalen", t4: "Regenbogen", t5: "Signatur KM3L0TT / SEB" }
+};
+function mstApply() {
+  const m = MS[L] || MS.en, pas = Number($("#pinBuz") ? $("#pinBuz").value : getPath(cfg || {}, "pins.buz")) >= 0 && $("#xBzType").value === "1";
+  const vib = Number($("#pinVib").value) >= 0, mode = pas ? Number($("#xMstMode").value) : 0, gen = vib && $("#xVbGen").value === "1", max = Number($("#xMstVol").value);
+  const put = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+  document.querySelectorAll("[data-ms]").forEach(e => put(e, m[e.dataset.ms]));
+  $("#xMstBz").hidden = !pas; $("#xMstVb").hidden = !vib;
+  $("#xMstVol").parentElement.hidden = !mode; $("#xVbGPow").parentElement.hidden = !gen;
+  put($("#xMstVolOut"), max + " %"); put($("#xVbGPowOut"), $("#xVbGPow").value + " %");
+  put($("#xMstHelp"), mode === 1 ? m.h1 : mode === 2 ? m.h2 : ""); put($("#xVbHelp"), gen ? m.h1 : "");
+  const mark = (q, grey, text) => document.querySelectorAll(q).forEach(i => {
+    const row = i.closest(".row") || i.parentElement;
+    let n = row.nextElementSibling;
+    if (!n || !n.classList.contains("mstn")) { n = document.createElement("small"); n.className = "mstn"; row.after(n); }
+    row.inert = grey; row.style.opacity = grey ? ".45" : "";
+    n.hidden = row.hidden || !text; put(n, typeof text === "function" ? text(Number(i.value)) : text);
+  });
+  mark('#xBzVol, #xSgVol, #fgVol, #xTsVol, #xHsVol, #gsVol, [data-wa="vol"]', mode === 1, mode === 1 ? m.off : mode === 2 ? v => `${v} % ${m.of} (${max} %) = ${Math.max(5, Math.floor(v * max / 100))} %` : "");
+  mark('#xVbPow, #xSgPow, #fgPow, #xTsPow, #xHsPow, [data-wa="pow"]', gen, gen ? m.off : "");
+}
+["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => setTimeout(mstApply, 0)));
+
+let tmPoll = 0;
+async function tmSend(cmd) {
+  try {
+    const r = await api.action("shownow", { what: "ledtest", cmd, n: Number($("#tmTest").value), auto: Number($("#tmAuto").value), ms: Number($("#tmSpeed").value) });
+    const on = !!(r && r.on);
+    $("#tmInfo").textContent = !on ? "" : $("#tmTest").value === "8" ? `LED ${r.step}` : `${r.step + 1} / ${r.len}`;
+    clearTimeout(tmPoll); if (on) tmPoll = setTimeout(() => tmSend("state"), 700);
+  } catch (e) { toast(t("actionErr")); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-tm]"); if (b) tmSend(b.dataset.tm); });
+document.addEventListener("change", e => { if (/^tm(Test|Auto|Speed)$/.test(e.target.id) && $("#tmInfo").textContent) tmSend("set"); });
+
+// names of the settings without a clear label of their own: [fr, en, de]
+const BK_NAMES = {"c.txt.dateStyle":["Date › Affichage","Date › Display","Datum › Anzeige"],"c.txt.tempStyle":["Température › Affichage","Temperature › Display","Temperatur › Anzeige"],"c.txt.humStyle":["Hygrométrie › Affichage","Humidity › Display","Feuchte › Anzeige"],"c.ws.style":["Vent › Affichage","Wind › Display","Wind › Anzeige"],"c.sunTxt.st":["Soleil en texte › Affichage","Sun text › Display","Sonne als Text › Anzeige"],"c.press.style":["Baromètre › Affichage","Barometer › Display","Barometer › Anzeige"],"c.onb.pin":["LED d’état › GPIO","Status LED › GPIO","Status-LED › GPIO"],"c.dht.on":["Capteur DHT22","DHT22 sensor","Sensor DHT22"],"c.fx.xmasUnit":["Noël › Par lettre / mot","Christmas › Per letter / word","Weihnachten › Pro Buchstabe / Wort"],"c.fx.halUnit":["Halloween › Par lettre / mot","Halloween › Per letter / word","Halloween › Pro Buchstabe / Wort"],"c.fx.mask":["Emojis choisis","Selected emojis","Ausgewählte Emojis"],"c.rainbow":["Mode de couleur","Colour mode","Farbmodus"],"c.amb":["Effet ambiant","Ambient effect","Ambiente-Effekt"],"c.boot2":["Au démarrage › Texte 2","At start › Text 2","Beim Start › Text 2"],"c.cusText":["Texte personnalisé 1","Custom text 1","Eigener Text 1"],"c.cusText2":["Texte personnalisé 2","Custom text 2","Eigener Text 2"],"c.cusText3":["Texte personnalisé 3","Custom text 3","Eigener Text 3"],"c.cusText4":["Texte personnalisé 4","Custom text 4","Eigener Text 4"],"c.cusText5":["Texte personnalisé 5","Custom text 5","Eigener Text 5"],"c.wx.speed":["Bulletin météo › Vitesse","Weather bulletin › Speed","Wetter-Bulletin › Tempo"],"c.wx.what":["Bulletin météo › Contenu","Weather bulletin › Content","Wetter-Bulletin › Inhalt"],"c.wx.fmt":["Bulletin météo › Affichage","Weather bulletin › Display","Wetter-Bulletin › Anzeige"],"c.wx.dec":["Température avec décimale","Temperature with decimal","Temperatur mit Dezimalstelle"],"c.txt.wordsWx":["Bulletin météo › Mots affichés","Weather bulletin › Words shown","Wetter-Bulletin › Wörter"],"c.ping.ips":["Présence › Adresses IP","Presence › IP addresses","Anwesenheit › IP-Adressen"],"x.pomo.work":["Pomodoro › Travail","Pomodoro › Work","Pomodoro › Arbeit"],"x.pomo.brk":["Pomodoro › Pause courte","Pomodoro › Short break","Pomodoro › Kurze Pause"],"x.pomo.lng":["Pomodoro › Pause longue","Pomodoro › Long break","Pomodoro › Lange Pause"],"x.bdayOn":["Anniversaires › Activer","Birthdays › On","Geburtstage › Ein"],"x.bdayCd.on":["Compte à rebours › Activer","Countdown › On","Countdown › Ein"],"x.bdayFrom":["Anniversaires › De","Birthdays › From","Geburtstage › Von"],"x.bdayTo":["Anniversaires › À","Birthdays › To","Geburtstage › Bis"],"x.bdayCd.from":["Compte à rebours › De","Countdown › From","Countdown › Von"],"x.bdayCd.to":["Compte à rebours › À","Countdown › To","Countdown › Bis"],"x.tsig.snd":["Minuteur › Son","Timer › Sound","Timer › Ton"],"x.tsig.vib":["Minuteur › Vibration","Timer › Vibration","Timer › Vibration"],"x.tsig.vol":["Minuteur › Volume","Timer › Volume","Timer › Lautstärke"],"x.tsig.pow":["Minuteur › Force","Timer › Strength","Timer › Stärke"],"x.hsig.snd":["Flash horaire › Son","Hourly flash › Sound","Stundenblitz › Ton"],"x.hsig.vib":["Flash horaire › Vibration","Hourly flash › Vibration","Stundenblitz › Vibration"],"x.hsig.vol":["Flash horaire › Volume","Hourly flash › Volume","Stundenblitz › Lautstärke"],"x.hsig.pow":["Flash horaire › Force","Hourly flash › Strength","Stundenblitz › Stärke"],"x.bdaySig.bd":["Anniversaires › Son anniversaire","Birthdays › Birthday sound","Geburtstage › Ton Geburtstag"],"x.bdaySig.sd":["Anniversaires › Son date spéciale","Birthdays › Special date sound","Geburtstage › Ton besonderer Tag"],"x.bdaySig.dv":["Anniversaires › Vibration anniversaire","Birthdays › Birthday vibration","Geburtstage › Vibration Geburtstag"],"x.bdaySig.sv":["Anniversaires › Vibration date spéciale","Birthdays › Special date vibration","Geburtstage › Vibration besonderer Tag"],"x.bdaySig.cs":["Anniversaires › Son compte à rebours","Birthdays › Countdown sound","Geburtstage › Ton Countdown"],"x.bdaySig.cv":["Anniversaires › Vibration compte à rebours","Birthdays › Countdown vibration","Geburtstage › Vibration Countdown"],"x.bdaySig.sOn":["Anniversaires › Son activé","Birthdays › Sound on","Geburtstage › Ton ein"],"x.bdaySig.vOn":["Anniversaires › Vibration activée","Birthdays › Vibration on","Geburtstage › Vibration ein"],"x.bdaySig.vol":["Anniversaires › Volume","Birthdays › Volume","Geburtstage › Lautstärke"],"x.bdaySig.pow":["Anniversaires › Force","Birthdays › Strength","Geburtstage › Stärke"],"x.alarm.a.mode":["Voyant A › mode","Indicator A › mode","Anzeige A › Modus"],"x.alarm.a.col":["Voyant A › couleur","Indicator A › colour","Anzeige A › Farbe"],"x.alarm.tc.mode":["Heures en alarme › mode","Alarm hours › mode","Alarm-Stunden › Modus"],"x.alarm.tc.col":["Heures en alarme › couleur","Alarm hours › colour","Alarm-Stunden › Farbe"],"x.alarm.mc.mode":["Minutes en alarme › mode","Alarm minutes › mode","Alarm-Minuten › Modus"],"x.alarm.mc.col":["Minutes en alarme › couleur","Alarm minutes › colour","Alarm-Minuten › Farbe"],"x.alarm.xc.mode":["Texte des alarmes › mode","Alarm text › mode","Alarm-Text › Modus"],"x.alarm.xc.col":["Texte des alarmes › couleur","Alarm text › colour","Alarm-Text › Farbe"],"x.alarm.a.min":["Voyant A › minimum","Indicator A › minimum","Anzeige A › Minimum"],"x.alarm.a.max":["Voyant A › maximum","Indicator A › maximum","Anzeige A › Maximum"],"x.alarm.a.use":["Voyant A › quand","Indicator A › when","Anzeige A › wann"],"x.alarm.a.night":["Voyant A › la nuit","Indicator A › at night","Anzeige A › nachts"],"x.alarm.a.man":["Voyant A › manuel","Indicator A › manual","Anzeige A › manuell"],"x.alarm.a.off":["Voyant A › masqué","Indicator A › hidden","Anzeige A › ausgeblendet"],"w.on":["Alerte capteur › Activée","Sensor alert › On","Sensorwarnung › Ein"],"w.ton":["Alerte capteur › Texte","Sensor alert › Text","Sensorwarnung › Text"],"w.txt":["Alerte capteur › Texte affiché","Sensor alert › Shown text","Sensorwarnung › Angezeigter Text"],"w.spd":["Alerte capteur › Vitesse","Sensor alert › Speed","Sensorwarnung › Tempo"],"w.words":["Alerte capteur › Mots","Sensor alert › Words","Sensorwarnung › Wörter"],"w.blink":["Alerte capteur › Clignotement","Sensor alert › Blink","Sensorwarnung › Blinken"],"w.snd":["Alerte capteur › Son","Sensor alert › Sound","Sensorwarnung › Ton"],"w.vib":["Alerte capteur › Vibration","Sensor alert › Vibration","Sensorwarnung › Vibration"],"w.vol":["Alerte capteur › Volume","Sensor alert › Volume","Sensorwarnung › Lautstärke"],"w.pow":["Alerte capteur › Force","Sensor alert › Strength","Sensorwarnung › Stärke"],"w.bat":["Alerte capteur › Seuil batterie","Sensor alert › Battery threshold","Sensorwarnung › Batterieschwelle"],"w.from":["Alerte capteur › De","Sensor alert › From","Sensorwarnung › Von"],"w.to":["Alerte capteur › À","Sensor alert › To","Sensorwarnung › Bis"],"w.every":["Alerte capteur › Répétition","Sensor alert › Repeat","Sensorwarnung › Wiederholung"],"w.off":["Alerte capteur › Seuil hors ligne","Sensor alert › Offline threshold","Sensorwarnung › Offline-Schwelle"],"w.toff":["Alerte capteur › Seuil texte hors ligne","Sensor alert › Offline text threshold","Sensorwarnung › Offline-Textschwelle"],"c.rbSub":["Couleurs aléatoires › Détail","Random colours › Detail","Zufallsfarben › Detail"]};
+// [V244] BACKUP SUMMARY: the settings stored on the clock, without passwords / keys / live values. Saved next to each copy, compared by "View".
+const BK_SKIP = /pass|token|secret|apikey|^x\.alarm\.(buz|vib)\.pin$|^x\.alarm\.(buz|vib)\.ok$|^hasPin$|^ok$|^tmr$|^ringing$|^snoozing$|^c\.sun\.(rise|set)$|^x\.amb$|^__/i;
+const BK_EL = { amb: null, bdayOn: "#xBdayOn", bdayEvery: "#xBdayEvery", bdayFrom: "#xBdFrom", bdayTo: "#xBdTo", "bdayCd.on": "#xCdOn", "bdayCd.within": "#xCdWithin", "bdayCd.every": "#xCdEvery", "bdayCd.from": "#xCdFrom", "bdayCd.to": "#xCdTo",
+  "bdayMulti.mode": "#xMultiMode", "bdayMulti.pause": "#xMultiPause", tflash: "#xTmrFlash", ttxt: "#xTmrTxt", "pomo.work": "#xPomoWork", "pomo.brk": "#xPomoBrk", "pomo.lng": "#xPomoLng",
+  "alarm.snooze": "#xAlSnooze", "alarm.ring": "#xAlRing", "alarm.buz.on": "#xBzOn", "alarm.buz.type": "#xBzType", "alarm.buz.mel": "#xBzMel", "alarm.buz.vol": "#xBzVol", "alarm.buz.smode": "#xMstMode", "alarm.buz.svol": "#xMstVol",
+  "alarm.vib.on": "#xVbOn", "alarm.vib.pat": "#xVbPat", "alarm.vib.pow": "#xVbPow", "alarm.vib.gen": "#xVbGen", "alarm.vib.gpow": "#xVbGPow" };
+async function bkSnapshot() {
+  const d = await api.load(), x = MOCK ? clone(X.d || {}) : await call("/api/extras");
+  const out = {};
+  const walk = (v, path, key) => {
+    if (BK_SKIP.test(key) || BK_SKIP.test(path)) return;
+    if (v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach(k => walk(v[k], path ? `${path}.${k}` : k, k));
+    else if (v !== undefined) out[path] = v;
+  };
+  walk(d.cfg, "c", ""); walk((d.status || {}).warn || {}, "w", ""); walk(x, "x", "");
+  delete out["x.ok"];
+  [0, 1, 2, 3].forEach(i => { out["e." + i] = (d.custom || [])[i] || ""; });   // drawings of the 4 own emojis
+  return out;
+}
+const bkText = e => (e ? e.textContent : "").replace(/\s+/g, " ").trim();
+function bkName(path) {
+  const src = path[0], key = path.slice(2);
+  if (src === "e") return { el: null, name: `${(MS[L] || MS.en).emo} ${Number(key) + 1}` };
+  if (src === "s") return { el: null, name: `Score › ${key}` };
+  const el = src === "c" ? $(`[data-k="${key}"]`) : src === "x" && BK_EL[key] ? $(BK_EL[key]) : null;
+  const m = MS[L] || MS.en, fixed = { "c.nightDays": m.nd, "x.bday": m.bd, "x.alarm.list": m.al }[path];
+  if (fixed) return { el, name: fixed };
+  if (BK_NAMES[path]) return { el, name: BK_NAMES[path][L === "fr" ? 0 : L === "de" ? 2 : 1] };
+  if (!el) return { el, name: (src === "w" ? "Alert › " : "") + key };
+  const box = el.closest(".row, .slider, .field"), group = bkText((el.closest(".group") || el.closest("details"))?.querySelector("h3, summary"));
+  // several texts share a group with the same labels (speed, interval…): say which one it is
+  const of = src === "c" && [["txt.date", "date"], ["txt.temp", "temp"], ["txt.hum", "hum"], ["sunTxt.", "sunTxt.on"], ["ws.", "ws.on"], ["wx.", "wx.on"], ["press.", "press.on"], ["date", "date"], ["temp", "temp"], ["hum", "hum"], ["cus", "cusOn"]].find(([p]) => key.startsWith(p));
+  const sw = of && $(`[data-k="${of[1]}"]`);
+  const head = (sw && bkText(sw.closest(".row")?.querySelector(".rt b"))) || group;
+  let name = el.type === "radio" ? "" : bkText(box?.querySelector(".rt b, label")) || bkText(el.id && $(`label[for="${el.id}"]`)) || el.getAttribute("aria-label") || "";
+  if (!head && !name) name = key;
+  return { el, name: [head, name].filter((v, i, a) => v && a.indexOf(v) === i).join(" › ") };
+}
+function bkEmoji(hex) {   // 110 = 11 x 10, 121 = 11 x 11, 196 = 14 x 14 pixels (RGB332)
+  const n = hex.length / 2, w = n === 196 ? 14 : 11, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  cv.width = w * 5; cv.height = (n / w) * 5; cv.className = "bkemo";
+  g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height);
+  fromHex(hex).forEach((v, i) => { if (v) { g.fillStyle = C332[v]; g.fillRect((i % w) * 5, Math.floor(i / w) * 5, 4, 4); } });
+  return cv;
+}
+function bkValue(path, v, el) {
+  const m = MS[L] || MS.en, two = n => String(n).padStart(2, "0"), days = t("alDays").split(",");
+  if (v === undefined) return "—";
+  if (path === "x.bday") return v.map(b => `${two(b.d)}/${two(b.m)} ${b.n || "?"}${b.y ? ` (${b.y})` : ""}`).join("\n") || m.none;
+  if (path === "x.alarm.list") return v.map(a => `${two(a.h)}:${two(a.m)} ${a.t || ""} [${a.on ? m.yes : m.no}] ${days.filter((_, i) => a.d & (1 << i)).join(" ")}`.trim()).join("\n") || m.none;
+  if (path === "c.nightDays") return v.map((n, i) => `${days[i] || i + 1}: ${n[0]}–${n[1]} h`).join("\n");
+  if (el && el.tagName === "SELECT") { const o = Array.from(el.options).find(o => o.value === String(Number(v))) || Array.from(el.options).find(o => o.value === String(v)); if (o) return bkText(o); }
+  if (el && el.type === "radio") { const r = $$(`[data-k="${path.slice(2)}"]`).find(r => Number(r.value) === Number(v)); const s = r && bkText($(`label[for="${r.id}"]`)); if (s) return s; }
+  if (typeof v === "boolean" || (el && el.type === "checkbox")) return v && v !== "0" ? m.yes : m.no;
+  if (v === "") return m.none;
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+let bkView = null;   // { i, old, now }
+function bkDraw() {
+  const box = $("#bkView"), m = MS[L] || MS.en;
+  if (box) box.remove();
+  if (!bkView) return;
+  const btn = $(`#bkList [data-bk="view"][data-i="${bkView.i}"]`);
+  if (!btn) return;
+  const { old, now } = bkView, all = !!bkView.all;
+  const node = (tag, text, parent) => { const e = document.createElement(tag); if (text) e.textContent = text; if (parent) parent.append(e); return e; };
+  const wrap = node("div"); wrap.id = "bkView";
+  const lab = node("label", "", wrap), chk = node("input", "", lab); chk.type = "checkbox"; chk.id = "bkAll"; chk.checked = all; lab.append(" " + m.all);
+  const keys = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(k => all || JSON.stringify(old[k]) !== JSON.stringify(now[k]));
+  if (!keys.length) node("p", m.same, wrap).className = "hint";
+  else {
+    const table = node("table", "", wrap), head = node("tr", "", table);
+    [m.set, m.cp, m.cur].forEach(s => node("th", s, head));
+    keys.forEach(k => {
+      const { el, name } = bkName(k), tr = node("tr", "", table);
+      if (JSON.stringify(old[k]) !== JSON.stringify(now[k])) tr.className = "diff";
+      node("td", name, tr);
+      [old[k], now[k]].forEach(v => { if (k[0] === "e" && v) node("td", "", tr).append(bkEmoji(v)); else node("td", bkValue(k, v, el), tr); });
+    });
+  }
+  btn.closest(".row").after(wrap);
+}
+document.addEventListener("change", e => { if (e.target.id === "bkAll" && bkView) { bkView.all = e.target.checked; bkDraw(); } });
+
+async function bkSend(body) {
+  const m = MS[L] || MS.en;
+  try {
+    if (body.cmd === "view" && bkView && bkView.i === body.i) { bkView = null; return bkDraw(); }
+    let r;
+    if (body.cmd === "save") {
+      let sum = "";
+      try { sum = JSON.stringify(await bkSnapshot()); } catch (e) {}
+      try { r = await api.action("backup", { ...body, sum }); }
+      catch (e) { r = await api.action("backup", body); }   // clock short of memory: the copy without summary
+    } else r = await api.action("backup", body);
+    if (!r || r.ok === false) return toast(m.berr);
+    if (body.cmd !== "list") bkView = null;
+    if (body.cmd === "view") {
+      if (!r.sum) return toast(m.nosum);
+      const old = JSON.parse(r.sum), now = await bkSnapshot();
+      if (old["e.0"] === undefined) [0, 1, 2, 3].forEach(i => delete now["e." + i]);   // summary made without the drawings
+      if (!r.sc) delete now["c.sun.city"], delete old["c.sun.city"];   // older copy: town name not part of it
+      Object.entries(r.sc || {}).forEach(([g, v]) => { old["s." + g] = v; });
+      Object.entries(r.scNow || {}).forEach(([g, v]) => { now["s." + g] = v; });
+      bkView = { i: body.i, old, now };
+    }
+    $("#bkList").innerHTML = (r.slots || []).sort((a, b) => b.seq - a.seq).map(s => `<div class="row"><span class="rt"><b>${s.time > 1e9 ? new Date(s.time * 1000).toLocaleString(L) : "#" + s.seq}</b><small>${String(s.ver).replace(/[<>&]/g, "")}${s.sum ? "" : " – " + m.nosum}</small></span>${s.sum ? `<button type="button" class="btn sm" data-bk="view" data-i="${s.i}">${m.vw}</button>` : ""}<button type="button" class="btn sm" data-bk="restore" data-i="${s.i}">${m.bre}</button></div>`).join("");
+    bkDraw();
+    if (body.cmd === "get" && r.data) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([r.data], { type: "text/plain" }));
+      a.download = `wordclock-${new Date().toISOString().slice(0, 10)}.wcbak`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    if (body.cmd === "restore" || body.cmd === "put") toast(m.bok);
+  } catch (e) { toast(m.berr); }
+}
+document.addEventListener("click", e => {
+  if (e.target.closest('[data-tab="sys"]')) bkSend({ cmd: "list" });
+  const b = e.target.closest("[data-bk]");
+  if (b && (b.dataset.bk !== "restore" || confirm((MS[L] || MS.en).bq))) bkSend({ cmd: b.dataset.bk, i: Number(b.dataset.i) || 0 });
+});
+document.addEventListener("change", async e => {
+  if (e.target.id !== "bkFile" || !e.target.files[0]) return;
+  const file = e.target.files[0];
+  if (file.size < 20000 && confirm((MS[L] || MS.en).bq)) bkSend({ cmd: "put", data: (await file.text()).trim() });
+  e.target.value = "";
+});
+
 function xAlRefresh(bz) {   // show only what the chosen options need
+  xHwLock();
+  xAlPlate();
   const type = Number($("#xBzType").value) || 0, on = $("#xBzOn").checked;
   $("#xBzTestRow").hidden = !on; $("#xBzMelRow").hidden = !on;
   const vOn = $("#xVbOn").checked;   // [V55] vibrator rows: only while the vibrator is switched on
   $("#xVbPatRow").hidden = !vOn; $("#xVbTestRow").hidden = !vOn; $("#xVbPowRow").hidden = !vOn; xVbFill();
   $("#xBzVolRow").hidden = !on || type !== 1;   // [V56] volume only for a PASSIVE buzzer (an active one has its own oscillator)
+  setTimeout(mstApply, 0);
   $("#xBzVolOut").textContent = $("#xBzVol").value; $("#xVbPowOut").textContent = $("#xVbPow").value;
   const aOn = $("#xAOn").checked;   // the A / R options only matter while the letters are shown
   const aMan = $("#xAMan").checked;
@@ -7854,15 +8177,15 @@ function wireExtras() {
     else if (f === "vib") a.vib = Number(e.target.value) || 0;
     const sum = row.isConnected && row.querySelector(".alrps"); if (sum) sum.textContent = alRpSum(a);
   });
-  ["xBzOn", "xBzType", "xBzMel", "xVbOn", "xVbPat", "xBzVol", "xVbPow", "xAOn", "xANight", "xAMan", "xAMode", "xAMax", "xAMin", "xAUse", "xACol", "xTMode", "xTCol", "xMMode", "xMCol", "xXMode", "xXCol"].forEach(id => $("#" + id).addEventListener("input", () => {
+  ["xMstMode", "xMstVol", "xVbGen", "xVbGPow", "xBzOn", "xBzType", "xBzMel", "xVbOn", "xVbPat", "xBzVol", "xVbPow", "xAOn", "xANight", "xAMan", "xAMode", "xAMax", "xAMin", "xAUse", "xACol", "xTMode", "xTCol", "xMMode", "xMCol", "xXMode", "xXCol"].forEach(id => $("#" + id).addEventListener("input", () => {
     if (id === "xVbOn") xAlRender();   // [V57] the vibration select of each entry depends on the vibrator switch
     if (id === "xBzOn" || id === "xBzType") { xAlFillMel(); xAlRender(); xSgFill(); xSgRefresh(); fgFill(false); fgRefresh(); }   // [V82] [V85] the greeting sounds follow the type of buzzer too the lists of the birthdays follow the type of buzzer   // the sounds (melodies / rhythms) and the sound select of each entry depend on these two
     xAlRefresh();
   }));
   const alBody = () => ({ alarm: { snooze: Number($("#xAlSnooze").value) || 9, ring: Number($("#xAlRing").value) || 60,
-    buz: { on: $("#xBzOn").checked ? 1 : 0, type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0, vol: Number($("#xBzVol").value) || 100 },
-    vib: { on: $("#xVbOn").checked ? 1 : 0, pat: Number($("#xVbPat").value) || 0, pow: Number($("#xVbPow").value) || 100 },
-    a: { off: $("#xAOn").checked ? 0 : 1, night: $("#xANight").checked ? 1 : 0, man: $("#xAMan").checked ? 1 : 0, mode: Number($("#xAMode").value) || 0, max: Number($("#xAMax").value) || 100, min: Number($("#xAMin").value) || 15, use: Number($("#xAUse").value) || 0, col: $("#xACol").value },
+    buz: { on: xSwVal("#xBzOn"), smode: Number($("#xMstMode").value) || 0, svol: Number($("#xMstVol").value) || 100, type: Number($("#xBzType").value) || 0, mel: Number($("#xBzMel").value) || 0, vol: Number($("#xBzVol").value) || 100 },
+    vib: { on: xSwVal("#xVbOn"), gen: Number($("#xVbGen").value) || 0, gpow: Number($("#xVbGPow").value) || 100, pat: Number($("#xVbPat").value) || 0, pow: Number($("#xVbPow").value) || 100 },
+    a: { off: $("#xAOn").checked ? 0 : 1, night: $("#xANight").checked ? 1 : 0, man: $("#xAMan").checked ? 1 : 0, mode: Number($("#xAMode").dataset.p11 ? $("#xAMode").dataset.want : $("#xAMode").value) || 0, max: Number($("#xAMax").value) || 100, min: Number($("#xAMin").value) || 15, use: Number($("#xAUse").value) || 0, col: $("#xACol").value },
     tc: { mode: Number($("#xTMode").value) || 0, col: $("#xTCol").value },
     mc: { mode: Number($("#xMMode").value) || 0, col: $("#xMCol").value },
     xc: { mode: Number($("#xXMode").value) || 0, col: $("#xXCol").value },
@@ -7943,11 +8266,11 @@ function wireExtras() {
   XS.ttxtSave = async () => { const v = $("#xTmrTxt").value.trim(); if (!(await xPost({ ttxt: v }, true))) return false; X.d.ttxt = v; xTakeSec("ttxt"); return true; };   // [V42] saved by the bar at the bottom
   $("#xTmrFlash").addEventListener("change", e => xPost({ tflash: Number(e.target.value) }));
   // [V213] sound + vibration of the end of the timer
-  ["#xTsSnd", "#xTsVib", "#xTsVol", "#xTsPow"].forEach(q => $(q).addEventListener("change", () => { const v = tsRead(); if (X.d) X.d.tsig = v; xPost({ tsig: v }); }));
+  ["tsig", "hsig"].forEach(k => { XS[k + "Save"] = async () => { const v = k === "tsig" ? tsRead() : hsRead(); if (!(await xPost({ [k]: v }, true))) return false; if (X.d) X.d[k] = v; xTakeSec(k); return true; }; });
+  ["#xTsSnd", "#xTsVib", "#xTsVol", "#xTsPow", "#xHsSnd", "#xHsVib", "#xHsVol", "#xHsPow"].forEach(q => ["input", "change"].forEach(ev => $(q).addEventListener(ev, () => { if (X.d) updateDirty(); })));
   ["#xTsVol", "#xTsPow"].forEach(q => $(q).addEventListener("input", tsRefresh));
   $("#xTsSndTest").addEventListener("click", () => { const v = tsRead(); if (v.snd !== 4) post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: v.snd, vol: v.vol }).catch(() => toast(t("xErr"))); });
   $("#xTsVibTest").addEventListener("click", () => { const v = tsRead(); if (v.vib < VB_PATS) post("/api/alarm?" + key(), { cmd: "vib", pat: v.vib, pow: v.pow }).catch(() => toast(t("xErr"))); });
-  [{ q: "#xHsSnd" }, { q: "#xHsVib" }, { q: "#xHsVol" }, { q: "#xHsPow" }].forEach(({ q }) => $(q).addEventListener("change", () => { const v = hsRead(); if (X.d) X.d.hsig = v; xPost({ hsig: v }); }));   // [V226]
   ["#xHsVol", "#xHsPow"].forEach(q => $(q).addEventListener("input", hsRefresh));
   $("#xHsSndTest").addEventListener("click", () => { const v = hsRead(); if (v.snd !== 4) post("/api/alarm?" + key(), { cmd: "buzz", type: Number($("#xBzType").value) || 0, mel: v.snd, vol: v.vol }).catch(() => toast(t("xErr"))); });
   $("#xHsVibTest").addEventListener("click", () => { const v = hsRead(); if (v.vib < VB_PATS) post("/api/alarm?" + key(), { cmd: "vib", pat: v.vib, pow: v.pow }).catch(() => toast(t("xErr"))); });
@@ -8671,8 +8994,8 @@ function wireDice() {
 }
 
 // ----- Hangman + pixel art --------------------------------------------------------------------
-const XT = { fr: { vibr: "Vibration", vpow: "Puissance de vibration", novib: "Vibreur non activé sur l'horloge (Extras > Alarmes), ou firmware antérieur à V6.4.1.211.", hang: "Pendu", draw: "Dessin", simon: "Simon", gsimon: "Mémorise la suite de couleurs puis reproduis-la avec les 4 grosses touches. Chaque tour ajoute une couleur. Si le buzzer de l'horloge est activé (Extras > Alarmes), il joue une note par couleur.", sready: "Appuie sur Démarrer", swatch: "Regarde…", syou: "À toi !", slose: "Perdu !", sscore: "Score", sbest: "Record", sstart: "Démarrer", sagain: "Rejouer", srestart: "Recommencer", snd: "Son", vol: "Volume", novol: "Buzzer actif : pas de réglage du volume (il ne fait que bipper).", nobuz: "Aucun buzzer activé sur l'horloge : pas de son.", ghang: "Une personne tape le mot sur son téléphone, les autres devinent depuis le leur : la partie est dans l'horloge, tout le monde voit le même jeu. Chaque erreur construit la potence, puis le bonhomme (11 erreurs = perdu).", abort: "Abandonner la partie en cours ?", delslot: "Vider un emplacement", delslotq: "Effacer cet emplacement de l'horloge ?", gdraw: "Dessinez avec le doigt. La galerie reste dans ce navigateur.", word: "Mot secret", yes: "Oui", no: "Non", neu: "Nouveau mot", err: "Erreurs", win: "Gagné !", lose: "Perdu !", keep: "Garder", clear: "Effacer", del: "Supprimer", show: "Diaporama", stop: "Arrêter", slot: "Vers emoji", full: "Galerie pleine (60)", sent: "Emoji enregistré. Appuyez sur « Enregistrer » en bas pour l'activer.", repl: "Remplacer cet emplacement ?" },
-  en: { vibr: "Vibration", vpow: "Vibration strength", novib: "Vibrator not switched on on the clock (Extras > Alarms), or firmware older than V6.4.1.211.", hang: "Hangman", draw: "Drawing", simon: "Simon", gsimon: "Memorise the sequence of colours, then repeat it with the 4 big keys. Every round adds one colour. If the buzzer of the clock is switched on (Extras > Alarms), it plays one note per colour.", sready: "Press Start", swatch: "Watch…", syou: "Your turn!", slose: "Lost!", sscore: "Score", sbest: "Best", sstart: "Start", sagain: "Play again", srestart: "Restart", snd: "Sound", vol: "Volume", novol: "Active buzzer: no volume setting (it can only beep).", nobuz: "No buzzer switched on on the clock: no sound.", ghang: "One person types the word on their phone, the others guess from theirs: the game lives in the clock, everybody sees the same game. Every mistake builds the gallows, then the man (11 mistakes = lost).", abort: "Abandon the game in progress?", delslot: "Clear a slot", delslotq: "Delete this slot from the clock?", gdraw: "Draw with your finger. The gallery stays in this browser.", word: "Secret word", yes: "Yes", no: "No", neu: "New word", err: "Mistakes", win: "Won!", lose: "Lost!", keep: "Keep", clear: "Clear", del: "Delete", show: "Slideshow", stop: "Stop", slot: "To emoji", full: "Gallery full (60)", sent: "Emoji saved. Press “Save” below to activate it.", repl: "Replace this slot?" } };
+const XT = { fr: { nobuzHw: "Aucun buzzer déclaré (Système > Matériel) : son indisponible.", novibHw: "Aucun vibreur déclaré (Système > Matériel) : vibration indisponible.", vibr: "Vibration", vpow: "Puissance de vibration", novib: "Vibreur non activé sur l'horloge (Extras > Alarmes), ou firmware antérieur à V6.4.1.211.", hang: "Pendu", draw: "Dessin", simon: "Simon", gsimon: "Mémorise la suite de couleurs puis reproduis-la avec les 4 grosses touches. Chaque tour ajoute une couleur. Si le buzzer de l'horloge est activé (Extras > Alarmes), il joue une note par couleur.", sready: "Appuie sur Démarrer", swatch: "Regarde…", syou: "À toi !", slose: "Perdu !", sscore: "Score", sbest: "Record", sstart: "Démarrer", sagain: "Rejouer", srestart: "Recommencer", snd: "Son", vol: "Volume", novol: "Buzzer actif : pas de réglage du volume (il ne fait que bipper).", nobuz: "Aucun buzzer activé sur l'horloge : pas de son.", ghang: "Une personne tape le mot sur son téléphone, les autres devinent depuis le leur : la partie est dans l'horloge, tout le monde voit le même jeu. Chaque erreur construit la potence, puis le bonhomme (11 erreurs = perdu).", abort: "Abandonner la partie en cours ?", delslot: "Vider un emplacement", delslotq: "Effacer cet emplacement de l'horloge ?", gdraw: "Dessinez avec le doigt. La galerie reste dans ce navigateur.", word: "Mot secret", yes: "Oui", no: "Non", neu: "Nouveau mot", err: "Erreurs", win: "Gagné !", lose: "Perdu !", keep: "Garder", clear: "Effacer", del: "Supprimer", show: "Diaporama", stop: "Arrêter", slot: "Vers emoji", full: "Galerie pleine (60)", sent: "Emoji enregistré. Appuyez sur « Enregistrer » en bas pour l'activer.", repl: "Remplacer cet emplacement ?" },
+  en: { nobuzHw: "No buzzer declared (System > Hardware): sound not available.", novibHw: "No vibrator declared (System > Hardware): vibration not available.", vibr: "Vibration", vpow: "Vibration strength", novib: "Vibrator not switched on on the clock (Extras > Alarms), or firmware older than V6.4.1.211.", hang: "Hangman", draw: "Drawing", simon: "Simon", gsimon: "Memorise the sequence of colours, then repeat it with the 4 big keys. Every round adds one colour. If the buzzer of the clock is switched on (Extras > Alarms), it plays one note per colour.", sready: "Press Start", swatch: "Watch…", syou: "Your turn!", slose: "Lost!", sscore: "Score", sbest: "Best", sstart: "Start", sagain: "Play again", srestart: "Restart", snd: "Sound", vol: "Volume", novol: "Active buzzer: no volume setting (it can only beep).", nobuz: "No buzzer switched on on the clock: no sound.", ghang: "One person types the word on their phone, the others guess from theirs: the game lives in the clock, everybody sees the same game. Every mistake builds the gallows, then the man (11 mistakes = lost).", abort: "Abandon the game in progress?", delslot: "Clear a slot", delslotq: "Delete this slot from the clock?", gdraw: "Draw with your finger. The gallery stays in this browser.", word: "Secret word", yes: "Yes", no: "No", neu: "New word", err: "Mistakes", win: "Won!", lose: "Lost!", keep: "Keep", clear: "Clear", del: "Delete", show: "Slideshow", stop: "Stop", slot: "To emoji", full: "Gallery full (60)", sent: "Emoji saved. Press “Save” below to activate it.", repl: "Replace this slot?" } };
 const xt = k => (XT[L] || XT.en)[k];
 const xBase = { score: 0, over: false, autoStart: true, noBest: true, step() {}, interval: () => 200, key() {}, tap() {} };
 // [V202] SHARED HANGMAN: the game lives in the RAM of the clock (/api/hang), every phone reads the same state. The word itself is never sent while the game runs: mask = found letters, "_" for the others.
@@ -8785,8 +9108,10 @@ function gSfx(k) {
 function gSoundUi() {
   const el = $("#gSound"); if (!el) return;
   el.hidden = play.id === "draw";
-  const hint = MOCK || !gs.on ? "" : gs.buz === false ? xt("nobuz") : gs.passive === false ? xt("novol") : "";
-  el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${gs.on ? "primary" : ""}" data-gs="snd">${gs.on ? "🔊" : "🔇"} ${xt("snd")} : ${gs.on ? "ON" : "OFF"}</button><input type="range" id="gsVol" min="5" max="100" step="5" value="${gs.vol}" aria-label="${xt("vol")}" ${gs.on && gs.passive !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVolTxt" style="min-width:3.2em">${gs.vol} %</span></div><div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${gs.von ? "primary" : ""}" data-gs="vib">📳 ${xt("vibr")} : ${gs.von ? "ON" : "OFF"}</button><input type="range" id="gsVpow" min="30" max="100" step="5" value="${gs.vpow}" aria-label="${xt("vpow")}" ${gs.von && gs.vib !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVpowTxt" style="min-width:3.2em">${gs.vpow} %</span></div>${!MOCK && gs.von && gs.vib === false ? `<p class="hint" style="flex-basis:100%;margin:0">${xt("novib")}</p>` : ""}${hint ? `<p class="hint" style="flex-basis:100%;margin:0">${hint}</p>` : ""}`;
+  const { bz, vb } = xSgHw(), sOn = bz && gs.on, vOn = vb && gs.von;
+  const noHw = [!bz && xt("nobuzHw"), !vb && xt("novibHw")].filter(Boolean).map(x => `<p class="hint" style="flex-basis:100%;margin:0">${x}</p>`).join("");
+  const hint = MOCK || !sOn ? "" : gs.buz === false ? xt("nobuz") : gs.passive === false ? xt("novol") : "";
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${sOn ? "primary" : ""}" data-gs="snd" ${bz ? "" : "disabled"}>${sOn ? "🔊" : "🔇"} ${xt("snd")} : ${sOn ? "ON" : "OFF"}</button><input type="range" id="gsVol" min="5" max="100" step="5" value="${gs.vol}" aria-label="${xt("vol")}" ${sOn && gs.passive !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVolTxt" style="min-width:3.2em">${gs.vol} %</span></div><div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${vOn ? "primary" : ""}" data-gs="vib" ${vb ? "" : "disabled"}>📳 ${xt("vibr")} : ${vOn ? "ON" : "OFF"}</button><input type="range" id="gsVpow" min="30" max="100" step="5" value="${gs.vpow}" aria-label="${xt("vpow")}" ${vOn && gs.vib !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVpowTxt" style="min-width:3.2em">${gs.vpow} %</span></div>${!MOCK && vOn && gs.vib === false ? `<p class="hint" style="flex-basis:100%;margin:0">${xt("novib")}</p>` : ""}${hint ? `<p class="hint" style="flex-basis:100%;margin:0">${hint}</p>` : ""}${noHw}`;
 }
 // [V205] SIMON: 4 colours (the 4 quarters of the clock picture). The clock shows the sequence, the player repeats it with the 4 keys of the page. Sound: one note per colour on the buzzer of the clock (/api/tone), only if a buzzer is switched on there.
 const SIM_COL = [[COL.RED, 0x60], [COL.GRN, 0x0C], [COL.YEL, 0x6C], [COL.BLU, 0x01]];   // [V209] blue = pure blue (COL.LBLU 0x4F has red + green in it: it looked white)   // [lit, dim] of: top left, top right, bottom left, bottom right
