@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V245 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
+// # [FORK] [V245 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group; wave from left to right for KM3L0TT, from top to bottom S -> E -> B for SEB). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX TEST MODE: the A / R and the alarm / reminder dots (also ambient, festive and hour effects) were drawn over the test picture. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX colour of the A / R: rainbow "per word" at night (display off) used the number of words of the last picture shown; web preview in Christmas / Halloween colours now as on the clock (16 x 16). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V245 update] RAINBOW "per word": random hues as before, but two words in a row are now at least 120 degrees apart (words, minute dots, A / R in "colour of the clock"). "Per letter" unchanged. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -2833,7 +2833,7 @@ void playStartupSignature() {
     if (plate16()) {
       const FrWord w = frW(W_KM3L0TT);
       for (int c = w.c0; c <= w.c1; c++) {
-        uint16_t hue = (uint16_t)(step * 700 + (w.row + c) * 2500);  // same wave as the rainbow of the TEST MODE: one gradient over the whole word
+        uint16_t hue = (uint16_t)(step * 700 - (w.row + c) * 2500);  // same wave as the rainbow of the TEST MODE: one gradient over the whole word
         uint32_t color = pixels.gamma32(pixels.ColorHSV(hue, 255, val));
         setPx(FR_LED(w.row, c), color);
       }
@@ -2841,7 +2841,7 @@ void playStartupSignature() {
       for (int i = 0; i < 3; i++) {
         FrId id = (i == 0) ? W_SEB_S : ((i == 1) ? W_SEB_E : W_SEB_B);
         const FrWord w = frW(id);
-        uint16_t hue = (uint16_t)(step * 700 + (w.row + w.c0) * 2500);  // same wave as the rainbow of the TEST MODE
+        uint16_t hue = (uint16_t)(step * 700 - (w.row + w.c0) * 2500);  // same wave as the rainbow of the TEST MODE
         uint32_t color = pixels.gamma32(pixels.ColorHSV(hue, 255, val));
         setPx(FR_LED(w.row, w.c0), color);
       }
