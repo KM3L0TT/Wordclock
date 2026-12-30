@@ -2409,7 +2409,12 @@ void writeLumConfig() {
   lumSavedMin = lum.adcMin;
   lumSavedMax = lum.adcMax;
   lum.magic = LUM_MAGIC;
-  EEPROM.put(LUM_OFFSET, lum);
+  decltype(lum) rec = lum;
+  if (!rec.learned) {  // learning not finished: the partial range is never written to the flash
+    rec.adcMin = 1023;
+    rec.adcMax = 0;
+  }
+  EEPROM.put(LUM_OFFSET, rec);
   EEPROM.commit();
   lumDirty = false;
   lumLastSave = millis();
@@ -2564,7 +2569,7 @@ void lumCore(int samples, float alpha, float follow) {
   pixels.fine = autoBriF;  // [V22] show() uses the fractional value while the clock asks for exactly autoBri
   pixels.fineFor = autoBri;
 
-  if (lumDirty && millis() - lumLastSave >= LUM_SAVE_MS) writeLumConfig();
+  if (lum.learned && lumDirty && millis() - lumLastSave >= LUM_SAVE_MS) writeLumConfig();  // no automatic save while learning
 }
 
 // Once per loop pass (the live tick does the fine work in between, so this only catches up)
@@ -15824,7 +15829,7 @@ void handleApiLum() {
   doc["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
   doc["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
   doc["lumLearned"] = lum.learned != 0;
-  doc["lumSaveIn"] = lumDirty ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
+  doc["lumSaveIn"] = (lum.learned && lumDirty) ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
   doc["lumSavedAgo"] = lumWroteMs ? (long)((millis() - lumWroteMs) / 1000UL) : -1L;          // seconds since the last save, -1 = none since the start
   { float rl, rh; lumRange(rl, rh); doc["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); doc["lumRLo"] = (int)(rl + 0.5f); doc["lumRHi"] = (int)(rh + 0.5f); }  // [V50] the smoothed value and the range the clock really uses (with the minimum gap)
   sendJson(200, doc);
@@ -16118,7 +16123,7 @@ void handleApiState() {
   s["lumLo"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMin);
   s["lumHi"] = (int)(lum.adcMax < lum.adcMin ? 0 : lum.adcMax);
   s["lumLearned"] = lum.learned != 0;
-  s["lumSaveIn"] = lumDirty ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
+  s["lumSaveIn"] = (lum.learned && lumDirty) ? (long)(millis() - lumLastSave >= LUM_SAVE_MS ? 0 : (LUM_SAVE_MS - (millis() - lumLastSave)) / 1000UL) : -1L;  // seconds until the next save, -1 = nothing to save
   s["lumSavedAgo"] = lumWroteMs ? (long)((millis() - lumWroteMs) / 1000UL) : -1L;          // seconds since the last save, -1 = none since the start
   { float rl, rh; lumRange(rl, rh); s["lumFilt"] = (int)(lumFilt < 0 ? lumRaw : lumFilt + 0.5f); s["lumRLo"] = (int)(rl + 0.5f); s["lumRHi"] = (int)(rh + 0.5f); }  // [V50] same as /api/lum
   s["dhtFound"] = tempFound;  // AM2302: detected automatically
