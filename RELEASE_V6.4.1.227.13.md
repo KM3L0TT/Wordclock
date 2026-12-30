@@ -1,0 +1,80 @@
+# V6.4.1.227.13 : mise à jour pour ESP8266 (NodeMCU, D1 mini)
+
+Elle reprend toutes les mises à jour précédentes (227.1 à 227.12). Le numéro affiché par l'horloge reste `V6.4.1.227`.
+
+## Plaque 11x11 : voyants d’alarme et de rappel
+
+Les deux points des minutes du bas deviennent des voyants : **gauche = alarme**, **droite = rappel**.
+
+| Situation | Point non utilisé par les minutes | Point utilisé par les minutes |
+|---|---|---|
+| Alarme ou rappel armé | fondu dans la couleur du voyant | fondu entre les minutes et le voyant, sans extinction |
+| Snooze | clignotement voyant / éteint | clignotement voyant / minutes |
+| Rien d’armé | éteint | minutes normales |
+
+Les réglages sont ceux des lettres A / R de la 16x16, avec « Fixe » grisé : les voyants sont toujours en fondu.
+
+## Plaque 11x11 : styles compacts
+
+- Jauge sur une colonne avec 3 points de légende, sans boule.
+- Signe degré sur le O de ZERO, décimale sous le nombre.
+- Le E de la ligne 11 clignote pour les valeurs extérieures (rapidement pour le ressenti).
+- Vent avec un drapeau et le V clignotant.
+- Signe moins avec les lettres M I D.
+- Min / max du jour et tendances animés sur la plaque.
+
+## Plaque 11x11 : animation de démarrage
+
+Au démarrage, **SEB** s’allume à la verticale avec la même vague arc-en-ciel que KM3L0TT sur la 16x16, au lieu de blocs rouge, vert et bleu.
+
+## Mode TEST, bouton et sauvegarde
+
+- **Mode TEST** (onglet Affichage) : chenillard, lignes, colonnes, diagonales, arc-en-ciel, signature, rouge / vert / bleu / blanc, mot par mot (plaques françaises) et une LED avec son numéro. Défilement automatique à vitesse réglable, ou manuel avec la page web ou un appui court sur le bouton (1,5 s pour quitter).
+- **Bouton : Wi-Fi seulement** (Système → Matériel, désactivé par défaut) : l’appui long peut effacer le Wi-Fi, mais plus faire la réinitialisation d’usine, qui reste possible depuis la page web.
+- **Sauvegarde des réglages** (onglet Système) : 3 copies datées sur l’horloge, conservées après une réinitialisation d’usine, et fichier `.wcbak` à télécharger ou importer. Les copies contiennent aussi les emojis personnalisés, le nom de la ville et les scores des jeux. Le Wi-Fi et l’historique ne sont pas inclus. Le fichier contient des mots de passe : ne le partagez pas.
+  - **Bouton « Voir » :** compare une copie avec les réglages actuels avant de restaurer (différences seules, ou « Tout afficher »), avec les dessins des emojis côte à côte. Les mots de passe et la clé API ne sont pas affichés.
+  - **Limites de « Voir » :** les alarmes et les anniversaires sont résumés (ni mélodie, ni vibration, ni répétition, ni options par anniversaire) : « Aucune différence » ne garantit donc pas que tout est identique.
+  - **Restaurer** remplace aussi les scores : un record battu depuis la copie est perdu.
+  - **Anciennes copies :** elles s’affichent « sans résumé » et ne contiennent ni la ville ni les scores. Faites une nouvelle sauvegarde après la mise à jour.
+  - **Compatibilité :** les anciens fichiers `.wcbak` s’importent toujours, mais les nouveaux sont refusés par un firmware plus ancien.
+
+## Correction
+
+Plaque 11x11 : le RESET affiché avant un redémarrage s’écrit « RZ ».
+
+## Sans buzzer ou sans vibreur, plus d’activation possible
+
+Une broche doit être déclarée dans **Système → Matériel**.
+
+| Sur la page web | Sans le matériel |
+|---|---|
+| Alarmes et rappels | Interrupteur grisé sur OFF, choix des sons ou des vibrations masqués |
+| Jeux | Bouton Son ou Vibration grisé sur OFF |
+| Fêtes (Noël, Nouvel An, Halloween) | Options masquées |
+| Silence la nuit | Masqué s’il n’y a ni buzzer ni vibreur |
+
+Le choix des interrupteurs d’alarme est conservé : il revient quand la broche est de nouveau déclarée.
+
+## Un seul mode d’enregistrement
+
+Le **son**, la **vibration**, le **volume** et la **puissance** de la **fin du minuteur** et du **flash de l’heure** s’enregistrent maintenant avec le bouton **Enregistrer**, comme les alarmes. **Annuler** rétablit les valeurs précédentes. Les boutons de test jouent les valeurs affichées.
+
+Les réglages de son et de vibration des **jeux** restent immédiats : ils sont mémorisés dans le navigateur.
+
+## Volume général du buzzer et force générale du vibreur
+
+Nouveaux réglages dans **Système → Matériel**, enregistrés avec le bouton **Enregistrer**.
+
+| Réglage | Choix | Effet |
+|---|---|---|
+| Volume du buzzer (buzzer passif uniquement) | Individuel | Chaque option garde son propre volume (par défaut) |
+| | Général | Le même volume partout ; les curseurs de chaque option sont grisés |
+| | Volume maximum | Chaque option devient un pourcentage de ce maximum (5 % au minimum) |
+| Force du vibreur | Individuel | Chaque option garde sa propre force (par défaut) |
+| | Général | La même force partout ; les curseurs de chaque option sont grisés |
+
+En mode « Volume maximum », la page affiche le résultat sous chaque curseur, par exemple : 80 % du max (50 %) = 40 %. Les réglages individuels sont conservés quand on change de mode. Les boutons de test utilisent le mode **enregistré**.
+
+## Installation
+
+Par la mise à jour locale (`http://<IP-de-l-horloge>:2022/update`) ou par USB. La mise à jour automatique n'est pas proposée sur ESP8266.

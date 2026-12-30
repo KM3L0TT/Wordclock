@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.12), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.13), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -26,6 +26,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.10** | Plaque française 11x11 : nouveau câblage des LED des minutes ; page web plus légère |
 | **227.11** | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | **227.12** | Capteur de lumière « Aucun » par défaut (ou A0) ; la luminosité automatique demande de choisir le capteur. Correction : points des minutes dans l’aperçu web (11x11 et DE / EN) |
+| **227.13** | Plaque 11x11 : voyants d’alarme et de rappel sur les points des minutes du bas, styles compacts revus ; son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur ; sauvegarde des réglages avec bouton « Voir », ville et scores inclus |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -155,7 +156,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 ### Heure, date et textes
 
 - Flash orange de l'heure à chaque nouvelle heure (effets clignotement, fondu, vague, couleur aléatoire).
-- Son et vibration du flash de l'heure (au choix, avec volume, puissance et test) : une sonnerie et une vibration au début du flash, une fois par heure. Muet par défaut. Rien ne joue quand le mode nuit éteint l'affichage, ni pendant le test du flash, ni à minuit les 25 décembre, 1er janvier et 31 octobre (les vœux jouent à la place).
+- Son et vibration du flash de l'heure (au choix, avec volume, puissance et test) : une sonnerie et une vibration au début du flash, une fois par heure. Muet par défaut. Rien ne joue quand le mode nuit éteint l'affichage, ni pendant le test du flash, ni à minuit les 25 décembre, 1er janvier et 31 octobre (les vœux jouent à la place). Ces réglages s'enregistrent avec le bouton « Enregistrer » (227.13).
 - Date en défilement toutes les heures ou toutes les 30 minutes, en toutes lettres ou au format personnalisé (numéro de semaine, etc.).
 - Textes libres (jusqu'à 5), textes périodiques, emojis (avec éditeur et import), icônes de notifications.
 - Sens de rotation des LED de minute dans les coins : horaire, antihoraire ou personnalisé.
@@ -206,12 +207,45 @@ Les mots et les 4 coins s’affichent directement dans la couleur de l’action 
 
 La durée d’un palier (3 s) se règle avec `BUTTON_HOLD_MS` dans `settings.h` ; les durées ci-dessus changent en proportion.
 
+### Mode TEST, bouton et sauvegarde (à partir de la 227.13)
+
+- **Mode TEST** (onglet Affichage) : chenillard, lignes, colonnes, diagonales, arc-en-ciel, signature, rouge / vert / bleu / blanc, mot par mot (plaques françaises) et une LED avec son numéro. Défilement automatique à vitesse réglable, ou manuel avec la page web ou un appui court sur le bouton (1,5 s pour quitter).
+- **Bouton : Wi-Fi seulement** (Système → Matériel, désactivé par défaut) : l’appui long peut effacer le Wi-Fi, mais plus faire la réinitialisation d’usine, qui reste possible depuis la page web.
+- **Sauvegarde des réglages** (onglet Système) : 3 copies datées sur l’horloge, conservées après une réinitialisation d’usine, et fichier `.wcbak` à télécharger ou importer. Les copies contiennent aussi les emojis personnalisés, le nom de la ville et les scores des jeux. Le Wi-Fi et l’historique ne sont pas inclus. Le fichier contient des mots de passe : ne le partagez pas.
+  - **Bouton « Voir » :** compare une copie avec les réglages actuels avant de restaurer (différences seules, ou « Tout afficher »), avec les dessins des emojis côte à côte. Les mots de passe et la clé API ne sont pas affichés.
+  - **Limites de « Voir » :** les alarmes et les anniversaires sont résumés (ni mélodie, ni vibration, ni répétition, ni options par anniversaire) : « Aucune différence » ne garantit donc pas que tout est identique.
+  - **Restaurer** remplace aussi les scores : un record battu depuis la copie est perdu.
+  - **Anciennes copies :** elles s’affichent « sans résumé » et ne contiennent ni la ville ni les scores. Faites une nouvelle sauvegarde après la mise à jour.
+  - **Compatibilité :** les anciens fichiers `.wcbak` s’importent toujours, mais les nouveaux sont refusés par un firmware plus ancien.
+
 ### Alarmes, minuteur et sons
 
-- Alarmes et rappels (8 entrées), snooze, voyants A et R, sons et couleurs par entrée, bouton configurable.
+- Alarmes et rappels (8 entrées), snooze, voyants d’alarme et de rappel (voir « Voyants d’alarme et de rappel »), sons et couleurs par entrée, bouton configurable.
 - Rappels répétés : de toutes les 15 min à toutes les 4 h (ou durée personnalisée), jusqu'à une heure de fin.
 - Minuteur, pomodoro et chronomètre ; son et vibration de fin au choix.
 - Buzzer (actif ou passif) et vibreur indépendants, nombreux sons, mélodies et motifs, volume et puissance réglables.
+- Le son et la vibration de fin du minuteur s'enregistrent avec le bouton « Enregistrer » (227.13).
+- **Volume général** (227.13, Système → Matériel) : volume du buzzer passif individuel, général (identique partout) ou maximum (chaque option en est un pourcentage) ; force du vibreur individuelle ou générale. En mode général, les curseurs des options sont grisés ; leurs valeurs sont conservées.
+- Sans broche déclarée dans Système → Matériel, les réglages de son ou de vibration correspondants sont grisés ou masqués sur la page web (227.13). Le choix des interrupteurs d'alarme est conservé.
+
+### Voyants d’alarme et de rappel
+
+| Plaque | Alarme | Rappel |
+|---|---|---|
+| 16x16 et 14x14 | lettre A, en bas à gauche | lettre R, en bas à droite |
+| 11x11 (227.13) | point des minutes en bas à gauche | point des minutes en bas à droite |
+
+Sur la 11x11, les voyants sont toujours en fondu :
+
+| Situation | Point non utilisé par les minutes | Point utilisé par les minutes |
+|---|---|---|
+| Alarme ou rappel armé | fondu dans la couleur du voyant | fondu entre la couleur des minutes et celle du voyant, sans extinction |
+| Snooze | clignotement voyant / éteint | clignotement voyant / couleur des minutes |
+| Rien d’armé | éteint | minutes normales |
+
+Si la couleur du voyant est presque celle des minutes, le point partagé varie entre l’intensité maximale et minimale du voyant.
+
+Le menu de l’onglet des alarmes suit la plaque et utilise les mêmes réglages : affichage, voyant la nuit, intensité manuelle (max. et min.) et couleur (celle de l’horloge ou une couleur perso, commune aux deux voyants). Sur la 11x11, « Fixe » est grisé. Voyants masqués, le clignotement pendant un snooze reste. En mode nuit « Affichage éteint », avec l’option activée, seul le point de gauche reste allumé très faiblement si une alarme est armée.
 
 ### Confirmations des alarmes et rappels
 
@@ -263,7 +297,7 @@ La plaque 16x16 utilise la **matrice V8** (`WordClock_16x16-V8.xlsx`) : mots MET
 
 ### Jeux
 
-- Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, Mastermind, dés, dessin, avec sons, vibreur et meilleurs scores conservés.
+- Pendu (y compris partagé entre plusieurs téléphones), Tetris, Simon, solitaire, Mastermind, dés, dessin, avec sons, vibreur et meilleurs scores conservés. Le volume et la puissance de vibration des jeux sont mémorisés dans le navigateur, sans bouton « Enregistrer ».
 
 ### Intégrations
 
@@ -599,7 +633,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.12), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.13), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
