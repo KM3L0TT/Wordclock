@@ -3942,7 +3942,7 @@ const rowsKey = () => cfg.lang === 3 ? (plate16() ? "fr16" : "fr") : cfg.lang ==
 const frLed = (r, x) => plate16() ? r * 16 + x : r * 11 + (r % 2 === 0 ? x : 10 - x);
 const ledAt = (r, x) => cfg.lang === 3 ? frLed(r, x) : r * 11 + (r % 2 === 0 ? 10 - x : x);
 const cornerBase = () => cfg && cfg.lang === 3 ? 121 : 110;   // first of the 4 minute LEDs (11 x 11 plate / DE / EN)
-const cornerLeds = () => plate16() ? [0, 15, 255, 240] : [0, 1, 2, 3].map(q => cornerBase() + q);   // the 4 minute LEDs, clockwise from the top left (16 x 16: the corners of the matrix, same order as corner16[] in the firmware: top left, top right, bottom right, bottom left)
+const cornerLeds = () => plate16() ? [0, 15, 255, 240] : [0, 1, 2, 3].map(q => cornerBase() + (cfg && cfg.lang === 3 ? (q + 2) % 4 : q));   // the 4 minute LEDs, clockwise from the top left (16 x 16: the corners of the matrix, same order as corner16[] in the firmware: top left, top right, bottom right, bottom left)
 // French words [line, first column, last column]: [0] = 11 x 11 plate, [1] = 16 x 16 matrix (same as FR_TAB in the firmware)
 const FRT = [
   { IL: [0,0,1], EST: [0,3,5], MOINS: [7,0,4], ET: [8,2,3], LE: [8,1,2], HEURE: [6,5,9], HEURES: [6,5,10], CINQ: [9,6,9], DIX: [7,7,9], QUART: [8,5,9], VINGT: [9,0,4], VC: [9,0,9], DEMI: [10,5,8], DEMIE: [10,5,9], MIDI: [5,0,3], MINUIT: [5,5,10],
@@ -4229,7 +4229,7 @@ function buildGrid() {
   }
   $("#face").classList.toggle("lang-fr", cfg.lang === 3);
   $("#face").classList.toggle("lang-fr16", plate16());   // 16 x 16: the minute LEDs are the corner cells of the grid
-  const kmap = cfg.lang === 3 ? { c112: 0, c113: 1, c110: 2, c111: 3 } : { c112: 2, c113: 3, c110: 0, c111: 1 };   // position on the plate -> LED offset
+  const kmap = { c112: 2, c113: 3, c110: 0, c111: 1 };   // position on the plate -> LED offset
   if (plate16()) { cornerLeds().forEach(i => { if (cells[i]) cells[i].textContent = "*"; }); }
   $$("#face .corner").forEach(c => { c.hidden = plate16(); if (plate16()) return; const pos = [...c.classList].find(n => n in kmap); c.dataset.led = cornerBase() + kmap[pos]; c.textContent = cfg.lang === 3 ? "*" : ""; cells[+c.dataset.led] = c; });
   gridLang = cfg.lang; gridBig = cfg.layout;
@@ -4257,11 +4257,13 @@ function pvRb(hue) {
   return `hsl(${Math.round(hue * 360 / 65536)} 100% ${55 + Math.round((255 - sat) * 30 / 255)}%)`;
 }
 function rbHues(seed, count) {
+  // same calculation as rainbowHue() in the firmware: at least 120 degrees from the previous word
   const hues = [];
   for (let w = 0; w < count; w++) {
     let best = 0, bestDist = -1;
     for (let a = 0; a < 8; a++) {
-      const hue = rbRandom(seed, w * 8 + a) & 0xFFFF;
+      let hue = rbRandom(seed, w * 8 + a) & 0xFFFF;
+      if (w > 0) hue = (hues[w - 1] + 21846 + (hue % 21845)) & 0xFFFF;
       let dist = 65536;
       for (const prev of hues) { let d = Math.abs(hue - prev); if (d > 32768) d = 65536 - d; if (d < dist) dist = d; }
       if (dist > bestDist) { bestDist = dist; best = hue; }
@@ -4322,7 +4324,7 @@ function al11Cells(dark, lamp, clockColor) {
   [[122, 1, false, 14 * 16 + 1], [121, 2, true, 14 * 16 + 14]].forEach(([i, bit, rem, ref]) => {
     const el = cells[i], isArmed = armed.some(a => !!a.k === rem);
     if (!el || (dark && rem) || !((snz & bit) || (isArmed && (dark || !ai.off)))) return;
-    const col = alOwnCol(ai) || clockColor(ref);
+    const col = alOwnCol(ai) || clockColor(ref, rem ? 1 : 0);   // Christmas / Halloween: unit 0 = alarm, 1 = reminder, as al11Color()
     let base = !dark && el.classList.contains("on") ? el.style.getPropertyValue("--c") : null;
     if (base && base.toLowerCase() === col.toLowerCase()) base = `color-mix(in srgb, ${col} 30%, transparent)`;
     el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", col);
@@ -4404,8 +4406,8 @@ function renderFace() {
   });
   // [V46] A / R in "colour of the clock": rainbow = own colour like the words of a text (unit 20 = A, 21 = R; hue = random start of the minute (555 per letter, 999 per word) + unit * 40503), random = current colour
   const alUnit = i => i === 14 * 16 + 1 ? 20 : 21;   // unit 20 = A, 21 = R (as in the firmware)
-  const alXmas = i => { const xi = cfg.fx.xmasUnit === 1 ? alUnit(i) : i; return cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[xi % 3] : xmasPal4[(xmasSeed + xi) % 4]; };
-  const alClockColor = i => halOn ? HAL_PAL[(cfg.fx.halUnit === 1 ? alUnit(i) : i) % 3] : xmasOn ? alXmas(i) : cfg.rainbow === 1 && cfg.rbSub !== 1 ? rbHues(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), (word.size ? Math.max(...word.values()) + 1 : 0) + 2).slice(-2)[i === 14 * 16 + 1 ? 0 : 1] : cfg.rainbow === 1 ? pvRb(rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) : cfg.rainbow === 2 ? randomColor : cfg.color;
+  const alXmas = (i, u) => { const xi = u ?? (cfg.fx.xmasUnit === 1 ? alUnit(i) : i); return cfg.fx.xmasStyle === 0 ? cfg.fx.xmasColor : cfg.fx.xmasStyle === 1 ? xmasPal3[xi % 3] : xmasPal4[(xmasSeed + xi) % 4]; };
+  const alClockColor = (i, u = i === 14 * 16 + 1 ? 0 : 1) => halOn ? HAL_PAL[(u ?? (cfg.fx.halUnit === 1 ? alUnit(i) : i)) % 3] : xmasOn ? alXmas(i, u) : cfg.rainbow === 1 && cfg.rbSub !== 1 ? rbHues(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), (word.size ? Math.max(...word.values()) + 1 : 0) + 2).slice(-2)[i === 14 * 16 + 1 ? 0 : 1] : cfg.rainbow === 1 ? pvRb(rbRandom(st.rainbowSeed != null ? st.rainbowSeed : Math.floor(seeded(total + 7) * 2147483647), cfg.rbSub === 1 ? 555 : 999) + (i === 14 * 16 + 1 ? 20 : 21) * 40503) : cfg.rainbow === 2 ? randomColor : cfg.color;
   alIndEls.forEach(o => o.el.style.removeProperty("--lvl")); alIndEls = [];
   if (!dark && !lamp) alIndCells(alClockColor).forEach(([i, c]) => { const el = cells[i]; if (!el) return; el.classList.add("on"); el.classList.add("alown"); el.style.setProperty("--c", c); alIndEls.push({ el, bit: i === 14 * 16 + 1 ? 1 : 2 }); });   // [V37] A / R of the alarms
   // [V187] night mode "display off" with the option "A at night": only the A, dim. [V220] blinking while snoozed, no fade
