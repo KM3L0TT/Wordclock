@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V245] V6.4.1.245: ESP32PSRAM file built with the PSRAM disabled (flash space), only the tag WC_PSRAM_BOARD (build.yml) marks the WROVER board: GPIO 16 / 17 refused, same update file name. Files changed: WordClockWithWeb.ino, settings.h, .github/workflows/build.yml.
+// # [FORK] [V245] V6.4.1.245: ESP32PSRAM file built with the PSRAM disabled (flash space), only the tag WC_PSRAM_BOARD (build.yml) marks the WROVER board: GPIO 16 / 17 refused, same update file name. TEST MODE: rows / columns / diagonals have exactly the number of the plate (were rounded up to 10), 14 x 14 plate handled; "one LED": number typed on the web page, the LED blinks. Files changed: WordClockWithWeb.ino, settings.h, .github/workflows/build.yml, web/index.html (-> rebuild webpage.h).
 // # [FORK] [V244 update] BACKUP SUMMARY: each copy saved from the web page keeps a readable summary (/cfg1..3.sum), "View" button compares it with the current settings. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V244 update] SETTINGS BACKUP (web page, System): 3 dated copies in LittleFS, download / import of a file, restore + restart (/api/backup). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V244 update] BUTTON LIMITED (System > Hardware, default off): the push button can only reset the Wi-Fi, never do the factory reset (msRec.btnW, JSON fx.btnWifi). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -17649,13 +17649,18 @@ void tmAnswer() {
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", b);
 }
+static bool tmBlinkOff = false;  // "one LED" in manual mode: dark half of the blink
+static int tmLedCount() {        // LEDs of the strip: 14 x 14 = 200, 16 x 16 = 256, 11 x 11 = 121 + 4
+  return !plate16() ? MINUTE_LED_BASE + 4 : plate200 ? 200 : 256;
+}
 void tmDraw(unsigned frame) {
   const bool big = plate16();
-  const int cols = big ? 16 : 11, rows = big ? 16 : MINUTE_LED_BASE / 11, all = rows * cols;
-  auto led = [&](int r, int c) { return big ? p16(r, c) : r * 11 + ((r & 1) ? 10 - c : c); };
+  const bool p14 = big && plate200;  // 14 x 14 plate: letters = rows / columns 1..14 of the 16 x 16 numbering
+  const int cols = p14 ? 14 : big ? 16 : 11, rows = p14 ? 14 : big ? 16 : MINUTE_LED_BASE / 11, all = rows * cols, off = p14 ? 1 : 0;
+  auto led = [&](int r, int c) { return big ? p16(r + off, c + off) : r * 11 + ((r & 1) ? 10 - c : c); };
   const uint32_t white = pixels.Color(255, 255, 255);
-  tmLen = tmTest == 0 || tmTest == 8 ? all + 4 : tmTest == 1 ? (rows + 9) / 10 * 10 : tmTest == 2 ? (cols + 9) / 10 * 10
-          : tmTest == 3 ? (rows + cols + 8) / 10 * 10 : tmTest == 6 ? 4 : 1;
+  tmLen = tmTest == 8 ? tmLedCount() : tmTest == 0 ? all + 4 : tmTest == 1 ? rows : tmTest == 2 ? cols  // one step per line / column / diagonal of the plate
+          : tmTest == 3 ? rows + cols - 1 : tmTest == 6 ? 4 : 1;
   if (tmTest == 7) {
     tmLen = 0;
     for (int i = 0; i < W_COUNT; i++) {
@@ -17671,14 +17676,17 @@ void tmDraw(unsigned frame) {
     return;
   }
   dunkel();
-  if (tmTest == 0 || tmTest == 8) {
-    setPx(tmStep < all ? (tmTest == 8 ? tmStep : led(tmStep / cols, tmStep % cols)) : minuteLedOrder[tmStep - all], white);
+  if (tmTest == 0) {
+    setPx(tmStep < all ? led(tmStep / cols, tmStep % cols) : minuteLedOrder[tmStep - all], white);
+  } else if (tmTest == 8) {  // tmStep = number of the LED on the strip
+    int one = tmStep;
+    if (p14) one = tmStep < all ? led(tmStep / 14, (tmStep / 14) % 2 ? 13 - tmStep % 14 : tmStep % 14) : minLed(tmStep - all);  // serpentine chain, then the corners
+    if (!tmBlinkOff) setPx(one, white);
   } else if (tmTest <= 3) {
     static const uint8_t dots[10] = { 0, 1, 2, 3, 4, 4, 3, 2, 1, 0 };
-    const int len = tmTest == 1 ? rows : tmTest == 2 ? cols : rows + cols - 1;
     for (int r = 0; r < rows; r++)
       for (int c = 0; c < cols; c++)
-        if ((tmTest == 1 ? r : tmTest == 2 ? c : r + c) == tmStep % len) setPx(led(r, c), white);
+        if ((tmTest == 1 ? r : tmTest == 2 ? c : r + c) == tmStep) setPx(led(r, c), white);
     for (int k = 0; k < dots[tmStep % 10]; k++) setPx(minuteLedOrder[k], white);
   } else if (tmTest == 4) {
     for (int r = 0; r < rows; r++)
@@ -17704,11 +17712,12 @@ void runTestMode() {
   tmOn = true;
   tmDirty = true;
   tmBtnPrev = true;  // a button already held does not count
-  unsigned long last = millis(), used = millis();
+  unsigned long last = millis(), used = millis(), blink = millis();
   unsigned frame = 0;
+  tmBlinkOff = false;
   while (tmOn && alRing < 0) {
     if (tmDirty || tmTest == 4) {
-      if (tmDirty) used = last = millis();
+      if (tmDirty) { used = last = blink = millis(); tmBlinkOff = false; }
       tmDirty = false;
       tmDraw(frame++);
     }
@@ -17716,6 +17725,11 @@ void runTestMode() {
     if (tmAuto && tmTest != 4 && millis() - last >= tmSpeed) {
       tmStep++;
       last = millis();
+      tmDraw(frame);
+    }
+    if (tmTest == 8 && !tmAuto && millis() - blink >= 400) {
+      blink = millis();
+      tmBlinkOff = !tmBlinkOff;
       tmDraw(frame);
     }
     if (!tmAuto && millis() - used > 600000UL) break;  // forgotten in manual mode: back to the clock after 10 min
@@ -17930,6 +17944,7 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
       tmTest = t;
       tmAuto = (doc["auto"] | 1) != 0;
       tmSpeed = constrain((int)(doc["ms"] | 400), 50, 3000);
+      if (t == 8 && doc["led"].is<int>()) tmStep = constrain((int)doc["led"], 0, tmLedCount() - 1);
       tmDirty = true;
     } else if (!strcmp(c, "next")) { tmStep++; tmDirty = true; }
     else if (!strcmp(c, "prev")) { tmStep--; tmDirty = true; }
