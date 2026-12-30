@@ -10,6 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [227.14 update] LIGHT SENSOR: the learned range is saved 1 minute after the learning is finished (before: up to 30 minutes, lost on a restart). Later changes are saved every 30 minutes at most, as before. WC_VERSION_STR unchanged.
 // # [FORK] [227.14 update] RAINBOW AT START (web page, At start, under the LED test; off by default): 3 s rainbow alone, then SEB / KM3L0TT arrives in sparkling white while the rainbow dims, then the rainbow goes and the sparkle stays. Off: rainbow signature as before. TEST MODE: "classic signature" and "rainbow signature" (n = 9) are both listed, whatever the switch. Stored in the free padding byte of msRec (rbStart), no saved setting moves. JSON fx.bootRainbow. Brightness: max of the auto brightness, else day brightness. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [227.14 update] FIX TEST MODE, start signature: the web page is served during the animation (STOP or another test ends it at once), 2 s pause between two runs in auto, step counter no longer "2/1", number of steps of the selected test sent at once. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [227.14 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group; wave from left to right for KM3L0TT, from top to bottom S -> E -> B for SEB). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
@@ -2484,6 +2485,7 @@ void lumCore(int samples, float alpha, float follow) {
   if (lumFilt > lum.adcMax) { lum.adcMax = lumFilt; changed = true; }
   if (!lum.learned && lum.adcMax - lum.adcMin >= LUM_GAP_START) {  // a whole day / night range was seen
     lum.learned = 1;
+    lumLastSave = millis() - LUM_SAVE_MS + 60000UL;  // learning just finished: save in 1 minute, not in 30
     changed = true;
   }
   if (changed) lumDirty = true;
