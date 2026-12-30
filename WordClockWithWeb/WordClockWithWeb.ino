@@ -2848,8 +2848,12 @@ void playStartupSignature() {
     }
 
     pixels.show();
-    yield();
-    delay(25);
+    if (tmOn) {  // TEST MODE: the web page stays served, STOP or a new request ends the animation at once
+      if (!fxWait(25) || !tmOn || tmDirty) break;
+    } else {     // startup
+      yield();
+      delay(25);
+    }
   }
 
   dunkel();
@@ -17671,23 +17675,30 @@ static bool tmBlinkOff = false;  // "one LED" in manual mode: dark half of the b
 static int tmLedCount() {        // LEDs of the strip: 14 x 14 = 200, 16 x 16 = 256, 11 x 11 = 121 + 4
   return !plate16() ? MINUTE_LED_BASE + 4 : plate200 ? 200 : 256;
 }
+static int tmCount() {  // number of steps of the selected test
+  const bool big = plate16();
+  const bool p14 = big && plate200;
+  const int cols = p14 ? 14 : big ? 16 : 11, rows = p14 ? 14 : big ? 16 : MINUTE_LED_BASE / 11, all = rows * cols;
+  int len = tmTest == 8 ? tmLedCount() : tmTest == 0 ? all + 4 : tmTest == 1 ? rows : tmTest == 2 ? cols  // one step per line / column / diagonal of the plate
+          : tmTest == 3 ? rows + cols - 1 : tmTest == 6 ? 4 : 1;
+  if (tmTest == 7) {
+    len = 0;
+    for (int i = 0; i < W_COUNT; i++) {
+      const FrWord w = frW((FrId)i);
+      if (w.row || w.c0 || w.c1) len++;
+    }
+    if (switchLangWeb != 3) len = 1;  // French plates only
+  }
+  if (len < 1) len = 1;
+  return len;
+}
 void tmDraw(unsigned frame) {
   const bool big = plate16();
   const bool p14 = big && plate200;  // 14 x 14 plate: letters = rows / columns 1..14 of the 16 x 16 numbering
   const int cols = p14 ? 14 : big ? 16 : 11, rows = p14 ? 14 : big ? 16 : MINUTE_LED_BASE / 11, all = rows * cols, off = p14 ? 1 : 0;
   auto led = [&](int r, int c) { return big ? p16(r + off, c + off) : r * 11 + ((r & 1) ? 10 - c : c); };
   const uint32_t white = pixels.Color(255, 255, 255);
-  tmLen = tmTest == 8 ? tmLedCount() : tmTest == 0 ? all + 4 : tmTest == 1 ? rows : tmTest == 2 ? cols  // one step per line / column / diagonal of the plate
-          : tmTest == 3 ? rows + cols - 1 : tmTest == 6 ? 4 : 1;
-  if (tmTest == 7) {
-    tmLen = 0;
-    for (int i = 0; i < W_COUNT; i++) {
-      const FrWord w = frW((FrId)i);
-      if (w.row || w.c0 || w.c1) tmLen++;
-    }
-    if (switchLangWeb != 3) tmLen = 1;  // French plates only
-  }
-  if (tmLen < 1) tmLen = 1;
+  tmLen = tmCount();
   tmStep = ((tmStep % tmLen) + tmLen) % tmLen;
   if (tmTest == 5) {
     playStartupSignature();
@@ -17739,12 +17750,14 @@ void runTestMode() {
       if (tmDirty) { used = last = blink = millis(); tmBlinkOff = false; }
       tmDirty = false;
       tmDraw(frame++);
+      if (tmTest == 5) last = millis();  // the pause is counted from the END of the signature
     }
     if (!fxWait(tmTest == 4 ? 25 : 10)) break;  // STOP button of the web page
-    if (tmAuto && tmTest != 4 && millis() - last >= tmSpeed) {
+    if (tmAuto && tmTest != 4 && millis() - last >= (tmTest == 5 ? 2000UL : tmSpeed)) {  // signature: 2 s of pause between two
       tmStep++;
       last = millis();
       tmDraw(frame);
+      if (tmTest == 5) last = millis();
     }
     if (tmTest == 8 && !tmAuto && millis() - blink >= 400) {
       blink = millis();
@@ -17965,9 +17978,13 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
       tmSpeed = constrain((int)(doc["ms"] | 400), 50, 3000);
       if (t == 8 && doc["led"].is<int>()) tmStep = constrain((int)doc["led"], 0, tmLedCount() - 1);
       tmDirty = true;
-    } else if (!strcmp(c, "next")) { tmStep++; tmDirty = true; }
-    else if (!strcmp(c, "prev")) { tmStep--; tmDirty = true; }
+    } else if (!strcmp(c, "next")) { tmStep = (tmStep + 1) % max(tmLen, 1); tmDirty = true; }
+    else if (!strcmp(c, "prev")) { tmStep = (tmStep + max(tmLen, 1) - 1) % max(tmLen, 1); tmDirty = true; }
     else if (!strcmp(c, "stop")) tmOn = false;
+    if (strcmp(c, "state")) {  // the answer must give the count of the test just selected
+      tmLen = tmCount();
+      tmStep = ((tmStep % tmLen) + tmLen) % tmLen;
+    }
     if (!strcmp(c, "start") && !tmOn) {
       cancelRunningTest();
       tmOn = true;
