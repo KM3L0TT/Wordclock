@@ -10,6 +10,8 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V245 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
+// # [FORK] [V245 update] FIX TEST MODE: the A / R and the alarm / reminder dots (also ambient, festive and hour effects) were drawn over the test picture. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX colour of the A / R: rainbow "per word" at night (display off) used the number of words of the last picture shown; web preview in Christmas / Halloween colours now as on the clock (16 x 16). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V245 update] RAINBOW "per word": random hues as before, but two words in a row are now at least 120 degrees apart (words, minute dots, A / R in "colour of the clock"). "Per letter" unchanged. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V245 update] FIX WEB PREVIEW of the French 11 x 11 plate: minute LEDs at the places of the V241 wiring (alarm = bottom left, reminder = bottom right, were shown at the top); Christmas / Halloween colour of these two dots as on the clock. WC_VERSION_STR unchanged. File changed: index.html (-> rebuild webpage.h).
@@ -2831,7 +2833,7 @@ void playStartupSignature() {
     if (plate16()) {
       const FrWord w = frW(W_KM3L0TT);
       for (int c = w.c0; c <= w.c1; c++) {
-        uint16_t hue = ((c - w.c0) * 65536L / (w.c1 - w.c0 + 1)) + (step * 700);
+        uint16_t hue = (uint16_t)(step * 700 + (w.row + c) * 2500);  // same wave as the rainbow of the TEST MODE: one gradient over the whole word
         uint32_t color = pixels.gamma32(pixels.ColorHSV(hue, 255, val));
         setPx(FR_LED(w.row, c), color);
       }
@@ -2839,7 +2841,7 @@ void playStartupSignature() {
       for (int i = 0; i < 3; i++) {
         FrId id = (i == 0) ? W_SEB_S : ((i == 1) ? W_SEB_E : W_SEB_B);
         const FrWord w = frW(id);
-        uint16_t hue = (step * 700) - (i * 9362L);  // same colour step per letter as KM3L0TT
+        uint16_t hue = (uint16_t)(step * 700 + (w.row + w.c0) * 2500);  // same wave as the rainbow of the TEST MODE
         uint32_t color = pixels.gamma32(pixels.ColorHSV(hue, 255, val));
         setPx(FR_LED(w.row, w.c0), color);
       }
@@ -9078,6 +9080,7 @@ static void bfPaint(long t, int bs, uint8_t r, uint8_t g, uint8_t b) {
 
 // Called from serviceDelay(): animates fade / wave / rainbow while the loop waits (the buffer holds the picture of the clock). The plain blink needs no live animation.
 void bfTick() {
+  if (tmOn) return;  // TEST MODE: nothing is drawn over the test picture
   if (!bfReady || bfN == 0 || playActive || !LEDsON || !RESTmanLEDsON || xt.ambMode || alRing >= 0) return;
   static unsigned long last = 0;
   const unsigned long now = millis();
@@ -9955,6 +9958,7 @@ void festiveBegin() {
 
 // Called from serviceDelay(): animates the overlay while the loop waits
 void festiveTick() {
+  if (tmOn) return;  // TEST MODE: nothing is drawn over the test picture
   if (!fesReady || playActive || !LEDsON || !RESTmanLEDsON) return;
   static unsigned long last = 0;
   unsigned long now = millis();
@@ -11298,6 +11302,7 @@ static void ambRender() {
 }
 
 void ambientTick() {
+  if (tmOn) return;  // TEST MODE: nothing is drawn over the test picture
   if (!xt.ambMode || !ambReady || playActive || !LEDsON || !RESTmanLEDsON) return;
   unsigned long now = millis();
   unsigned long gap = (xt.ambMode == 4) ? 500UL : (xt.ambMode == 3) ? 30UL : (xt.ambMode == 1 || xt.ambMode == 6) ? 70UL : 45UL;
@@ -13262,6 +13267,7 @@ void alIndicator() {  // 16 x 16 plate: A / R (or the snooze words), called afte
 }
 
 void alIndTick() {  // called from serviceDelay(): fade / blink of the A / R / words while loop() waits (the buffer then holds the complete picture of the clock)
+  if (tmOn) return;  // TEST MODE: nothing is drawn over the test picture
   if (pixels.ovlNight) {  // [V220] dark display of the night mode with the night A: blinking while snoozed
     if (!lumLive || playActive || alRing >= 0 || !LEDsON || !RESTmanLEDsON || alSnoozeIdx < 0) return;
     static unsigned long lastN = 0;
@@ -17722,6 +17728,7 @@ void tmDraw(unsigned frame) {
 void runTestMode() {
   animAbortReq = false;
   tmOn = true;
+  pixels.ovlClear();  // no A / R / alarm dots left from the picture of the clock
   tmDirty = true;
   tmBtnPrev = true;  // a button already held does not count
   unsigned long last = millis(), used = millis(), blink = millis();
