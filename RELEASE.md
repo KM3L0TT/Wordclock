@@ -4,6 +4,8 @@ De l'origine du fork à la version 6.4.1.227 et à ses mises à jour 227.1 à 22
 
 ## Arc-en-ciel, aperçu 11x11 et mode TEST (227.14)
 
+- **227.14 – Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Désactivé : signature arc-en-ciel, comme avant. Le test « signature » joue la même animation.
+- **227.14 (correctif) – Test de la signature :** la page web répond pendant l’animation (« Stop » ou un autre test l’arrête aussitôt), 2 s de pause entre deux passages en automatique, et le compteur d’étapes est juste.
 - **227.14 – Arc-en-ciel « par mot » :** sur toutes les plaques, les teintes restent tirées au hasard à chaque minute, mais deux mots qui se suivent sont maintenant toujours éloignés d’au moins un tiers de la roue des couleurs. Cela concerne aussi les points des minutes et les voyants en « couleur de l’horloge ». Le mode « par lettre » ne change pas.
 - **227.14 (correctif) – Aperçu web 11x11 :** les voyants d’alarme et de rappel s’affichent maintenant en bas à gauche et en bas à droite, comme sur l’horloge (ils apparaissaient en haut). Leur couleur pendant Noël et Halloween suit aussi l’horloge.
 - **227.14 (correctif) – A / R en mode nuit (16x16 et 11x11) :** en arc-en-ciel « par mot », le voyant d’alarme laissé allumé la nuit a maintenant la même couleur que sur l’aperçu web.

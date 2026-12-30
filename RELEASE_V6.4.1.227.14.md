@@ -2,6 +2,10 @@
 
 Mise à jour pour ESP8266 (NodeMCU, D1 mini). Elle reprend toutes les mises à jour précédentes (227.1 à 227.13). Le numéro affiché par l’horloge reste `V6.4.1.227`.
 
+## Nouveau : arc-en-ciel au démarrage
+
+**Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Désactivé : signature arc-en-ciel, comme avant. Le test « signature » joue la même animation.
+
 ## Arc-en-ciel « par mot » : des couleurs plus contrastées
 
 En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent tirées au hasard à chaque minute, mais deux mots qui se suivent sont maintenant toujours éloignés d’au moins un tiers de la roue des couleurs. Cela concerne aussi les points des minutes et les voyants en « couleur de l’horloge ». Le mode « par lettre » ne change pas.
@@ -13,6 +17,7 @@ En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent t
 - **Aperçu web 16x16 :** pendant Noël et Halloween, les lettres A / R ont les mêmes couleurs que sur l’horloge.
 - **Mode TEST et voyants :** les lettres A / R, les voyants d’alarme et de rappel et les effets (ambiance, fêtes, heure pile) ne s’affichent plus par-dessus le test.
 - **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble. La vague va de gauche à droite sur KM3L0TT et de haut en bas sur SEB (S, E, B).
+- **Test de la signature :** la page web répond pendant l’animation (« Stop » ou un autre test l’arrête aussitôt), 2 s de pause entre deux passages en automatique, et le compteur d’étapes est juste.
 - **Mode TEST (onglet Affichage) :** chenillard, lignes, colonnes, diagonales et « une LED ». Les lignes, colonnes et diagonales ont exactement le nombre de la plaque, la 14x14 est prise en compte, et le numéro de la LED saisi sur la page la fait clignoter.
 
 ---

@@ -27,7 +27,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.11** | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | **227.12** | Capteur de lumière « Aucun » par défaut (ou A0) ; la luminosité automatique demande de choisir le capteur. Correction : points des minutes dans l’aperçu web (11x11 et DE / EN) |
 | **227.13** | Plaque 11x11 : voyants d’alarme et de rappel sur les points des minutes du bas, styles compacts revus ; son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur ; sauvegarde des réglages avec bouton « Voir », ville et scores inclus |
-| **227.14** | Arc-en-ciel « par mot » : deux mots qui se suivent ont des couleurs bien différentes ; signature SEB / KM3L0TT avec la même vague que le mode TEST ; correctifs du mode TEST et des couleurs ou positions des voyants d’alarme et de rappel (horloge et aperçu web) |
+| **227.14** | Arc-en-ciel « par mot » : deux mots qui se suivent ont des couleurs bien différentes ; signature SEB / KM3L0TT avec la même vague que le mode TEST ; correctifs du mode TEST et des couleurs ou positions des voyants d’alarme et de rappel (horloge et aperçu web) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -128,6 +128,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 - Intégration de WiFiManager : plus besoin d'écrire ses identifiants Wi-Fi dans le code.
 - L'adresse IP reçue du routeur peut défiler au démarrage.
 - Au démarrage, un test des LED (toutes en vert puis éteintes) vérifie le câblage. Vous choisissez ce qui s'affiche au démarrage : adresse IP, texte SET WLAN / WiFi, test des LED, version.
+- **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Désactivé : signature arc-en-ciel, comme avant. Le test « signature » joue la même animation. (227.14)
 - Sans Wi-Fi, l'horloge affiche l'heure du module RTC, même juste après la mise sous tension. Après chaque synchronisation NTP, le RTC est remis à l'heure (stocké en UTC, l'heure d'été fonctionne donc aussi hors ligne). Sans RTC ni Wi-Fi, le texte « SET WLAN » (DE) ou « WIFI » (EN) s'affiche.
 - Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot. La page « Configure WiFi » permet aussi de choisir le numéro de l'horloge (0 = `WordClock`, 1 à 9 = `WordClock1` à `WordClock9`) ; s'il change, l'horloge redémarre une fois connectée.
 - Les réglages Wi-Fi du WiFiManager peuvent être remis à zéro pour changer de routeur.
