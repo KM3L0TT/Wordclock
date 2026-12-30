@@ -21,6 +21,11 @@ import pathlib
 import re
 import sys
 
+try:
+    from zopfli.gzip import compress as zopfli_compress  # optional: pip install zopfli
+except ImportError:
+    zopfli_compress = None
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "web" / "index.html"
 DST = ROOT / "WordClockWithWeb" / "webpage.h"
@@ -53,9 +58,17 @@ def page_in_header():
         return None
 
 
-def build(html: bytes) -> str:
+def compress(html: bytes) -> bytearray:
+    """Standard gzip stream; Zopfli (if installed) makes it smaller, which saves flash."""
+    if zopfli_compress:
+        return bytearray(zopfli_compress(html))
+    print("zopfli not installed, using gzip (bigger page): pip install zopfli")
     # mtime=0 keeps the output identical for identical input.
-    data = bytearray(gzip.compress(html, compresslevel=9, mtime=0))
+    return bytearray(gzip.compress(html, compresslevel=9, mtime=0))
+
+
+def build(html: bytes) -> str:
+    data = compress(html)
     # Byte 9 of the gzip header names the operating system. Python versions fill it differently
     # (3 = Unix or 255 = unknown), so it is set to a fixed value.
     data[9] = 255
