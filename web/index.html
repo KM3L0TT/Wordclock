@@ -6651,8 +6651,8 @@ function lumSaveText(st) {
               de: ["Kalibrierung wird in {d} gespeichert", "Kalibrierung vor {d} gespeichert", "Kalibrierung OK", "Kalibrierung läuft"] }[L]
             || ["Saving calibration in {d}", "Calibration saved {d} ago", "Calibration OK", "Calibrating"];
   const d = s => s < 90 ? `${s} s` : `${Math.round(s / 60)} min`;
+  if (!st.lumLearned) return x[3];   // learning has priority
   if (st.lumSaveIn >= 0) return x[0].replace("{d}", d(st.lumSaveIn));
-  if (!st.lumLearned) return x[3];
   return st.lumSavedAgo >= 0 && st.lumSavedAgo < 3600 ? x[1].replace("{d}", d(st.lumSavedAgo)) : x[2];   // after 1 h: just OK
 }
 function lumSensorRow() {
