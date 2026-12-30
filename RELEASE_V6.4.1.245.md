@@ -33,6 +33,8 @@ En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent t
 - **Mode TEST et voyants :** les lettres A / R, les voyants d’alarme et de rappel et les effets (ambiance, fêtes, heure pile) ne s’affichent plus par-dessus le test.
 - **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble. La vague va de gauche à droite sur KM3L0TT et de haut en bas sur SEB (S, E, B).
 - **Test de la signature :** la page web répond pendant l’animation (« Stop » ou un autre test l’arrête aussitôt), 2 s de pause entre deux passages en automatique, et le compteur d’étapes est juste.
+- **Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne.
+- **Capteur de lumière :** la plage apprise est enregistrée 1 minute après la fin de l’apprentissage (avant : jusqu’à 30 minutes, et perdue en cas de redémarrage).
 - **Mode TEST (onglet Affichage) :** chenillard, lignes, colonnes, diagonales et « une LED ». Les lignes, colonnes et diagonales ont exactement le nombre de la plaque, la 14x14 est prise en compte, et le numéro de la LED saisi sur la page la fait clignoter.
 
 ---
@@ -82,7 +84,7 @@ Une broche doit être déclarée dans **Système → Matériel**.
 | Sur la page web | Sans le matériel |
 |---|---|
 | Alarmes et rappels | Interrupteur grisé sur OFF, choix des sons ou des vibrations masqués |
-| Jeux | Bouton Son ou Vibration grisé sur OFF |
+| Jeux | Tuile Son ou Vibration masquée |
 | Fêtes (Noël, Nouvel An, Halloween) | Options masquées |
 | Silence la nuit | Masqué s’il n’y a ni buzzer ni vibreur |
 

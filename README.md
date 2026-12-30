@@ -16,6 +16,8 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage. (245 et 227.14)
 
+**Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne. **Capteur de lumière :** la plage apprise est enregistrée 1 minute après la fin de l’apprentissage (avant : jusqu’à 30 minutes, et perdue en cas de redémarrage). (245 et 227.14)
+
 **Version 244 (et 227.13 pour ESP8266) :** sur la plaque 11x11, des voyants d’alarme et de rappel sur les deux points des minutes du bas, et des styles compacts revus. Sans buzzer ou sans vibreur déclaré (Système → Matériel), le son ou la vibration ne peut plus être activé sur la page web. Le son et la vibration de la fin du minuteur et du flash de l’heure s’enregistrent avec le bouton « Enregistrer ». Détails dans [RELEASE.md](./RELEASE.md). Le volume du buzzer et la force du vibreur peuvent aussi être réglés pour toute l’horloge (Système → Matériel). La sauvegarde des réglages inclut la ville et les scores des jeux, et un bouton « Voir » compare une copie avec les réglages actuels avant de la restaurer.
 
 **Version 243 :** capteur de lumière « Aucun » par défaut ; la luminosité automatique demande de choisir un capteur. Correction : les points des minutes s’allument de nouveau dans l’aperçu web des plaques 11x11 et DE / EN (243 et 227.12).
@@ -149,6 +151,8 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 - L'adresse IP reçue du routeur peut défiler au démarrage.
 - Au démarrage, un test des LED (toutes en vert puis éteintes) vérifie le câblage. Vous choisissez ce qui s'affiche au démarrage : adresse IP, texte SET WLAN / WiFi, test des LED, version.
 - **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage. (245)
+- **Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne. (245)
+- **Capteur de lumière :** la plage apprise est enregistrée 1 minute après la fin de l’apprentissage (avant : jusqu’à 30 minutes, et perdue en cas de redémarrage). (245)
 - Sans Wi-Fi, l'horloge affiche l'heure du module RTC, même juste après la mise sous tension. Après chaque synchronisation NTP, le RTC est remis à l'heure (stocké en UTC, l'heure d'été fonctionne donc aussi hors ligne). Sans RTC ni Wi-Fi, le texte « SET WLAN » (DE) ou « WIFI » (EN) s'affiche.
 - Si l'horloge ne se connecte pas au Wi-Fi enregistré au démarrage, elle ouvre le hotspot « WordClock » pendant 240 secondes tout en continuant d'afficher l'heure, puis réessaie en arrière-plan. Pour saisir un nouveau Wi-Fi, redémarrez l'horloge et connectez-vous au hotspot. La page « Configure WiFi » permet aussi de choisir le numéro de l'horloge (0 = `WordClock`, 1 à 9 = `WordClock1` à `WordClock9`) ; s'il change, l'horloge redémarre une fois connectée.
 - Les réglages Wi-Fi du WiFiManager peuvent être remis à zéro pour changer de routeur.
@@ -808,7 +812,7 @@ Les points marquants du fork :
 | 242 | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | 243 | Capteur de lumière « Aucun » par défaut |
 | 244 | Son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur |
-| 245 | ESP32 avec PSRAM : firmware compilé sans PSRAM activée (place en flash) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé |
+| 245 | ESP32 avec PSRAM : firmware compilé sans PSRAM activée (place en flash) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé ; sons et vibrations des jeux corrigés ; plage du capteur de lumière enregistrée après 1 minute |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
