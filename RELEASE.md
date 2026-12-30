@@ -1,6 +1,31 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.243, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.244, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## Plaque 11x11 : voyants, styles compacts, son et vibration (244)
+
+- **244 – Voyants sur la plaque 11x11 :** les deux points des minutes du bas servent de voyants, à gauche pour l’alarme, à droite pour le rappel. Mêmes réglages que les lettres A / R de la 16x16, toujours en fondu (« Fixe » grisé).
+- **244 – Styles compacts sur la plaque 11x11 :** jauge sur une colonne avec 3 points de légende, signe degré sur le O de ZERO, décimale sous le nombre, vent avec drapeau, signe moins avec les lettres M I D.
+- **227.13 – ESP8266 :** mêmes voyants et mêmes styles compacts.
+
+- **244 – ESP32, sans buzzer ou sans vibreur :** les interrupteurs des alarmes et rappels et les boutons des jeux sont grisés sur OFF ; les options correspondantes des fêtes sont masquées. « Silence la nuit » est masqué quand il n’y a ni l’un ni l’autre. Le choix des interrupteurs d’alarme est conservé.
+- **244 – Enregistrement :** le son, la vibration, le volume et la puissance de la fin du minuteur et du flash de l’heure ne sont plus enregistrés aussitôt, mais avec le bouton « Enregistrer » (« Annuler » rétablit).
+- **227.13 – ESP8266 :** mêmes changements de son et de vibration, jointe à la release V6.4.1.244.
+
+- **244 et 227.13 – Volume général :** dans Système → Matériel, le volume du buzzer passif peut être individuel, général (le même partout) ou limité par un volume maximum (chaque option en est un pourcentage) ; la force du vibreur peut être individuelle ou générale. Les réglages individuels sont conservés.
+
+- **244 et 227.13 – Animation de démarrage (11x11) :** SEB s’allume avec la même vague arc-en-ciel que KM3L0TT, à la verticale.
+
+### Mode TEST, bouton et sauvegarde (244 et 227.13)
+
+- **Mode TEST** (onglet Affichage) : chenillard, lignes, colonnes, diagonales, arc-en-ciel, signature, rouge / vert / bleu / blanc, mot par mot (plaques françaises) et une LED avec son numéro. Défilement automatique à vitesse réglable, ou manuel avec la page web ou un appui court sur le bouton (1,5 s pour quitter).
+- **Bouton : Wi-Fi seulement** (Système → Matériel, désactivé par défaut) : l’appui long peut effacer le Wi-Fi, mais plus faire la réinitialisation d’usine, qui reste possible depuis la page web.
+- **Sauvegarde des réglages** (onglet Système) : 3 copies datées sur l’horloge, conservées après une réinitialisation d’usine, et fichier `.wcbak` à télécharger ou importer. Les copies contiennent aussi les emojis personnalisés, le nom de la ville et les scores des jeux. Le Wi-Fi et l’historique ne sont pas inclus. Le fichier contient des mots de passe : ne le partagez pas.
+  - **Bouton « Voir » :** compare une copie avec les réglages actuels avant de restaurer (différences seules, ou « Tout afficher »), avec les dessins des emojis côte à côte. Les mots de passe et la clé API ne sont pas affichés.
+  - **Limites de « Voir » :** les alarmes et les anniversaires sont résumés (ni mélodie, ni vibration, ni répétition, ni options par anniversaire) : « Aucune différence » ne garantit donc pas que tout est identique.
+  - **Restaurer** remplace aussi les scores : un record battu depuis la copie est perdu.
+  - **Anciennes copies :** elles s’affichent « sans résumé » et ne contiennent ni la ville ni les scores. Faites une nouvelle sauvegarde après la mise à jour.
+  - **Compatibilité :** les anciens fichiers `.wcbak` s’importent toujours, mais les nouveaux sont refusés par un firmware plus ancien.
 
 ## Capteur de lumière (243)
 
