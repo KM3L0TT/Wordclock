@@ -78,7 +78,8 @@ jobs:
           - chip: ESP32PSRAM
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
-            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs,PSRAM=enabled
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs   # PSRAM not enabled (flash space)
+            flags: -DWC_PSRAM_BOARD                              # WROVER tag: GPIO 16 / 17 refused, own update file
           - chip: ESP32S3
             core: esp32:esp32@3.0.7
             index: https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -118,7 +119,10 @@ jobs:
         run: cp "${{ matrix.partitions }}" WordClockWithWeb/partitions.csv
 
       - name: Compile for ${{ matrix.chip }}
-        run: arduino-cli compile --fqbn "${{ matrix.fqbn }}" --output-dir build --warnings default WordClockWithWeb
+        run: |
+          EXTRA=()
+          if [ -n "${{ matrix.flags }}" ]; then EXTRA=(--build-property "compiler.cpp.extra_flags=-MMD -c ${{ matrix.flags }}"); fi
+          arduino-cli compile --fqbn "${{ matrix.fqbn }}" --output-dir build --warnings default "${EXTRA[@]}" WordClockWithWeb
 
       - name: Name the binaries like the update function expects them
         run: |
