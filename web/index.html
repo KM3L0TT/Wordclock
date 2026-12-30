@@ -6990,7 +6990,7 @@ function sensorBlock() {
     else out += li("off", name, sub, t("snsAbsent"), "");
   }
   const lum = lumSensorState();   // light sensor: "off" = switched off in the settings
-  out += lum === "off" ? li("off", t("stLumBlock"), snsBus("lum"), t("snsOff"), "") : li(lum, t("stLumBlock"), snsBus("lum"), t(lum === "ok" ? "snsOk" : "stLumBad"), "");
+  out += lum === "off" ? li("off", t("stLumBlock"), snsBus("lum"), t("snsOff"), "") : li(lum, t("stLumBlock"), snsBus("lum") + (lumSaveText(st) ? " · " + lumSaveText(st) : ""), t(lum === "ok" ? "snsOk" : "stLumBad"), "");
   if (st.ext) {   // [V229] outside sensor (ESP-NOW, ESP32): ok = heard, bad = silent for 16 min (or known and not heard since the start), off = never heard
     const e = st.ext, cls = e.live ? "ok" : e.heard || (st.warn && st.warn.had) ? "bad" : "off";
     out += li(cls, t("gExt"), "ESP-NOW" + (e.heard ? (e.rssi != null ? ` · ${Number(e.rssi)} dBm` : "") + ` · ${t("extSeen")} : ${extSeen(e)}` : ""), t(cls === "ok" ? "snsOk" : cls === "bad" ? "snsFail" : "snsAbsent"), cls === "bad" ? "ext" : "");
@@ -7054,6 +7054,13 @@ function lumStatusRow() {   // [V224] value written "60 / 128 · 47 %"
 
 // Light sensor (only with the sensor on): raw value / 1023 and %, the learned range in brackets under the bar
 const isLandPhone = () => { try { return !!(window.matchMedia && matchMedia("(max-width:1000px) and (max-height:520px) and (orientation:landscape)").matches); } catch (e) { return false; } };   // [V224] same condition as the CSS of the phone in landscape
+// state of the save of the learned range in the clock (older firmware: no row)
+function lumSaveText(st) {
+  if (st.lumSaveIn === undefined) return "";
+  const x = { fr: ["Enregistrement", "dans {d}", "enregistré il y a {d}", "enregistré"], de: ["Speicherung", "in {d}", "vor {d} gespeichert", "gespeichert"] }[L] || ["Saving", "in {d}", "saved {d} ago", "saved"];
+  const d = s => s < 90 ? `${s} s` : `${Math.round(s / 60)} min`;
+  return x[0] + " : " + (st.lumSaveIn >= 0 ? x[1].replace("{d}", d(st.lumSaveIn)) : st.lumSavedAgo >= 0 ? x[2].replace("{d}", d(st.lumSavedAgo)) : x[3]);
+}
 function lumSensorRow() {
   if (!st || !cfg || !cfg.lum || !cfg.lum.on) return "";
   const lo = Number(st.lumLo), hi = Number(st.lumHi), raw = Number(st.lumRaw), bad = lumSensorState() === "bad";
