@@ -1,9 +1,21 @@
-# V6.4.1.227.14 : Correctif mineur test affichage
-Elle reprend toutes les mises à jour précédentes (227.1 à 227.13). Le numéro affiché par l'horloge reste `V6.4.1.227`.
+# V6.4.1.227.14 : arc-en-ciel, aperçu 11x11 et mode TEST
 
-## V6.4.1.227.13 : mise à jour pour ESP8266 (NodeMCU, D1 mini)
+Mise à jour pour ESP8266 (NodeMCU, D1 mini). Elle reprend toutes les mises à jour précédentes (227.1 à 227.13). Le numéro affiché par l’horloge reste `V6.4.1.227`.
 
-Elle reprend toutes les mises à jour précédentes (227.1 à 227.12). Le numéro affiché par l'horloge reste `V6.4.1.227`.
+## Arc-en-ciel « par mot » : des couleurs plus contrastées
+
+En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent tirées au hasard à chaque minute, mais deux mots qui se suivent sont maintenant toujours éloignés d’au moins un tiers de la roue des couleurs. Cela concerne aussi les points des minutes et les voyants en « couleur de l’horloge ». Le mode « par lettre » ne change pas.
+
+## Correctifs
+
+- **Aperçu web 11x11 :** les voyants d’alarme et de rappel s’affichent maintenant en bas à gauche et en bas à droite, comme sur l’horloge (ils apparaissaient en haut). Leur couleur pendant Noël et Halloween suit aussi l’horloge.
+- **A / R en mode nuit (16x16 et 11x11) :** en arc-en-ciel « par mot », le voyant d’alarme laissé allumé la nuit a maintenant la même couleur que sur l’aperçu web.
+- **Aperçu web 16x16 :** pendant Noël et Halloween, les lettres A / R ont les mêmes couleurs que sur l’horloge.
+- **Mode TEST (onglet Affichage) :** chenillard, lignes, colonnes, diagonales et « une LED ». Les lignes, colonnes et diagonales ont exactement le nombre de la plaque, la 14x14 est prise en compte, et le numéro de la LED saisi sur la page la fait clignoter.
+
+---
+
+# Aussi depuis la 227.12 : les nouveautés de la V6.4.1.227.13
 
 ## Plaque 11x11 : voyants d’alarme et de rappel
 
