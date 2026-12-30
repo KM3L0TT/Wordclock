@@ -6545,7 +6545,7 @@ const snsLine = (cls, name, sub, state, forget) =>
 function snsBus(k) {
   const pin = v => { v = Number(v); return Number.isInteger(v) && v >= 0 ? " (GPIO " + v + ")" : ""; };
   if (k === "dhtFound") return t("snsWire") + pin(getPath(cfg, "dht.pin"));
-  if (k === "lum") return st && st.chip === "ESP8266" ? t("snsAdc") + (Number(getPath(cfg, "lum.pin")) < 0 ? "" : " (A0)") : t("snsAdc") + pin(getPath(cfg, "lum.pin"));
+  if (k === "lum") return Number(getPath(cfg, "lum.pin")) < 0 ? "ADC" : "ADC · " + (st && st.chip === "ESP8266" ? "A0" : "GPIO " + Number(getPath(cfg, "lum.pin")));
   return "I²C";
 }
 // RTC block, same layout and colours as the sensors block: up to TWO modules on the I²C bus (DS3231 and PCF8563), both always
@@ -6647,9 +6647,13 @@ const isLandPhone = () => { try { return !!(window.matchMedia && matchMedia("(ma
 // state of the save of the learned range in the clock (older firmware: no row)
 function lumSaveText(st) {
   if (st.lumSaveIn === undefined) return "";
-  const x = { fr: ["Enregistrement", "dans {d}", "enregistré il y a {d}", "enregistré"], de: ["Speicherung", "in {d}", "vor {d} gespeichert", "gespeichert"] }[L] || ["Saving", "in {d}", "saved {d} ago", "saved"];
+  const x = { fr: ["Mémorisation du calibrage dans {d}", "Calibrage mémorisé il y a {d}", "Calibrage OK", "Calibrage en cours"],
+              de: ["Kalibrierung wird in {d} gespeichert", "Kalibrierung vor {d} gespeichert", "Kalibrierung OK", "Kalibrierung läuft"] }[L]
+            || ["Saving calibration in {d}", "Calibration saved {d} ago", "Calibration OK", "Calibrating"];
   const d = s => s < 90 ? `${s} s` : `${Math.round(s / 60)} min`;
-  return x[0] + " : " + (st.lumSaveIn >= 0 ? x[1].replace("{d}", d(st.lumSaveIn)) : st.lumSavedAgo >= 0 ? x[2].replace("{d}", d(st.lumSavedAgo)) : x[3]);
+  if (st.lumSaveIn >= 0) return x[0].replace("{d}", d(st.lumSaveIn));
+  if (!st.lumLearned) return x[3];
+  return st.lumSavedAgo >= 0 && st.lumSavedAgo < 3600 ? x[1].replace("{d}", d(st.lumSavedAgo)) : x[2];   // after 1 h: just OK
 }
 function lumSensorRow() {
   if (!st || !cfg || !cfg.lum || !cfg.lum.on) return "";
