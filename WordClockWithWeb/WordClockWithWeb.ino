@@ -10,6 +10,9 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V245 update] FIX colour of the A / R: rainbow "per word" at night (display off) used the number of words of the last picture shown; web preview in Christmas / Halloween colours now as on the clock (16 x 16). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V245 update] RAINBOW "per word": random hues as before, but two words in a row are now at least 120 degrees apart (words, minute dots, A / R in "colour of the clock"). "Per letter" unchanged. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V245 update] FIX WEB PREVIEW of the French 11 x 11 plate: minute LEDs at the places of the V241 wiring (alarm = bottom left, reminder = bottom right, were shown at the top); Christmas / Halloween colour of these two dots as on the clock. WC_VERSION_STR unchanged. File changed: index.html (-> rebuild webpage.h).
 // # [FORK] [V245] V6.4.1.245: ESP32PSRAM file built with the PSRAM disabled (flash space), only the tag WC_PSRAM_BOARD (build.yml) marks the WROVER board: GPIO 16 / 17 refused, same update file name. TEST MODE: rows / columns / diagonals have exactly the number of the plate (were rounded up to 10), 14 x 14 plate handled; "one LED": number typed on the web page, the LED blinks. Files changed: WordClockWithWeb.ino, settings.h, .github/workflows/build.yml, web/index.html (-> rebuild webpage.h).
 // # [FORK] [V244 update] BACKUP SUMMARY: each copy saved from the web page keeps a readable summary (/cfg1..3.sum), "View" button compares it with the current settings. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V244 update] SETTINGS BACKUP (web page, System): 3 dated copies in LittleFS, download / import of a file, restore + restart (/api/backup). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -12568,6 +12571,12 @@ void DayNightMode(int dayStart, int dayEnd) {
           NightModeActive = false;
         }
         dunkel();
+        // rainbow "per word": the colour of the night A depends on the number of words of the CURRENT time (as on the web page); count them, nothing is shown
+        if (switchRainBow == 1 && !(xt.rbSub & 1) && al2.rsv[AL2_NIGHT_A]) {
+          showCurrentTime();
+          bfN = 0;
+          dunkel();
+        }
         nightWakeTick();  // [V115] greetings / New Year countdown wake the display
         alNightIndicator();  // [V187] option: the A stays lit, very dim
       }
@@ -14801,10 +14810,13 @@ uint16_t rainbowHue(int ledNr) {
   if (rainbowWordNr < 0 || rainbowWordNr >= 16) {  // Not a word of the time (date, IP-address, ...): color by position
     return (uint16_t)(((long)((ledNr * 23L) % NUMPIXELS) * 65536L) / NUMPIXELS);
   }
+  // Random hues, at least 120 degrees (21846) away from the previous word; of 8 tries, the farthest from all the colours used before.
+  // The web page does the same (rbHues()).
   uint16_t bestHue = 0;
   long bestDistance = -1;
   for (int attempt = 0; attempt < 8; attempt++) {
     uint16_t hue = rainbowRandom(rainbowWordNr * 8 + attempt) & 0xFFFF;
+    if (rainbowWordNr > 0) hue = (uint16_t)(rainbowWordHues[rainbowWordNr - 1] + 21846 + (hue % 21845));
     long distance = 65536;  // Distance on the color circle to the nearest color used before
     for (int k = 0; k < rainbowWordNr; k++) {
       long d = labs((long)hue - (long)rainbowWordHues[k]);
