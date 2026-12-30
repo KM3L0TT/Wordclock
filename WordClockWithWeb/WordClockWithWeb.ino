@@ -10,6 +10,8 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V245 update] RAINBOW AT START (web page, At start, under the LED test; off by default): 3 s rainbow alone, then SEB / KM3L0TT arrives in sparkling white while the rainbow dims, then the rainbow goes and the sparkle stays. Off: rainbow signature as before. The TEST MODE "start signature" plays the same. Stored in the free padding byte of msRec (rbStart), no saved setting moves. JSON fx.bootRainbow. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V245 update] FIX TEST MODE, start signature: the web page is served during the animation (STOP or another test ends it at once), 2 s pause between two runs in auto, step counter no longer "2/1", number of steps of the selected test sent at once. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group; wave from left to right for KM3L0TT, from top to bottom S -> E -> B for SEB). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX TEST MODE: the A / R and the alarm / reminder dots (also ambient, festive and hour effects) were drawn over the test picture. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX colour of the A / R: rainbow "per word" at night (display off) used the number of words of the last picture shown; web preview in Christmas / Halloween colours now as on the clock (16 x 16). WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
@@ -1769,7 +1771,7 @@ inline bool alSndOk(int v) { return v >= 0 && v <= AL_SND_MAX && v != 4; }  // a
 void vbWrite();                // defined behind VB_OFFSET
 // [V244] master volume / strength. bz: 0 = each option, 1 = same everywhere, 2 = maximum (options are a % of it). vib: 0 = each option, 1 = same
 #define MS_MAGIC 0x4D53
-struct msRec { uint16_t magic; uint8_t bz, vol, vib, pow, btnW; } msCfg = { MS_MAGIC, 0, 100, 0, 100 };
+struct msRec { uint16_t magic; uint8_t bz, vol, vib, pow, btnW, rbStart; } msCfg = { MS_MAGIC, 0, 100, 0, 100 };  // rbStart: rainbow at start (uses the padding byte, same record size)
 inline unsigned msVol(unsigned own) {
   if (msCfg.bz == 1) return msCfg.vol;
   if (msCfg.bz == 2) { unsigned v = (own * msCfg.vol) / 100; return v < 5 ? 5 : v; }
@@ -2814,7 +2816,65 @@ static String minuteOrderToDisplayString() {
   return s;
 }
 
+// Start with the option "rainbow": 3 s rainbow alone, then the signature arrives in sparkling white, then the rainbow goes and the sparkle stays
+static void playRainbowSparkle() {
+  const uint8_t prevBright = pixels.getBrightness();
+  pixels.setBrightness(128);
+  const bool big = plate16(), p14 = big && plate200;
+  const int cols = p14 ? 14 : big ? 16 : 11, rows = p14 ? 14 : big ? 16 : MINUTE_LED_BASE / 11, off = p14 ? 1 : 0;
+  int led[8], n = 0;  // LEDs of the signature
+  if (big) {
+    const FrWord w = frW(W_KM3L0TT);
+    for (int c = w.c0; c <= w.c1 && n < 8; c++) led[n++] = FR_LED(w.row, c);
+  } else {
+    const FrId ids[3] = { W_SEB_S, W_SEB_E, W_SEB_B };
+    for (int i = 0; i < 3; i++) {
+      const FrWord w = frW(ids[i]);
+      led[n++] = FR_LED(w.row, w.c0);
+    }
+  }
+  uint8_t spark[8] = { 0 };
+  const int tSig = 120, tOff = 200, tEnd = 320;  // frames of about 25 ms
+  for (int f = 0; f <= tEnd; f++) {
+    int bg = 255;
+    if (f < 30) bg = f * 255 / 30;                                       // rainbow fades in
+    else if (f >= tOff) bg = max(0, 100 - (f - tOff) * 100 / 30);        // rainbow goes
+    else if (f >= tSig) bg = 255 - min(f - tSig, 30) * 155 / 30;         // dimmed while the signature arrives
+    dunkel();
+    if (bg > 0) {
+      for (int r = 0; r < rows; r++)
+        for (int c = 0; c < cols; c++)
+          setPx(big ? p16(r + off, c + off) : r * 11 + ((r & 1) ? 10 - c : c), pixels.gamma32(pixels.ColorHSV((uint16_t)(f * 700 + (r + c) * 2500), 255, bg)));
+      for (int k = 0; k < 4; k++) setPx(minuteLedOrder[k], pixels.gamma32(pixels.ColorHSV((uint16_t)(f * 700 + k * 16384), 255, bg)));
+    }
+    if (f >= tSig) {
+      int fade = min((f - tSig) * 255 / 40, 255);
+      if (f > tEnd - 30) fade = (tEnd - f) * 255 / 30;
+      for (int i = 0; i < n; i++) {
+        spark[i] = spark[i] > 18 ? spark[i] - 18 : 0;
+        if (random(12) == 0) spark[i] = 165;  // a new flash
+        const uint8_t v = (uint8_t)((90 + spark[i]) * fade / 255);
+        setPx(led[i], pixels.Color(v, v, v));
+      }
+    }
+    showLimited();
+    if (tmOn) {  // TEST MODE: STOP or a new request ends the animation at once
+      if (!fxWait(25) || !tmOn || tmDirty) break;
+    } else {
+      yield();
+      delay(25);
+    }
+  }
+  dunkel();
+  pixels.setBrightness(prevBright);
+  pixels.show();
+}
+
 void playStartupSignature() {
+  if (msCfg.rbStart) {
+    playRainbowSparkle();
+    return;
+  }
   uint8_t prevBright = pixels.getBrightness();
   pixels.setBrightness(128);  // Luminosité haute pour l'animation (mettre jusqu'à 255 si besoin)
 
@@ -4035,6 +4095,7 @@ void readEEPROM() {
   EEPROM.get(MS_OFFSET, msCfg);
   if (msCfg.magic != MS_MAGIC || msCfg.bz > 2 || msCfg.vib > 1 || msCfg.vol < 5 || msCfg.vol > 100 || msCfg.pow < 10 || msCfg.pow > 100) msCfg = { MS_MAGIC, 0, 100, 0, 100 };
   if (msCfg.btnW > 1) msCfg.btnW = 0;
+  if (msCfg.rbStart > 1) msCfg.rbStart = 0;
 
   // [FIX] countdown of the birthdays (off, 30 days before, every 2 hours if nothing is stored yet):
   EEPROM.get(CD_OFFSET, cdCfg);
@@ -16552,6 +16613,7 @@ void handleApiState() {
   fxo["fgSOn"] = fgCfg.sOn != 0;  // [V85] sound + vibration of the greetings
   fxo["fgVOn"] = fgCfg.vOn != 0;
   fxo["btnWifi"] = msCfg.btnW != 0;
+  fxo["bootRainbow"] = msCfg.rbStart != 0;
   fxo["fgVol"] = fgCfg.vol;
   fxo["fgPow"] = fgCfg.pow;
   fxo["fgMid"] = fgCfg.mid != 0;
@@ -17229,6 +17291,7 @@ void handleApiConfig() {
     fgNew.mid = (fxc["fgMid"] | (fgCfg.mid != 0)) ? 1 : 0;
     fgNew.cd = (fxc["fgCd"] | (fgCfg.cd != 0)) ? 1 : 0;
     if (!fxc["btnWifi"].isNull()) { msCfg.btnW = fxc["btnWifi"].as<bool>() ? 1 : 0; msWrite(); }
+    if (!fxc["bootRainbow"].isNull()) { msCfg.rbStart = fxc["bootRainbow"].as<bool>() ? 1 : 0; msWrite(); }
     fgNew.vol = (uint8_t)constrain((int)(fxc["fgVol"] | (int)fgCfg.vol), 5, 100);
     fgNew.pow = (uint8_t)constrain((int)(fxc["fgPow"] | (int)fgCfg.pow), 10, 100);
     fgNew.ext = FG_EXT;  // [V89] sound / vibration of the New Year countdown
