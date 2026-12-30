@@ -498,6 +498,7 @@ typedef NeoEsp32I2s1Ws2812xMethod WCMethod;
 struct ScSlot { char id[9]; uint16_t top[5]; char ini[5][4]; };   // 3 initials per score
 // [V244] what a settings backup holds besides the EEPROM records: town name (/city.txt) and game scores (/scores.bin)
 struct CfgExtra { uint32_t magic, crc; char city[64]; ScSlot sc[16]; };
+struct CfgHdr { uint32_t magic, seq, time, size, crc; char ver[16]; char chip[12]; };  // declared here: the Arduino prototype generator needs the type first
 // [WXICON] drawing area of the weather icon (declared up here: the Arduino builder puts its function prototypes further down)
 struct WxCanvas { char px[12][14]; };
 
@@ -6246,7 +6247,7 @@ void txtShowValue(int style, int speed, const char* numScroll, const char* numIn
     const bool pl = txtPerLetter();
     const int n1 = pl ? (int)strlen(g1) : 1, n2 = g2[0] ? (pl ? (int)strlen(g2) : 1) : 0, nu = txtHideUnit ? 0 : (pl ? (int)strlen(u) : 1);
     if (unit == 'C' && txtDecorN >= 0) txtDecorN = n1 + n2 + nu + (txtTrend != BARO_NONE ? 1 : 0);  // INFO / MESSAGE continue behind ALL the stops (never the colour of the unit)
-    const char a[2] = { txtTrend != BARO_NONE ? baroArrowCell(txtTrend) : 0, 0 };
+    const char a[2] = { txtTrend != BARO_NONE ? baroArrowCell(txtTrend) : (char)0, 0 };
     txtSeg sg[5];
     int ns = 0;
     sg[ns++] = { g1, 0, TXT_SEG_STOP, g2[0] ? 0 : txtCutPos(g1) };  // [V161] 100 or more: one block, stop on the first 2 digits, then on the rest
@@ -17017,7 +17018,6 @@ void runTestMode() {
 
 // [V244] SETTINGS BACKUP: copy of the EEPROM records + town name + game scores, 3 dated slots in LittleFS (/cfg1..3.bak) + download / import. Wi-Fi access is not part of it.
 #define CFGB_MAGIC 0x47464357UL
-struct CfgHdr { uint32_t magic, seq, time, size, crc; char ver[16]; char chip[12]; };
 #if defined(ESP8266)
 #define CFGB_CHIP "ESP8266"
 #else
