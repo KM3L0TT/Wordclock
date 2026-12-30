@@ -7717,6 +7717,7 @@ const alHM = (h, m) => alPad(h) + (L === "fr" ? "h" : ":") + alPad(m);   // [V18
 const alFilter = v => v.replace(/[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0152\u0153 .,:!?+\/()&#@'\-]/g, "");
 const alValid = a => Number.isInteger(a.h) && Number.isInteger(a.m) && a.h >= 0 && a.h <= 23 && a.m >= 0 && a.m <= 59;
 function xAlLoad(d) {
+  setTimeout(mstApply, 0);  // general volume / strength come with this load (no input event): grey the sliders at once
   const a = d.alarm || {};
   $("#xAlSnooze").value = a.snooze || 9; $("#xAlRing").value = a.ring || 60;
   AL.list = (a.list || []).map(o => ({ on: o.on ? 1 : 0, h: o.h, m: o.m, d: (o.d | 0) & 127, k: o.k ? 1 : 0, t: o.t || "", rep: o.rep ? Math.min(720, Math.max(5, o.rep | 0)) : 0, end: o.rep ? Math.min(1439, Math.max(0, o.end | 0)) : 1080, mel: Math.min(78, Math.max(0, o.mel | 0)), vib: Math.min(14, Math.max(0, o.vib | 0)) }));   // [V57] vib: 0..12 pattern, 13 = none
@@ -7777,8 +7778,8 @@ function mstApply() {
       [i, $(v)].forEach(e => { e.inert = grey && hw; e.style.opacity = grey && hw ? ".45" : ""; });
       return { tile: i.parentElement, text: hw ? text : "" }; }).filter(Boolean);
   const gbox = $("#gSound");
-  if (gbox && gsl.length === 2) {
-    const one = gsl[0].text && gsl[0].text === gsl[1].text;
+  if (gbox && gsl.length) {
+    const one = gsl.length === 2 && gsl[0].text && gsl[0].text === gsl[1].text;
     const note = (box, text) => { let n = box.querySelector(":scope > .mstn");
       if (!n) { n = document.createElement("small"); n.className = "mstn"; n.style.cssText = "flex-basis:100%;text-align:center"; box.append(n); }
       n.hidden = !text; put(n, text); };
@@ -9130,11 +9131,12 @@ function gSfx(k) {
 }
 function gSoundUi() {
   const el = $("#gSound"); if (!el) return;
-  el.hidden = play.id === "draw";
-  const { bz, vb } = xSgHw(), sOn = bz && gs.on, vOn = vb && gs.von;
-  const noHw = [!bz && xt("nobuzHw"), !vb && xt("novibHw")].filter(Boolean).map(x => `<p class="hint" style="flex-basis:100%;margin:0">${x}</p>`).join("");
+  
+  const { bz, vb } = xSgHw();
+  el.hidden = play.id === "draw" || (!bz && !vb);  // nothing declared: no setting at all
+  const sOn = bz && gs.on, vOn = vb && gs.von;
   const hint = MOCK || !sOn ? "" : gs.buz === false ? xt("nobuz") : gs.passive === false ? xt("novol") : "";
-  el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${sOn ? "primary" : ""}" data-gs="snd" ${bz ? "" : "disabled"}>${sOn ? "🔊" : "🔇"} ${xt("snd")} : ${sOn ? "ON" : "OFF"}</button><input type="range" id="gsVol" min="5" max="100" step="5" value="${gs.vol}" aria-label="${xt("vol")}" ${sOn && gs.passive !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVolTxt" style="min-width:3.2em">${gs.vol} %</span></div><div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${vOn ? "primary" : ""}" data-gs="vib" ${vb ? "" : "disabled"}>📳 ${xt("vibr")} : ${vOn ? "ON" : "OFF"}</button><input type="range" id="gsVpow" min="30" max="100" step="5" value="${gs.vpow}" aria-label="${xt("vpow")}" ${vOn && gs.vib !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVpowTxt" style="min-width:3.2em">${gs.vpow} %</span></div>${!MOCK && vOn && gs.vib === false ? `<p class="hint" style="flex-basis:100%;margin:0">${xt("novib")}</p>` : ""}${hint ? `<p class="hint" style="flex-basis:100%;margin:0">${hint}</p>` : ""}${noHw}`;
+  el.innerHTML = `${!bz ? "" : `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${sOn ? "primary" : ""}" data-gs="snd" ${bz ? "" : "disabled"}>${sOn ? "🔊" : "🔇"} ${xt("snd")} : ${sOn ? "ON" : "OFF"}</button><input type="range" id="gsVol" min="5" max="100" step="5" value="${gs.vol}" aria-label="${xt("vol")}" ${sOn && gs.passive !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVolTxt" style="min-width:3.2em">${gs.vol} %</span></div>`}${!vb ? "" : `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${vOn ? "primary" : ""}" data-gs="vib" ${vb ? "" : "disabled"}>📳 ${xt("vibr")} : ${vOn ? "ON" : "OFF"}</button><input type="range" id="gsVpow" min="30" max="100" step="5" value="${gs.vpow}" aria-label="${xt("vpow")}" ${vOn && gs.vib !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVpowTxt" style="min-width:3.2em">${gs.vpow} %</span></div>`}${!MOCK && vOn && gs.vib === false ? `<p class="hint" style="flex-basis:100%;margin:0">${xt("novib")}</p>` : ""}${hint ? `<p class="hint" style="flex-basis:100%;margin:0">${hint}</p>` : ""}`;
   setTimeout(mstApply);
 }
 // [V205] SIMON: 4 colours (the 4 quarters of the clock picture). The clock shows the sequence, the player repeats it with the 4 keys of the page. Sound: one note per colour on the buzzer of the clock (/api/tone), only if a buzzer is switched on there.
