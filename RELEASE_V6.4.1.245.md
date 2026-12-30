@@ -17,6 +17,10 @@ Les autres puces ne sont pas concernées.
 
 ---
 
+## Mode TEST : correctifs
+
+- **Mode TEST (onglet Affichage) ** : correctif chenillard, lignes, colonnes, LED avec numéro
+
 # Aussi depuis la 243 : les nouveautés de la V6.4.1.244
 
 ## Plaque 11x11 : voyants d’alarme et de rappel

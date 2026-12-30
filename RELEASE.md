@@ -1,6 +1,14 @@
 # Journal des modifications : WordClock (fork KM3L0TT)
 
-De l'origine du fork à la version 6.4.1.244, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+De l'origine du fork à la version 6.4.1.245, la plus récente en premier. À partir de la 6.4.1, le numéro indiqué est le dernier chiffre de la version.
+
+## ESP32 avec PSRAM (245)
+
+- **245 – Firmware `ESP32PSRAM` :** compilé sans activer la PSRAM, car le firmware ne tenait plus dans la mémoire flash. Le nom du fichier de mise à jour, les broches par défaut (LED 18, DHT22 25) et le refus des GPIO 16 et 17 ne changent pas. La mémoire PSRAM n’est plus utilisée.
+
+## Mode TEST : correctifs
+
+- **245 (correctif) Mode TEST (onglet Affichage) ** : chenillard, lignes, colonnes, LED avec numéro
 
 ## Plaque 11x11 : voyants, styles compacts, son et vibration (244)
 
