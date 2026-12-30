@@ -27,7 +27,7 @@ En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent t
 - **A / R en mode nuit (16x16 et 11x11) :** en arc-en-ciel « par mot », le voyant d’alarme laissé allumé la nuit a maintenant la même couleur que sur l’aperçu web.
 - **Aperçu web 16x16 :** pendant Noël et Halloween, les lettres A / R ont les mêmes couleurs que sur l’horloge.
 - **Mode TEST et voyants :** les lettres A / R, les voyants d’alarme et de rappel et les effets (ambiance, fêtes, heure pile) ne s’affichent plus par-dessus le test.
-- **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble.
+- **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble. La vague va de gauche à droite sur KM3L0TT et de haut en bas sur SEB (S, E, B).
 - **Mode TEST (onglet Affichage) :** chenillard, lignes, colonnes, diagonales et « une LED ». Les lignes, colonnes et diagonales ont exactement le nombre de la plaque, la 14x14 est prise en compte, et le numéro de la LED saisi sur la page la fait clignoter.
 
 ---
