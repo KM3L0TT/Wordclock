@@ -10,7 +10,7 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
-// # [FORK] [V245 update] RAINBOW AT START (web page, At start, under the LED test; off by default): 3 s rainbow alone, then SEB / KM3L0TT arrives in sparkling white while the rainbow dims, then the rainbow goes and the sparkle stays. Off: rainbow signature as before. The TEST MODE "start signature" plays the same. Stored in the free padding byte of msRec (rbStart), no saved setting moves. JSON fx.bootRainbow. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V245 update] RAINBOW AT START (web page, At start, under the LED test; off by default): 3 s rainbow alone, then SEB / KM3L0TT arrives in sparkling white while the rainbow dims, then the rainbow goes and the sparkle stays. Off: rainbow signature as before. TEST MODE: "classic signature" and "rainbow signature" (n = 9) are both listed, whatever the switch. Stored in the free padding byte of msRec (rbStart), no saved setting moves. JSON fx.bootRainbow. Brightness: max of the auto brightness, else day brightness. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
 // # [FORK] [V245 update] FIX TEST MODE, start signature: the web page is served during the animation (STOP or another test ends it at once), 2 s pause between two runs in auto, step counter no longer "2/1", number of steps of the selected test sent at once. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] START SIGNATURE (start and TEST MODE): SEB / KM3L0TT use the same rainbow wave as the TEST MODE (close hues from letter to letter, the word moves as one group; wave from left to right for KM3L0TT, from top to bottom S -> E -> B for SEB). WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
 // # [FORK] [V245 update] FIX TEST MODE: the A / R and the alarm / reminder dots (also ambient, festive and hour effects) were drawn over the test picture. WC_VERSION_STR unchanged. File changed: WordClockWithWeb.ino.
@@ -2819,7 +2819,8 @@ static String minuteOrderToDisplayString() {
 // Start with the option "rainbow": 3 s rainbow alone, then the signature arrives in sparkling white, then the rainbow goes and the sparkle stays
 static void playRainbowSparkle() {
   const uint8_t prevBright = pixels.getBrightness();
-  pixels.setBrightness(128);
+  // base = max of the auto brightness (light sensor on), else the DAY brightness; never the night value
+  pixels.setBrightness(constrain((int)(lum.on ? lum.bMax : intensity), 1, powersupply ? 255 : 128));
   const bool big = plate16(), p14 = big && plate200;
   const int cols = p14 ? 14 : big ? 16 : 11, rows = p14 ? 14 : big ? 16 : MINUTE_LED_BASE / 11, off = p14 ? 1 : 0;
   int led[8], n = 0;  // LEDs of the signature
@@ -2870,8 +2871,8 @@ static void playRainbowSparkle() {
   pixels.show();
 }
 
-void playStartupSignature() {
-  if (msCfg.rbStart) {
+void playStartupSignature(bool rainbowStart) {
+  if (rainbowStart) {
     playRainbowSparkle();
     return;
   }
@@ -2972,7 +2973,7 @@ void setup() {
   bootStage(STAGE_LEDTEST);
   obBootStep(OB_ANIM);              // [V236]
   DisplayTest();                    // Perform the LED test
-  playStartupSignature();           // [FORK] Clignotement SEB (11x11) ou KM3L0TT arc-en-ciel (16x16)
+  playStartupSignature(msCfg.rbStart);  // [FORK] Clignotement SEB (11x11) ou KM3L0TT arc-en-ciel (16x16)
   showBootTexts();                  // Show the two configurable scrolling boot texts
   showVersion();                    // [V33] optional: own text + "vx.x.x.x"
   pixels.setBrightness(brightnessNow());  // Set LED brightness
@@ -17727,7 +17728,7 @@ String cleanText(const char* in, int maxLen) {  // [V16 CHANGE 4] same, with a m
   return out;
 }
 
-// [V244] TEST MODE (web page, Display): 0 chase, 1 rows, 2 columns, 3 diagonals, 4 rainbow, 5 start signature, 6 R/G/B/W full screen, 7 word by word, 8 one LED
+// [V244] TEST MODE (web page, Display): 0 chase, 1 rows, 2 columns, 3 diagonals, 4 rainbow, 5 start signature, 6 R/G/B/W full screen, 7 word by word, 8 one LED, 9 rainbow signature
 void tmAnswer() {
   char b[72];
   snprintf(b, sizeof(b), "{\"ok\":true,\"on\":%d,\"step\":%d,\"len\":%d}", tmOn ? 1 : 0, tmStep, tmLen);
@@ -17763,8 +17764,8 @@ void tmDraw(unsigned frame) {
   const uint32_t white = pixels.Color(255, 255, 255);
   tmLen = tmCount();
   tmStep = ((tmStep % tmLen) + tmLen) % tmLen;
-  if (tmTest == 5) {
-    playStartupSignature();
+  if (tmTest == 5 || tmTest == 9) {  // 5 = classic signature, 9 = rainbow signature
+    playStartupSignature(tmTest == 9);
     return;
   }
   dunkel();
@@ -17813,14 +17814,14 @@ void runTestMode() {
       if (tmDirty) { used = last = blink = millis(); tmBlinkOff = false; }
       tmDirty = false;
       tmDraw(frame++);
-      if (tmTest == 5) last = millis();  // the pause is counted from the END of the signature
+      if (tmTest == 5 || tmTest == 9) last = millis();  // the pause is counted from the END of the signature
     }
     if (!fxWait(tmTest == 4 ? 25 : 10)) break;  // STOP button of the web page
-    if (tmAuto && tmTest != 4 && millis() - last >= (tmTest == 5 ? 2000UL : tmSpeed)) {  // signature: 2 s of pause between two
+    if (tmAuto && tmTest != 4 && millis() - last >= (tmTest == 5 || tmTest == 9 ? 2000UL : tmSpeed)) {  // signature: 2 s of pause between two
       tmStep++;
       last = millis();
       tmDraw(frame);
-      if (tmTest == 5) last = millis();
+      if (tmTest == 5 || tmTest == 9) last = millis();
     }
     if (tmTest == 8 && !tmAuto && millis() - blink >= 400) {
       blink = millis();
@@ -18034,7 +18035,7 @@ void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"s
   if (!strcmp(doc["what"] | "", "ledtest")) {
     const char* c = doc["cmd"] | "state";
     if (!strcmp(c, "start") || !strcmp(c, "set")) {
-      const int t = constrain((int)(doc["n"] | 0), 0, 8);
+      const int t = constrain((int)(doc["n"] | 0), 0, 9);
       if (t != tmTest || !strcmp(c, "start")) tmStep = 0;
       tmTest = t;
       tmAuto = (doc["auto"] | 1) != 0;
