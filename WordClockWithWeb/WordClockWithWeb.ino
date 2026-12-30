@@ -10,6 +10,15 @@
 // #
 // ###########################################################################################################################################
 // ###########################################################################################################################################
+// # [FORK] [V244 update] BACKUP SUMMARY: each copy saved from the web page keeps a readable summary (/cfg1..3.sum), "View" button compares it with the current settings. WC_VERSION_STR unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V244 update] SETTINGS BACKUP (web page, System): 3 dated copies in LittleFS, download / import of a file, restore + restart (/api/backup). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V244 update] BUTTON LIMITED (System > Hardware, default off): the push button can only reset the Wi-Fi, never do the factory reset (msRec.btnW, JSON fx.btnWifi). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V244 update] LED TESTS (web page, Display): TEST MODE auto / manual / push button: full screen R G B W, word by word, one LED, chase, rows, columns, diagonals (with the minute dots 0 1 2 3 4 4 3 2 1 0), rainbow, start signature (runTestMode(), /api/shownow what = ledtest). Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V244 update] 11 x 11 START ANIMATION: SEB (vertical) shows the same rainbow wave as KM3L0TT (colour step of 1/7 of the wheel per letter, was 1/3 = red / green / blue blocks). File changed: WordClockWithWeb.ino.
+// # [FORK] [V244 update] MASTER VOLUME / STRENGTH (web page System > Hardware). Passive buzzer: individual / general (same everywhere) / maximum (each option is a % of it, 5 % at least). Vibrator: individual / general. The other sliders are greyed out in general mode; the stored values of each option are kept. New record msRec behind the last one (MS_OFFSET, no saved setting moves). /api/alarm data: buz.smode / svol, vib.gen / gpow. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR not changed.
+// # [FORK] [V244 update] FRENCH 11 x 11 PLATE: A / R indicators on the two bottom minute LEDs (left = alarm, right = reminder). Same stored settings as the 16 x 16 (show, night, manual intensity, max, min, colour); always fading ("Steady" greyed out on the web page). No new EEPROM record. 16 x 16 / 14 x 14 unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h).
+// # [FORK] [V244 update] FRENCH 11 x 11 PLATE, compact styles. (1) Compact + bar: no more bulb, as on the 16 x 16: 3 legend dots in C1, 1-column gauge in C2 (L10..L1), white base dot on L11 C2. (2) Temperature: the degree sign is the O of ZERO (L1 C11), no more small unit under the number, so the decimal fits below. (3) OUTSIDE temperature (also feels-like and min / max): the E of L11 C2 blinks. (4) The E also blinks with the OUTSIDE humidity; fast blink for the feels-like. (5) WIND: small flag at the top (C2 L1-L3 + tip L2 C3), white base dot on L11 C2, gauge of 7 cells L10..L4, digits centred vertically, the V of L10 C1 blinks. (6) NEGATIVE temperatures: the minus sign is the letters M I D (L6 C1-C3), blinking, over the gauge; the number has no '-'. (7) MIN / MAX (compact): running light on C11, MAX = L3..L6 upwards, MIN = L6..L9 downwards; the barometer min / max no longer scroll in the compact styles. (8) TREND (compact): with the bar a dot runs up / down the gauge from the level; without the bar an arrow L8-L9 C1-C3; barometer without bar: running light on C1. Humidity unit, DE / EN and 16 x 16 plates unchanged. Files changed: WordClockWithWeb.ino, index.html (-> rebuild webpage.h). WC_VERSION_STR not changed.
+// # [FORK] [V244] V6.4.1.244: SOUND / VIBRATION on the web page. (1) Without a buzzer / vibrator pin (System > Hardware) nothing can be switched on: alarm / reminder switches and game buttons greyed out on OFF (the stored choice is kept), greeting options and night-mode "only alarms" hidden. (2) End of the timer and flash on the hour: sound / vibration / volume / strength are saved by the Save bar (no longer at once). Files changed: WordClockWithWeb.ino (version, this note), index.html (-> rebuild webpage.h).
 // # [FORK] [V243] V6.4.1.243: PUSH BUTTON / RESETS: nothing is reset while the button is held, only on release. Steps of BUTTON_HOLD_MS (3000): 0.6..3 s orange = cancelled, 3..6 s orange = WiFi reset, 6..9 s green = cancelled, 9..12 s red = cancelled, 12..15 s red = factory reset, after 15 s green = cancelled. Check mark / OK = confirmed, cross / NOK = cancelled. Resets from the web page: restart green, scores and history blue, configuration violet, WiFi orange, factory red. Files changed: WordClockWithWeb.ino, settings.h (BUTTON_HOLD_MS 3000).
 // # [FORK] [V243] V6.4.1.243: FIX 11 x 11 French plate: the RESET shown before a restart read "STR" + "E X", it is now "RZ". WC_VERSION_STR in settings.h to raise to 243 by hand. File changed: WordClockWithWeb.ino.
 // # [FORK] [V243] V6.4.1.243: light sensor "None" (new default); automatic brightness needs a chosen sensor. Files changed: WordClockWithWeb.ino, settings.h, index.html (-> webpage.h).
@@ -511,6 +520,8 @@ struct PendingUpdate {  // declared here: the Arduino prototype generator needs 
   char tag[24];
 };
 struct ScSlot { char id[9]; uint16_t top[5]; char ini[5][4]; };   // 3 initials per score
+// [V244] what a settings backup holds besides the EEPROM records: town name (/city.txt) and game scores (/scores.bin)
+struct CfgExtra { uint32_t magic, crc; char city[64]; ScSlot sc[16]; };
 // [WXICON] drawing area of the weather icon (declared up here: the Arduino builder puts its function prototypes further down)
 struct WxCanvas { char px[12][14]; };
 
@@ -692,6 +703,7 @@ void alSnzRemap(const void* list, int oldN) {
 }
 int alBzIdx = -1;                 // [V35] entry whose sound plays right now (alarm: while it rings, reminder: during its pictures), -1 = none
 bool alBzTestReq = false;         // "test the buzzer" from the web page (runs in alTick(), not in the web handler)
+bool al11Used[2] = { false, false };  // 11 x 11: the minutes use this indicator dot in the current picture
 bool alIndReady = false;          // the buffer holds the picture of the clock (the A may fade / blink live)
 
 
@@ -701,6 +713,7 @@ bool layoutBig = false;       // false = standard panel (original letter plate) 
 // uses ledXY() with an 11 x 11 window, which sits PLATE16_X0 / PLATE16_Y0 LEDs away from the top left corner of the 16 x 16 matrix.
 // [V161] BaroTrend and txtSeg (+ TXT_SEG_* / TXT_STOP_*) are defined in settings.h, with the other types used in function signatures (sgRec, fgRec ...): the Arduino IDE puts the prototypes before the first function of this file.
 inline bool plate16() { return switchLangWeb == 3 && !layoutBig; }
+inline bool plate11() { return switchLangWeb == 3 && !plate16(); }  // French 11 x 11 plate
 inline int plateCols() { return plate16() ? 16 : 11; }
 inline int matrixEnd() { return plate16() ? 256 : MINUTE_LED_BASE; }  // LEDs below this number belong to the letter matrix
 // true = 14 x 14 plate with 200 LEDs (layout 2 of the web page): 14 x 14 letters in serpentine = LED 0..195, minute corners 196..199.
@@ -912,7 +925,7 @@ SET_LOOP_TASK_STACK_SIZE(40 * 1024);  // [V18] 256 LEDs (16 x 16 plate) need abo
 // ###########################################################################################################################################
 // # Version number of the code:
 // ###########################################################################################################################################
-#define WC_VERSION_STR "V6.4.1.243"
+#define WC_VERSION_STR "V6.4.1.244"
 const char* WORD_CLOCK_VERSION = WC_VERSION_STR;  // [V153] legend of the temperature bar evenly spaced, decimal separator option (point / comma / point + space). [V109] letter matrix V7: WIFI / INFO one column right, TROIS / QUATRE swapped. [V108] letter matrix V6: mmHg = M of L13 C08 + M of DEMIE. [V107] the M M of mmHg stay visible over the gauge. [V106] unit words only in the compact styles, scrolled unit text in the scroll styles. [V105] option "Show the unit" for the temperature / humidity too. [V104] option: show the pressure unit or not. [V103] letter matrix V5: the pressure unit is lit on the 16 x 16 plate. [V90] the sound / vibration of the New Year countdown follow the main switches Sound / Vibration of the greetings (OFF = nothing, options hidden on the web page). [V89] new sound 74 = The Final Countdown (Europe), SOUND / VIBRATION option of the New Year countdown (default: on, sound 74). [V88] test of the New Year countdown = 15 s, new test countdown + greeting (what = nycdgreet). [V87] New Year countdown on the 16 x 16 plate: big digits (6 x 10 LEDs each) centred on the inner 14 x 14 matrix. [V86] greetings sound / vibration: option fgMid ON = only with the first greeting of the day (00:00), OFF = no sound / vibration. [V79] each scrolling text: choice of the words of the plate (none / INFO / MESSAGE / INFO + MESSAGE). [V78] option "Confirmation when saving" (Display > Effects): switches the CONFIG + OK flash on the clock on / off. [V77] scrolling texts: option to show the word INFO (date / temperature / humidity / sunrise-sunset / countdown) or MESSAGE (free text, was INFO + MESSAGE) while the text runs. [V76] firmware update: the brightness is FROZEN at the last known value of the light sensor (no reading during the update). [V75] light sensor, 4 parts: (1) the delay setting is now the fade DURATION (time for the whole range, proportional to the distance, along the chosen curve; lumTick() compares with the last brightness really shown), (2) /api/lum + /api/status send lumTgt / lumFrom for the graph of the web page, (3) the fade goes on during scrolling texts / temperature / humidity / date and the animations, (4) the brightness follows the sensor during the games. [V71] one scroll speed (xt.cusSpeed, 20..500 ms) for the alarm / reminder / timer / birthday / notification / boot / update texts. [V70] update, French 16 x 16: "Mise à jour vers vX" scrolls once, then INFO MESSAGE only. [V69] update on the French 16 x 16 plate: only INFO MESSAGE, drawn once (faster upload). [V68] web page: light sensor pin moved to System > Hardware. [V67] ESP32: WiFi modem sleep off (faster web page). [V66] hardware page: only the usable GPIO are offered / accepted (flash, PSRAM, input only, ADC1 for the light sensor). [V65] fix: crash at startup on ESP32-WROVER (PSRAM), default LED pin 16 -> 18 and temperature pin 17 -> 25 when PSRAM is detected (settings.h). [V64] the password only protects the local update (port 2022), fix: the update server no longer starts without a password; Security section in the System tab. [V63] countdown: new texts (special dates + birthdays, day itself for special dates). [V60] end of the update on the 16 x 16 plate: OK / NOK, then the result text, then RESET only if OK (reboot); no progress bar at the end; running text time based. [V59] version raised to V6.4.1.59 (texts of the update on the clock, result page of the local update). // [V58] countdown of the birthdays / special dates: texts in lower case, only for special dates (not for birthdays). [V57] SOS in Morse code (vibration pattern 12, buzzer sound 13). [V56] 12 vibration patterns, 8 more buzzer sounds, vibrator power + passive buzzer volume. [V55] optional VIBRATOR independent of the buzzer (own switch / pattern / GPIO, record vbRec). [V54] sunrise / sunset as a module of its own (Texts tab, own record ssRec, location shared with the night mode; codes %s / %S of the date template removed). [V53] date format "own text" with date codes (ISO week number ...). [V52] date format as text (web page Texts > Date: format list, e.g. Samedi 12 décembre 2026). [V51] double press of the button cancels the recall of alarms / reminders (RAPPEL + NOK); the buzzer of a reminder keeps playing while its text scrolls. [V49] light sensor: curve of the auto brightness read from lum.curve (exponent 1 / 1.5 / 2 / 3, default square). [V47] stopwatch paused: the digits blink faster (CHR_BLINK_MS). [V46] alarms / reminders: the snooze survives a save (once-only entries), the other A / R letter keeps fading during a snooze, RAPPEL / ALARME / INFO / MESSAGE / degree sign / C follow the rainbow per letter, the C no longer takes the colour of the last digit. [V45] 16 x 16 matrix V4: reminder indicator = the R at the bottom right (L15 C15, was the W); web page: stopwatch buttons centred, dice display dots / digits. [V44] web page: dice game (Play tab), same-size tiles, centred buttons; lamp mode on the 16 x 16 plate = 14 x 14 matrix + 4 corners. [V43] web page: new alarm / reminder = once, select Once / Recurring. [V42] web page: one save bar for everything (Extras sections included). [V41] GitHub update on the 16 x 16 plate: same display as the local update (text, INFO MESSAGE, progress bar, RESET + OK / NOK). [V40] local OTA update in the colour style of the clock (text, INFO MESSAGE, bar). [V39] switch "hide the A / R" (web page Extras > Alarms, al2Rec.indOff) + web preview in sync. [V38] rainbow on the texts, 16 x 16 thermometer. [V37] thermometer bulb + gauge, test buttons stop the texts. [V36] minutes colour, button pin on the web page, auto snooze. [V34] ALARMS and REMINDERS (web page Extras > Alarms, /api/alarm, button: short = snooze / 1 s = stop, optional buzzer BUZZER_PIN, the A of the 16 x 16 plate shows an armed alarm). [V33] stopwatch (web page Extras + /api/timer?cmd=chrono...), timer: bar on L14 / flash colour / own end text / minutes + seconds presets, version shown at startup, Christmas snow + New Year sparkles on the clock, Halloween pumpkin / ghost / bats, pumpkin emoji (16). [V32] OK / NOK at the end of the OTA update (local upload and GitHub update), "OK" flashes on the clock when a setting is saved on the web page, OK / NOK at the end of the WiFi configuration. [V31] 16 x 16 plate: INFO MESSAGE / KM3L0TT lines swapped (text window centred, PLATE16_Y0 = 2), new words RAPPEL ALARME / RESET NOK OK / CONFIG WIFI / TIMER / alarm A, OTA bar on the word table (top line). [V30] lowercase + accented letters in scrolling texts, Halloween greeting every 30 min, QUART / DEMIE swapped on the 16 x 16 plate. [V29] greetings: every 2 min from 00:00 to 00:14, then every 30 min. [V28] New Year greeting: fireworks also before the French text. [V25] "Try a time" slider of the web page now also shows the time on the clock. [V24] new 16 x 16 plate letter layout: LE / DIX (minutes) / QUART / DEMIE / INFO / MESSAGE moved, new word MESSAGES, OTA screen uses the word table. Older: [V17] merge: fork V6.2.0.8 + N1cls V6.4.1 (lamp mode, sun night mode, MQTT / Home Assistant, restart log) + French 11x11 plate with the Space Age font. Older:  [V16] update: 3 download attempts, no WiFi power saving, last error shown in the web page; free text up to 80 characters; letter Z fixed. Older: [V15] the ambient effect also runs on the scrolling texts (date, temperature, humidity, own text, boot text). Older: [V14] interval text (boot text 2), rainbow per word / per letter, random colour interval, ambient mode in the colour mode. Older: [V13] the text (name / number) of a notification can be switched on / off for EVERY app (23 types, was 6), see xtRec.ntfOff32 and showNotify(). Older: [V12] ten more app icons (Signal, Outlook, X, Facebook, LinkedIn, TikTok, Snapchat, Reddit, Calendar, Zoom). Older: [V11] new app icons (WhatsApp, Telegram, Gmail redrawn; Discord, Teams, Instagram, Slack, YouTube, Spotify, Messenger added; the type may be an app name). Older: [V10 FIX] hostname number (WordClock<n>) is applied at boot before the WiFi connects and the clock restarts after changing it. Older notes: was "V6.2.0.1". [V6 CHANGE 1] was "V6.1.0.5" - ONE firmware for the standard and the big panel (web page: System > Layout). Older notes: [V5 CHANGE 4] was "V6.1.0.4" - emojis, Christmas / New Year greetings, Play tab (games). Older notes: [V4 CHANGE 5] was "V6.1.0.3" - date separator setting. Older notes:  // [V3 CHANGE 4] was "V6.1.0.2" - must be exactly the GitHub release tag. V6.1.0.3 = fix: temperature / humidity / date timers (see V3 CHANGE 1-3).
 // [V59] Marker inside the firmware file: the local update reads it from the uploaded .bin (otaScanVer) to show "Mise à jour vX.X.X.X" on the clock. Referenced by otaOwnVer(), so the linker keeps it.
 const char WC_VER_MARK[] = "@WCVER=" WC_VERSION_STR ";";
@@ -1747,6 +1760,18 @@ static bool vibRenum = false;  // [V93] true at the start if the vibrator record
 #define AL_SND_MAX 86          // [V93] 75..78 = Jingle Bells, Halloween, Addams Family, Toccata. [V84] 25..27 = Nokia style sounds, 15..24 = ten short notification sounds. [V82] 14 = Happy Birthday melody. [V56] sounds of an entry: 0..3 (old), 4 = silent, 5..12 (new), [V57] 13 = SOS in Morse code
 inline bool alSndOk(int v) { return v >= 0 && v <= AL_SND_MAX && v != 4; }  // a real sound (not "silent")
 void vbWrite();                // defined behind VB_OFFSET
+// [V244] master volume / strength. bz: 0 = each option, 1 = same everywhere, 2 = maximum (options are a % of it). vib: 0 = each option, 1 = same
+#define MS_MAGIC 0x4D53
+struct msRec { uint16_t magic; uint8_t bz, vol, vib, pow, btnW; } msCfg = { MS_MAGIC, 0, 100, 0, 100 };
+inline unsigned msVol(unsigned own) {
+  if (msCfg.bz == 1) return msCfg.vol;
+  if (msCfg.bz == 2) { unsigned v = (own * msCfg.vol) / 100; return v < 5 ? 5 : v; }
+  return own;
+}
+inline int msPow(int own) { return msCfg.vib ? msCfg.pow : own; }
+bool tmOn = false, tmAuto = true, tmDirty = false, tmBtnPrev = false;  // [V244] test mode
+int tmTest = 0, tmStep = 0, tmLen = 1;
+unsigned tmSpeed = 400;
 // [FIX] COUNTDOWN of the birthdays / special dates (web page Alarms > Birthdays: "Compte à rebours"). Own record behind ALL other records (CD_OFFSET, after vbRec), so no saved setting moves.
 // The entries have no year: the countdown goes to the NEXT occurrence of the day / month (this year, or next year when the date has passed).
 struct cdRec {
@@ -2148,7 +2173,8 @@ struct tempRec {
 #define OB_OFFSET (((BY_OFFSET + sizeof(byRec) + 3) / 4) * 4)  // [V236] behind the birthday year record
 #define RP_OFFSET (((OB_OFFSET + sizeof(obRec) + 3) / 4) * 4)  // [V236] behind the status LED record
 #define WL_OFFSET (((RP_OFFSET + sizeof(rpRec) + 3) / 4) * 4)  // [WLED]
-#define EEPROM_SIZE (WL_OFFSET + sizeof(wlRec))
+#define MS_OFFSET (((WL_OFFSET + sizeof(wlRec) + 3) / 4) * 4)  // [V244] behind the last record
+#define EEPROM_SIZE (MS_OFFSET + sizeof(msRec))
 static_assert(EEPROM_SIZE <= 4096, "EEPROM records no longer fit into 4096 bytes");
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
@@ -2251,6 +2277,10 @@ void pnWrite() {  // [PIN] PIN code of the web page
 void cdWrite() {  // [FIX] countdown of the birthdays
   cdCfg.magic = CD_MAGIC;
   EEPROM.put(CD_OFFSET, cdCfg);
+  EEPROM.commit();
+}
+void msWrite() {
+  EEPROM.put(MS_OFFSET, msCfg);
   EEPROM.commit();
 }
 void vbWrite() {  // [V55]
@@ -2800,7 +2830,7 @@ void playStartupSignature() {
       for (int i = 0; i < 3; i++) {
         FrId id = (i == 0) ? W_SEB_S : ((i == 1) ? W_SEB_E : W_SEB_B);
         const FrWord w = frW(id);
-        uint16_t hue = (i * 21845L) + (step * 700);
+        uint16_t hue = (step * 700) - (i * 9362L);  // same colour step per letter as KM3L0TT
         uint32_t color = pixels.gamma32(pixels.ColorHSV(hue, 255, val));
         setPx(FR_LED(w.row, w.c0), color);
       }
@@ -3987,6 +4017,9 @@ void readEEPROM() {
   for (int i = 0; i < AL_MAX; i++) if (vbCfg.ep[i] > VB_NPAT) vbCfg.ep[i] = vbCfg.pat;
   vbCfg.pow = (uint8_t)constrain((int)vbCfg.pow, 10, 100);
   vbCfg.bzVol = (uint8_t)constrain((int)vbCfg.bzVol, 5, 100);
+  EEPROM.get(MS_OFFSET, msCfg);
+  if (msCfg.magic != MS_MAGIC || msCfg.bz > 2 || msCfg.vib > 1 || msCfg.vol < 5 || msCfg.vol > 100 || msCfg.pow < 10 || msCfg.pow > 100) msCfg = { MS_MAGIC, 0, 100, 0, 100 };
+  if (msCfg.btnW > 1) msCfg.btnW = 0;
 
   // [FIX] countdown of the birthdays (off, 30 days before, every 2 hours if nothing is stored yet):
   EEPROM.get(CD_OFFSET, cdCfg);
@@ -5826,6 +5859,11 @@ static uint32_t txtWindCellColor(int k) {  // [V225 update] colour of the cell k
   const float h = k <= 2 ? 120.0f : k == 3 ? 75.0f : k <= 6 ? 30.0f : k == 7 ? 15.0f : 0.0f;  // plateaus centred on the dots (cells 0-2 / 4-6 / 8-11), ONE gradient cell on each limit (3 and 7), like the temperature / humidity
   return pixels.gamma32(pixels.ColorHSV((uint16_t)(h * 65536.0f / 360.0f), 255, 255));
 }
+static uint32_t txtWind11Color(int k) {  // 11 x 11 wind gauge, cell k (0 = L10 .. 6 = L4): pure colour on the dots (1 / 3 / 5), gradient cells 2 and 4
+  static const float hue[7] = { 120.0f, 120.0f, 75.0f, 30.0f, 15.0f, 0.0f, 0.0f };
+  return pixels.gamma32(pixels.ColorHSV((uint16_t)(hue[k] * 65536.0f / 360.0f), 255, 255));
+}
+static const float TXT_WIND11_T[7] = { 1.0f, 20.0f, 35.0f, 50.0f, 65.0f, 85.0f, 100.0f };  // km/h at which each cell lights
 static float txtWindRaw = 0.0f;   // [V225 update] wind in km/h WITHOUT the clamp 0..100 of the gauge (above 100 km/h the flag blinks red)
 static const float TXT_WIND_T[12] = { 1.0f, 15.0f, 30.0f, 35.0f, 40.0f, 45.0f, 50.0f, 55.0f, 60.0f, 70.0f, 85.0f, 100.0f };  // km/h at which each cell of the wind gauge lights
 static uint32_t txtWindFlagColor(float kmh) {  // [V225 update] colour of the flag (triangle) = colour of the top lit cell of the gauge (green below 1 km/h)
@@ -5921,11 +5959,37 @@ static uint32_t txtDimColor(uint32_t c, int pct) {  // [V38] a colour at pct per
   return pixels.Color(r, g, b);
 }
 
+static int txt11Level = 0;  // 11 x 11: lit cells of the gauge of the last picture (start of the trend dot)
 void txtDrawBar(bool isTemp, float v) {
   float frac = txtBarPress ? (v - TXT_BAR_PRESS_MIN) / (TXT_BAR_PRESS_MAX - TXT_BAR_PRESS_MIN) : isTemp ? (v - TXT_BAR_TEMP_MIN) / (TXT_BAR_TEMP_MAX - TXT_BAR_TEMP_MIN) : v / 100.0f;
   if (frac < 0.0f) frac = 0.0f;
   if (frac > 1.0f) frac = 1.0f;
   const bool is16 = plate16();
+  if (plate11()) {  // 11 x 11: no bulb. Legend C1, gauge C2: white base on L11 (E), 10 cells L10 .. L1
+    const uint32_t white = pixels.Color(255, 255, 255);
+    const uint32_t track = txtDimColor(white, TXT_BAR16_TRACK_PCT);
+    const float lo = txtBarPress ? TXT_BAR_PRESS_MIN : isTemp ? TXT_BAR_TEMP_MIN : TXT_BAR_HUM_MIN;
+    const float hi = txtBarPress ? TXT_BAR_PRESS_MAX : isTemp ? TXT_BAR_TEMP_MAX : TXT_BAR_HUM_MAX;
+    if (txtBarWind) {  // wind: white base on L11, 7 cells L10 .. L4, flag above (drawn by txtShowCompact), legend 20 / 50 / 85 km/h
+      setPxKeep(ledXY(1, 0), txtDimColor(white, TXT_BAR16_BULB_PCT));
+      for (int k = 0; k < 7; k++) setPxKeep(ledXY(1, 1 + k), v >= TXT_WIND11_T[k] ? txtWind11Color(k) : track);
+      for (int k = 1; k < 7; k += 2) setPxKeep(ledXY(0, 1 + k), txtDimColor(txtWind11Color(k), TXT_BAR_LEGEND_PCT));
+      return;
+    }
+    const int n = txt11Level = constrain((int)lroundf(3.0f + 6.0f * (v - lo) / (hi - lo)), 0, 10);  // the fill ends on the dot at MIN (3 cells) and at MAX (9 cells)
+    setPxKeep(ledXY(1, 0), txtDimColor(white, TXT_BAR16_BULB_PCT));
+    for (int k = 0; k < 10; k++) {
+      uint32_t c = track;
+      if (k < n) c = (isTemp && !txtBarPress) ? txtBarColor(true, lo + ((float)k - 2.0f) * (hi - lo) / 6.0f) : txtBarColor(isTemp, v);
+      setPxKeep(ledXY(1, 1 + k), c);
+    }
+    for (int i = 0; i < 3; i++) {  // 3 legend dots: cells 3 / 6 / 9 = MIN / MID / MAX
+      const int k = 2 + 3 * i;
+      const uint32_t c = txtBarColor(isTemp, lo + (hi - lo) * (float)i / 2.0f);
+      setPxKeep(ledXY(0, 1 + k), txtDimColor(c, TXT_BAR_LEGEND_PCT));
+    }
+    return;
+  }
   if (txtBarWind && is16) {  // [WINDBAR] v in km/h. [WINDSCALE] ONE white dot on L15 (base), then 12 cells L14 .. L03 in column C03: green L14-L12 (3), orange L11-L06 (6), red L05-L03 (3); every cell has the colour of its zone
     const float* T = TXT_WIND_T;  // km/h at which each cell lights: green up to 30, orange 30..60 (5 km/h per LED), red from 60 to 100
     int n = 0;
@@ -6000,6 +6064,61 @@ void txtDrawBar(bool isTemp, float v) {
 #define TXT_DEC16_ROW 11      // line of the decimal point AND bottom line of the decimal digit ([V101] 11 = L12: the whole block is one row higher than in V80, where it was 12 = L13)
 #define TXT_DEC16_PT_COL 6    // column of the decimal point (6 = C07, the T of QUART)
 #define TXT_DEC16_DIG_COL 8   // first (left) column of the decimal digit (8 = C09)
+// 11 x 11: decimal digit under the last digit of the number (L7 .. L11), point 2 columns to its left, like the 16 x 16
+static void txtDrawDec11(int xDig, int nInt, int dec) {
+  if (!plate11() || dec < 0 || dec > 9) return;
+  if (txtDigitsMulti) txtUnit = txtPerLetter() ? nInt : 0;
+  setLED(ledXY(xDig - 2, 0), ledXY(xDig - 2, 0), -1);
+  if (txtDigitsMulti) txtUnit = txtPerLetter() ? nInt + 1 : 0;
+  for (int r = 0; r < 5; r++) {
+    for (int c = 0; c < 3; c++) {
+      if (TXT_FONT3X5[dec][r] & (4 >> c)) setLED(ledXY(xDig + c, 4 - r), ledXY(xDig + c, 4 - r), -1);
+    }
+  }
+  txtUnit = -1;
+}
+static int baroSymbolBri(int lvl, unsigned long e);  // defined in the BAROMETER block below
+static int txtMm = 0;  // 11 x 11 compact: -1 = min of the day, 1 = max, 0 = none (set by the callers)
+static void txt11Led(int x, int y, int pct) {  // one LED in the colour of the degree sign, at pct percent
+  txtUnit = txtPerLetter() ? 10 : 1;
+  const int led = ledXY(x, y);
+  setLED(led, led, 1);
+  txtUnit = -1;
+  if (pct < 100) {
+    const int ph = physLED(legacyLedIdx(led));
+    if (ph >= 0 && ph < NUMPIXELS) {
+      pixels.setPixelColor(ph, txtDimColor(pixels.getPixelColor(ph), max(1, pct)));
+      ambKeep[ph] = true;
+    }
+  }
+}
+// 11 x 11 compact: min / max and trend effects, painted over the finished picture. e = ms since the picture appeared, lvl = -2..+2 (99 / 0 = nothing)
+static void txt11Paint(int lvl, unsigned long e, bool withBar, bool press) {
+  if (!plate11()) return;
+  if (txtMm) {  // C11: MAX = L3 .. L6 running upwards, MIN = L6 .. L9 running downwards
+    const int step = (int)((e / 150UL) % 4UL), head = txtMm > 0 ? 5 + step : 5 - step;
+    txt11Led(10, head, 100);
+    if (step > 0) txt11Led(10, head - txtMm, 30);
+  }
+  if (lvl == 99 || lvl == 0) return;
+  const int dir = lvl > 0 ? 1 : -1;
+  if (withBar) {  // a white dot runs from the level up / down the gauge (L10 .. L1)
+    const int from = dir > 0 ? constrain(txt11Level - 1, 0, 6) : constrain(txt11Level - 1, 3, 9);
+    const int len = dir > 0 ? 10 - from : from + 1;
+    const int k = from + dir * (int)((e / (abs(lvl) >= 2 ? 80UL : 220UL)) % (unsigned long)len);
+    setPxKeep(ledXY(1, 1 + k), pixels.Color(255, 255, 255));
+  } else if (press) {  // barometer: running light on C1 (the digits take two lines)
+    const int step = (int)((e / (abs(lvl) >= 2 ? 80UL : 220UL)) % 5UL), head = dir > 0 ? 3 + step : 7 - step;
+    txt11Led(0, head, 100);
+    if (step > 0) txt11Led(0, head - dir, 30);
+  } else {  // arrow L8 - L9, C1 - C3: breathing (moderate) or blinking (rapid)
+    const int bri = baroSymbolBri(lvl, e);
+    if (bri <= 0) return;
+    const int pct = (bri * 100) / 255;
+    txt11Led(1, dir > 0 ? 3 : 2, pct);
+    for (int x = 0; x < 3; x++) txt11Led(x, dir > 0 ? 2 : 3, pct);
+  }
+}
 static void txtDrawDec16(int nInt, int dec, int dx = 0) {  // [FEELPULSE] dx = columns the whole block is moved (the digits of the compact without bar are moved by 1)  // nInt = number of characters of the integer part (colour units: point = nInt, digit = nInt + 1)
   if (!plate16() || dec < 0 || dec > 9) return;
   if (txtDigitsMulti) txtUnit = txtPerLetter() ? nInt : 0;
@@ -6029,6 +6148,7 @@ static int baroSymbolBri(int lvl, unsigned long e);
 // [FEELPULSE] FEELS-LIKE TEMPERATURE (16 x 16, compact styles): EXT AND the R of the bottom right corner (L15 C15, the letter of the reminder indicator, here = "Ressenti")
 // breathe together while the value is shown, so the feels-like is told apart from the measured outside temperature (EXT steady, no R). Set by the callers around the call.
 static bool txtFeelPulse = false;
+static bool txtExtBlink = false;  // 11 x 11: OUTSIDE temperature / humidity shown -> the E of L11 C2 blinks (set by the callers)
 static int txtFeelBri(unsigned long e) {  // 20..255, one breath = 1.6 s
   const float ph = (float)(e % 1600UL) / 1600.0f;
   return 20 + (int)(235.0f * (0.5f - 0.5f * cosf(6.2831853f * ph)));
@@ -6060,12 +6180,14 @@ static void txtWindFlag(uint32_t color, bool small = false) {  // [WINDFLAG] 7 p
   setPxKeep(p16(2, PLATE16_X0 + 2), color);
 }
 bool txtShowCompact(const char* num, char unit, bool withBar, float raw, int dec = -1) {  // [V80] dec = decimal digit 0..9 (16 x 16 only), -1 = none
+  const bool neg11 = plate11() && unit == 'C' && num[0] == '-';  // 11 x 11: the minus sign is M I D (L6), not a character of the number
+  if (neg11) num++;
   int w = txtSmallWidth(num);
   const bool windTri = txtBarWind && plate16();  // [WINDBAR] the triangle needs the left columns too, with or without the gauge
   const bool split = windTri && strlen(num) == 3;  // [V225 update] wind of 100 or more: hundreds on top, tens + units below (on one line the number covered KM/H, C15)
   if (split) w = txtSmallWidth(num + 1);
   const bool barRequested = withBar;  // [FEELPULSE] compact WITHOUT bar = the style asked for (not the fallback below)
-  int areaX = (withBar || windTri) ? 3 : 0;   // first column of the area for number + unit [V37] the thermometer uses the 3 left columns
+  int areaX = (withBar || windTri) ? (plate11() ? 2 : 3) : 0;   // first column of the area for number + unit [V37] the thermometer uses the 3 left columns
   int areaW = txtCols() - areaX;  // columns of that area
   if (w > areaW && withBar) {    // 3 characters do not fit next to the thermometer: layout without it
     withBar = false;
@@ -6087,6 +6209,13 @@ bool txtShowCompact(const char* num, char unit, bool withBar, float raw, int dec
   const int trend = txtTrend;
   const bool wBlink = windTri && txtWindRaw > 100.0f;  // [V225 update] wind above 100 km/h: the flag blinks red
   bool wOn = true;
+  const bool extE = txtExtBlink && plate11();
+  const bool wind11 = txtBarWind && plate11();  // 11 x 11 wind: flag at the foot, V blinks
+  const unsigned long eMs = txtFeelPulse ? 150UL : 500UL;  // feels-like = fast blink
+  bool eOn = true, vOn = true, fOn = true, mOn = true;
+  const bool trend11 = plate11() && txtTrend != BARO_NONE && txtTrend != 0;
+  const bool anim11 = trend11 || (plate11() && txtMm != 0);
+  unsigned long e11 = 0;
   const bool sym = plate16() && trend != BARO_NONE;  // [V145] trend symbol + / - / = (16 x 16 only, same letters and rhythm as the barometer)
   auto frame = [&](int bri) {  // [V145] one complete picture (redrawn for every step of the animation of the symbol)
     dunkel();
@@ -6097,14 +6226,50 @@ bool txtShowCompact(const char* num, char unit, bool withBar, float raw, int dec
       txtSmallK0 = 1;
       txtDrawSmall(num + 1, areaX + (areaW - w) / 2 + dx, txtTopRow() - 5);
       txtSmallK0 = 0;
-    } else txtDrawSmall(num, areaX + (areaW - w) / 2 + dx, unit ? txtTopRow() : 7);  // [V100] the number is one row higher on the 11-row windows ([V101] the decimal point + digit too: the whole block moves up)        // digits in rows 5..9 ([V99] unit 0 = no unit sign (pressure): digits in rows 3..7, centred)
-    if (unit && !txtHideUnit && !(plate16() && (unit == 'C' || unit == '%'))) txtSmallUnit(unit, areaX + (areaW - 5) / 2, 1);  // unit in rows 1..3 (16 x 16: the lit C of the plate is the unit)
-    if (dec >= 0) txtDrawDec16((int)strlen(num), dec, dx);  // [V80] decimal point (L13 C07) + decimal digit (L13, C09-C11)
+    } else txtDrawSmall(num, areaX + (areaW - w) / 2 + dx, (unit && !wind11) ? txtTopRow() : 7);  // [V100] the number is one row higher on the 11-row windows ([V101] the decimal point + digit too: the whole block moves up)        // digits in rows 5..9 ([V99] unit 0 = no unit sign (pressure): digits in rows 3..7, centred)
+    const bool degO = plate11() && unit == 'C';  // 11 x 11: the degree sign is the O of ZERO (L1 C11)
+    if (degO && !txtHideUnit && areaX + (areaW - w) / 2 + w <= 10) {
+      if (txtDigitsMulti) txtUnit = txtPerLetter() ? 10 : 1;
+      setLED(ledXY(10, 10), ledXY(10, 10), -1);
+      txtUnit = -1;
+    }
+    if (unit && !degO && !txtHideUnit && !(plate16() && (unit == 'C' || unit == '%'))) txtSmallUnit(unit, areaX + (areaW - 5) / 2 + ((trend11 && !withBar) ? 1 : 0), 1);  // unit in rows 1..3 (16 x 16: the lit C of the plate is the unit)
+    if (dec >= 0) {
+      if (plate11()) txtDrawDec11(strlen(num) >= 3 ? areaX + (areaW - 3) / 2 : areaX + (areaW - w) / 2 + w - 3,  // 3 characters: decimal centred
+                                   (int)strlen(num), dec);
+      else txtDrawDec16((int)strlen(num), dec, dx);
+    }  // [V80] decimal point (L13 C07) + decimal digit (L13, C09-C11)
     if (windTri) {  // [WINDFLAG] pointed flag: 2 columns x 3 lines (C02 + C03, L02-L04) and the tip on L03 C04 (C05 stays dark in front of the digits)
       const uint32_t o = wBlink ? txtWindCellColor(11) : txtWindFlagColor(txtWindRaw);  // [V225 update] flag = colour of the wind, red when blinking
       txtWindFlag(o, withBar);  // [WINDSMALL]
     }
     if (withBar) txtDrawBar(unit == 'C', raw);
+    if (wind11) {
+      int top = 0;  // flag = colour of the top lit cell of the gauge
+      while (top < 6 && txtWindRaw >= TXT_WIND11_T[top + 1]) top++;
+      const uint32_t o = !fOn ? 0 : txtWind11Color(txtWindRaw > 100.0f ? 6 : top);
+      for (int y = 8; y <= 10; y++) setPxKeep(ledXY(1, y), o);  // pole L1 .. L3
+      setPxKeep(ledXY(2, 9), o);                              // tip L2 C3
+      if (vOn) {                                              // V of L10 C1
+        txtUnit = txtPerLetter() ? 10 : 1;                    // rainbow: own colour, not the one of the digits
+        setLED(ledXY(0, 1), ledXY(0, 1), -1);
+        txtUnit = -1;
+      }
+    }
+    if (extE) {  // blink of the E (it is also the base of the gauge)
+      if (!eOn) setPxKeep(ledXY(1, 0), 0);
+      else if (!withBar || switchRainBow == 1) {              // rainbow: coloured like the degree sign, also as the base of the gauge
+        txtUnit = txtPerLetter() ? 10 : 1;
+        setLED(ledXY(1, 0), ledXY(1, 0), -1);
+        txtUnit = -1;
+      }
+    }
+    if (neg11 && mOn) {  // minus sign L6 C1 - C3, drawn over the gauge
+      txtUnit = txtPerLetter() ? 10 : 0;  // per word: colour of the digits
+      for (int x = 0; x < 3; x++) setLED(ledXY(x, 5), ledXY(x, 5), -1);
+      txtUnit = -1;
+    }
+    txt11Paint(trend, e11, withBar, false);
     if (wBlink && !wOn) txtWindFlag(0, withBar);  // [V225 update] blink off phase: the 7 pixels of the flag go dark (gauge cells L04 / L03 included)
     if (sym) baroSymbolPaint(trend, bri, symDx);  // [V145] [FEELPULSE] 1 column to the left in the compact style without bar
     if (pulse) txtFeelPaint(pbri);  // [FEELPULSE] EXT + R breathe (feels-like)
@@ -6116,6 +6281,21 @@ bool txtShowCompact(const char* num, char unit, bool withBar, float raw, int dec
       pbri = txtFeelBri(millis() - t0);
       frame(255);
       if (!textDelay(40)) break;
+    }
+  } else if (extE || wind11 || neg11 || anim11) {  // 11 x 11: E (outside) / V (wind) 500 ms, E 150 ms for the feels-like, flag above 100 km/h 400 ms
+    const unsigned long t0 = millis();
+    int last = -1;
+    while (millis() - t0 < (unsigned long)txt.holdMs) {
+      const unsigned long e = millis() - t0;
+      eOn = ((e / eMs) & 1UL) == 0;
+      vOn = ((e / 500UL) & 1UL) == 0;
+      fOn = txtWindRaw <= 100.0f || ((e / 400UL) & 1UL) == 0;
+      mOn = ((e / 500UL) & 1UL) == 0;
+      const int state = (extE && eOn ? 1 : 0) | (wind11 && vOn ? 2 : 0) | (wind11 && fOn ? 4 : 0) | (neg11 && mOn ? 8 : 0);
+      e11 = e;
+      if (anim11) { frame(255); if (!textDelay(40)) break; continue; }
+      if (state != last) { last = state; frame(255); }
+      if (!textDelay(20)) break;
     }
   } else if (wBlink) {  // [V225 update] 400 ms on / 400 ms off, redrawn only when the phase changes
     const unsigned long t0 = millis();
@@ -6226,13 +6406,15 @@ static int baroSymbolBri(int lvl, unsigned long e) {
 // so it is only 7 columns wide: it fits next to the thermometer on every plate (11 x 11: 8 columns free, 16 x 16: 11). Line 1 = the top 5 rows, line 2 = the bottom 5 rows (rows 0..4).
 // [V114] trend = BARO_NONE (nothing) or -2..+2: on the 16 x 16 plate the trend symbol is lit with the letters of the plate while the number stays (animated, see baroSymbolBri()).
 bool txtShowPressCompact(const char* l1, const char* l2, bool withBar, float hpa, bool point, int trend = BARO_NONE, bool shift = false) {  // [FEELPULSE] shift = barometer, compact WITHOUT bar: digits 1 pixel to the right, trend symbol 1 pixel to the left  // false = does not fit. point = inHg: a decimal point 2 columns before the second line (only where it is free)
-  const int areaX = withBar ? 3 : 0, areaW = txtCols() - areaX;  // with the bar: the thermometer uses the 3 left columns
+  const int areaX = withBar ? (plate11() ? 2 : 3) : 0, areaW = txtCols() - areaX;  // with the bar: the thermometer uses the 3 left columns
   const int w1 = txtSmallWidth(l1), w2 = txtSmallWidth(l2);
   if (w1 > areaW || w2 > areaW) return false;
   const bool sym = plate16() && trend != BARO_NONE;
   const int x1 = areaX + (areaW - w1) / 2, x2 = areaX + (areaW - w2) / 2;
   const int dx1 = (shift && plate16() && x1 + 1 + w1 <= txtCols() - 2) ? 1 : 0, dx2 = (shift && plate16() && x2 + 1 + w2 <= txtCols() - 2) ? 1 : 0;
   const int symDx = (shift && plate16()) ? 1 : 0;
+  const bool anim11 = plate11() && (txtMm != 0 || (trend != BARO_NONE && trend != 0));
+  unsigned long e11 = 0;
   auto frame = [&](int bri) {  // one complete picture (redrawn for every animation step)
     dunkel();
     txtDecorPaint();
@@ -6249,9 +6431,17 @@ bool txtShowPressCompact(const char* l1, const char* l2, bool withBar, float hpa
     }
     if (withBar) txtDrawBar(false, hpa);                   // txtBarPress is set by the caller: pressure colours / scale / dome bulb
     if (sym) baroSymbolPaint(trend, bri, symDx);           // [V114] trend symbol
+    txt11Paint(trend, e11, withBar, true);
     showLimited();
   };
-  if (!sym || trend == 0 || txt.holdMs < 200) {  // no symbol / steady (=): one picture for the whole hold time
+  if (anim11) {
+    const unsigned long t0 = millis();
+    while (millis() - t0 < (unsigned long)txt.holdMs) {
+      e11 = millis() - t0;
+      frame(255);
+      if (!textDelay(40)) break;
+    }
+  } else if (!sym || trend == 0 || txt.holdMs < 200) {  // no symbol / steady (=): one picture for the whole hold time
     frame(255);
     textDelay(txt.holdMs);
   } else {                                        // fade (+ / - slow, moderate) or fast blink (rapid): a new picture every 40 ms during the hold time
@@ -7102,7 +7292,7 @@ static void wxShowCompactValue(int st, float v, int sym) {  // compact min / max
   char num[8];
   txtDecorSym = sym;
   const int tx10 = (int)lroundf(v * 10.0f);
-  const bool cdec = plate16() && xoCfg.t.dec && (abs(tx10) % 10) != 0;
+  const bool cdec = (plate16() || plate11()) && xoCfg.t.dec && (abs(tx10) % 10) != 0;
   if (cdec) snprintf(num, sizeof(num), "%s%d", tx10 < 0 ? "-" : "", abs(tx10) / 10);
   else snprintf(num, sizeof(num), "%d", (int)lroundf(v));
   txtDecorN = txtPerLetter() ? (int)strlen(num) + (cdec ? 2 : 0) : 1;
@@ -7111,7 +7301,11 @@ static void wxShowCompactValue(int st, float v, int sym) {  // compact min / max
   txtHideUnit = !xoCfg.t.unit;
   txtBarLegRight = true;
   txtBarSym = true;
+  txtExtBlink = true;
+  txtMm = sym == 99 ? 0 : sym;
   txtShowValue(st, xoCfg.t.speed, num, num, 'C', v, cdec ? abs(tx10) % 10 : -1);
+  txtExtBlink = false;
+  txtMm = 0;
   txtBarSym = false;
   txtBarLegRight = false;
   txtHideUnit = false;
@@ -7235,9 +7429,11 @@ static void thShowHumMinMax() {
     v.trend = v.cmf = 0;
     for (int k = 0; k < 2 && !animAbortReq; k++) {
       txtDecorSym = plate16() ? (k ? 1 : -1) : 99;
+      txtMm = k ? 1 : -1;
       thShowHum(v, k ? wxData.hmax : wxData.hmin, NAN, true);
     }
     txtDecorSym = 99;
+    txtMm = 0;
     return;
   }
   AmbTextScope ambScope;
@@ -8009,7 +8205,7 @@ static void thShowTemp(const ThSet& v, float t, float refT, bool outside, const 
   static const char* const DEC_SEP[4] = { ".", "\x05", " \x05 ", " \x06 " };  // [V153] point / comma / spaced comma / spaced point (\x05 = comma glyph, \x06 = isolated dot, see drawText(); scroll styles only: the compact styles keep the point)
   snprintf(numDec, sizeof(numDec), "%s%d%s%d", tx10 < 0 ? "-" : "", abs(tx10) / 10, DEC_SEP[v.style < 2 ? v.decSep : 0], abs(tx10) % 10);
   const bool useDec = v.dec && (abs(tx10) % 10) != 0;  // [V158] decimal 0 = integer text numInt in the scroll styles too ("21", not "21.0"; no stop on the decimal part)
-  const bool cdec = plate16() && v.dec && (v.style == 2 || v.style == 3) && (abs(tx10) % 10) != 0;  // decimal 0: nothing is shown (neither point nor digit)  // [V80] compact + decimal (16 x 16): integer part TRUNCATED + decimal digit
+  const bool cdec = (plate16() || plate11()) && v.dec && (v.style == 2 || v.style == 3) && (abs(tx10) % 10) != 0;  // decimal 0: nothing is shown (neither point nor digit)  // [V80] compact + decimal (16 x 16): integer part TRUNCATED + decimal digit
   char numCmp[8];
   snprintf(numCmp, sizeof(numCmp), "%s%d", tx10 < 0 ? "-" : "", abs(tx10) / 10);
   txtHideUnit = !v.unit;  // [V105]
@@ -8019,8 +8215,10 @@ static void thShowTemp(const ThSet& v, float t, float refT, bool outside, const 
   txtBarLegRight = outside;  // [XLEG]
   txtCmf = word ? word : (v.cmf ? thCmfWord(true, t) : nullptr);  // [V149]
   if (v.style == 3 || (v.style == 2 && txtTrend != BARO_NONE && plate16())) txtDecor &= (uint8_t)~2;  // [V114] compact + bar: the word MESSAGE is inside the gauge, never lit. [V145] compact + trend: MESSAGE is under the symbol (SSA)
-  txtDecorN = txtPerLetter() ? (int)strlen(useDec && !(plate16() && (v.style == 2 || v.style == 3) && !cdec) ? numDec : numInt) : 1;  // [V46] the degree sign / C continue after the digits (colour never like the last digit)
+  txtDecorN = txtPerLetter() ? (int)strlen(useDec && !((plate16() || plate11()) && (v.style == 2 || v.style == 3) && !cdec) ? numDec : numInt) : 1;  // [V46] the degree sign / C continue after the digits (colour never like the last digit)
+  txtExtBlink = outside;
   txtShowValue(v.style, v.speed, useDec ? numDec : numInt, cdec ? numCmp : numInt, 'C', t, cdec ? abs(tx10) % 10 : -1);  // [V2] + raw value for the bar
+  txtExtBlink = false;
   txtTrend = BARO_NONE;  // [V145]
   txtBarSym = false;     // [V147]
   txtBarLegRight = false;  // [XLEG]
@@ -8085,7 +8283,9 @@ static void thShowHum(const ThSet& v, float h, float refH, bool outside) {  // [
   txtCmf = v.cmf ? thCmfWord(false, h) : nullptr;  // [V149]
   if (v.style == 3 || (v.style == 2 && txtTrend != BARO_NONE && plate16())) txtDecor &= (uint8_t)~2;  // [V114] compact + bar: MESSAGE is inside the gauge. [V145] compact + trend: MESSAGE is under the symbol (SSA)
   txtDecorN = txtPerLetter() ? (int)strlen(num) : 1;  // [V46] see showCurrentTemp()
-  txtShowValue(v.style, v.speed, num, num, '%', (float)humInt, -1);  // [V2] + raw value for the bar
+  txtExtBlink = outside;
+  txtShowValue(v.style, v.speed, num, num, '%', (float)humInt, -1);
+  txtExtBlink = false;  // [V2] + raw value for the bar
   txtTrend = BARO_NONE;  // [V145]
   txtBarSym = false;     // [V147]
   txtBarLegRight = false;  // [XLEG]
@@ -8199,7 +8399,7 @@ static void pressShowMinMax() {
     if (sp && prCfg.noUnit) *sp = 0;
   }
   const uint8_t decor = TXT_DECOR(0, TXT_W_PRESS);
-  if (plate16() && !words) {  // one value after the other, - / + lit
+  if ((plate16() || (plate11() && prCfg.style >= 2)) && !words) {  // one value after the other, - / + lit (11 x 11: running light)
     for (int k = 0; k < 2 && !animAbortReq; k++) {
       const float p = k ? wxData.pmax : wxData.pmin;
       txtDecorSym = k ? 1 : -1;
@@ -8218,7 +8418,9 @@ static void pressShowMinMax() {
         txtDecorN = txtPerLetter() ? (int)max(strlen(l1), strlen(l2)) : 1;
         txtBarPress = true;
         txtBarSym = true;
+        txtMm = k ? 1 : -1;
         done = txtShowPressCompact(l1, l2, prCfg.style == 3, p, prCfg.unit == 2, BARO_NONE, prCfg.style != 3);
+        txtMm = 0;
         txtBarPress = false;
         txtBarSym = false;
       }
@@ -11303,10 +11505,14 @@ void handleApiExtrasGet() {
   bz["mel"] = al2.bzMel;
   bz["pin"] = al2.bzPin;
   bz["ok"] = alBzPin >= 0;  // the pin is usable and prepared
+  bz["smode"] = msCfg.bz;
+  bz["svol"] = msCfg.vol;
   bz["vol"] = vbCfg.bzVol;  // [V56] volume of a passive buzzer, percent
   JsonObject vb = al["vib"].to<JsonObject>();  // [V55] vibrator, independent of the buzzer (the pin is set in System > Hardware: cfg pins.vib)
   vb["on"] = vbCfg.on;
   vb["pat"] = vbCfg.pat;
+  vb["gen"] = msCfg.vib;
+  vb["gpow"] = msCfg.pow;
   vb["pow"] = vbCfg.pow;  // [V56] strength, percent
   vb["pin"] = vbCfg.pin;
   vb["ok"] = vbPin >= 0;  // the pin is usable and prepared
@@ -11561,12 +11767,14 @@ void handleApiExtrasPost() {
       if (!bzIn["on"].isNull()) al2.bzOn = (bzIn["on"] | 0) ? 1 : 0;
       if (!bzIn["type"].isNull()) al2.bzType = (uint8_t)constrain((int)(bzIn["type"] | 0), 0, 1);
       if (!bzIn["mel"].isNull()) { int m = bzIn["mel"] | 0; if (alSndOk(m)) al2.bzMel = (uint8_t)m; }  // [V56] 0..3 or 5..12
+      if (!bzIn["smode"].isNull()) { msCfg.bz = (uint8_t)constrain((int)(bzIn["smode"] | 0), 0, 2); msCfg.vol = (uint8_t)constrain((int)(bzIn["svol"] | 100), 5, 100); msWrite(); }
       if (!bzIn["vol"].isNull()) { vbCfg.bzVol = (uint8_t)constrain((int)(bzIn["vol"] | 100), 5, 100); vbWrite(); }  // [V56]
     }
     JsonObject vbIn = al["vib"];  // [V55] vibrator: on / off, pattern (the pin comes with the configuration: pins.vib)
     if (!vbIn.isNull()) {
       if (!vbIn["on"].isNull()) vbCfg.on = (vbIn["on"] | 0) ? 1 : 0;
       if (!vbIn["pat"].isNull()) vbCfg.pat = (uint8_t)constrain((int)(vbIn["pat"] | 0), 0, VB_NPAT - 1);
+      if (!vbIn["gen"].isNull()) { msCfg.vib = (vbIn["gen"] | 0) ? 1 : 0; msCfg.pow = (uint8_t)constrain((int)(vbIn["gpow"] | 100), 10, 100); msWrite(); }
       if (!vbIn["pow"].isNull()) vbCfg.pow = (uint8_t)constrain((int)(vbIn["pow"] | 100), 10, 100);  // [V56]
       vbWrite();
     }
@@ -12841,7 +13049,7 @@ bool alArmedKind(int kind) {  // [V35] is at least one alarm (kind 0) / reminder
 #define AL_FADE_MS 30UL  // ESP8266: sending 256 LEDs takes ~8 ms with the interrupts off, not faster
 #endif
 
-float alAFactor(bool blink = true) {  // brightness 0..1 of the A / R / words. [V46] blink = false: the letter that is NOT snoozed keeps its steady / fading look
+float alAFactor(bool blink = true, bool fade = false) {  // fade = true: always breathing (11 x 11 plate)  // brightness 0..1 of the A / R / words. [V46] blink = false: the letter that is NOT snoozed keeps its steady / fading look
   unsigned long now = millis();
   float mx = al2.aMax / 100.0f, mn = al2.aMin / 100.0f;
   if (!al2.rsv[AL2_MANUAL]) {  // [V188] automatic: relative to the clock brightness. Max = like the letters, min of the fade = night value (sensor: MIN), at most 30 % so that it still breathes
@@ -12850,7 +13058,7 @@ float alAFactor(bool blink = true) {  // brightness 0..1 of the A / R / words. [
     mn = k > 0.0f ? min(((float)curIntensityNight() + 1.0f) / 256.0f / k, 0.3f) : 0.3f;
   }
   if (blink && alSnoozeIdx >= 0) return ((now / 500UL) % 2UL == 0) ? mx : 0.0f;  // snooze: blinking
-  if (al2.aMode == 1) {                                                   // fade: breathing, period 4 s
+  if (al2.aMode == 1 || fade) {                                           // fade: breathing, period 4 s
     float ph = (float)(now % 4000UL) / 4000.0f;
     float tri = (ph < 0.5f) ? ph * 2.0f : (1.0f - ph) * 2.0f;
     tri = tri * tri * (3.0f - 2.0f * tri);  // smooth
@@ -12915,6 +13123,67 @@ void alOvlWord(const FrWord& w, float f, float peak = 0.0f) {  // lights a word 
 // [V219] true = night mode "display off" right now
 bool alNightOff() { return displayoff && useNightLEDs != -1 && nightTimeNow(); }
 
+// ---------------------------------------------------------------------------------------------------------------------------------
+// French 11 x 11 plate: bottom left minute LED = alarm, bottom right = reminder. Same settings as the A / R, always fading.
+// ---------------------------------------------------------------------------------------------------------------------------------
+inline int al11Led(int kind) { return physLED(minLed(3 - kind)); }  // 0 = alarm (bottom left), 1 = reminder (bottom right)
+
+uint32_t al11Color(int kind) {  // own colour, or the colour of the clock as for the A / R
+  if (al2.aUse) return pixels.Color(al2.aR, al2.aG, al2.aB);
+  if (xmasTimeOn()) return xmasColorFor(kind);
+  if (switchRainBow == 1) {
+    if (!(xt.rbSub & 1)) return alRainbowColor(kind == 1);
+    return pixels.gamma32(rbHSV((uint16_t)((rainbowRandom(555) + (uint32_t)(20 + kind) * 40503UL) & 0xFFFF)));
+  }
+  return pixels.Color(redVal, greenVal, blueVal);
+}
+
+void al11Draw() {
+  pixels.ovlClear();
+  const float k = pixels.outFactor();
+  if (k <= 0.0f) return;
+  const bool blinkOn = (millis() / 500UL) % 2UL == 0;
+  const float ph = (float)(millis() % 4000UL) / 4000.0f;
+  float tri = (ph < 0.5f) ? ph * 2.0f : (1.0f - ph) * 2.0f;
+  tri = tri * tri * (3.0f - 2.0f * tri);
+  // intensities as they reach the LED: manual = the percentages, automatic = relative to the clock brightness
+  const bool man = al2.rsv[AL2_MANUAL];
+  const float hi = man ? al2.aMax / 100.0f : k;
+  const float lo = man ? al2.aMin / 100.0f : k * min(((float)curIntensityNight() + 1.0f) / 256.0f / k, 0.3f);
+  const float breath = alAFactor(false, true) * (man ? 1.0f : k);
+  bool dither = false;
+  for (int kind = 0; kind < 2; kind++) {
+    const bool snz = alSnzKind(kind);
+    if (!snz && (al2.indOff || !alArmedKind(kind))) continue;  // nothing to show: normal minutes / off
+    if (kind == 1 && alNightOff()) continue;                   // like the R: no reminder at night
+    const int led = al11Led(kind);
+    const uint32_t col = al11Color(kind);
+    const float ind[3] = { (float)((col >> 16) & 255), (float)((col >> 8) & 255), (float)(col & 255) };
+    const float peak = max(ind[0], max(ind[1], ind[2]));
+    float o[3];
+    if (!al11Used[kind]) {  // dot not used by the minutes
+      float f = snz ? (blinkOn ? hi : 0.0f) : breath;
+      if (f > 0.0f && peak > 0.0f && peak * f < 1.0f) f = 1.0f / peak;
+      for (int c = 0; c < 3; c++) o[c] = ind[c] * f;
+    } else {  // shared dot: between the minute colour and the indicator colour, never off
+      const uint32_t base = pixels.getPixelColor(led);
+      float m[3], diff = 0.0f;
+      for (int c = 0; c < 3; c++) {
+        m[c] = (float)((base >> (16 - 8 * c)) & 255) * k;
+        diff = max(diff, (float)fabs(m[c] - ind[c] * hi));
+      }
+      // both colours (nearly) the same, f.e. "colour of the clock": the other end is the indicator at its minimum, so it can still be seen
+      if (diff < 0.25f * peak * hi)
+        for (int c = 0; c < 3; c++) m[c] = ind[c] * lo;
+      const float t = snz ? (blinkOn ? 1.0f : 0.0f) : tri;
+      for (int c = 0; c < 3; c++) o[c] = m[c] * (1.0f - t) + ind[c] * hi * t;
+    }
+    pixels.ovlSet(led, o[0], o[1], o[2]);
+    if (!snz) dither = true;
+  }
+  pixels.ovlDither = dither;
+}
+
 void alDrawIndicators() {
   pixels.ovlClear();
   const bool noR = alNightOff() || txtFeelPulse;  // [V219] no reminder letter at night (the button shows the time). [FEELPULSE] never while the feels-like owns that R
@@ -12939,10 +13208,22 @@ void alDrawIndicators() {
 // independent of the "show the A / R" switch. [V220] Armed = steady, snoozed = BLINKING 0 / 1. Never a fade. Reminders: nothing at night.
 // Nothing while the LEDs are switched off by hand / by the ping monitor.
 void alNightIndicator() {
-  if (!al2.rsv[AL2_NIGHT_A] || !plate16() || !LEDsON || !RESTmanLEDsON) return;
+  if (!al2.rsv[AL2_NIGHT_A] || (!plate16() && !plate11()) || !LEDsON || !RESTmanLEDsON) return;
   const bool snzA = alSnzKind(0);
   if (!alArmedKind(0) && !snzA) return;
   const bool dark = snzA && ((millis() / 500UL) % 2UL != 0);
+  if (plate11()) {  // night: the left dot, very dim
+    const int led = al11Led(0);
+    const uint32_t col = al11Color(0);
+    const int peak = max((col >> 16) & 255, max((col >> 8) & 255, col & 255));
+    const float f = (dark || !peak) ? 0.0f : AL_NIGHT_PEAK / (float)peak;
+    pixels.ovlClear();
+    pixels.ovlDither = false;
+    pixels.setPixelColor(led, 0);
+    pixels.ovlSet(led, ((col >> 16) & 255) * f, ((col >> 8) & 255) * f, (col & 255) * f);
+    pixels.ovlNight = true;
+    return;
+  }
   const FrWord w = frW(W_ALARM_A);
   pixels.ovlClear();
   pixels.ovlDither = false;
@@ -12952,6 +13233,12 @@ void alNightIndicator() {
 }
 
 void alIndicator() {  // 16 x 16 plate: A / R (or the snooze words), called after the clock has been drawn
+  if (plate11()) {  // the picture is clean here (before the ambient effect): note which dots the minutes use
+    alIndReady = true;
+    for (int kind = 0; kind < 2; kind++) al11Used[kind] = pixels.getPixelColor(al11Led(kind)) != 0;
+    al11Draw();
+    return;
+  }
   if (!plate16()) return;
   alIndReady = true;
   if (!alArmedKind(0) && !alArmedKind(1) && alSnoozeIdx < 0) return;
@@ -12966,6 +13253,16 @@ void alIndTick() {  // called from serviceDelay(): fade / blink of the A / R / w
     if (millis() - lastN < 100UL) return;
     lastN = millis();
     alNightIndicator();
+    showLimited();
+    return;
+  }
+  if (plate11()) {  // fade / blink
+    if (!alIndReady || !lumLive || playActive || !LEDsON || !RESTmanLEDsON || alRing >= 0) return;
+    if (alSnoozeIdx < 0 && (al2.indOff || (!alArmedKind(0) && !alArmedKind(1)))) return;
+    static unsigned long last11 = 0;
+    if (millis() - last11 < (al2.indOff ? 100UL : AL_FADE_MS)) return;
+    last11 = millis();
+    al11Draw();
     showLimited();
     return;
   }
@@ -13330,7 +13627,7 @@ void alBzNote(unsigned freq) {  // 0 = silence
   if (alBzPin < 0) return;
   alBzCurF = freq;
   if (alBzToneOn) {
-    const unsigned vol = (gmToneOn && gmVol) ? gmVol : (alBzIdx == AL_SIG_IDX) ? sigVol : vbCfg.bzVol;  // [V82] own volume for a notification, [V56] 5..100 %: below 100 the duty cycle of the tone is reduced (max = 50 %); the effect depends on the buzzer
+    const unsigned vol = msVol((gmToneOn && gmVol) ? gmVol : (alBzIdx == AL_SIG_IDX) ? sigVol : vbCfg.bzVol);  // [V82] own volume for a notification, [V56] 5..100 %: below 100 the duty cycle of the tone is reduced (max = 50 %); the effect depends on the buzzer
 #if defined(ESP32)
     if (vol >= 100 || freq == 0) {
 #if defined(AL_LEDC_V3)
@@ -13512,7 +13809,7 @@ void vbInit() {  // (re)prepares the vibrator pin after the start or a change on
 }
 
 inline int vbLevelPct(int pat, int step) {  // [V57] pattern 0..VB_NPAT-1, step 0..vbPatLen(pat)-1
-  return (int)(alBzIdx == AL_SIG_IDX ? sigPow : vbCfg.pow) * (VB_PAT[pat][step] - '0') / 4; }  // [V82] own strength for a notification
+  return msPow(alBzIdx == AL_SIG_IDX ? sigPow : vbCfg.pow) * (VB_PAT[pat][step] - '0') / 4; }  // [V82] own strength for a notification
 
 void vbTestRun() {  // web page: test of the vibrator = 2 seconds of the chosen pattern
   vbInit();
@@ -13534,7 +13831,7 @@ void wifiResetPulse(bool on) {
   alBzInit();  // does nothing when the pin is already prepared
   vbInit();
   if (alBzPin >= 0) alBzNote(on ? 2400 : 0);
-  if (vbPin >= 0) vbDrive(on ? (int)vbCfg.pow : 0);
+  if (vbPin >= 0) vbDrive(on ? msPow(vbCfg.pow) : 0);
 }
 
 uint16_t alBzLastF = 0xFFFF;  // [V56] last note that was sent to the buzzer (the same note is not sent again)
@@ -13596,7 +13893,7 @@ void alBzTick() {  // called from serviceDelay(): sound of the entry (rhythm / m
     if (fwLoop && vOn) {  // [V96] fireworks: the vibration FOLLOWS THE SOUND, step by step (same 20 ms steps): the rocket = soft vibration that rises, explosions (dense notes) = full strength, crackle = one short pulse per tick, silence = off. The pattern chosen is only the on / off switch of the vibration.
       const bool nOn = sndOn && alSndNote(mel, sb) != 0;
       const int lvl = !nOn ? 0 : (sb < FW_LOOP0 ? 1 + (sb * 3) / FW_LOOP0 : 4);
-      vbDrive((int)sigPow * lvl / 4);
+      vbDrive(msPow(sigPow) * lvl / 4);
     } else vbDrive((vOn && !vGap) ? vbLevelPct(vp, sv) : 0);
   }  // ... the vibrator is independent and still vibrates
 }
@@ -14329,6 +14626,7 @@ static void holdWarning16() {
   while (digitalRead(al2.btnPin) == LOW && alRing < 0) {
     const unsigned long held = millis() - buttonDownSince;
     step = held >= 5 * H ? 5 : (int)(held / H);
+    if (msCfg.btnW && step > 2) step = 2;  // [V244] button limited to the Wi-Fi reset: no factory reset zone, releasing cancels
     const bool counting = step == 0 || step == 3;  // corners light one by one, words blink
     int corners = 4;
     if (step == 0) corners = (int)(held / (H / 5));
@@ -14385,6 +14683,15 @@ static void holdWarning16() {
 
 void checkResetButton() {  // Called every ~5 ms from serviceDelay()
   if (!buttonEnabled) return;
+  if (tmOn && alRing < 0) {  // [V244] test mode: short press = next step, 1.5 s = leave
+    static unsigned long t0 = 0;
+    const bool down = digitalRead(al2.btnPin) == LOW;
+    if (down && !tmBtnPrev) t0 = millis();
+    if (down && tmBtnPrev && t0 && millis() - t0 > 1500) { tmOn = false; t0 = 0; }
+    if (!down && tmBtnPrev && t0 && millis() - t0 > 30) { tmStep++; tmDirty = true; t0 = 0; }
+    tmBtnPrev = down;
+    return;
+  }
   if (alRing >= 0) {  // [V34] an alarm rings: the button snoozes (short) / stops (1 s) it and does NOT start the WiFi reset
     alButton();
     return;
@@ -15867,6 +16174,7 @@ void handleApiLed() {
 }
 
 #define GUARD(h) ([]() { if (guardOk()) h(); })  // [V7] host / origin check + password for every page and API call
+void handleApiBackup();
 void setupWebServer() {
   // [V7] the Origin header is needed for the origin check of POST requests ([V8 FIX] the ESP8266 core 3.x takes the names directly, the ESP32 core an array)
 #if defined(ESP32)
@@ -15894,6 +16202,7 @@ void setupWebServer() {
   server.on("/api/cleardata", HTTP_POST, GUARD(handleApiClearData));
   server.on("/api/cfgreset", HTTP_POST, GUARD(handleApiCfgReset));
   server.on("/api/wifireset", HTTP_POST, GUARD(handleApiWifiReset));
+  server.on("/api/backup", HTTP_POST, GUARD(handleApiBackup));
   server.on("/api/cornertest", HTTP_POST, GUARD(handleApiCornerTest));
   server.on("/api/lumreset", HTTP_POST, GUARD(handleApiLumReset));  // [V17] reset the learned light sensor range
   server.on("/api/sensorforget", HTTP_POST, GUARD(handleApiSensorForget));  // [V116]
@@ -16214,6 +16523,7 @@ void handleApiState() {
   fxo["festAll"] = (fx.customUsed & 0x20) != 0;  // [V33] festive effects all day (bit 5 of customUsed)
   fxo["fgSOn"] = fgCfg.sOn != 0;  // [V85] sound + vibration of the greetings
   fxo["fgVOn"] = fgCfg.vOn != 0;
+  fxo["btnWifi"] = msCfg.btnW != 0;
   fxo["fgVol"] = fgCfg.vol;
   fxo["fgPow"] = fgCfg.pow;
   fxo["fgMid"] = fgCfg.mid != 0;
@@ -16886,6 +17196,7 @@ void handleApiConfig() {
     fgNew.vOn = (fxc["fgVOn"] | (fgCfg.vOn != 0)) ? 1 : 0;
     fgNew.mid = (fxc["fgMid"] | (fgCfg.mid != 0)) ? 1 : 0;
     fgNew.cd = (fxc["fgCd"] | (fgCfg.cd != 0)) ? 1 : 0;
+    if (!fxc["btnWifi"].isNull()) { msCfg.btnW = fxc["btnWifi"].as<bool>() ? 1 : 0; msWrite(); }
     fgNew.vol = (uint8_t)constrain((int)(fxc["fgVol"] | (int)fgCfg.vol), 5, 100);
     fgNew.pow = (uint8_t)constrain((int)(fxc["fgPow"] | (int)fgCfg.pow), 10, 100);
     fgNew.ext = FG_EXT;  // [V89] sound / vibration of the New Year countdown
@@ -17321,10 +17632,307 @@ String cleanText(const char* in, int maxLen) {  // [V16 CHANGE 4] same, with a m
   return out;
 }
 
+// [V244] TEST MODE (web page, Display): 0 chase, 1 rows, 2 columns, 3 diagonals, 4 rainbow, 5 start signature, 6 R/G/B/W full screen, 7 word by word, 8 one LED
+void tmAnswer() {
+  char b[72];
+  snprintf(b, sizeof(b), "{\"ok\":true,\"on\":%d,\"step\":%d,\"len\":%d}", tmOn ? 1 : 0, tmStep, tmLen);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", b);
+}
+void tmDraw(unsigned frame) {
+  const bool big = plate16();
+  const int cols = big ? 16 : 11, rows = big ? 16 : MINUTE_LED_BASE / 11, all = rows * cols;
+  auto led = [&](int r, int c) { return big ? p16(r, c) : r * 11 + ((r & 1) ? 10 - c : c); };
+  const uint32_t white = pixels.Color(255, 255, 255);
+  tmLen = tmTest == 0 || tmTest == 8 ? all + 4 : tmTest == 1 ? (rows + 9) / 10 * 10 : tmTest == 2 ? (cols + 9) / 10 * 10
+          : tmTest == 3 ? (rows + cols + 8) / 10 * 10 : tmTest == 6 ? 4 : 1;
+  if (tmTest == 7) {
+    tmLen = 0;
+    for (int i = 0; i < W_COUNT; i++) {
+      const FrWord w = frW((FrId)i);
+      if (w.row || w.c0 || w.c1) tmLen++;
+    }
+    if (switchLangWeb != 3) tmLen = 1;  // French plates only
+  }
+  if (tmLen < 1) tmLen = 1;
+  tmStep = ((tmStep % tmLen) + tmLen) % tmLen;
+  if (tmTest == 5) {
+    playStartupSignature();
+    return;
+  }
+  dunkel();
+  if (tmTest == 0 || tmTest == 8) {
+    setPx(tmStep < all ? (tmTest == 8 ? tmStep : led(tmStep / cols, tmStep % cols)) : minuteLedOrder[tmStep - all], white);
+  } else if (tmTest <= 3) {
+    static const uint8_t dots[10] = { 0, 1, 2, 3, 4, 4, 3, 2, 1, 0 };
+    const int len = tmTest == 1 ? rows : tmTest == 2 ? cols : rows + cols - 1;
+    for (int r = 0; r < rows; r++)
+      for (int c = 0; c < cols; c++)
+        if ((tmTest == 1 ? r : tmTest == 2 ? c : r + c) == tmStep % len) setPx(led(r, c), white);
+    for (int k = 0; k < dots[tmStep % 10]; k++) setPx(minuteLedOrder[k], white);
+  } else if (tmTest == 4) {
+    for (int r = 0; r < rows; r++)
+      for (int c = 0; c < cols; c++) setPx(led(r, c), pixels.gamma32(pixels.ColorHSV((uint16_t)(frame * 700 + (r + c) * 2500))));
+    for (int k = 0; k < 4; k++) setPx(minuteLedOrder[k], pixels.gamma32(pixels.ColorHSV((uint16_t)(frame * 700 + k * 16384))));
+  } else if (tmTest == 6) {
+    const uint32_t col[4] = { pixels.Color(255, 0, 0), pixels.Color(0, 255, 0), pixels.Color(0, 0, 255), white };
+    for (int r = 0; r < rows; r++)
+      for (int c = 0; c < cols; c++) setPx(led(r, c), col[tmStep]);
+    for (int k = 0; k < 4; k++) setPx(minuteLedOrder[k], col[tmStep]);
+  } else if (tmTest == 7 && switchLangWeb == 3) {
+    int n = 0;
+    for (int i = 0; i < W_COUNT; i++) {
+      const FrWord w = frW((FrId)i);
+      if (!(w.row || w.c0 || w.c1) || n++ != tmStep) continue;
+      for (int c = w.c0; c <= w.c1; c++) setPx(FR_LED(w.row, c), white);
+    }
+  }
+  showLimited();
+}
+void runTestMode() {
+  animAbortReq = false;
+  tmOn = true;
+  tmDirty = true;
+  tmBtnPrev = true;  // a button already held does not count
+  unsigned long last = millis(), used = millis();
+  unsigned frame = 0;
+  while (tmOn && alRing < 0) {
+    if (tmDirty || tmTest == 4) {
+      if (tmDirty) used = last = millis();
+      tmDirty = false;
+      tmDraw(frame++);
+    }
+    if (!fxWait(tmTest == 4 ? 25 : 10)) break;  // STOP button of the web page
+    if (tmAuto && tmTest != 4 && millis() - last >= tmSpeed) {
+      tmStep++;
+      last = millis();
+      tmDraw(frame);
+    }
+    if (!tmAuto && millis() - used > 600000UL) break;  // forgotten in manual mode: back to the clock after 10 min
+  }
+  tmOn = false;
+  alBtnWaitRel = true;  // no snooze / reset countdown from the press that ended the test
+  dunkel();
+  showLimited();
+}
+
+// [V244] SETTINGS BACKUP: copy of the EEPROM records + town name + game scores, 3 dated slots in LittleFS (/cfg1..3.bak) + download / import. Wi-Fi access is not part of it.
+#define CFGB_MAGIC 0x47464357UL
+struct CfgHdr { uint32_t magic, seq, time, size, crc; char ver[16]; char chip[12]; };
+#if defined(ESP8266)
+#define CFGB_CHIP "ESP8266"
+#else
+#define CFGB_CHIP CONFIG_IDF_TARGET
+#endif
+static uint32_t cfgCrc(const uint8_t* p, size_t n) {
+  uint32_t h = 2166136261UL;
+  while (n--) h = (h ^ *p++) * 16777619UL;
+  return h;
+}
+static String cfgPath(int i) { return String("/cfg") + i + ".bak"; }
+#define CFGX_MAGIC 0x31584643UL
+static void cfgExtraGet(CfgExtra& x);          // defined behind the game scores
+static void cfgExtraApply(const CfgExtra& x);
+static bool cfgExtraOk(CfgExtra& x) {
+  if (x.magic != CFGX_MAGIC || cfgCrc((const uint8_t*)x.city, sizeof(x) - offsetof(CfgExtra, city)) != x.crc) return false;
+  x.city[sizeof(x.city) - 1] = 0;
+  for (auto& sl : x.sc) { sl.id[sizeof(sl.id) - 1] = 0; for (auto& n : sl.ini) n[3] = 0; }  // strings always end
+  return true;
+}
+// false for a copy made before the town name and the scores were part of it
+static bool cfgExtraRead(int i, const CfgHdr& h, CfgExtra& x) {
+  File f = LittleFS.open(cfgPath(i), "r");
+  const bool ok = f && f.seek(sizeof(h) + h.size) && f.read((uint8_t*)&x, sizeof(x)) == sizeof(x);
+  f.close();
+  return ok && cfgExtraOk(x);
+}
+static void cfgScoresJson(const ScSlot* t, JsonObject o) {
+  for (int g = 0; g < 16; g++) {
+    if (!t[g].id[0]) continue;
+    String s;
+    for (int i = 0; i < 5; i++)
+      if (t[g].top[i]) s += String(t[g].ini[i]) + " " + t[g].top[i] + "\n";
+    s.trim();
+    if (s.length()) o[String(t[g].id)] = s;
+  }
+}
+// Readable summary of a slot, made by the web page (no password, no key). 1st line = seq of its backup, then the JSON. Never used to restore.
+static String cfgSumPath(int i) { return String("/cfg") + i + ".sum"; }
+static void cfgWriteSum(int i, uint32_t seq, const char* sum) {
+  LittleFS.remove(cfgSumPath(i));  // never keep the summary of the replaced copy
+  const size_t n = strlen(sum);
+  if (!n || n > 12000) return;
+  File f = LittleFS.open(cfgSumPath(i), "w");
+  if (!f) return;
+  const bool ok = f.print(seq) && f.print('\n') && f.print(sum) == n;
+  f.close();
+  if (!ok) LittleFS.remove(cfgSumPath(i));  // file system full: the backup itself stays valid
+}
+static String cfgReadSum(int i, uint32_t seq) {
+  if (!LittleFS.exists(cfgSumPath(i))) return String();
+  File f = LittleFS.open(cfgSumPath(i), "r");
+  if (!f) return String();
+  String s;
+  if ((uint32_t)f.readStringUntil('\n').toInt() == seq) s = f.readString();
+  f.close();
+  return s;
+}
+static bool cfgReadHdr(int i, CfgHdr& h) {
+  if (!wcFsMount() || !LittleFS.exists(cfgPath(i))) return false;
+  File f = LittleFS.open(cfgPath(i), "r");
+  const bool ok = f && f.read((uint8_t*)&h, sizeof(h)) == sizeof(h) && h.magic == CFGB_MAGIC;
+  f.close();
+  h.ver[15] = 0;
+  h.chip[11] = 0;
+  return ok;
+}
+static void cfgCurrent(CfgHdr& h, uint8_t* data) {
+  for (int i = 0; i < (int)EEPROM_SIZE; i++) data[i] = EEPROM.read(i);
+  memset(&h, 0, sizeof(h));
+  h.magic = CFGB_MAGIC;
+  h.time = (uint32_t)time(nullptr);
+  h.size = EEPROM_SIZE;
+  h.crc = cfgCrc(data, EEPROM_SIZE);
+  strncpy(h.ver, WC_VERSION_STR, 15);
+  strncpy(h.chip, CFGB_CHIP, 11);
+}
+// Refuses another chip, a damaged file and a backup of a newer firmware with more records
+static bool cfgApply(const CfgHdr& h, const uint8_t* data) {
+  if (h.magic != CFGB_MAGIC || strncmp(h.chip, CFGB_CHIP, 11) || h.size == 0 || h.size > EEPROM_SIZE || cfgCrc(data, h.size) != h.crc) return false;
+  for (int i = 0; i < (int)EEPROM_SIZE; i++) EEPROM.write(i, i < (int)h.size ? data[i] : 0xFF);
+  return EEPROM.commit();
+}
+void handleApiBackup() {
+  JsonDocument doc, res;
+  if (!apiCmdBody(doc)) return;
+  const char* cmd = doc["cmd"] | "list";
+  const int slot = doc["i"] | 0;
+  uint8_t* buf = (uint8_t*)malloc(EEPROM_SIZE);
+  CfgExtra* ex = (CfgExtra*)malloc(sizeof(CfgExtra));
+  if (!buf || !ex) {
+    free(buf);
+    free(ex);
+    return sendError(500, "memory");
+  }
+  CfgHdr h;
+  bool ok = true, restart = false;
+  if (!strcmp(cmd, "save")) {
+    int target = 1;
+    uint32_t oldest = 0xFFFFFFFFUL, newest = 0;
+    for (int i = 1; i <= 3; i++) {
+      const uint32_t q = cfgReadHdr(i, h) ? h.seq : 0;
+      if (q < oldest) { oldest = q; target = i; }
+      if (q > newest) newest = q;
+    }
+    cfgCurrent(h, buf);
+    h.seq = newest + 1;
+    cfgExtraGet(*ex);
+    ok = wcFsMount();
+    if (ok) {
+      File f = LittleFS.open(cfgPath(target), "w");
+      ok = f && f.write((uint8_t*)&h, sizeof(h)) == sizeof(h) && f.write(buf, h.size) == h.size && f.write((uint8_t*)ex, sizeof(*ex)) == sizeof(*ex);
+      f.close();
+      if (ok) cfgWriteSum(target, h.seq, doc["sum"] | "");
+    }
+  } else if (!strcmp(cmd, "view")) {
+    ok = slot >= 1 && slot <= 3 && cfgReadHdr(slot, h);
+    if (ok) {
+      res["sum"] = cfgReadSum(slot, h.seq);
+      if (cfgExtraRead(slot, h, *ex)) {  // scores of the copy and of now
+        cfgScoresJson(ex->sc, res["sc"].to<JsonObject>());
+        cfgExtraGet(*ex);
+        cfgScoresJson(ex->sc, res["scNow"].to<JsonObject>());
+      }
+    }
+  } else if (!strcmp(cmd, "restore")) {
+    ok = slot >= 1 && slot <= 3 && cfgReadHdr(slot, h) && h.size <= EEPROM_SIZE;
+    if (ok) {
+      File f = LittleFS.open(cfgPath(slot), "r");
+      ok = f && f.seek(sizeof(h)) && f.read(buf, h.size) == h.size;
+      f.close();
+    }
+    ok = restart = ok && cfgApply(h, buf);
+    if (ok && cfgExtraRead(slot, h, *ex)) cfgExtraApply(*ex);
+  } else if (!strcmp(cmd, "get")) {  // the settings of now, as hex text
+    cfgCurrent(h, buf);
+    String hex;
+    cfgExtraGet(*ex);
+    hex.reserve(2 * (sizeof(h) + h.size + sizeof(*ex)) + 1);
+    auto add = [&](const uint8_t* p, size_t n) {
+      static const char d[] = "0123456789abcdef";
+      while (n--) { hex += d[*p >> 4]; hex += d[*p++ & 15]; }
+    };
+    add((const uint8_t*)&h, sizeof(h));
+    add(buf, h.size);
+    add((const uint8_t*)ex, sizeof(*ex));
+    res["data"] = hex;
+  } else if (!strcmp(cmd, "put")) {
+    const char* s = doc["data"] | "";
+    const size_t n = strlen(s) / 2;
+    auto nib = [](char c) { return c <= '9' ? c - '0' : (c | 32) - 'a' + 10; };
+    auto byteAt = [&](size_t i) { return (uint8_t)((nib(s[2 * i]) << 4) | nib(s[2 * i + 1])); };
+    ok = n > sizeof(h);
+    if (ok) {
+      for (size_t i = 0; i < sizeof(h); i++) ((uint8_t*)&h)[i] = byteAt(i);
+      h.chip[11] = 0;
+      ok = h.size <= EEPROM_SIZE && (n == sizeof(h) + h.size || n == sizeof(h) + h.size + sizeof(*ex));
+    }
+    if (ok) {
+      for (size_t i = 0; i < h.size; i++) buf[i] = byteAt(sizeof(h) + i);
+      ok = restart = cfgApply(h, buf);
+      if (ok && n > sizeof(h) + h.size) {
+        for (size_t i = 0; i < sizeof(*ex); i++) ((uint8_t*)ex)[i] = byteAt(sizeof(h) + h.size + i);
+        if (cfgExtraOk(*ex)) cfgExtraApply(*ex);
+      }
+    }
+  }
+  free(buf);
+  free(ex);
+  res["ok"] = ok;
+  JsonArray a = res["slots"].to<JsonArray>();
+  for (int i = 1; i <= 3; i++) {
+    if (!cfgReadHdr(i, h)) continue;
+    JsonObject o = a.add<JsonObject>();
+    o["i"] = i;
+    o["seq"] = h.seq;
+    o["time"] = h.time;
+    o["ver"] = String(h.ver);
+    o["sum"] = LittleFS.exists(cfgSumPath(i));
+  }
+  String out;
+  serializeJson(res, out);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", out);
+  if (restart) {
+    delay(300);
+    ClockRestart();
+  }
+}
+
 void handleApiShowNow() {  // "Show now" buttons: {"what":"date"|"temp"|"hum"|"sun"}
   nqAllowTest();  // [V227]
   JsonDocument doc;
   if (!apiCmdBody(doc)) return;
+  if (!strcmp(doc["what"] | "", "ledtest")) {
+    const char* c = doc["cmd"] | "state";
+    if (!strcmp(c, "start") || !strcmp(c, "set")) {
+      const int t = constrain((int)(doc["n"] | 0), 0, 8);
+      if (t != tmTest || !strcmp(c, "start")) tmStep = 0;
+      tmTest = t;
+      tmAuto = (doc["auto"] | 1) != 0;
+      tmSpeed = constrain((int)(doc["ms"] | 400), 50, 3000);
+      tmDirty = true;
+    } else if (!strcmp(c, "next")) { tmStep++; tmDirty = true; }
+    else if (!strcmp(c, "prev")) { tmStep--; tmDirty = true; }
+    else if (!strcmp(c, "stop")) tmOn = false;
+    if (!strcmp(c, "start") && !tmOn) {
+      cancelRunningTest();
+      tmOn = true;
+      tmAnswer();
+      runTestMode();
+    } else tmAnswer();
+    return;
+  }
   {  // manual test of weather / wind
     const char* w = doc["what"] | "";
     testWxOn = (doc["manual"] | false) && (!strcmp(w, "wx") || !strcmp(w, "wind") || !strcmp(w, "sky"));
@@ -17719,6 +18327,20 @@ static void scSave() {
   f.write((const uint8_t*)scT, sizeof(scT));
   f.close();
 }
+static void cfgExtraGet(CfgExtra& x) {
+  scFsMount();  // loads the saved scores the first time
+  memset(&x, 0, sizeof(x));
+  x.magic = CFGX_MAGIC;
+  strlcpy(x.city, cityGet(), sizeof(x.city));
+  memcpy(x.sc, scT, sizeof(scT));
+  x.crc = cfgCrc((const uint8_t*)x.city, sizeof(x) - offsetof(CfgExtra, city));
+}
+static void cfgExtraApply(const CfgExtra& x) {
+  citySet(x.city);
+  scFsMount();
+  memcpy(scT, x.sc, sizeof(scT));
+  scSave();
+}
 void handleApiScores() {
   scFsMount();   // loads the saved scores the first time
   bool chg = false;
@@ -17777,7 +18399,7 @@ static void gmVbTick() {  // [V211]
     if (--gmVbLeft) gmVbNext = millis() + 80UL;
   } else {
     gmVbHigh = true;
-    vbDrive(gmVbPow);
+    vbDrive(msPow(gmVbPow));
     gmVbNext = millis() + gmVbMs;
   }
 }
@@ -17825,7 +18447,7 @@ void handleApiTone() {
       gmVbLeft = (uint8_t)constrain(n, 1L, 5L);
       gmVbPow = (p >= 10 && p <= 100) ? (uint8_t)p : vbCfg.pow;
       gmVbHigh = true;
-      vbDrive(gmVbPow);
+      vbDrive(msPow(gmVbPow));
       gmVbNext = millis() + gmVbMs;
     }
   } else if (ok && alBzIdx < 0) {
