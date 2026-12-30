@@ -8,7 +8,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.227 (mise à jour 227.13), ESP8266
+### Version actuelle : V6.4.1.227 (mise à jour 227.14), ESP8266
 
 Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le numéro affiché par l'horloge reste `V6.4.1.227`.
 
@@ -27,6 +27,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.11** | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | **227.12** | Capteur de lumière « Aucun » par défaut (ou A0) ; la luminosité automatique demande de choisir le capteur. Correction : points des minutes dans l’aperçu web (11x11 et DE / EN) |
 | **227.13** | Plaque 11x11 : voyants d’alarme et de rappel sur les points des minutes du bas, styles compacts revus ; son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur ; sauvegarde des réglages avec bouton « Voir », ville et scores inclus |
+| **227.14** | Arc-en-ciel « par mot » : deux mots qui se suivent ont des couleurs bien différentes ; signature SEB / KM3L0TT avec la même vague que le mode TEST ; correctifs du mode TEST et des couleurs ou positions des voyants d’alarme et de rappel (horloge et aperçu web) |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -146,7 +147,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 ### Couleurs, luminosité et mode nuit
 
 - Couleur des LED statique, ou mode arc-en-ciel aléatoire (changement chaque minute), éventuellement un mot par couleur.
-- Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels).
+- Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels). Depuis la 227.14, en « par mot », deux mots qui se suivent sont toujours éloignés d’au moins un tiers de la roue des couleurs.
 - Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables. Depuis la 227.12, le capteur est réglé par défaut sur « Aucun » (Système → Matériel) : choisissez A0 pour activer la luminosité automatique.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
 - Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
@@ -633,7 +634,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.13), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.227 et mises à jour 227.1 à 227.14), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
