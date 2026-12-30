@@ -7769,8 +7769,22 @@ function mstApply() {
     row.inert = grey; row.style.opacity = grey ? ".45" : "";
     n.hidden = row.hidden || !text; put(n, typeof text === "function" ? text(Number(i.value)) : text);
   });
-  mark('#xBzVol, #xSgVol, #fgVol, #xTsVol, #xHsVol, #gsVol, [data-wa="vol"]', mode === 1, mode === 1 ? m.off : mode === 2 ? v => `${v} % ${m.of} (${max} %) = ${Math.max(5, Math.floor(v * max / 100))} %` : "");
+  mark('#xBzVol, #xSgVol, #fgVol, #xTsVol, #xHsVol, [data-wa="vol"]', mode === 1, mode === 1 ? m.off : mode === 2 ? v => `${v} % ${m.of} (${max} %) = ${Math.max(5, Math.floor(v * max / 100))} %` : "");
   mark('#xVbPow, #xSgPow, #fgPow, #xTsPow, #xHsPow, [data-wa="pow"]', gen, gen ? m.off : "");
+  // GAMES: only the slider is greyed (ON / OFF stays usable). Same text for both: once, centred under the two tiles; else under its own tile.
+  const gsl = [["#gsVol", "#gsVolTxt", mode === 1, mode === 1 ? m.off : mode === 2 ? `${gs.vol} % ${m.of} (${max} %) = ${Math.max(5, Math.floor(gs.vol * max / 100))} %` : ""], ["#gsVpow", "#gsVpowTxt", gen, gen ? m.off : ""]]
+    .map(([q, v, grey, text]) => { const i = $(q); if (!i) return null; const hw = !i.parentElement.querySelector("button").disabled;
+      [i, $(v)].forEach(e => { e.inert = grey && hw; e.style.opacity = grey && hw ? ".45" : ""; });
+      return { tile: i.parentElement, text: hw ? text : "" }; }).filter(Boolean);
+  const gbox = $("#gSound");
+  if (gbox && gsl.length === 2) {
+    const one = gsl[0].text && gsl[0].text === gsl[1].text;
+    const note = (box, text) => { let n = box.querySelector(":scope > .mstn");
+      if (!n) { n = document.createElement("small"); n.className = "mstn"; n.style.cssText = "flex-basis:100%;text-align:center"; box.append(n); }
+      n.hidden = !text; put(n, text); };
+    gsl.forEach(g => { g.tile.style.flexWrap = "wrap"; note(g.tile, one ? "" : g.text); });
+    note(gbox, one ? gsl[0].text : "");
+  }
 }
 ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => setTimeout(mstApply, 0)));
 
@@ -9121,6 +9135,7 @@ function gSoundUi() {
   const noHw = [!bz && xt("nobuzHw"), !vb && xt("novibHw")].filter(Boolean).map(x => `<p class="hint" style="flex-basis:100%;margin:0">${x}</p>`).join("");
   const hint = MOCK || !sOn ? "" : gs.buz === false ? xt("nobuz") : gs.passive === false ? xt("novol") : "";
   el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${sOn ? "primary" : ""}" data-gs="snd" ${bz ? "" : "disabled"}>${sOn ? "🔊" : "🔇"} ${xt("snd")} : ${sOn ? "ON" : "OFF"}</button><input type="range" id="gsVol" min="5" max="100" step="5" value="${gs.vol}" aria-label="${xt("vol")}" ${sOn && gs.passive !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVolTxt" style="min-width:3.2em">${gs.vol} %</span></div><div style="display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0"><button type="button" class="btn sm ${vOn ? "primary" : ""}" data-gs="vib" ${vb ? "" : "disabled"}>📳 ${xt("vibr")} : ${vOn ? "ON" : "OFF"}</button><input type="range" id="gsVpow" min="30" max="100" step="5" value="${gs.vpow}" aria-label="${xt("vpow")}" ${vOn && gs.vib !== false ? "" : "disabled"} style="flex:1;min-width:60px"><span class="muted" id="gsVpowTxt" style="min-width:3.2em">${gs.vpow} %</span></div>${!MOCK && vOn && gs.vib === false ? `<p class="hint" style="flex-basis:100%;margin:0">${xt("novib")}</p>` : ""}${hint ? `<p class="hint" style="flex-basis:100%;margin:0">${hint}</p>` : ""}${noHw}`;
+  setTimeout(mstApply);
 }
 // [V205] SIMON: 4 colours (the 4 quarters of the clock picture). The clock shows the sequence, the player repeats it with the 4 keys of the page. Sound: one note per colour on the buzzer of the clock (/api/tone), only if a buzzer is switched on there.
 const SIM_COL = [[COL.RED, 0x60], [COL.GRN, 0x0C], [COL.YEL, 0x6C], [COL.BLU, 0x01]];   // [V209] blue = pure blue (COL.LBLU 0x4F has red + green in it: it looked white)   // [lit, dim] of: top left, top right, bottom left, bottom right
