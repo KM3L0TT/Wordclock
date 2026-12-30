@@ -8,9 +8,13 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 ---
 
-### Version actuelle : V6.4.1.244
+### Version actuelle : V6.4.1.245
 
-**Nouveau (244 et 227.13 pour ESP8266) :** sur la plaque 11x11, des voyants d’alarme et de rappel sur les deux points des minutes du bas, et des styles compacts revus. Sans buzzer ou sans vibreur déclaré (Système → Matériel), le son ou la vibration ne peut plus être activé sur la page web. Le son et la vibration de la fin du minuteur et du flash de l’heure s’enregistrent avec le bouton « Enregistrer ». Détails dans [RELEASE.md](./RELEASE.md). Le volume du buzzer et la force du vibreur peuvent aussi être réglés pour toute l’horloge (Système → Matériel). La sauvegarde des réglages inclut la ville et les scores des jeux, et un bouton « Voir » compare une copie avec les réglages actuels avant de la restaurer.
+**Nouveau (245, ESP32 avec PSRAM) :** le fichier `ESP32PSRAM` est compilé sans activer la PSRAM, pour tenir dans la mémoire flash. Même fichier de mise à jour, mêmes broches, GPIO 16 et 17 toujours refusés. Détails dans [RELEASE.md](./RELEASE.md).
+
+**Correctifs de la 245 (et 227.14 pour ESP8266) :** en arc-en-ciel « par mot », deux mots qui se suivent ont des couleurs bien différentes. La signature SEB / KM3L0TT ondule comme l’arc-en-ciel du mode TEST. Les voyants d’alarme et de rappel ne passent plus devant le mode TEST, et leurs positions et couleurs sont corrigées (horloge et aperçu web).
+
+**Version 244 (et 227.13 pour ESP8266) :** sur la plaque 11x11, des voyants d’alarme et de rappel sur les deux points des minutes du bas, et des styles compacts revus. Sans buzzer ou sans vibreur déclaré (Système → Matériel), le son ou la vibration ne peut plus être activé sur la page web. Le son et la vibration de la fin du minuteur et du flash de l’heure s’enregistrent avec le bouton « Enregistrer ». Détails dans [RELEASE.md](./RELEASE.md). Le volume du buzzer et la force du vibreur peuvent aussi être réglés pour toute l’horloge (Système → Matériel). La sauvegarde des réglages inclut la ville et les scores des jeux, et un bouton « Voir » compare une copie avec les réglages actuels avant de la restaurer.
 
 **Version 243 :** capteur de lumière « Aucun » par défaut ; la luminosité automatique demande de choisir un capteur. Correction : les points des minutes s’allument de nouveau dans l’aperçu web des plaques 11x11 et DE / EN (243 et 227.12).
 
@@ -20,7 +24,7 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 **Version 240 :** météo et mises à jour en ligne plus fiables quand la mémoire manque, état WLED sur sa propre ligne dans les onglets LED et Réseau, virgule décimale sur la page web. Détails dans [RELEASE.md](./RELEASE.md).
 
-**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.11 : correction des réveils et rappels ; nouveau câblage des minutes en 11 x 11 ; la météo passe en HTTP quand la mémoire manque ; la 227.8 a apporté la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge. La release V6.4.1.244 joint une 227.13 (voyants et styles compacts de la plaque 11x11, son et vibreur non activables sans le matériel, minuteur et flash de l'heure enregistrés avec « Enregistrer »).
+**ESP8266 (NodeMCU, D1 mini) : la V6.4.1.227 est la dernière version** (mise à jour 227.14 ; la 227.11 a corrigé les réveils et rappels ; nouveau câblage des minutes en 11 x 11 ; la météo passe en HTTP quand la mémoire manque ; la 227.8 a apporté la plaque 14x14). À partir de la 228, le firmware ne tient plus dans sa mémoire ; il faut une carte ESP32. Une 227 corrigée pour ESP8266 (couleurs étendues, correctifs A / R et ambiance, textes d'aide de l'onglet Système, messages de la fenêtre du code PIN, double clic pendant un snooze, effets festifs, couleurs des points des minutes, aperçu web des effets et neige de Noël fluide, liste des serveurs NTP et synchro manuelle) est jointe à la release V6.4.1.235 ; installation par la mise à jour locale ou par USB. La release V6.4.1.236 joint une 227.5 qui ajoute les rappels répétés, la LED d'état, les nouvelles fiches d'anniversaires et l'adresse `wordclock.local`. La release V6.4.1.237 joint une 227.6 qui ajoute l'API de commande. La release V6.4.1.238 joint une 227.7 qui ajoute les confirmations des alarmes et rappels sur l'horloge. La release V6.4.1.244 joint une 227.13 (voyants et styles compacts de la plaque 11x11, son et vibreur non activables sans le matériel, minuteur et flash de l'heure enregistrés avec « Enregistrer »). La release V6.4.1.245 joint une 227.14 (arc-en-ciel « par mot », signature, correctifs du mode TEST et des voyants).
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -87,7 +91,7 @@ Musique : musique libre de droits d'Apple iMovie.
 
 Attention sur ESP8266 : n'utilisez pas D0 / GPIO16 pour le bouton (redémarrages en boucle).
 
-ESP32 avec PSRAM (ESP32-WROVER) : les GPIO 16 et 17 sont reliés à la PSRAM et ne peuvent pas servir de sorties. Utilisez le fichier `WordClockWithWeb.ino.ESP32PSRAM.*` de la release (LED sur le GPIO 18, DHT22 sur le GPIO 25 par défaut). Dans l'IDE Arduino, choisissez `Tools > PSRAM > Enabled` : le firmware prend alors ces broches par défaut. Une horloge WROVER installée avec le fichier `ESP32` doit être flashée une fois avec `WordClockWithWeb.ino.ESP32PSRAM.factory.bin`.
+ESP32 avec PSRAM (ESP32-WROVER) : les GPIO 16 et 17 sont reliés à la PSRAM et ne peuvent pas servir de sorties. Utilisez le fichier `WordClockWithWeb.ino.ESP32PSRAM.*` de la release (LED sur le GPIO 18, DHT22 sur le GPIO 25 par défaut). Depuis la 245, le fichier de la release est compilé sans activer la PSRAM (le firmware ne tenait plus dans la flash) : la mémoire PSRAM n'est pas utilisée. Dans l'IDE Arduino, `Tools > PSRAM > Enabled` donne les mêmes broches par défaut ; si le croquis est trop gros, laissez la PSRAM désactivée et compilez avec l'option `-DWC_PSRAM_BOARD` (voir `build.yml`). Une horloge WROVER installée avec le fichier `ESP32` doit être flashée une fois avec `WordClockWithWeb.ino.ESP32PSRAM.factory.bin`.
 
 ESP32-S3 : les broches par défaut (LED 2, SDA 8, SCL 9, bouton 4, capteur de lumière 1, DHT22 5) ne touchent pas la PSRAM, un seul firmware `ESP32S3` convient donc aux cartes avec ou sans PSRAM. Les GPIO 26 à 37 (flash, PSRAM quad et octale) ne sont jamais proposés dans Système → Matériel et sont refusés par le firmware.
 
@@ -161,7 +165,7 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 ### Couleurs, luminosité et mode nuit
 
 - Couleur des LED statique, ou mode arc-en-ciel aléatoire (changement chaque minute), éventuellement un mot par couleur.
-- Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels).
+- Arc-en-ciel par mot ou par lettre, avec en option des **couleurs étendues** (des tons vifs aux pastels). En « par mot », deux mots qui se suivent sont toujours éloignés d’au moins un tiers de la roue des couleurs (correctif de la 245 et 227.14).
 - Luminosité de jour et, en option, de nuit ; capteur de lumière avec courbe et durée de fondu réglables.
 - Plages horaires pour éteindre ou atténuer les LED, jour par jour, à la minute. Option : jour et nuit suivent le lever et le coucher du soleil de votre position (calculés sur l'horloge, sans internet).
 - Option « Silence la nuit » : pendant les heures de nuit, seules les alarmes sonnent et vibrent.
@@ -767,7 +771,7 @@ Un plan de câblage avec les noms de broches de votre carte (par ex. D6 sur le D
 
 ## Historique des versions
 
-Pour ce fork (V6.4.1.17 à V6.4.1.244), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
+Pour ce fork (V6.4.1.17 à V6.4.1.245), voir le journal détaillé : **[RELEASE.md](./RELEASE.md)**.
 
 Les points marquants du fork :
 
@@ -801,6 +805,7 @@ Les points marquants du fork :
 | 242 | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | 243 | Capteur de lumière « Aucun » par défaut |
 | 244 | Son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur |
+| 245 | ESP32 avec PSRAM : firmware compilé sans PSRAM activée (place en flash) |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
@@ -856,7 +861,7 @@ Les points marquants du fork :
 - La source de l'interface web est `web/index.html` (HTML, CSS et JavaScript simples). Le firmware sert une copie sans les commentaires, compressée (gzip), depuis `WordClockWithWeb/webpage.h`, un fichier généré qu'il ne faut pas modifier. Une GitHub Action le régénère depuis `web/index.html` à chaque push et le commit : modifier `web/index.html` suffit.
   Pour essayer une page modifiée sur votre horloge avant de pousser, lancez `python3 tools/build_webpage.py` puis téléversez le sketch. L'en-tête de `webpage.h` indique la date et l'heure de sa génération.
   Ouverte directement depuis le disque, la page fonctionne en mode démo avec des valeurs d'exemple.
-- Releases : créez une release GitHub dont le tag est égal à `WORD_CLOCK_VERSION` (par ex. `V6.4.1.236`).
+- Releases : créez une release GitHub dont le tag est égal à `WC_VERSION_STR` (par ex. `V6.4.1.245`).
   La GitHub Action compile le firmware pour ESP32, ESP32 avec PSRAM (`ESP32PSRAM`), ESP32-S3 et ESP32-C3 et joint `WordClockWithWeb.ino.<PUCE>.bin` (fichier de mise à jour, utilisé par la mise à jour automatique) et, pour les puces ESP32, `WordClockWithWeb.ino.<PUCE>.factory.bin` (image complète pour la première installation).
   Elle compile aussi le capteur et joint `CapteurExt.<PUCE>.V<x.y.z>.bin` et `CapteurExt.<PUCE>.V<x.y.z>.BAT.bin` (ESP8266, ESP32C3, ESP32S3).
 - Numérotation : 4 parties. Le dernier numéro suit le marqueur interne du code (V6.4.1.62 = `[V62]`).
