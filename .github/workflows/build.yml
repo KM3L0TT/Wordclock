@@ -100,7 +100,9 @@ jobs:
           ref: ${{ matrix.ref }}   # empty = the released code
 
       - name: Rebuild webpage.h from web/index.html (the firmware always contains the current page)
-        run: python3 tools/build_webpage.py
+        run: |
+          pip install --break-system-packages zopfli   # smaller gzip than Python's: saves flash (ESP32PSRAM is at the limit)
+          python3 tools/build_webpage.py --force       # --force: recompress even if the committed page is up to date
 
       - uses: arduino/setup-arduino-cli@v2
 
