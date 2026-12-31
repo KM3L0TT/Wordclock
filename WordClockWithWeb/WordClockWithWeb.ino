@@ -2136,7 +2136,11 @@ struct tempRec {
 #define OB_OFFSET (((NQ_OFFSET + sizeof(nqRec) + 3) / 4) * 4)  // [227.5] status LED record, behind all others
 #define RP_OFFSET (((OB_OFFSET + sizeof(obRec) + 3) / 4) * 4)  // [227.5] behind the status LED record
 #define MS_OFFSET (((RP_OFFSET + sizeof(rpRec) + 3) / 4) * 4)  // [V244] behind the last record
-#define EEPROM_SIZE (MS_OFFSET + sizeof(msRec))
+// Speed of the ambient effects in percent (10..300, 100 = normal). Own record behind ALL others (AS_OFFSET), so no saved setting moves.
+#define AS_MAGIC 0x5341  // "AS"
+struct asRec { uint16_t magic, pct; } asCfg = { AS_MAGIC, 100 };
+#define AS_OFFSET (((MS_OFFSET + sizeof(msRec) + 3) / 4) * 4)
+#define EEPROM_SIZE (AS_OFFSET + sizeof(asRec))
 static_assert(EEPROM_SIZE <= 4096, "EEPROM records no longer fit into 4096 bytes");
 void alWrite() {  // [V34]
   alCfg.magic = AL_MAGIC;
@@ -2239,6 +2243,10 @@ void pnWrite() {  // [PIN] PIN code of the web page
 void cdWrite() {  // [FIX] countdown of the birthdays
   cdCfg.magic = CD_MAGIC;
   EEPROM.put(CD_OFFSET, cdCfg);
+  EEPROM.commit();
+}
+void asWrite() {
+  EEPROM.put(AS_OFFSET, asCfg);
   EEPROM.commit();
 }
 void msWrite() {
@@ -4037,6 +4045,8 @@ void readEEPROM() {
   if (msCfg.magic != MS_MAGIC || msCfg.bz > 2 || msCfg.vib > 1 || msCfg.vol < 5 || msCfg.vol > 100 || msCfg.pow < 10 || msCfg.pow > 100) msCfg = { MS_MAGIC, 0, 100, 0, 100 };
   if (msCfg.btnW > 1) msCfg.btnW = 0;
   if (msCfg.rbStart > 1) msCfg.rbStart = 0;
+  EEPROM.get(AS_OFFSET, asCfg);
+  if (asCfg.magic != AS_MAGIC || asCfg.pct < 10 || asCfg.pct > 300) asCfg = { AS_MAGIC, 100 };
 
   // [FIX] countdown of the birthdays (off, 30 days before, every 2 hours if nothing is stored yet):
   EEPROM.get(CD_OFFSET, cdCfg);
@@ -9934,6 +9944,7 @@ void chrStart() {  // shows the stopwatch at 00:00 - it does NOT count yet (butt
 // ---- Ambient modes ----
 uint8_t ambBase[NUMPIXELS * 3];
 uint8_t ambNoise[NUMPIXELS];
+uint8_t ambPrev[NUMPIXELS];  // value before the last random step (cross-fade when slowed down)
 unsigned long ambLastMs = 0;
 
 // [V30] One UTF-8 character of a free text: returns the number of source bytes used and writes what to keep into rep (ASCII or UTF-8 of
@@ -10756,10 +10767,22 @@ static void ambHsv(uint16_t hue, float l, float& r, float& g, float& bl) {
 static void ambRender() {
   unsigned long now = millis();
   uint8_t* b = pixels.getPixels();
-  float t = now / 1000.0f;
+  const double ts = now / 1000.0 * asCfg.pct / 100.0;  // effect time, scaled by the speed
+  float t = (float)ts;
   float day = (xt.ambMode == 4) ? sunDayness() : 1.0f;
   float k3 = 0.5f - 0.5f * cosf(t * 2.0f * PI / 7.0f);  // breathing: 7 s, deep (3 % .. 100 %) and with a gamma curve so the eye sees it
   k3 = 0.03f + 0.97f * k3 * k3;
+  // Fire, candle, sparkle below normal speed: a new random step only every "dur" ms, cross-faded in between.
+  const bool flick = xt.ambMode == 1 || xt.ambMode == 6 || xt.ambMode == 8;
+  bool step = true;
+  float mix = 1.0f;
+  if (flick && asCfg.pct < 100) {
+    static unsigned long stepMs = 0;
+    const unsigned long dur = ((xt.ambMode == 8) ? 45UL : 70UL) * 100UL / asCfg.pct;
+    step = now - stepMs >= dur;
+    if (step) stepMs = now;
+    mix = (float)(now - stepMs) / dur;
+  }
   for (int i = 0; i < pixels.numPixels(); i++) {
     uint8_t g0 = ambBase[i * 3], r0 = ambBase[i * 3 + 1], b0 = ambBase[i * 3 + 2];
     uint8_t l = max(max(g0, r0), b0);
@@ -10773,9 +10796,12 @@ static void ambRender() {
     float x = inMx ? (float)((row % 2) ? pw - 1 - (i % pw) : (i % pw)) : (float)((i - MINUTE_LED_BASE) * 3);
     switch (xt.ambMode) {
       case 1:  // fire
-        ambNoise[i] += ((int)random(90, 256) - (int)ambNoise[i]) / 3;
+        if (step) {
+          ambPrev[i] = ambNoise[i];
+          ambNoise[i] += ((int)random(90, 256) - (int)ambNoise[i]) / 3;
+        }
         {
-          float f = ambNoise[i] / 255.0f;
+          float f = (ambPrev[i] + (ambNoise[i] - ambPrev[i]) * mix) / 255.0f;
           r = l * f; g = l * f * f * 0.45f; bl = 0;
         }
         break;
@@ -10795,18 +10821,24 @@ static void ambRender() {
         break;
       }
       case 6: {  // candle: soft warm flicker
-        ambNoise[i] += ((int)random(150, 256) - (int)ambNoise[i]) / 5;
-        float f = ambNoise[i] / 255.0f;
+        if (step) {
+          ambPrev[i] = ambNoise[i];
+          ambNoise[i] += ((int)random(150, 256) - (int)ambNoise[i]) / 5;
+        }
+        float f = (ambPrev[i] + (ambNoise[i] - ambPrev[i]) * mix) / 255.0f;
         r = l * f; g = l * f * 0.62f; bl = l * f * 0.10f;
         break;
       }
       case 7:  // rainbow wave flowing over the clock
-        ambHsv((uint16_t)((long)(t * 4500.0f + x * 3600.0f + y * 1700.0f) & 0xFFFF), l, r, g, bl);
+        ambHsv((uint16_t)((int64_t)(ts * 4500.0 + x * 3600.0f + y * 1700.0f) & 0xFFFF), l, r, g, bl);  // 64 bit: no overflow after some days
         break;
       case 8: {  // sparkle: the chosen colour with random white twinkles
-        if (random(1000) < 12) ambNoise[i] = 255;
-        else ambNoise[i] = (uint8_t)(ambNoise[i] * 0.88f);
-        float s = ambNoise[i] / 255.0f;
+        if (step) {
+          ambPrev[i] = ambNoise[i];
+          if (random(1000) < 12) ambNoise[i] = 255;
+          else ambNoise[i] = (uint8_t)(ambNoise[i] * 0.88f);
+        }
+        float s = (ambPrev[i] + (ambNoise[i] - ambPrev[i]) * mix) / 255.0f;
         r += (l - r) * s; g += (l - g) * s; bl += (l - bl) * s;
         break;
       }
@@ -10822,11 +10854,20 @@ static void ambRender() {
   }
 }
 
+// Time between two frames. Fire, candle and sparkle move by one random step per frame when accelerated; slowed down, they are redrawn every 30 ms for the fade.
+static unsigned long ambGap() {
+  if (xt.ambMode == 4) return 500UL;
+  if (xt.ambMode == 3) return 30UL;
+  const unsigned long base = (xt.ambMode == 1 || xt.ambMode == 6) ? 70UL : 45UL;
+  if (xt.ambMode != 1 && xt.ambMode != 6 && xt.ambMode != 8) return base;
+  return asCfg.pct < 100 ? 30UL : base * 100UL / asCfg.pct;
+}
+
 void ambientTick() {
   if (tmOn) return;  // TEST MODE: nothing is drawn over the test picture
   if (!xt.ambMode || !ambReady || playActive || !LEDsON || !RESTmanLEDsON) return;
   unsigned long now = millis();
-  unsigned long gap = (xt.ambMode == 4) ? 500UL : (xt.ambMode == 3) ? 30UL : (xt.ambMode == 1 || xt.ambMode == 6) ? 70UL : 45UL;
+  unsigned long gap = ambGap();
   if (now - ambLastMs < gap) return;
   ambLastMs = now;
   ambRender();
@@ -10846,7 +10887,7 @@ void ambTextHook() {
 void ambTextTick() {
   if (!ambText || !xt.ambMode || playActive || !LEDsON || !RESTmanLEDsON) return;
   unsigned long now = millis();
-  unsigned long gap = (xt.ambMode == 4) ? 500UL : (xt.ambMode == 3) ? 30UL : (xt.ambMode == 1 || xt.ambMode == 6) ? 70UL : 45UL;
+  unsigned long gap = ambGap();
   if (now - ambLastMs < gap) return;
   ambLastMs = now;
   ambHold = true;
@@ -16063,6 +16104,7 @@ void handleApiState() {
   c["rbSub"] = xt.rbSub & 1;
   c["rbExt"] = (xt.rbSub & 2) != 0;
   c["rndEvery"] = xt.rndEvery;
+  c["ambSpd"] = asCfg.pct;
   c["amb"] = xt.ambMode;  // ambient effect (0 = off) - chosen together with the colour mode
   c["minMode"] = minModeValue();
   c["minOrder"] = minuteOrderToDisplayString();
@@ -16829,6 +16871,11 @@ void handleApiConfig() {
       cusLastIdx = -1;
       cxWrite();
     }
+  }
+  const int ambSpd = constrain((int)(c["ambSpd"] | (int)asCfg.pct), 10, 300);
+  if (asCfg.pct != ambSpd) {
+    asCfg.pct = (uint16_t)ambSpd;
+    asWrite();
   }
   if (xt.ambMode != amb) {
     xt.ambMode = amb;
