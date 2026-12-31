@@ -1,10 +1,16 @@
-# V6.4.1.227.14 : arc-en-ciel, aperçu 11x11 et mode TEST
+# V6.4.1.227.14 : arc-en-ciel, ambiance, aperçu 11x11 et mode TEST
 
 Mise à jour pour ESP8266 (NodeMCU, D1 mini). Elle reprend toutes les mises à jour précédentes (227.1 à 227.13). Le numéro affiché par l’horloge reste `V6.4.1.227`.
 
 ## Nouveau : arc-en-ciel au démarrage
 
 **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage.
+
+## Nouveau : vitesse des effets d’ambiance
+
+**Vitesse de l’effet** (onglet LED, mode Ambiance) : curseur de −100 % (10 fois plus lent) à +100 % (3 fois plus rapide) par pas de 5 %, avec un repère au milieu pour la vitesse normale (0 %, par défaut). Il s’applique aussi aux textes colorés par l’effet, sans changer leur vitesse de défilement. Il est masqué pour « Soleil », qui suit l’heure du jour. Au ralenti, « Feu », « Bougie » et « Scintillements » passent en fondu d’un état au suivant.
+
+La vitesse s’enregistre avec le bouton **Enregistrer** et fait partie de la sauvegarde des réglages. Elle est commune à tous les effets. Les réglages existants sont conservés.
 
 ## Arc-en-ciel « par mot » : des couleurs plus contrastées
 
@@ -16,6 +22,8 @@ En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent t
 - **A / R en mode nuit (16x16 et 11x11) :** en arc-en-ciel « par mot », le voyant d’alarme laissé allumé la nuit a maintenant la même couleur que sur l’aperçu web.
 - **Aperçu web 16x16 :** pendant Noël et Halloween, les lettres A / R ont les mêmes couleurs que sur l’horloge.
 - **Mode TEST et voyants :** les lettres A / R, les voyants d’alarme et de rappel et les effets (ambiance, fêtes, heure pile) ne s’affichent plus par-dessus le test.
+- **Liste « Effet » :** elle affiche l’effet actif dès que le mode Ambiance est choisi (avant : liste vide).
+- **Vague arc-en-ciel :** elle ne risque plus de se figer après plusieurs jours sans redémarrage.
 - **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble. La vague va de gauche à droite sur KM3L0TT et de haut en bas sur SEB (S, E, B).
 - **Test de la signature :** la page web répond pendant l’animation (« Stop » ou un autre test l’arrête aussitôt), 2 s de pause entre deux passages en automatique, et le compteur d’étapes est juste.
 - **Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne.
