@@ -27,7 +27,7 @@ Cette branche est destinée aux cartes **ESP8266** (NodeMCU V3, D1 mini). Le num
 | **227.11** | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | **227.12** | Capteur de lumière « Aucun » par défaut (ou A0) ; la luminosité automatique demande de choisir le capteur. Correction : points des minutes dans l’aperçu web (11x11 et DE / EN) |
 | **227.13** | Plaque 11x11 : voyants d’alarme et de rappel sur les points des minutes du bas, styles compacts revus ; son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur ; sauvegarde des réglages avec bouton « Voir », ville et scores inclus |
-| **227.14** | Arc-en-ciel « par mot » : deux mots qui se suivent ont des couleurs bien différentes ; signature SEB / KM3L0TT avec la même vague que le mode TEST ; correctifs du mode TEST et des couleurs ou positions des voyants d’alarme et de rappel (horloge et aperçu web) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé ; sons et vibrations des jeux corrigés ; plage du capteur de lumière enregistrée après 1 minute ; vitesse réglable des effets d’ambiance, liste « Effet » et vague arc-en-ciel corrigées |
+| **227.14** | Arc-en-ciel « par mot » : deux mots qui se suivent ont des couleurs bien différentes ; signature SEB / KM3L0TT avec la même vague que le mode TEST ; correctifs du mode TEST et des couleurs ou positions des voyants d’alarme et de rappel (horloge et aperçu web) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé ; sons et vibrations des jeux corrigés ; plage du capteur de lumière enregistrée après 1 minute ; vitesse réglable des effets d’ambiance, liste « Effet », vague arc-en-ciel et icônes météo corrigées |
 
 Le journal complet des modifications est dans [RELEASE.md](./RELEASE.md).
 
@@ -159,6 +159,7 @@ La mise à jour automatique depuis GitHub n'est plus proposée sur ESP8266.
 - **Vitesse de l’effet** (onglet LED, mode Ambiance) : curseur de −100 % (10 fois plus lent) à +100 % (3 fois plus rapide) par pas de 5 %, avec un repère au milieu pour la vitesse normale (0 %, par défaut). Il s’applique aussi aux textes colorés par l’effet, sans changer leur vitesse de défilement. Il est masqué pour « Soleil », qui suit l’heure du jour. Au ralenti, « Feu », « Bougie » et « Scintillements » passent en fondu d’un état au suivant. (227.14)
 - **Liste « Effet » :** elle affiche l’effet actif dès que le mode Ambiance est choisi (avant : liste vide). (227.14)
 - **Vague arc-en-ciel :** elle ne risque plus de se figer après plusieurs jours sans redémarrage. (227.14)
+- **Icônes météo :** elles gardent leurs couleurs en mode Ambiance, les mots affichés continuant de suivre l’effet (avant : nuages, soleil, pluie… étaient recolorés par l’effet). (227.14)
 
 ### Heure, date et textes
 
