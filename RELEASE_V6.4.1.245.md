@@ -21,6 +21,12 @@ Les autres puces ne sont pas concernées.
 
 **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage.
 
+## Nouveau : vitesse des effets d’ambiance
+
+**Vitesse de l’effet** (onglet LED, mode Ambiance) : curseur de −100 % (10 fois plus lent) à +100 % (3 fois plus rapide) par pas de 5 %, avec un repère au milieu pour la vitesse normale (0 %, par défaut). Il s’applique aussi aux textes colorés par l’effet, sans changer leur vitesse de défilement. Il est masqué pour « Soleil », qui suit l’heure du jour. Au ralenti, « Feu », « Bougie » et « Scintillements » passent en fondu d’un état au suivant.
+
+La vitesse s’enregistre avec le bouton **Enregistrer** et fait partie de la sauvegarde des réglages. Elle est commune à tous les effets. Les réglages existants sont conservés.
+
 ## Arc-en-ciel « par mot » : des couleurs plus contrastées
 
 En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent tirées au hasard à chaque minute, mais deux mots qui se suivent sont maintenant toujours éloignés d’au moins un tiers de la roue des couleurs. Cela concerne aussi les points des minutes et les voyants en « couleur de l’horloge ». Le mode « par lettre » ne change pas.
@@ -31,6 +37,9 @@ En mode arc-en-ciel « par mot », sur toutes les plaques, les teintes restent t
 - **A / R en mode nuit (16x16 et 11x11) :** en arc-en-ciel « par mot », le voyant d’alarme laissé allumé la nuit a maintenant la même couleur que sur l’aperçu web.
 - **Aperçu web 16x16 :** pendant Noël et Halloween, les lettres A / R ont les mêmes couleurs que sur l’horloge.
 - **Mode TEST et voyants :** les lettres A / R, les voyants d’alarme et de rappel et les effets (ambiance, fêtes, heure pile) ne s’affichent plus par-dessus le test.
+- **Liste « Effet » :** elle affiche l’effet actif dès que le mode Ambiance est choisi (avant : liste vide).
+- **Vague arc-en-ciel :** elle ne risque plus de se figer après plusieurs jours sans redémarrage.
+- **Icônes météo :** elles gardent leurs couleurs en mode Ambiance, les mots affichés continuant de suivre l’effet (avant : nuages, soleil, pluie… étaient recolorés par l’effet).
 - **Signature SEB / KM3L0TT (démarrage et test) :** même vague que l’arc-en-ciel du mode TEST ; les couleurs se suivent d’une lettre à l’autre et le mot forme un seul ensemble. La vague va de gauche à droite sur KM3L0TT et de haut en bas sur SEB (S, E, B).
 - **Test de la signature :** la page web répond pendant l’animation (« Stop » ou un autre test l’arrête aussitôt), 2 s de pause entre deux passages en automatique, et le compteur d’étapes est juste.
 - **Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne.
@@ -114,4 +123,4 @@ En mode « Volume maximum », la page affiche le résultat sous chaque curseur, 
 
 ## ESP8266 : V6.4.1.227.14
 
-La 227.14 est jointe à cette release, avec le même arc-en-ciel « par mot » et les mêmes correctifs de l’aperçu 11x11 et du mode TEST. Elle a aussi l’option « Arc-en-ciel au démarrage » et la correction du test de la signature. Elle reprend aussi les nouveautés de la 227.13 : voyants et styles compacts 11x11, changements de son et de vibreur (dont le volume général), même mode d’enregistrement et RESET corrigé sur la 11x11 (RZ). Le numéro affiché reste `V6.4.1.227`. Installation par la mise à jour locale (`http://<IP-de-l-horloge>:2022/update`) ou par USB.
+La 227.14 est jointe à cette release, avec le même arc-en-ciel « par mot » et les mêmes correctifs de l’aperçu 11x11 et du mode TEST. Elle a aussi l’option « Arc-en-ciel au démarrage » et la correction du test de la signature, ainsi que la vitesse réglable des effets d’ambiance, avec la liste « Effet », la vague arc-en-ciel et les icônes météo corrigées. Elle reprend aussi les nouveautés de la 227.13 : voyants et styles compacts 11x11, changements de son et de vibreur (dont le volume général), même mode d’enregistrement et RESET corrigé sur la 11x11 (RZ). Le numéro affiché reste `V6.4.1.227`. Installation par la mise à jour locale (`http://<IP-de-l-horloge>:2022/update`) ou par USB.

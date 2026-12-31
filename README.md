@@ -16,6 +16,10 @@ N'hésitez pas à ajouter des fonctions, des idées, et tout ce qui aide ce proj
 
 **Arc-en-ciel au démarrage** (« Au démarrage », sous « Test des LED », désactivé par défaut) : 3 s d’arc-en-ciel seul, puis SEB / KM3L0TT arrive en blanc scintillant pendant que l’arc-en-ciel s’atténue ; l’arc-en-ciel s’éteint et le scintillement reste seul. Luminosité : celle du jour, ou le maximum automatique avec le capteur de lumière. Désactivé : signature arc-en-ciel, comme avant. Le mode TEST propose « Signature classique » et « Signature arc-en-ciel », quel que soit le réglage. (245 et 227.14)
 
+**Vitesse de l’effet** (onglet LED, mode Ambiance) : curseur de −100 % (10 fois plus lent) à +100 % (3 fois plus rapide) par pas de 5 %, avec un repère au milieu pour la vitesse normale (0 %, par défaut). Il s’applique aussi aux textes colorés par l’effet, sans changer leur vitesse de défilement. Il est masqué pour « Soleil », qui suit l’heure du jour. Au ralenti, « Feu », « Bougie » et « Scintillements » passent en fondu d’un état au suivant. (245 et 227.14)
+
+**Liste « Effet » :** elle affiche l’effet actif dès que le mode Ambiance est choisi (avant : liste vide). **Vague arc-en-ciel :** elle ne risque plus de se figer après plusieurs jours sans redémarrage. **Icônes météo :** elles gardent leurs couleurs en mode Ambiance, les mots affichés continuant de suivre l’effet (avant : nuages, soleil, pluie… étaient recolorés par l’effet). (245 et 227.14)
+
 **Son et vibration des jeux :** en réglage général, le curseur est grisé dès l’ouverture (message sous la tuile, ou une seule fois centré si les deux sont concernés) ; sans buzzer ou sans vibreur, sa tuile est masquée et le curseur restant prend toute la ligne. **Capteur de lumière :** la plage apprise est enregistrée 1 minute après la fin de l’apprentissage, et de même quand elle s’élargit nettement ensuite ; l’état de l’enregistrement s’affiche dans Système, ligne « Capteur de lumière » : « Calibrage en cours », « Mémorisation du calibrage dans … », « Calibrage mémorisé il y a … » (pendant 1 h) puis « Calibrage OK » (avant : jusqu’à 30 minutes, et perdue en cas de redémarrage). (245 et 227.14)
 
 **Version 244 (et 227.13 pour ESP8266) :** sur la plaque 11x11, des voyants d’alarme et de rappel sur les deux points des minutes du bas, et des styles compacts revus. Sans buzzer ou sans vibreur déclaré (Système → Matériel), le son ou la vibration ne peut plus être activé sur la page web. Le son et la vibration de la fin du minuteur et du flash de l’heure s’enregistrent avec le bouton « Enregistrer ». Détails dans [RELEASE.md](./RELEASE.md). Le volume du buzzer et la force du vibreur peuvent aussi être réglés pour toute l’horloge (Système → Matériel). La sauvegarde des réglages inclut la ville et les scores des jeux, et un bouton « Voir » compare une copie avec les réglages actuels avant de la restaurer.
@@ -179,6 +183,10 @@ Sur une horloge déjà réglée, évitez le `.factory.bin` : il peut effacer les
 - Effets d'un WLED reçus par le réseau (DDP), sur les mots, en plein écran ou en fond : voir « WLED » plus bas.
 - Mode lampe : allume toutes les LED dans la couleur et la luminosité réglées (aussi depuis Home Assistant).
 - Modes d'ambiance (feu, aurore, respiration, soleil, océan, bougie, vague arc-en-ciel, scintillement, coucher de soleil).
+- **Vitesse de l’effet** (onglet LED, mode Ambiance) : curseur de −100 % (10 fois plus lent) à +100 % (3 fois plus rapide) par pas de 5 %, avec un repère au milieu pour la vitesse normale (0 %, par défaut). Il s’applique aussi aux textes colorés par l’effet, sans changer leur vitesse de défilement. Il est masqué pour « Soleil », qui suit l’heure du jour. Au ralenti, « Feu », « Bougie » et « Scintillements » passent en fondu d’un état au suivant. (245 et 227.14)
+- **Liste « Effet » :** elle affiche l’effet actif dès que le mode Ambiance est choisi (avant : liste vide). (245 et 227.14)
+- **Vague arc-en-ciel :** elle ne risque plus de se figer après plusieurs jours sans redémarrage. (245 et 227.14)
+- **Icônes météo :** elles gardent leurs couleurs en mode Ambiance, les mots affichés continuant de suivre l’effet (avant : nuages, soleil, pluie… étaient recolorés par l’effet). (245 et 227.14)
 
 ### Heure, date et textes
 
@@ -812,7 +820,7 @@ Les points marquants du fork :
 | 242 | Correction : réveils et rappels qui disparaissaient après l’enregistrement |
 | 243 | Capteur de lumière « Aucun » par défaut |
 | 244 | Son et vibration non activables sans buzzer ou vibreur ; minuteur et flash de l'heure enregistrés avec « Enregistrer » ; volume général du buzzer (ou volume maximum) et force générale du vibreur |
-| 245 | ESP32 avec PSRAM : firmware compilé sans PSRAM activée (place en flash) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé ; sons et vibrations des jeux corrigés ; plage du capteur de lumière enregistrée après 1 minute |
+| 245 | ESP32 avec PSRAM : firmware compilé sans PSRAM activée (place en flash) ; option « Arc-en-ciel au démarrage » ; test de la signature corrigé ; sons et vibrations des jeux corrigés ; plage du capteur de lumière enregistrée après 1 minute ; vitesse réglable des effets d’ambiance, liste « Effet », vague arc-en-ciel et icônes météo corrigées |
 | 235 | Liste des serveurs NTP et bouton « Synchroniser maintenant » |
 | 236 | Effets WLED par DDP, rappels répétés, LED d'état, nouvelles fiches d'anniversaires, adresse `wordclock.local` |
 | 237 | API de commande (bouton, affichage, rappels) et tuile « API », clé obligatoire ; correctifs WLED (clignotement, saccades) |
