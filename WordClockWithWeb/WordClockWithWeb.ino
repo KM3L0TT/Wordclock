@@ -7092,11 +7092,16 @@ static void wxShowIcon() {
     dunkel();
     for (int r = 0; r < h; r++)
       for (int c = 0; c < w; c++)
-        if (g.px[r][c]) pixels.setPixelColor(imgLed(x0 + c, y0 + r), wxColor(g.px[r][c]));
+        if (g.px[r][c]) {
+          const int n = imgLed(x0 + c, y0 + r);
+          pixels.setPixelColor(n, wxColor(g.px[r][c]));
+          if (n >= 0 && n < NUMPIXELS) ambKeep[n] = true;  // the icon keeps its own colours (no ambient effect)
+        }
     txtDecorPaint();
     showLimited();
-    if (!textDelay(200)) { txtDecor = keepDecor; return; }
+    if (!textDelay(200)) break;
   }
+  memset(ambKeep, 0, sizeof(ambKeep));  // end of the icon: nothing stays protected for the next text
   txtDecor = keepDecor;
 }
 
